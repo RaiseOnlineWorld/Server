@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use ro_db::account_email::EmailAdding;
 use ro_db::character_export::{ExportCode, ExportRefusal, OpenExport, OwnCharacter};
-use ro_db::{AccountEventRow, PanelAccount, PanelOrder, PasswordHash, SealReset};
+use ro_db::{AccountEventRow, PanelAccount, PanelOrder, PasswordHash, SealReset, TwoFactor};
 use ro_util::{AccountId, CharacterId};
 
 /// A boxed future of the gateway.
@@ -35,6 +35,13 @@ pub enum PanelFailure {
     /// The reset of the protection password stands elsewhere.
     #[error("the reset of the protection password is in another state")]
     Reset,
+    /// The 2FA code is wrong or was used already; the wait before the next attempt is judged (K412 (2)).
+    #[error("the 2fa code is wrong")]
+    WrongTwoFactorCode(Duration),
+    /// The 2FA is in another state than the form needs: switched on or off meanwhile, or another setup was
+    /// started.
+    #[error("the 2fa is in another state")]
+    TwoFactorChanged,
     /// The order is no gift that waits for the account.
     #[error("the gift does not wait any more")]
     GiftGone,
@@ -162,4 +169,20 @@ pub trait PanelGateway: Send + Sync + 'static {
 
     /// Moves the character under `code` to the account.
     fn take_character(&self, account: AccountId, code: ExportCode) -> PanelFuture<'_, ()>;
+
+    /// Where the account's two-factor authentication stands (K412 (2)): the sealed secret while a setup
+    /// waits or while it is on.
+    fn two_factor(&self, account: AccountId) -> PanelFuture<'_, TwoFactor>;
+
+    /// Stores `sealed` as the pending secret of a new setup; refused ([`PanelFailure::TwoFactorChanged`])
+    /// while 2FA is on.
+    fn start_two_factor(&self, account: AccountId, sealed: Vec<u8>) -> PanelFuture<'_, ()>;
+
+    /// Switches 2FA on with the pending secret `verified`, the one whose code the panel checked; refused
+    /// ([`PanelFailure::TwoFactorChanged`]) unless it is still the pending one.
+    fn enable_two_factor(&self, account: AccountId, verified: Vec<u8>) -> PanelFuture<'_, ()>;
+
+    /// Switches 2FA off if `code` is its current code. The code is judged by the game's own desk, so a
+    /// wrong one counts there and here alike (K198 (1)).
+    fn disable_two_factor(&self, account: AccountId, code: String) -> PanelFuture<'_, ()>;
 }

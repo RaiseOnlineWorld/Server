@@ -45,6 +45,7 @@ use crate::unit::PlayerId;
 use crate::zone_ranking::RankingRpc;
 
 mod collection_race;
+mod death_valley;
 mod deathmatch;
 mod five_clan;
 mod gifts;
@@ -55,7 +56,11 @@ mod lucky;
 mod race;
 mod ranking;
 mod registration;
+mod sevenfold_entry;
+mod sevenfold_slots;
+mod sevenfold_travel;
 mod spin_groups;
+mod temple;
 mod votes;
 mod world;
 
@@ -143,8 +148,8 @@ pub(super) struct Events {
     runs: Vec<Running>,
     host: EventHost,
     entered: Vec<CharacterId>,
-    /// Who left, and whether its connection broke.
-    left: Vec<(CharacterId, bool)>,
+    /// Who left, and why.
+    left: Vec<(CharacterId, LeaveReason)>,
     deaths: Vec<(Fallen, Option<CharacterId>)>,
     /// Members of rooms have sides on their units.
     has_sides: bool,
@@ -152,6 +157,12 @@ pub(super) struct Events {
     service: Option<EventReporter>,
     /// When each player last asked about a registration.
     asked: BTreeMap<CharacterId, Instant>,
+    /// The refused registrations that are not looked at again for a while.
+    refusals: registration::RefusalHold,
+    /// Notices of events for players that had not arrived when they came.
+    waiting_notices: registration::WaitingNotices,
+    /// The notices of events that came here, and whom they were told, for a player that may enter later.
+    heard_notices: registration::HeardNotices,
     /// When each player last asked for a ticket of the lucky draw.
     lucky_asked: BTreeMap<CharacterId, Instant>,
     /// When each player last asked for the details of the lucky draw.
@@ -178,12 +189,18 @@ pub(super) struct Events {
     five_clan: Option<crate::event::five_clan::FiveClanView>,
     /// The players of this instance that have their seat in the Five Clan fight.
     five_clan_seats: BTreeSet<CharacterId>,
+    /// The players of this instance that asked for their place in the Sevenfold zone (P11-098).
+    sevenfold_seats: BTreeSet<CharacterId>,
+    /// When each player last asked the Sevenfold gate window's travel (BATCH18-G).
+    travel_asked: BTreeMap<CharacterId, Instant>,
     /// The players of this instance that were told their crystal's class in this fight (RE FC-CLASS).
     five_clan_told: BTreeSet<CharacterId>,
     /// The lowest share of the Five Clan boss's health reported in this fight, percent; `None` = none yet.
     five_clan_boss_percent: Option<u8>,
     /// The bases of the Titan's Arena fight running here: their gates and timers; `None` = no fight here.
     five_clan_bases: Option<crate::event::titan_base::Bases>,
+    /// The boss of the Titan's Arena fight running here was asked for (brought or refused), once per fight.
+    five_clan_boss_brought: bool,
 }
 
 impl Events {
@@ -194,9 +211,10 @@ impl Events {
 
     /// `character` left the instance for `reason`.
     pub(super) fn note_leave(&mut self, character: CharacterId, reason: LeaveReason) {
-        let broke = matches!(reason, LeaveReason::Disconnected | LeaveReason::Replaced);
-        self.left.push((character, broke));
+        self.left.push((character, reason));
         self.rankings.note_leave(character);
+        self.refusals.forget(character);
+        self.heard_notices.forget(character);
     }
 
     /// Somebody died by `killer`.
@@ -304,10 +322,19 @@ impl Instance {
     fn script_unit(&self, npc: NpcKey) -> Option<ScriptUnit> {
         let body = self.npcs.get(npc)?;
         let point = self.spawns.point_of(&body.spawn.point);
+        let objective = point.and_then(|point| self.session.content.spawns.objective_of(&point.id));
         Some(ScriptUnit {
             npc: body.template,
             is_boss: point.is_some_and(|point| point.class == SpawnerClass::Boss),
             group: point.map_or_else(String::new, |point| point.group.code.clone()),
+            kill_point: objective.map_or(0, |objective| objective.kill_point),
+            // Team A stands for Karus and team B for El Morad, as the levels place them (`side_of_team`).
+            owner_team: objective.and_then(|objective| match objective.owner {
+                Some(ro_content::Nation::Karus) => Some(crate::world::TEAM_A),
+                Some(ro_content::Nation::Elmorad) => Some(crate::world::TEAM_B),
+                _ => None,
+            }),
+            point: point.map_or_else(String::new, |point| point.id.slot_object_name.clone()),
         })
     }
 
@@ -356,7 +383,7 @@ impl Instance {
             EventEffect::Request {
                 player,
                 request: EventRpc::LuckyTicket,
-            } => self.lucky_request(player),
+            } => self.lucky_request(player, None),
             EventEffect::Request {
                 player,
                 request: EventRpc::LuckyDetails { is_refresh },
@@ -434,20 +461,21 @@ impl Instance {
             EventInput::FiveClan(view) => self.tell_five_clan(view),
             EventInput::FiveClanFall { clan } => self.five_clan_fall(clan),
             EventInput::PutOut { character } => self.put_out_of_the_war(character),
+            EventInput::SevenfoldTravel { character } => self.sevenfold_travel_asked(character),
+            EventInput::SevenfoldInfo { reply } => self.sevenfold_info(reply),
+            EventInput::SevenfoldGo { character, zone } => self.sevenfold_go(character, zone, now),
+            EventInput::SevenfoldRefused { character, refusal } => {
+                self.sevenfold_refused(character, refusal);
+            }
             EventInput::Ask { character, reply } => self.answer_for(character, reply),
             EventInput::Registration { character, notice } => {
                 self.tell_registration(character, &notice);
             }
             EventInput::Ranking(input) => self.ranking_input(input),
             EventInput::Lucky(input) => self.lucky_input(input),
-            EventInput::Announce(notice) => {
-                let Some(record) = notice.record() else {
-                    return;
-                };
-                let players: Vec<PlayerId> = self.players.keys().collect();
-                for player in players {
-                    self.queue_tcp(player, record.clone());
-                }
+            EventInput::Announce(notice) => self.announce(notice),
+            EventInput::CloseWindows { event, name, spare } => {
+                self.close_windows(event, &name, &spare);
             }
         }
     }
@@ -464,6 +492,7 @@ impl Instance {
             return;
         }
         tracing::info!(event = %attach.setup.code, ?key, "event runs in this instance");
+        let open_zone = crate::event::run::is_open_zone(&attach.setup.config);
         self.let_nodes_stand(&attach.setup.config, true);
         self.events.runs.push(Running {
             run: EventRun::new(attach.setup, now),
@@ -477,6 +506,11 @@ impl Instance {
             decide_since: None,
             is_done: false,
         });
+        // Death Valley's Deathmatch mode (F 20151): whoever is here already is sent out instead.
+        if open_zone {
+            self.open_zone_begins(key);
+            return;
+        }
         // Whoever is here already takes part from the start.
         let here: Vec<CharacterId> = self
             .players
@@ -511,6 +545,9 @@ impl Instance {
             }
             self.take_groups_away(running);
             self.let_nodes_stand(&running.run.setup().config, false);
+            if crate::event::run::is_open_zone(&running.run.setup().config) {
+                self.open_zone_ends(running);
+            }
         }
         events.host.forget(key);
         events.runs.remove(place);
@@ -579,12 +616,14 @@ impl Instance {
             self.events.left.clear();
             self.events.steps.clear();
             self.clear_sides();
+            self.write_war_sides();
             return;
         }
         let now = self.tick_at;
         let mut events = std::mem::take(&mut self.events);
         events.host.begin_tick();
         self.take_moves(&mut events, now);
+        let lying_down = self.open_zone_entries(&mut events);
         for running in &mut events.runs {
             for step in running.run.tick(now) {
                 self.take_step(running, &mut events.host, step, now);
@@ -626,16 +665,22 @@ impl Instance {
         }
         self.write_sides(&mut events, now);
         self.put_events_back(events);
+        self.lie_down(lying_down);
+        // The castle war's sides over the room's (PN 12.0.0): its module has none of its own.
+        self.write_war_sides();
     }
 
     /// The entries and leaves of this tick, in the order leave, then entry: who comes back in the tick its old
     /// connection ended is inside.
     fn take_moves(&mut self, events: &mut Events, now: Instant) {
-        for (character, broke) in std::mem::take(&mut events.left) {
+        for (character, reason) in std::mem::take(&mut events.left) {
             // An older admission's leave after the newer entry.
             if self.by_character.contains_key(&character) {
                 continue;
             }
+            let broke = matches!(reason, LeaveReason::Disconnected | LeaveReason::Replaced);
+            // It left the game: a logout, or a connection that ended (PN 5.0.0 counts them in the team wars).
+            let left_the_game = broke || reason == LeaveReason::Logout;
             for running in &mut events.runs {
                 let keeps_place = broke && matches!(running.run.setup().key, RunKey::Room(_));
                 running.unshown.remove(&character);
@@ -643,6 +688,12 @@ impl Instance {
                     votes.leave(character, keeps_place);
                 }
                 let who = running.run.member(character).map(|member| member.player);
+                if left_the_game
+                    && !running.run.state().is_over()
+                    && let (Some(player), Some(module)) = (who, &mut running.module)
+                {
+                    module.on_player_exit(&running.run, &player, now);
+                }
                 if let Some(player) = running.run.left(character, keeps_place, now)
                     && let Some(module) = &mut running.module
                 {
@@ -673,12 +724,14 @@ impl Instance {
                 continue;
             };
             let player = run_player(placed);
+            let battle_points = placed.player.loyalty;
             for running in &mut events.runs {
                 let key = running.run.setup().key;
                 if !belongs(placed, key) {
                     continue;
                 }
                 running.run.entered(player);
+                running.run.note_battle_points(character, battle_points);
                 if let Some(votes) = &mut running.votes {
                     votes.enter(character, player.team, now);
                 }
@@ -720,16 +773,24 @@ impl Instance {
         };
         match step {
             RunStep::Preparing => {
-                running.make_module(now);
+                running.make_module(now, &mut self.rng);
                 running.show_to_all();
             }
             RunStep::Started => {
-                running.make_module(now);
+                running.make_module(now, &mut self.rng);
                 running.votes = Votes::of(&running.run, &self.session.content.event_settings, now);
                 running.show_to_all();
                 if let Some(module) = &mut running.module {
                     let actions = module.on_start(&running.run, now);
                     self.take_actions(running, actions, now);
+                }
+                // Inferno Temple: its rooms' monsters and its boss stand only from the fight on (WP-B).
+                let setup = Arc::clone(running.run.setup());
+                if let EventConfig::TeamWar(config) = &setup.config
+                    && let Some(rooms) = &config.temple
+                    && !running.run.state().is_over()
+                {
+                    self.bring_temple(rooms, now);
                 }
                 hook(EventHook::Started, Subject::Run);
                 self.fit_groups(running);
@@ -825,6 +886,29 @@ impl Instance {
                     character,
                     gift_box,
                 } => self.race_gift(running, character, gift_box),
+                EventAction::PutOut(character) => {
+                    // World sends it home as after the escape button; it is no leave that bars it later.
+                    if let RunKey::Room(room) = running.run.setup().key
+                        && self.player_id(character).is_some()
+                    {
+                        running.reports.send(EventReport::Left {
+                            room,
+                            character,
+                            is_inside: true,
+                            counts: false,
+                        });
+                    }
+                }
+                // The door is the level's `BP_Door_C` of the team's nation and room, opened by its parameterless
+                // multicast `OpenDoorMultiCast` (RE E1, RE B17 Q4); the door actors stand in a sublevel the level
+                // export did not capture, so their paths are not known and no client is told yet (R-PROTO-1). The
+                // door is open on the server's side: the respawn point and the scores do not wait for it.
+                EventAction::DoorOpened { team, door } => tracing::info!(
+                    event = %running.run.setup().code,
+                    team,
+                    door,
+                    "a door of the temple opened"
+                ),
             }
         }
     }
@@ -1225,6 +1309,22 @@ impl Instance {
         if !running.run.finish(winner) {
             return;
         }
+        // The battle points of the end, for a share measured by them (Blood Valley, F 13020).
+        let members: Vec<CharacterId> = running
+            .run
+            .members()
+            .map(|member| member.player.character)
+            .collect();
+        for character in members {
+            if let Some(placed) = self
+                .player_id(character)
+                .and_then(|id| self.players.get(id))
+            {
+                running
+                    .run
+                    .note_battle_points(character, placed.player.loyalty);
+            }
+        }
         self.note_gift_bans(running);
         let mut participants = running
             .module
@@ -1431,7 +1531,10 @@ impl Instance {
         for placed in self.players.values_mut() {
             let mut side: Option<EventSide> = None;
             for running in &events.runs {
-                if matches!(running.run.setup().key, RunKey::Occurrence(_)) {
+                // An attached event leaves the sides to the zone, but for Death Valley's Deathmatch mode.
+                if matches!(running.run.setup().key, RunKey::Occurrence(_))
+                    && !crate::event::run::is_open_zone(&running.run.setup().config)
+                {
                     continue;
                 }
                 side = Some(
@@ -1464,11 +1567,11 @@ impl Instance {
 
 impl Running {
     /// Makes the module once the room is complete, and tells it who is there.
-    fn make_module(&mut self, now: Instant) {
+    fn make_module(&mut self, now: Instant, rng: &mut impl rand::Rng) {
         if self.module.is_some() {
             return;
         }
-        let mut module = module_of(&self.run, now);
+        let mut module = module_of(&self.run, now, rng);
         for member in self.run.members() {
             module.on_player_enter(&self.run, &member.player, now);
         }

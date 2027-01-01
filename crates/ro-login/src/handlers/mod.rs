@@ -7,6 +7,7 @@ pub(crate) mod create_character;
 pub(crate) mod login;
 pub(crate) mod logout;
 pub(crate) mod pre_login;
+pub(crate) mod security;
 pub(crate) mod select_character;
 pub(crate) mod servers;
 
@@ -97,11 +98,30 @@ pub(crate) fn peer_ip(peer: &Peer) -> Option<IpAddr> {
     peer.as_ref().map(|Extension(ConnectInfo(addr))| addr.ip())
 }
 
+/// [`authenticate_session`] of a session that is open: one whose login still waits for its 2FA code
+/// ([`crate::two_factor`], K414 (4)) is "please log in" until `/security` took the code.
+pub(crate) async fn authenticate(
+    state: &Inner,
+    headers: &HeaderMap,
+    from: Option<IpAddr>,
+) -> Result<Authenticated, Refusal> {
+    let auth = authenticate_session(state, headers, from).await?;
+    if state.two_factor.is_closed(auth.session.as_str()) {
+        tracing::debug!(
+            account_id = auth.account.0,
+            "session refused: its login waits for the 2fa code"
+        );
+        return Err(Refusal::NOT_LOGGED_IN);
+    }
+    Ok(auth)
+}
+
 /// Checks the `Authorization` header: a session token (the raw JWT, no `Bearer`, catalog
 /// `endpoints.toml` header note) with a valid signature and expiry, whose session World still
 /// knows for the same account. Anything else is "please log in". World also compares `from`, the request's
-/// address, with the login's when the session is a GM's (P9-288).
-pub(crate) async fn authenticate(
+/// address, with the login's when the session is a GM's (P9-288). A session that waits for its 2FA code passes
+/// here: `/security` and `/logout` take it.
+pub(crate) async fn authenticate_session(
     state: &Inner,
     headers: &HeaderMap,
     from: Option<IpAddr>,

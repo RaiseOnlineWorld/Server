@@ -335,8 +335,9 @@ enum Change<'c> {
     Clear(SocketKind),
     /// One of the bonuses is written.
     Write(&'c [RuneBonusRow]),
-    /// The four sockets of a shoulder get a bonus each.
-    Renew([&'c [RuneBonusRow]; 4]),
+    /// Every filled socket of a shoulder gets a new bonus of its pool; `None`: the socket is not filled
+    /// and stays as it is (official: the Renewal Scroll re-rolls the active runes, F 30935, 2026-08-08).
+    Renew([Option<&'c [RuneBonusRow]>; 4]),
 }
 
 /// What an attempt led to.
@@ -348,7 +349,7 @@ pub enum RuneOutcome {
     Unlocked,
     /// The rune written.
     Written(RuneSlot),
-    /// The four runes written.
+    /// The shoulder's sockets after a renewal: every filled one written again, the others as they were.
     Renewed([RuneSlot; 4]),
     /// The rune was removed.
     Cleared,
@@ -563,23 +564,26 @@ impl<'c> Asked<'_, 'c> {
             }
             RuneStoneUse::RenewShoulder => {
                 self.fits(SocketKind::Shoulder)?;
+                // Official (F 30935): the active runes are re-rolled, whatever their number; only a
+                // shoulder without one has nothing to renew.
                 if self
                     .runes
                     .iter()
-                    .any(|r| state_of(r) != SocketState::Filled)
+                    .all(|r| state_of(r) != SocketState::Filled)
                 {
                     return Err(Refusal::NothingToChange);
                 }
-                let [a, b, c, d] =
-                    RuneBonusTable::SHOULDER.map(|table| self.pool(table, stone.item.0));
-                let [a, b, c, d] = [a?, b?, c?, d?];
-                let [ra, rb, rc, rd] = *self.runes;
-                Ok(Change::Renew([
-                    self.accepts(&ra, a)?,
-                    self.accepts(&rb, b)?,
-                    self.accepts(&rc, c)?,
-                    self.accepts(&rd, d)?,
-                ]))
+                let mut pools = [None; 4];
+                for ((pool, rune), table) in pools
+                    .iter_mut()
+                    .zip(self.runes)
+                    .zip(RuneBonusTable::SHOULDER)
+                {
+                    if state_of(rune) == SocketState::Filled {
+                        *pool = Some(self.accepts(rune, self.pool(table, stone.item.0)?)?);
+                    }
+                }
+                Ok(Change::Renew(pools))
             }
         }
     }
@@ -785,13 +789,14 @@ impl RuneAttempt<'_> {
                 let rune = rolled(pool, stream, now)?;
                 (RuneOutcome::Written(rune), self.with(rune))
             }
-            Change::Renew([a, b, c, d]) => {
-                let runes = [
-                    rolled(a, stream, now)?,
-                    rolled(b, stream, now)?,
-                    rolled(c, stream, now)?,
-                    rolled(d, stream, now)?,
-                ];
+            Change::Renew(pools) => {
+                // One draw per filled socket, in socket order.
+                let mut runes = self.before;
+                for (rune, pool) in runes.iter_mut().zip(pools) {
+                    if let Some(pool) = pool {
+                        *rune = rolled(pool, stream, now)?;
+                    }
+                }
                 (RuneOutcome::Renewed(runes), runes)
             }
         };

@@ -111,6 +111,9 @@ pub struct ItemDeps {
     /// The desk that reads the waiting rewards off the tick ([`crate::reward::desk`], Phase 7 Task 7);
     /// `None`: they stay in the database.
     pub rewards: Option<crate::reward::desk::RewardDesk>,
+    /// The desk that reads the New Year pool of broken items off the tick ([`crate::broken_pool::desk`], K412 (3));
+    /// `None`: a present box that draws the pool is not opened.
+    pub broken_pool: Option<crate::broken_pool::desk::PoolDesk>,
 }
 
 impl ItemDeps {
@@ -128,6 +131,7 @@ impl ItemDeps {
             seal_desk: None,
             shop_key: None,
             rewards: None,
+            broken_pool: None,
         }
     }
 }
@@ -144,6 +148,7 @@ impl std::fmt::Debug for ItemDeps {
             .field("seal_desk", &self.seal_desk.is_some())
             .field("shop_key", &self.shop_key.is_some())
             .field("rewards", &self.rewards.is_some())
+            .field("broken_pool", &self.broken_pool.is_some())
             .finish()
     }
 }

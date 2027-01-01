@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.account\n             SET totp_enabled_at = TIMESTAMPTZ 'epoch' + $2::bigint * INTERVAL '1 microsecond'\n             WHERE account_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1dc2675ef1c5d6bec2374e95c8c317fec4515c5551b7214189116720d9ed49fc"
+}

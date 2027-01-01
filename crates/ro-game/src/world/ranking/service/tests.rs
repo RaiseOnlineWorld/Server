@@ -59,6 +59,14 @@ struct Table {
     king_notes: Vec<KingNote>,
     /// The next end of a season is refused by the database.
     is_down: bool,
+    /// The kingdoms (WP-2.2).
+    kingdoms: Vec<ro_db::StoredKingdom>,
+    /// The events of the reigns.
+    king_events: Vec<(i64, ro_db::StoredKingEvent)>,
+    /// The gold sent from a treasury.
+    gifts: Vec<(CharacterId, i64)>,
+    /// The last nation change of each account.
+    nation_changes: Vec<(AccountId, Timestamp)>,
 }
 
 #[derive(Default)]
@@ -291,6 +299,88 @@ impl RankingLedger for Memory {
 
     fn past_kings(&self, _: i64) -> RankingFuture<'_, Vec<PastKing>> {
         ready(Vec::new())
+    }
+
+    fn kingdoms(&self) -> RankingFuture<'_, Vec<ro_db::StoredKingdom>> {
+        ready(self.0.lock().unwrap().kingdoms.clone())
+    }
+
+    fn king_events(
+        &self,
+        election: i64,
+        now: Timestamp,
+    ) -> RankingFuture<'_, Vec<ro_db::StoredKingEvent>> {
+        let table = self.0.lock().unwrap();
+        let events = table.king_events.iter();
+        let running = events.filter(|(of, event)| *of == election && event.ends_at > now);
+        ready(running.map(|(_, event)| *event).collect())
+    }
+
+    fn set_kingdom_tax(
+        &self,
+        election: i64,
+        percent: i16,
+        _: Timestamp,
+    ) -> RankingFuture<'_, bool> {
+        let mut table = self.0.lock().unwrap();
+        let row = table.kingdoms.iter_mut().find(|k| k.election == election);
+        ready(row.map(|row| row.tax_percent = percent).is_some())
+    }
+
+    fn add_kingdom_gold(
+        &self,
+        election: i64,
+        delta: i64,
+        _: Timestamp,
+    ) -> RankingFuture<'_, Option<i64>> {
+        ready(self.move_gold(election, delta))
+    }
+
+    fn start_king_event<'a>(
+        &'a self,
+        election: i64,
+        event: &'a ro_db::StoredKingEvent,
+        _: Timestamp,
+    ) -> RankingFuture<'a, Option<i64>> {
+        let after = self.move_gold(election, -event.price);
+        if after.is_some() {
+            self.0.lock().unwrap().king_events.push((election, *event));
+        }
+        ready(after)
+    }
+
+    fn send_kingdom_gold(
+        &self,
+        election: i64,
+        to: CharacterId,
+        gold: i64,
+        _: Timestamp,
+    ) -> RankingFuture<'_, Option<i64>> {
+        let after = self.move_gold(election, -gold);
+        if after.is_some() {
+            self.0.lock().unwrap().gifts.push((to, gold));
+        }
+        ready(after)
+    }
+
+    fn account_nation_changed_at(
+        &self,
+        account: AccountId,
+    ) -> RankingFuture<'_, Option<Timestamp>> {
+        let table = self.0.lock().unwrap();
+        let at = table.nation_changes.iter().find(|(of, _)| *of == account);
+        ready(at.map(|(_, at)| *at))
+    }
+}
+
+impl Memory {
+    /// The treasury after `delta`; `None` = no treasury, or it would fall below 0.
+    fn move_gold(&self, election: i64, delta: i64) -> Option<i64> {
+        let mut table = self.0.lock().unwrap();
+        let row = table.kingdoms.iter_mut().find(|k| k.election == election)?;
+        let after = row.gold.checked_add(delta).filter(|after| *after >= 0)?;
+        row.gold = after;
+        Some(after)
     }
 }
 
@@ -647,6 +737,32 @@ async fn an_unknown_character_gets_no_title_and_a_title_is_taken() {
     assert!(matches!(s.handle.overview().await, Err(RankingError::Gone)));
 }
 
+/// K412 (8): the book of the king's titles is published for the market at once, and a change of it at the next pass.
+#[tokio::test]
+async fn the_book_of_titles_is_published_and_follows_a_change() {
+    let queen = KingTitleId::new(2).unwrap();
+    let mut s = scene(Table {
+        open: 1,
+        holders: vec![KingTitleHolder {
+            nation: 1,
+            title: 2,
+            character: HERO,
+        }],
+        ..Table::default()
+    })
+    .await;
+    let (to, book) = watch::channel(Arc::new(KingTitles::default()));
+    s.service = s.service.publishing_titles(to);
+    assert_eq!(book.borrow().title_of(HERO), Some(queen), "the loaded book");
+    s.service
+        .take_title(TitleGiver::GameMaster, queen, Nation::Karus)
+        .await
+        .unwrap();
+    s.passes(TICK).await;
+    assert_eq!(book.borrow().title_of(HERO), None);
+    assert_eq!(**book.borrow(), KingTitles::default());
+}
+
 /// A character of Lunaskar that may vote and stand.
 fn citizen(id: i64, name: &str) -> CharacterRow {
     CharacterRow {
@@ -709,7 +825,8 @@ fn wolves() -> RankedClan {
         clan: 12,
         name: "Wolves".to_owned(),
         nation: Some(Nation::Karus),
-        grade: 1,
+        // A clan of grade 5 names a candidate (official, F 18550; WP-2.3).
+        grade: 5,
         leader: HERO,
         members: vec![HERO, RIVAL],
     }
@@ -1220,4 +1337,103 @@ async fn a_nomination_with_a_note_too_long_names_nobody() {
             .candidates
             .is_empty()
     );
+}
+
+/// WP-2.2 (K412 (5) to (7); official F 18550): the king of the nation sets the tax, starts an event and sends gold, all
+/// paid from the treasury that never goes below 0; nobody else may; the taxes the instances report are written once a
+/// minute, and the board the instances read carries the tax and the event.
+#[tokio::test]
+async fn the_king_rules_the_treasury_and_the_taxes_fill_it() {
+    use crate::world::ranking::kingdom::{
+        self as kingdom_rules, KingdomBoard, TREASURY_AFTER_ELECTION,
+    };
+    let mut s = scene(Table {
+        open: 1,
+        characters: vec![citizen(1, "Hero"), citizen(2, "Rival"), citizen(3, "Voter")],
+        holders: vec![KingTitleHolder {
+            nation: 1,
+            title: 1,
+            character: RIVAL,
+        }],
+        kingdoms: vec![ro_db::StoredKingdom {
+            election: 9,
+            nation: 1,
+            tax_percent: 0,
+            gold: TREASURY_AFTER_ELECTION.0,
+        }],
+        ..Table::default()
+    })
+    .await;
+    let done = |answer: &KingAnswer| matches!(answer, KingAnswer::Done(_));
+    let tax = |percent| KingAsk::SetTax { percent };
+    assert!(
+        !done(&s.service.answer_king(HERO, tax(3)).await.unwrap()),
+        "only the king"
+    );
+    assert!(
+        !done(&s.service.answer_king(RIVAL, tax(4)).await.unwrap()),
+        "0 to 3 %"
+    );
+    assert!(done(&s.service.answer_king(RIVAL, tax(3)).await.unwrap()));
+    let treasury = s
+        .service
+        .answer_king(HERO, KingAsk::Treasury)
+        .await
+        .unwrap();
+    let KingAnswer::Treasury(view) = treasury else {
+        panic!("{treasury:?}");
+    };
+    assert_eq!(
+        (view.gold, view.tax, view.minimum_tax, view.maximum_tax),
+        (2_000_000_000, 3, 0, 3)
+    );
+    // A9: the window's send-gold field is bounded by the server's limit (guessed value).
+    assert_eq!(view.send_gold_limit, kingdom_rules::SEND_GOLD_LIMIT.0);
+    // An event of the first offer at 20 %, paid from the treasury; out of range is refused.
+    let event = |value| KingAsk::StartEvent { id: 1, value };
+    assert!(!done(
+        &s.service.answer_king(RIVAL, event(51)).await.unwrap()
+    ));
+    assert!(done(
+        &s.service.answer_king(RIVAL, event(20)).await.unwrap()
+    ));
+    assert!(
+        !done(&s.service.answer_king(RIVAL, event(20)).await.unwrap()),
+        "one of a kind"
+    );
+    let gold = |gold| KingAsk::SendGold {
+        name: "Voter".to_owned(),
+        gold,
+    };
+    assert!(!done(
+        &s.service.answer_king(RIVAL, gold(i64::MAX)).await.unwrap()
+    ));
+    assert!(done(
+        &s.service.answer_king(RIVAL, gold(1_000)).await.unwrap()
+    ));
+    let table = s.memory.0.lock().unwrap().kingdoms[0];
+    assert_eq!(table.gold, 2_000_000_000 - 100_000_000 - 1_000);
+    assert_eq!(s.memory.0.lock().unwrap().gifts, [(CharacterId(3), 1_000)]);
+    // A tax reported by an instance is written within a minute.
+    s.service.take_report(&RankingReport::KingdomTax {
+        nation: Nation::Karus,
+        tax: ro_util::Gold(30),
+    });
+    s.passes(kingdom::TAX_WRITE_INTERVAL).await;
+    assert_eq!(
+        s.memory.0.lock().unwrap().kingdoms[0].gold,
+        2_000_000_000 - 100_000_000 - 1_000 + 30
+    );
+    // The instances read the tax and the running event.
+    let board: Vec<Arc<KingdomBoard>> = std::iter::from_fn(|| s.hall.try_recv().ok())
+        .filter_map(|input| match input {
+            InstanceInput::Event(EventInput::Ranking(RankingInput::Kingdoms(board))) => Some(board),
+            _ => None,
+        })
+        .collect();
+    assert!(!board.is_empty(), "vacuum guard: the board was sent");
+    let last = board.last().unwrap();
+    assert_eq!(last.lunaskar.tax.percent(), 3);
+    assert_eq!(last.lunaskar.events.len(), 1);
+    assert_eq!(last.protean, Default::default());
 }

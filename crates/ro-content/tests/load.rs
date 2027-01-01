@@ -126,6 +126,55 @@ async fn dorion_zone_has_a_default_level_and_start_points_for_both_nations() {
     }
 }
 
+/// P11-054, P11-039 / P11-063 (content 0940): the official recordings of 2026-12-25 and 2026-12-26 (client 17.0.1)
+/// name the levels of Land of Despair and of the Snowball War room in NMT_Welcome, and carry the s2c 0x35 of Land of
+/// Despair and of Protean's channel 3 (`docs/phase-11/re-p11-b-official-zone-levels.md`).
+#[tokio::test]
+async fn the_official_recordings_set_the_room_levels_and_two_zones_rules() {
+    let db = imported().await;
+    let c = load_content(db.pool()).await.unwrap();
+    for (zone, level) in [
+        (15000, "/Game/Maps/L_SoloDungeon"),
+        (18501, "/Game/Maps/Deathmatch/MAP/L_SnowBall"),
+    ] {
+        let found = c.zones.default_level(ZoneId(zone)).unwrap();
+        assert_eq!(found.level_path, level, "{zone}");
+        assert_eq!(found.row_status, ValueStatus::Observed, "{zone}");
+    }
+
+    // Land of Despair's 0x35 of 2026-12-26: the six fields the class default had otherwise
+    let despair = c.zones.definition(ZoneId(15000)).unwrap();
+    assert_eq!((despair.minimum_level, despair.maximum_level), (1, 85));
+    assert_eq!((despair.general_chat_id, despair.trade_chat_id), (0, 0));
+    assert_eq!(
+        (
+            despair.is_trade_same_nation,
+            despair.trade_player_merchant,
+            despair.is_talk_same_nation,
+            despair.is_war_zone,
+            despair.is_player_kill_zone,
+            despair.is_blink_enabled,
+        ),
+        (false, 0, true, true, true, false)
+    );
+    assert_eq!(despair.row_status, ValueStatus::Observed);
+
+    // Protean's channel 3 (zone 1002) of 2026-12-25: up to level 85, no attack on the other nation, no PK zone
+    let protean = c.zones.definition(ZoneId(1000)).unwrap();
+    assert_eq!(protean.maximum_level, 85);
+    assert_eq!(
+        (
+            protean.is_attack_other_nation,
+            protean.is_player_kill_zone,
+            protean.is_add_loyalty_monthly,
+            protean.is_blink_enabled,
+        ),
+        (false, false, true, true)
+    );
+    assert_eq!((protean.loyalty_source, protean.loyalty_target), (50, -50));
+    assert_eq!(protean.row_status, ValueStatus::Observed);
+}
+
 #[tokio::test]
 async fn class_start_row_matches_the_document_sample() {
     // tables/class_start.md section 6: race 8 -> nation 1, character_class 0, class 106,
@@ -707,7 +756,8 @@ async fn the_snapshot_template_is_built() {
 
 /// The rows of migration content/0260, both price lists (F 31129): `hall_twelve_allows_54_members`,
 /// `grade_follows_the_hall`, `hall_needs_library_and_treasury` and
-/// `galantis_is_twenty_times_the_gold_of_aarvad`. That every level has a price is a rule of the loader.
+/// `galantis_is_twenty_times_the_gold_of_aarvad`, with the Tavern's first Galantis time corrected by content/1006.
+/// That every level has a price is a rule of the loader.
 #[tokio::test]
 async fn both_price_lists_of_the_clan_buildings_are_loaded() {
     use ro_content::ClanCostVersion::{Aarvad, Galantis};
@@ -748,5 +798,8 @@ async fn both_price_lists_of_the_clan_buildings_are_loaded() {
             }
         }
     }
-    assert_eq!(other_time, [(TAVERN, 1, 1)], "as the page prints it");
+    // The page prints Tavern 1 on Galantis as "0,2 (1 sn)"; content/1006 stores the 12 s of the rule (WP-2.8).
+    assert_eq!(other_time, [], "every Galantis time is twice Aarvad's");
+    let tavern = table.price(Galantis, TAVERN, 1).unwrap();
+    assert_eq!(tavern.upgrade_seconds, 12, "0.2 minutes");
 }

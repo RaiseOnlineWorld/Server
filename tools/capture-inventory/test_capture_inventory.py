@@ -215,6 +215,18 @@ name = "value"
         # Nothing is left to reopen.
         self.assertEqual(compare(tally, catalog)["F"], [])
 
+    def test_reopen_after_the_close_of_phase_nine_skips_the_linux_phase(self):
+        # K408: phase 10 is the Linux port and owns no record; the recording leftovers stand in phase 11.
+        (self.root / "implementation-matrix.toml").write_text("closed_phase = 9\n", "utf8")
+        (self.root / "udp/nmt.toml").write_text(
+            '[[nmt]]\nid = 6\nname = "Failure"\ndirection = "s2c"\nphase = 8\nimpl = "implemented"\n'
+            'never_sent = { decision = "K398", reason = "r" }\nsource = "engine"\n', "utf8")
+        done, missing = compare_catalog.reopen(self.root, [("nmt:Failure", "s2c", "never_sent K398", 2)],
+                                               "official-3.pcapng")
+        self.assertEqual((done, missing), (["nmt:Failure"], []))
+        failure = Catalog(self.root, "b").nmt[6]
+        self.assertEqual((failure["phase"], failure["impl"]), (11, "none"))
+
     def test_strict_fails_only_while_a_row_is_not_entered(self):
         def run(index):
             call = {"class": "C", "name": None, "index": index, "direction": "s2c", "layout": {}, **SEEN}
@@ -370,6 +382,27 @@ class Marks(unittest.TestCase):
         settings.write_text(settings.read_text("utf8").replace("2.0.0", "3.0.0"), "utf8")
         self.assertIn("to check again       7 of 7 on 3.0.0", self.run_tool("--open"))
         self.assertEqual((self.root / "verified-on.toml").read_text("utf8"), text, "--open writes nothing")
+
+    def test_k398_a_record_seen_in_one_of_the_six_sessions_counts_even_of_a_later_build(self):
+        later = self.root / "builds/c/udp/rpcs.toml"
+        later.parent.mkdir(parents=True)
+        later.write_text('rpc = [\n  { class = "C", name = "Alpha", index = 7, status = "observed" },\n'
+                         '  { class = "C", name = "Beta", index = 8, status = "guessed" },\n]\n', "utf8")
+        old = [{"id": "tcp:0x10:one", "version": "2.0.0", "how": "recording", "evidence": "first"}]
+        (self.root / "verified-on.toml").write_text(mark_verified.text_of(old), "utf8")
+        tally = self.root / "s.json"
+        tally.write_text(json.dumps({**self.tally(
+            tcp=[{"op": 0x10, "sub": 1, "direction": "s2c", "records": {"one": 2, "two": 1, "NOT DECODED": 1}, **SEEN}],
+            udp_calls=[self.call("Alpha", {"does not read": 3}), self.call("Beta", {"reads": 3}),
+                       {**self.call("Gamma", {"reads": 3}), "direction": "c2s"}]), "build": "c"}), "utf8")
+        # vacuum guard: the plain recording rule proves none of these
+        self.assertEqual(list(mark_verified.from_tally(json.loads(tally.read_text("utf8")), self.catalog)), [])
+        self.run_tool("--seen", tally)
+        self.assertEqual(self.marks(), [("rpc:C.Alpha", "2.0.0", "recording"), ("tcp:0x10:one", "2.0.0", "recording"),
+                                        ("tcp:0x10:two", "2.0.0", "recording")])
+        found = {m["id"]: m["evidence"] for m in mark_verified.read(self.root / "verified-on.toml")["verified"]}
+        self.assertEqual(found["tcp:0x10:one"], "first", "a mark of the version stays")
+        self.assertEqual(found["rpc:C.Alpha"], "K398 (3): seen in r (build c): 3 times, first at 10:00:00")
 
     def test_only_what_was_verified_before_stays_verified_by_the_files(self):
         same = {"rpc:C.Alpha": "e", "rpc:C.Beta": "e"}

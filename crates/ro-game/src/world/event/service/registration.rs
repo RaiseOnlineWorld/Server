@@ -34,7 +34,9 @@ use super::super::director::RunTicket;
 use super::super::keeper::RoomMember;
 use super::super::keeper::retried;
 use super::super::leave_ban::LeaveRecord;
-use super::super::matching::{Entry, JoinRefusal, MatchRules, Member, Queue, free_rooms};
+use super::super::matching::{
+    Entry, JoinRefusal, MatchRules, Member, Queue, free_rooms, free_rooms_at_random,
+};
 use super::super::registration::{
     Applicant, MemberRefusal, Occupied, Registered, RegistrationBook, RegistrationRefusal,
     SquadRefusal, check_registration, role_fits, squad_members,
@@ -70,8 +72,13 @@ const NATION_NAMES: [&str; 2] = ["Lunaskar", "Protean"];
 enum Places {
     /// Two teams.
     Teams,
-    /// Everybody against everybody: so few and so many players in a room.
-    Free { least: usize, most: usize },
+    /// Everybody against everybody: so few and so many players in a room; `at_random` = the players go to the rooms
+    /// in a drawn order, not in the order they came.
+    Free {
+        least: usize,
+        most: usize,
+        at_random: bool,
+    },
 }
 
 /// The open registration of one occurrence.
@@ -162,6 +169,11 @@ impl Registrations {
             .map_or(0, |registration| registration.queue.players())
     }
 
+    /// Whether the occurrence `ticket` takes registrations now.
+    pub(super) fn is_open(&self, ticket: RunTicket) -> bool {
+        self.open.contains_key(&ticket)
+    }
+
     /// Whether an occurrence of `event` takes registrations now.
     pub(super) fn takes(&self, event: EventId) -> bool {
         self.open.values().any(|open| open.event == event)
@@ -244,26 +256,31 @@ fn registration_of(content: &Content, definition: &EventDefinition) -> OpenRegis
         |own: Option<NonZeroU8>, key| own.map_or_else(|| count(key), |n| usize::from(n.get()));
     let config = team_war(definition);
     let places = match &definition.config {
+        // PN 9.5.0 (21 Aug 2024): the death match deals its rooms at random.
         EventConfig::Deathmatch(config) => Places::Free {
             least: count(Key::EventMinimumTeamSize),
             most: config.maximum_players.map_or_else(
                 || count(Key::EventFreeForAllPlayers),
                 |most| usize::from(most.get()),
             ),
+            at_random: true,
         },
-        // K390 (3): everybody rides for itself, 20 riders per map (official guide F 16917, the content's number).
+        // K390 (3): everybody rides for itself, 20 riders per map (official guide F 16917, the content's number), dealt
+        // to the maps at random (PN 6.1.2, 30 Aug 2023).
         EventConfig::MountRace(config) => Places::Free {
             least: count(Key::EventMinimumTeamSize),
             most: config.maximum_players.map_or_else(
                 || count(Key::EventFreeForAllPlayers),
                 |most| usize::from(most.get()),
             ),
+            at_random: true,
         },
         // K399 (1): the castle war is one room of its own on its level, every registered player in it up to the war's
         // seats; the director's machine keeps out who may not fight (`guessed`: one player is enough).
         EventConfig::CastleWar(config) => Places::Free {
             least: CASTLE_WAR_LEAST_PLAYERS,
             most: usize::from(config.maximum_players.get()),
+            at_random: false,
         },
         _ => Places::Teams,
     };
@@ -276,7 +293,12 @@ fn registration_of(content: &Content, definition: &EventDefinition) -> OpenRegis
                 Key::EventMinimumTeamSize,
             ),
             by_nation: is_nation_war,
-            whole_party_only: config.is_some_and(|config| config.party.is_some()),
+            by_ranking: config.is_some_and(|config| config.admits_by_ranking),
+            parties_apart: config.is_some_and(|config| config.parties_apart),
+            // Where the server makes the parties by level (Inferno Temple, F 18698) nobody comes as a whole party.
+            whole_party_only: config
+                .is_some_and(|config| config.party.is_some() && !config.parties_by_level),
+            by_level: config.is_some_and(|config| config.parties_by_level),
         },
         // Only the order of the players counts.
         Places::Free { most, .. } => MatchRules {
@@ -284,6 +306,9 @@ fn registration_of(content: &Content, definition: &EventDefinition) -> OpenRegis
             minimum_team_size: 1,
             by_nation: false,
             whole_party_only: false,
+            by_ranking: false,
+            parties_apart: false,
+            by_level: false,
         },
     };
     OpenRegistration {
@@ -382,32 +407,32 @@ impl Look {
             {
                 return Err(RegistrationLine::Role);
             }
-            let applicant = Applicant {
-                character,
-                class: facts.class,
-                level: facts.level,
-                battle_points: facts.battle_points,
-                gear_score: facts.gear_score,
-                premiums: facts.premiums.clone(),
-                is_barred: barred.contains(&character),
-                occupied: facts
-                    .occupied
-                    .or(facts.is_in_pool.then_some(Occupied::Registered)),
-                has_mount: facts.has_mount,
-            };
+            let applicant = Applicant::of(character, &facts, barred.contains(&character));
             players.push((applicant, facts));
         }
         Ok(players)
     }
 
-    /// Those of `characters` that left the event too often. Without an answer of the database nobody is
-    /// registered: a bar must not be escaped by a busy moment.
+    /// Those of `characters` that a GM barred from the next events (K413 (3), every event), or that left this
+    /// event too often. Without an answer of the database nobody is registered: a bar must not be escaped by a
+    /// busy moment.
     async fn barred(
         &self,
         characters: &[CharacterId],
     ) -> Result<BTreeSet<CharacterId>, RegistrationLine> {
+        let mut barred: BTreeSet<CharacterId> = self
+            .runs
+            .banned_by_count(characters)
+            .await
+            .map_err(|error| {
+                tracing::warn!(event_id = self.event.0, %error, "event bans of a GM not read");
+                RegistrationLine::Failed
+            })?
+            .into_iter()
+            .map(|(character, _)| character)
+            .collect();
         let (Some(rule), Some(zone)) = (&self.rule, self.zone) else {
-            return Ok(BTreeSet::new());
+            return Ok(barred);
         };
         let leaves = self
             .runs
@@ -417,11 +442,13 @@ impl Look {
                 tracing::warn!(event_id = self.event.0, %error, "leaves of an event not read");
                 RegistrationLine::Failed
             })?;
-        Ok(leaves
-            .into_iter()
-            .filter(|of| record_of(&of.leaves).is_barred(Some(rule), of.occurrences_since))
-            .map(|of| of.character)
-            .collect())
+        barred.extend(
+            leaves
+                .into_iter()
+                .filter(|of| record_of(&of.leaves).is_barred(Some(rule), of.occurrences_since))
+                .map(|of| of.character),
+        );
+        Ok(barred)
     }
 }
 
@@ -450,6 +477,7 @@ impl EventService {
                         let over = RegistrationNotice::Over(RegistrationEnd::Moved);
                         self.tell_player(update.character, over).await;
                     }
+                    self.announce_open_to(update.character).await;
                 }
             },
             Heard::Party(update) => self.party_changed(&update).await,
@@ -505,7 +533,12 @@ impl EventService {
             squad,
         };
         if !self.registrations.asking.insert(by) {
-            self.refuse(by, RegistrationLine::TooSoon).await;
+            // Its request before is looked at and is answered once (user 2026-12-31: an answer to every repeat fed
+            // a client that asked again at once).
+            tracing::debug!(
+                character_id = by.0,
+                "registration asked again while looked at"
+            );
             return;
         }
         let answers = self.registrations.answers.clone();
@@ -543,9 +576,12 @@ impl EventService {
             }
         };
         let event_id = self.registrations.open.get(&ticket).map(|open| open.event);
-        let name = event_id
-            .and_then(|event| self.deps.content.events.definition(event))
-            .map_or_else(String::new, |definition| definition.name.clone());
+        let definition = event_id.and_then(|event| self.deps.content.events.definition(event));
+        let name = definition.map_or_else(String::new, |definition| definition.name.clone());
+        // K410 (8): only an event whose settings say so closes the market (Inferno Temple).
+        let locks_market = definition.is_some_and(|definition| {
+            matches!(&definition.config, EventConfig::TeamWar(config) if config.locks_market)
+        });
         let now = self.deps.clock.now();
         let starts_in = self
             .director
@@ -564,6 +600,7 @@ impl EventService {
                 event: name.clone(),
                 starts_in,
                 is_squad,
+                locks_market,
             };
             self.tell_player(character, notice).await;
         }
@@ -618,6 +655,8 @@ impl EventService {
                     nation: facts.nation,
                     gear_score: who.gear_score,
                     group: group_of(definition, who.level),
+                    season_points: facts.season_battle_points,
+                    level: u8::try_from(who.level).unwrap_or(u8::MAX),
                 })
                 .collect(),
             accept_unbalanced,
@@ -711,6 +750,8 @@ impl EventService {
             let over = RegistrationNotice::Over(RegistrationEnd::Cancelled);
             self.tell_player(character, over).await;
         }
+        // K419: the join windows close.
+        self.close_windows(open.event, Vec::new()).await;
     }
 
     fn close_registration(&mut self, ticket: RunTicket) -> Option<OpenRegistration> {
@@ -729,6 +770,8 @@ impl EventService {
             return Vec::new();
         };
         let registered: Vec<CharacterId> = open.queue.everybody().collect();
+        // K419: the join windows close with the registration, but those of the registered, who go into the rooms.
+        self.close_windows(open.event, registered.clone()).await;
         let answers = ask_all(&self.deps.world, &registered).await;
         let mut ready: BTreeMap<CharacterId, PlayerFacts> = BTreeMap::new();
         let mut absent = Vec::new();
@@ -756,6 +799,9 @@ impl EventService {
             for (character, facts) in &ready {
                 open.queue
                     .set_group(*character, group_of(definition, facts.level));
+                // The rank of the start counts (PN 3.3.1): battle points may have changed while it waited.
+                open.queue
+                    .set_season_points(*character, facts.season_battle_points);
             }
         }
         let teams: Vec<[Vec<CharacterId>; 2]> = match open.places {
@@ -765,9 +811,17 @@ impl EventService {
                 .into_iter()
                 .map(|teams| [teams.team_a, teams.team_b])
                 .collect(),
-            Places::Free { least, most } => {
+            Places::Free {
+                least,
+                most,
+                at_random,
+            } => {
                 let players: Vec<CharacterId> = open.queue.everybody().collect();
-                let rooms = free_rooms(&players, least, most);
+                let rooms = if at_random {
+                    free_rooms_at_random(&players, least, most, &mut self.deps.rng)
+                } else {
+                    free_rooms(&players, least, most)
+                };
                 if !rooms.is_empty() {
                     open.queue = Queue::new(open.queue.rules());
                 }
@@ -840,6 +894,11 @@ impl EventService {
         let level = definition.level_path.as_deref()?;
         let points = zones.start_points(level);
         let has_teams = open.places == Places::Teams;
+        // The castle war moves every character to its first teleport point, and a login back into the room lands at the
+        // member's start (official: PN 10.0.0 item 18, forum thread 20959); never inside the castle.
+        let first_point = matches!(definition.config, EventConfig::CastleWar(_))
+            .then(|| zones.first_teleport_point(level))
+            .flatten();
         let mut members = Vec::new();
         // Team A stands at the points of Karus, team B at those of El Morad, as the levels place them; a town
         // revive uses the same side (`side_of_team`, P9-482).
@@ -848,6 +907,8 @@ impl EventService {
             for (place, character) in players.iter().enumerate() {
                 let own = if has_teams {
                     zones.start_point(level, nation)
+                } else if first_point.is_some() {
+                    first_point
                 } else {
                     place
                         .checked_rem(points.len())

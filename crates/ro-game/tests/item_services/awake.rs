@@ -365,6 +365,7 @@ async fn a_final_save_after_an_unknown_outcome_never_undoes_the_awakening() {
                 skill_unlock: None,
                 quest: None,
                 recovery: None,
+                broken_pool: None,
             };
             repo.apply_txn(&record).await.unwrap();
         }

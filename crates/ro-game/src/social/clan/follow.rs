@@ -289,6 +289,7 @@ impl<R> Clans<R> {
             ClanChange::EndAlliance { parent, child } => self.follow_ally(parent, child, Some(at)),
             ClanChange::DonateMaterial { .. }
             | ClanChange::BuyMaterial { .. }
+            | ClanChange::DestroyMaterial { .. }
             | ClanChange::SpeedUp { .. }
             | ClanChange::StartUpgrade { .. }
             | ClanChange::FinishUpgrade { .. }
@@ -573,6 +574,9 @@ impl<R> Clans<R> {
             }),
             ClanChange::DonateMaterial { clan, .. } => self.each(*clan, || {
                 ClanEvent::Word("A member donated materials to your clan.")
+            }),
+            ClanChange::DestroyMaterial { clan, .. } => self.each(*clan, || {
+                ClanEvent::Word("A material of your clan's Warehouse was destroyed.")
             }),
             ClanChange::Cape { clan, .. } => {
                 self.each(*clan, || ClanEvent::Word("Your clan has a new cape."))

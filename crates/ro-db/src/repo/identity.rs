@@ -451,6 +451,8 @@ pub(super) async fn change_in(
             )
             .execute(&mut *tx)
             .await?;
+            // The 72 hours of the election and the 5 days of the season count from here (K412 (5)).
+            super::kingdom::account_nation_changed(&mut *tx, account.0).await?;
             // The deferred keys are checked here, inside the transaction, so a refusal is this
             // change's and not a later commit's.
             sqlx::query(CHECK_KEYS).execute(&mut *tx).await?;

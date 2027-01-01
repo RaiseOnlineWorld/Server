@@ -33,7 +33,7 @@ impl Instance {
                     purchase.answer(result);
                 }
                 if let Some(claim) = claim {
-                    claim.answer(result);
+                    self.answer_recovery_claim(claim, result);
                 }
             }
             Effect::InventoryChanged {

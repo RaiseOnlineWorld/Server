@@ -5,7 +5,7 @@
 //!
 //! | Request | Does | Cost | Answer |
 //! |---|---|---|---|
-//! | `Server_ProtectItem` ([`protect`]) | locks or unlocks an item with the account's password | none | `Client_ProtectionItemResult`, equal flags for a refusal, and a chat line |
+//! | `Server_ProtectItem` ([`protect`]) | locks or unlocks an item with the account's password, or its 2FA code once it is on ([`two_factor`], K412 (2)) | none | `Client_ProtectionItemResult`, equal flags for a refusal, and a chat line |
 //! | `Server_CrossExchange` ([`cross_exchange`]) | a costume becomes another one of its group | the group's price | `Client_CrossExchangeResult` with a code |
 //! | `ServerChangeItem_v2` ([`combine`]) | the items of a recipe become another one, by chance | none | no record exists: a chat line |
 //! | `ServerKostumRuneItem` ([`costume_rune`], Phase 4 Task 35) | a coupon gives a costume a bonus | the table's price | `ClinetKostumRuneItem` and a chat line |
@@ -32,6 +32,7 @@ pub mod desk;
 pub mod password;
 pub mod protect;
 pub mod recovery;
+pub mod two_factor;
 
 use std::time::{Duration, Instant};
 
@@ -56,10 +57,11 @@ use ro_content::Content;
 use ro_protocol::enums::ItemFlag;
 
 pub use desk::{
-    SealChanged, SealChanges, SealCheck, SealDesk, SealVerdict, spawn_seal_desk,
-    spawn_seal_desk_with_changes,
+    SealChanged, SealChanges, SealCheck, SealDesk, SealPurpose, SealVerdict, spawn_seal_desk,
+    spawn_seal_desk_with_changes, spawn_seal_desk_with_totp,
 };
 pub use password::SealPassword;
+pub use two_factor::{MemTotpLookup, TotpLookup, TotpLookupFuture, TotpSource};
 
 /// The least time between two services of one player. The client has a text for a cross exchange asked too
 /// soon, so the official server has such a limit; its length is not known (`guessed`).

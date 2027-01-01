@@ -46,7 +46,7 @@ none (KO uses map files).
 | `box_extent_z` | `BoxExtent.Z` | double precision | half size Z (box regions) | — | — | yes | verified | class-specific: NULL for the other region classes (mapping nullable = true); for its own class the value is resolved like every other (docs/data/level-export.md), and the extractor fails if it stays absent |
 | `region_name` | `RegionName` | text | Region_C.RegionName (Frost Mountain ...) or AreaName of other areas | — | — | yes | verified |  |
 | `is_fast_region` | `isFastRegion` | boolean | Region_C.isFastRegion | — | — | yes | guessed | meaning not traced |
-| `region_info` | `RegionInfo` | smallint | RegionAreaEvent_C.RegionInfo: rule of the area (attack disabled, no BP for a nation ...) | — | SpecialRegionInfo | yes | verified |  |
+| `region_info` | `RegionInfo` | smallint | RegionAreaEvent_C.RegionInfo: rule of the area (attack disabled, no BP for a nation ...) | — | SpecialRegionInfo | yes | verified | the server loads the `RegionTeleportDisbaled` rows (33 in build 2026-12-23) as teleport-closed areas (`ro_content::teleport_block`, RE A5/E5, Phase 11 BATCH17-A) |
 | `area_info_flag` | `AreaInfoFlag` | smallint | BP_SpecialRegionArea_C.RegionInfo[0].AreaInfoFlag (Arena ...) | — | SpecialAreaInfo | yes | verified |  |
 | `area_nation` | `AreaNation` | smallint | BP_SpecialRegionArea_C.RegionInfo[0].AreaNation | — | Nation | yes | verified |  |
 | `safe_nation` | `SafeNation` | smallint | SafeTown_Base_C.SafeNation: nation that is safe inside | — | Nation | yes | verified |  |

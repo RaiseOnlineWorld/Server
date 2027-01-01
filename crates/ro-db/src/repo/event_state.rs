@@ -8,14 +8,22 @@
 //! they act for; when the castle has another one by then, nothing is written.
 //!
 //! The balance belongs to the castle: a change of the owner leaves it where it is.
+//!
+//! **Weekly** (K409 (7), PN 10.0.6: "the 3% tax share will be assigned to the winning clan on a weekly basis"): a
+//! collection goes to the share not yet assigned (`data.tax_pending`), and the director moves it into the balance once a
+//! week ([`EventStateRepo::assign_tax`]); the week it did so is `data.tax_assigned_week`, so a week is assigned once
+//! whatever restarts come between. Balance and share together never grow above the cap.
 
 use std::collections::BTreeMap;
 
 use jiff::Timestamp;
-use ro_util::{ClanId, EventId, Gold, ZoneId};
+use ro_util::{CharacterId, ClanId, EventId, Gold, ZoneId};
 use sqlx::{PgConnection, PgPool};
 
+use super::castle_tax_history::{self, CastleTaxEntryKind};
 use super::event_run::EventRunId;
+use super::market::{ClaimReason, insert_claim};
+use super::social::SocialRepoError;
 use crate::DbError;
 
 /// The key of a state row.
@@ -75,6 +83,11 @@ impl EventStateRepo {
         Self { pool }
     }
 
+    /// The pool, for the castle's tax history (`castle_tax_history.rs`).
+    pub(super) fn pool(&self) -> &PgPool {
+        &self.pool
+    }
+
     /// The owner and the balance; `None` = the event has no row yet.
     ///
     /// # Errors
@@ -121,11 +134,11 @@ impl EventStateRepo {
         Ok(())
     }
 
-    /// Adds `deposit` to the balance, as far as its cap lets it, and returns the new balance. `None` = the
-    /// castle has another owner by now, or no row: nothing is written.
+    /// Adds `deposit` to the share not yet assigned, as far as its cap lets balance and share grow, and returns the
+    /// new share. `None` = the castle has another owner by now, or no row: nothing is written.
     ///
     /// # Errors
-    /// [`DbError::CommitUnknown`]: the gold may be in the balance; the caller must not add it again. With
+    /// [`DbError::CommitUnknown`]: the gold may be in the share; the caller must not add it again. With
     /// every other error it is certainly not there.
     pub async fn collect_tax(
         &self,
@@ -136,15 +149,17 @@ impl EventStateRepo {
         // A transaction of its own although it is one statement: only then is a lost connection before the
         // commit told apart from one during it.
         let mut tx = self.pool.begin().await?;
-        // What is added never is negative, so a cap that was lowered takes nothing away, and the sum stays
-        // at or below the cap, so it does not overflow.
-        let balance = sqlx::query_scalar!(
+        // What is added never is negative, so a cap that was lowered takes nothing away, and balance and share
+        // stay at or below the cap, so they do not overflow.
+        let pending = sqlx::query_scalar!(
             r#"UPDATE game.event_state
-               SET gold_balance = COALESCE(gold_balance, 0)
-                       + GREATEST(0, LEAST($5::int8, $6::int8 - COALESCE(gold_balance, 0))),
+               SET data = jsonb_set(data, '{tax_pending}', to_jsonb(
+                       COALESCE((data ->> 'tax_pending')::int8, 0)
+                       + GREATEST(0, LEAST($5::int8, $6::int8 - COALESCE(gold_balance, 0)
+                           - COALESCE((data ->> 'tax_pending')::int8, 0))))),
                    updated_at = TIMESTAMPTZ 'epoch' + $7::int8 * INTERVAL '1 microsecond'
                WHERE event_id = $1 AND zone_id IS NOT DISTINCT FROM $2::int4 AND channel_number = $3 AND owner_clan_id = $4
-               RETURNING gold_balance AS "balance!""#,
+               RETURNING (data ->> 'tax_pending')::int8 AS "pending!""#,
             key.event.0,
             key.zone.map(|zone| zone.0),
             key.channel_number,
@@ -156,7 +171,85 @@ impl EventStateRepo {
         .fetch_optional(&mut *tx)
         .await?;
         tx.commit().await.map_err(DbError::commit)?;
-        Ok(balance.map(Gold))
+        Ok(pending.map(Gold))
+    }
+
+    /// The weekly assignment (K409 (7)): moves the share not yet assigned into the balance, as far as `cap` lets it,
+    /// once for the week that starts at `week_start` (Unix seconds), and returns the new balance. `None` = that week
+    /// or a later one is assigned already, or the castle has no row: nothing is written. Calling it again for the same
+    /// week is safe. What the cap leaves out is lost, as a collection above the cap is.
+    ///
+    /// The gold that reached the balance is a collection of the castle's tax history (K418 (1),
+    /// [`super::castle_tax_history`]), written in the same transaction, for the owner the row names; a move of
+    /// nothing, or one while nobody owns the castle, leaves no entry.
+    ///
+    /// # Errors
+    /// [`DbError`]; [`DbError::CommitUnknown`] when the commit's outcome is not known (the database keeps the week it
+    /// assigned, so asking again moves nothing twice).
+    pub async fn assign_tax(
+        &self,
+        key: EventStateKey,
+        week_start: i64,
+        cap: Option<Gold>,
+        at: Timestamp,
+    ) -> Result<Option<Gold>, DbError> {
+        let mut tx = self.pool.begin().await?;
+        // The balance before the move, under the row's lock: the move is the difference.
+        let before = sqlx::query!(
+            r#"SELECT COALESCE(gold_balance, 0) AS "balance!", owner_clan_id FROM game.event_state
+               WHERE event_id = $1 AND zone_id IS NOT DISTINCT FROM $2::int4 AND channel_number = $3
+               FOR UPDATE"#,
+            key.event.0,
+            key.zone.map(|zone| zone.0),
+            key.channel_number,
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+        let Some(before) = before else {
+            return Ok(None);
+        };
+        let balance = sqlx::query_scalar!(
+            r#"UPDATE game.event_state
+               SET gold_balance = COALESCE(gold_balance, 0)
+                       + GREATEST(0, LEAST(COALESCE((data ->> 'tax_pending')::int8, 0),
+                           $5::int8 - COALESCE(gold_balance, 0))),
+                   data = (data - 'tax_pending') || jsonb_build_object('tax_assigned_week', $4::int8),
+                   updated_at = TIMESTAMPTZ 'epoch' + $6::int8 * INTERVAL '1 microsecond'
+               WHERE event_id = $1 AND zone_id IS NOT DISTINCT FROM $2::int4 AND channel_number = $3
+                 AND COALESCE((data ->> 'tax_assigned_week')::int8, -1) < $4::int8
+               RETURNING gold_balance AS "balance!""#,
+            key.event.0,
+            key.zone.map(|zone| zone.0),
+            key.channel_number,
+            week_start,
+            cap.map_or(i64::MAX, |cap| cap.0),
+            at.as_microsecond(),
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+        let Some(balance) = balance else {
+            // Dropped: rolled back, the week was assigned already.
+            return Ok(None);
+        };
+        let moved = balance
+            .checked_sub(before.balance)
+            .ok_or(DbError::StoredValue("castle tax balance"))?;
+        if let Some(owner) = before.owner_clan_id
+            && moved > 0
+        {
+            castle_tax_history::record(
+                &mut tx,
+                key,
+                CastleTaxEntryKind::Collection,
+                ClanId(owner),
+                None,
+                Gold(moved),
+                at,
+            )
+            .await?;
+        }
+        tx.commit().await.map_err(DbError::commit)?;
+        Ok(Some(Gold(balance)))
     }
 
     /// Gives the castle another owner: `true` when this call did it, `false` when the castle does not have
@@ -318,4 +411,49 @@ pub async fn withdraw_tax(
     .fetch_optional(tx)
     .await?;
     Ok(left.map(Gold))
+}
+
+impl EventStateRepo {
+    /// The castle tax window's withdrawal (P11-104): takes `gold` from the balance for the clan `owner`
+    /// ([`withdraw_tax`]) and puts it into the My Orders box of `to`, the leader ([`ClaimReason::CastleTax`]), both or
+    /// neither, with its entry in the castle's tax history (K418 (1)); the balance after it. `None` = the clan does not own the castle, the balance is smaller, or `gold` is
+    /// not above 0: nothing is written. Who leads the clan is the caller's to judge.
+    ///
+    /// # Errors
+    /// [`DbError`]; [`DbError::CommitUnknown`] when the commit's outcome is not known (never called again then).
+    pub async fn withdraw_tax_to_box(
+        &self,
+        key: EventStateKey,
+        owner: ClanId,
+        to: CharacterId,
+        gold: Gold,
+        at: Timestamp,
+    ) -> Result<Option<Gold>, DbError> {
+        let mut tx = self.pool.begin().await?;
+        let Some(left) = withdraw_tax(&mut tx, key, owner, gold, at).await? else {
+            // Dropped: rolled back, nothing was taken.
+            return Ok(None);
+        };
+        // K418 (1): the castle's tax history keeps who took how much, with the gold's own transaction.
+        castle_tax_history::record(
+            &mut tx,
+            key,
+            CastleTaxEntryKind::Withdrawal,
+            owner,
+            Some(to),
+            gold,
+            at,
+        )
+        .await?;
+        insert_claim(&mut tx, to, ClaimReason::CastleTax, gold.0, 0, None, at)
+            .await
+            .map_err(|error| match error {
+                SocialRepoError::Db(error) | SocialRepoError::OutcomeUnknown(error) => error,
+                SocialRepoError::Conflict(_)
+                | SocialRepoError::NameTaken
+                | SocialRepoError::SerialTaken(_) => DbError::StoredValue("castle tax claim"),
+            })?;
+        tx.commit().await.map_err(DbError::commit)?;
+        Ok(Some(left))
+    }
 }

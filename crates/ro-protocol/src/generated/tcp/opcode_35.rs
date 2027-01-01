@@ -20,7 +20,7 @@ pub struct ZoneInfo {
     pub general_chat_id: i32,
     /// ServerZone.m_TradeChatIDChatID (trade chat channel id of the zone) Unit: id. Range: type range; 0 = none where the meaning says so. Value source: zone table row m_TradeChatIDChatID + channel - 1 (live server sends the zone id; on Dorion 2 7001, the channel's wire zone number, official session 2; the offset for a zone whose chat id differs from its zone id is guessed).
     pub trade_chat_id: i32,
-    /// ServerZone.ZoneName FString (display name of the zone). Wire: u16 length + bytes, no NUL; reader 0x14562D820 reads a u16 count because archive byte +8 is 1, then FUN_141418080 converts UTF-8 to TCHAR and FUN_1412DD380 assigns the FString Value source: zone display name.
+    /// ServerZone.ZoneName FString (display name of the zone). Wire: u16 length + bytes, no NUL; reader 0x14562D820 reads a u16 count because archive byte +8 is 1, then FUN_141418080 converts UTF-8 to TCHAR and FUN_1412DD380 assigns the FString Value source: zone display name: on a channel "<Zone> n" (official "Dorion 1", "Dorion 2"); on a room's server "<Name>-<zone>", the zone name in one word and the zone number (official "LandOfDespair-15000" 2026-12-26, "SnowWar-18501" 2026-12-25; K409 (11); the one-word rule is guessed for other rooms).
     pub zone_name: crate::text::AnsiString,
     /// ServerZone.m_LoyaltySource (loyalty/national-point amount gained by the killer in this zone) Unit: points (national points). Range: i32::MIN..=i32::MAX (negative = loss). Value source: zone table row m_LoyaltySource.
     pub loyalty_source: i32,

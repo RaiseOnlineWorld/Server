@@ -10,7 +10,9 @@ mod appearance;
 mod initial_values;
 mod name;
 
-pub use appearance::{NO_TATTOO, validate_appearance};
+pub use appearance::{
+    DEFAULT_FADE_DISTANCE, DEFAULT_MASK_SCALAR, NO_TATTOO, default_appearance, validate_appearance,
+};
 pub use initial_values::{derived_max_health, derived_max_mana, initial_character};
 pub use name::{MAX_NAME_CHARS, MIN_NAME_CHARS, validate_name};
 use ro_db::Appearance;

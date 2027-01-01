@@ -138,6 +138,7 @@ impl MechanicKey {
             Self::ClanBankSlots => MechanicUnit::Count,
             Self::MarketTaxPercent => MechanicUnit::Percent,
             Self::MarketMerchantTaxPercent => MechanicUnit::Percent,
+            Self::MarketRoomMerchantTaxPercent => MechanicUnit::Percent,
             Self::MarketTotalMax => MechanicUnit::Gold,
             Self::MarketSellerLevelMin => MechanicUnit::Count,
             Self::MarketOrderHours => MechanicUnit::Count,
@@ -319,6 +320,7 @@ impl MechanicKey {
             Self::ClanBankSlots => (1.0, CLAN_BANK_SLOTS_MAXIMUM),
             Self::MarketTaxPercent => (0.0, WHOLE_PERCENT),
             Self::MarketMerchantTaxPercent => (0.0, WHOLE_PERCENT),
+            Self::MarketRoomMerchantTaxPercent => (0.0, WHOLE_PERCENT),
             Self::MarketTotalMax => (PRICE_MINIMUM, MAXIMUM_EXACT_WHOLE),
             Self::MarketSellerLevelMin => (LEVEL_CAP_MINIMUM, LEVEL_MAXIMUM),
             Self::MarketOrderHours => (1.0, HOURS_MAXIMUM),
@@ -491,6 +493,7 @@ impl MechanicKey {
             Self::MarketBuyLimitComplete => 143,
             Self::SeasonResetDayOfMonth => 144,
             Self::ClanBossTopLevelActionPoints => 145,
+            Self::MarketRoomMerchantTaxPercent => 146,
         }
     }
 }

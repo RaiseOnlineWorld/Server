@@ -16,7 +16,7 @@ use ro_game::player::AbnormalType;
 use ro_game::premium::Premiums;
 use ro_game::unit::{PlayerId, UnitRef};
 use ro_net_ue::replication::ContentObject;
-use ro_protocol::enums::{FmmoPlayerHelperStartMode as Mode, PlayerResHpType};
+use ro_protocol::enums::{FmmoPlayerHelperStartMode as Mode, PlayerResHpType, RoomType};
 use ro_protocol::refusal::never_sent;
 use ro_protocol::rep::Rpc;
 use ro_protocol::rpcs::character_helper_component_c as component;
@@ -25,7 +25,7 @@ use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::tcp::PlayerHelperStartResult;
 use ro_protocol::ue::{ObjectExport, ObjectPath, ObjectRef};
 use ro_protocol::{FString, TcpMessage, udp};
-use ro_util::ItemId;
+use ro_util::{Clock, ItemId};
 
 use crate::remote::VIEWER;
 use crate::ue_client::{self, call};
@@ -567,6 +567,7 @@ async fn an_unknown_outcome_and_the_final_save_neither_lose_nor_double_the_time(
                 skill_unlock: None,
                 quest: None,
                 recovery: None,
+                broken_pool: None,
             };
             repo.apply_txn(&record).await.unwrap();
         }
@@ -1063,4 +1064,116 @@ async fn no_craft_while_the_assistant_runs() {
     s.social_rpc(&craft(PLAIN));
     s.answer(Ok(()));
     assert_eq!(results(&s, mark), [(0, vec![BLADE.0])]);
+}
+
+/// The answer when the assistant is started in a dungeon (our text, K409 (3)).
+const DUNGEON: &str = "ROWA cannot be used in dungeons.";
+
+/// K409 (3): in a dungeon the official server takes a start (s2c 0x83 start true, `ChangePlayerHelper(true)`)
+/// and stops it at once with a message (0x83 start false, `StopMode`, `ChangePlayerHelper(false)`): Land of
+/// Despair, recording of 2026-12-26 (`docs/phase-11/p11-d-recordings-sweep.md`, P11-050). The text is ours.
+#[tokio::test]
+async fn in_a_dungeon_a_start_is_taken_and_stopped_at_once() {
+    let dungeon = ZoneDefinition {
+        room_type: RoomType::Dungeon,
+        ..crate::common::dorion()
+    };
+    let mut s = serve_in(dungeon, None, true, None, FREE_MINUTES).await;
+    let own = premium(&s, FARM);
+    s.player_mut().premiums = own;
+    let mark = s.mark();
+    s.start(true);
+    let r = s.results().await;
+    assert_eq!(r.len(), 2, "the start and the stop");
+    assert_eq!(text(&r[0]), (true, Mode::FreeMode, String::new()));
+    assert_eq!(text(&r[1]), (false, Mode::StopMode, DUNGEON.into()));
+    assert_eq!(s.flags(mark), [true, false]);
+    assert!(!s.h.instance.helper_runs(s.h.viewer));
+    assert!(!s.player().display.is_player_helper);
+    // No time ran, and the server's stop holds no later start back: the next one is taken and stopped again.
+    assert_eq!(r[1].helper_free_current_minutes, 120);
+    s.run_for(1);
+    let mark = s.mark();
+    s.start(true);
+    let r = s.results().await;
+    assert_eq!(r.len(), 2);
+    assert_eq!(text(&r[1]), (false, Mode::StopMode, DUNGEON.into()));
+    assert_eq!(s.flags(mark), [true, false]);
+    // Off a dungeon nothing stops it (the test Dorion is no dungeon).
+    let mut elsewhere = ready().await;
+    elsewhere.start(true);
+    assert_eq!(elsewhere.results().await.len(), 1);
+    assert!(elsewhere.h.instance.helper_runs(elsewhere.h.viewer));
+}
+
+/// WP-5.9 (mini update F 14968, 2022-09-27): the assistant stops when the character is sent to town; s2c 0x83
+/// carries start false and our text. A teleport of another kind leaves it running.
+#[tokio::test]
+async fn assistant_stops_when_the_character_is_sent_to_town() {
+    let mut s = ready().await;
+    s.start(true);
+    s.results().await;
+    let unit = UnitRef::Player(s.h.viewer);
+    let to = ro_game::movement::Placement::at(s.h.viewer_at());
+    let at = s.h.clock.now();
+    let mut gate = ro_game::teleport::teleport_within_zone(
+        unit,
+        to,
+        ro_game::teleport::TeleportKind::Gate,
+        at,
+    );
+    s.h.instance.apply(&mut gate);
+    s.h.tick();
+    assert!(
+        s.h.instance.helper_runs(s.h.viewer),
+        "a gate does not stop it"
+    );
+    assert!(s.results().await.is_empty());
+    let mark = s.mark();
+    let mut town = ro_game::teleport::teleport_within_zone(
+        unit,
+        to,
+        ro_game::teleport::TeleportKind::Town,
+        at,
+    );
+    s.h.instance.apply(&mut town);
+    s.h.tick();
+    assert!(!s.h.instance.helper_runs(s.h.viewer));
+    let r = s.results().await;
+    assert_eq!(r.len(), 1);
+    assert_eq!(
+        text(&r[0]),
+        (false, Mode::StopMode, "ROWA stopped: sent to town.".into())
+    );
+    assert_eq!(s.flags(mark), [false]);
+}
+
+/// P11-111 (mini update F 14968): a party's `Recall` stops the member's assistant when it reaches it, as a town return
+/// does; s2c 0x83 carries start false and the town text (ours). A member without a running assistant hears nothing.
+#[tokio::test]
+async fn a_partys_recall_stops_the_members_assistant() {
+    let mut s = ready().await;
+    s.start(true);
+    s.results().await;
+    assert!(
+        s.h.instance.helper_runs(s.h.viewer),
+        "vacuum guard: it runs"
+    );
+    let mark = s.mark();
+    let mut recalled = vec![Effect::Recalled { player: s.h.viewer }];
+    s.h.instance.apply(&mut recalled);
+    s.h.tick();
+    assert!(!s.h.instance.helper_runs(s.h.viewer));
+    let r = s.results().await;
+    assert_eq!(r.len(), 1);
+    assert_eq!(
+        text(&r[0]),
+        (false, Mode::StopMode, "ROWA stopped: sent to town.".into())
+    );
+    assert_eq!(s.flags(mark), [false]);
+    // Recalled again without a running assistant: nothing more.
+    let mut again = vec![Effect::Recalled { player: s.h.viewer }];
+    s.h.instance.apply(&mut again);
+    s.h.tick();
+    assert!(s.results().await.is_empty());
 }

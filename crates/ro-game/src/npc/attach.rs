@@ -318,6 +318,70 @@ impl SpawnManager {
         bodies
     }
 
+    /// Holds the level's own groups off for `owner` (an event during which the zone has no monsters: Death
+    /// Valley's Deathmatch mode, official guide F 20151) and returns their bodies to remove now: their spawns and
+    /// respawns are dropped, the groups of events stay. Nothing when `owner` holds them already.
+    pub(crate) fn hold_off_level_groups(&mut self, owner: SpawnOwner) -> Vec<NpcKey> {
+        if self.held_off.contains_key(&owner) {
+            return Vec::new();
+        }
+        let codes: BTreeSet<String> = self
+            .groups
+            .iter()
+            .filter(|(_, group)| group.owner.is_none())
+            .map(|(code, _)| code.clone())
+            .collect();
+        let bodies = self.detach(&codes, Leave::Now);
+        self.held_off.insert(owner, codes);
+        bodies
+    }
+
+    /// Brings back the level's own groups that `owner` held off, as at the instance's start (each body after
+    /// the first delay of its point), and returns the bodies scheduled.
+    pub(crate) fn release_level_groups(
+        &mut self,
+        owner: SpawnOwner,
+        rng: &mut impl rand::Rng,
+        now: Instant,
+    ) -> u64 {
+        let (Some(codes), Some(settings)) = (self.held_off.remove(&owner), self.settings) else {
+            return 0;
+        };
+        for code in &codes {
+            self.groups.insert(code.clone(), Attachment::LEVEL);
+        }
+        let mut scheduled = 0_u64;
+        for point in 0..self.points.len() {
+            let Some(def) = self.points.get(point) else {
+                continue;
+            };
+            if !codes.contains(&def.group.code) {
+                continue;
+            }
+            let (class, entries) = (def.class, def.entries.clone());
+            let missing: Vec<(u16, u16)> = self.missing_at(def).collect();
+            for (entry, bodies) in missing {
+                let Some(spawn) = entries.get(usize::from(entry)).copied() else {
+                    continue;
+                };
+                for _ in 0..bodies {
+                    let counted = self.schedule_first(
+                        point,
+                        entry,
+                        class,
+                        &spawn,
+                        &settings,
+                        rng,
+                        now,
+                        &mut Vec::new(),
+                    );
+                    scheduled = scheduled.saturating_add(u64::from(counted));
+                }
+            }
+        }
+        scheduled
+    }
+
     /// The entries of `def` that lack bodies, as (entry, bodies): the entry's count less the living ones of
     /// an earlier visit of its group.
     fn missing_at<'a>(&'a self, def: &'a SpawnPointDef) -> impl Iterator<Item = (u16, u16)> + 'a {
@@ -388,6 +452,8 @@ fn spawnable(point: &SpawnPointDef, mode: AttachMode, content: &Content) -> Opti
         // The pawns of the castle war, Sevenfold and the Five Clan fight stand where the level placed them (K390 (3),
         // K394).
         point_class if point_class.is_event_pawn() => true,
+        // The monuments and portals stand with their level (K415 (10)), and the guard towers (Phase 11 BATCH21-M).
+        point_class if point_class.stands_with_its_level() => true,
         SpawnerClass::BossHourWindow => matches!(mode, AttachMode::Window { .. }),
         _ => false,
     };

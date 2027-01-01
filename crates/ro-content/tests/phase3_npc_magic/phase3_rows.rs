@@ -245,8 +245,11 @@ async fn phase_three_monsters_are_combat_ready() {
     // The 31 Dorion NPC seeds of content 0014, the 72 town NPC seeds of 0039, the two event NPCs of
     // 0240, the 102 monsters and the 38 of Death Valley, the 54 of content 0111, Hexcaller 70037 of 0175, the 2
     // Christmas monsters of 0177, the 8 of Sevenfold of content 0304, Balrog of content 0311, Ayaz Ata of 0330 and
-    // Narungard's 23:00 Ayaz Ata 62018 of 0552 (K331).
-    let (sevenfold, balrog, ayaz_ata, narungard_ayaz_ata) = (8, 1, 1, 1);
+    // Narungard's 23:00 Ayaz Ata 62018 of 0552 (K331), the 230 dungeon monsters of 0927 (P11), and Death Valley's
+    // monument and three portals of 1032 (K415 (10)), and the guard tower 100000 of 1040 (BATCH21-M).
+    let (sevenfold, balrog, ayaz_ata, narungard_ayaz_ata, dungeon_monsters) = (8, 1, 1, 1, 230);
+    let death_valley_event_objects = 4;
+    let guard_tower = 1;
     assert_eq!(
         c.counts().npc_stats,
         31 + 72
@@ -260,6 +263,9 @@ async fn phase_three_monsters_are_combat_ready() {
             + balrog
             + ayaz_ata
             + narungard_ayaz_ata
+            + dungeon_monsters
+            + death_valley_event_objects
+            + guard_tower
     );
     // Every status row belongs to a written value (no orphan, no duplicate).
     let status_rows: i64 = sqlx::query_scalar(

@@ -51,6 +51,7 @@ mod skill_area;
 mod spawn;
 mod spin_board;
 mod swing_skill;
+mod teleport_block;
 mod upgrade;
 mod world;
 mod zone_entry;
@@ -190,6 +191,7 @@ async fn read_over(
         spin_board,
         deathmatch,
         quest_areas: quest_area::read_quest_areas(conn).await?,
+        teleport_blocks: teleport_block::read_teleport_blocks(conn).await?,
         clan_buildings: clan_building::read_clan_buildings(conn).await?,
         clan_capes: clan_cape::read_clan_capes(conn).await?,
         build,

@@ -146,6 +146,20 @@ async fn the_levels_are_the_official_table(group: &ImportedGroup) {
         })
         .collect();
     assert_eq!(official.len(), 346);
+    // Content 1006 (WP-2.8): the Galantis Tavern level 1 takes 0.2 minutes = 12 s; the official tables print "0,2 (1 sn)"
+    // and the research CSV keeps that print, so its 1 s is read as the 12 s the migration stores.
+    let printed = "2 14 1 1200000 0 0 1";
+    assert!(official.contains(printed), "vacuum guard: the printed 1 s");
+    let official: BTreeSet<String> = official
+        .into_iter()
+        .map(|row| {
+            if row == printed {
+                "2 14 1 1200000 0 0 12".to_owned()
+            } else {
+                row
+            }
+        })
+        .collect();
     assert_eq!(
         stored(
             group,
@@ -261,7 +275,8 @@ async fn every_material_name_has_one_item(group: &ImportedGroup) {
 }
 
 /// A check of the copy: Galantis costs 20 times the gold, twice the battle points, 4 times the materials
-/// and blueprints and twice the time. The page has one exception, the time of Tavern level 1.
+/// and blueprints and twice the time. The page's one exception, the time of Tavern level 1 printed "0,2 (1 sn)", is
+/// the 12 s of content 1006 (WP-2.8): twice Aarvad's 6 s, so no row is left out.
 async fn galantis_is_twenty_times_the_gold_of_aarvad(group: &ImportedGroup) {
     let compared = "FROM content.clan_building_level a JOIN content.clan_building_level g \
          USING (building_id, level) WHERE a.cost_version = 1 AND g.cost_version = 2";
@@ -282,7 +297,7 @@ async fn galantis_is_twenty_times_the_gold_of_aarvad(group: &ImportedGroup) {
         ),
     )
     .await;
-    assert_eq!(wrong, ["14 1 6 1"]);
+    assert_eq!(wrong, Vec::<String>::new());
     let materials = texts(
         group.db.pool(),
         "SELECT count(*) || ' ' || count(*) FILTER (WHERE g.amount = a.amount * 4) \

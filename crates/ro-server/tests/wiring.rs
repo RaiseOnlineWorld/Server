@@ -20,6 +20,8 @@
 
 #[path = "wiring/account_panel.rs"]
 mod account_panel;
+#[path = "wiring/account_panel_2fa.rs"]
+mod account_panel_2fa;
 mod common;
 #[path = "wiring/web_shop.rs"]
 mod web_shop;

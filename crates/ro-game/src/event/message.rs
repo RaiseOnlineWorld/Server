@@ -9,9 +9,10 @@ use std::time::Instant;
 
 use jiff::Timestamp;
 use ro_content::event::definition::EventModuleKind;
+use ro_content::lucky_draw::EntryChoice;
 use ro_db::{EventRoomRunId, EventRunId, RunMemory};
 use ro_protocol::enums::LuckyDrawResultType;
-use ro_util::{CharacterId, EventId, ZoneId};
+use ro_util::{CharacterId, EventId, ItemId, ZoneId};
 use tokio::sync::{mpsc, oneshot};
 
 use super::castle_war::owner::CastleOwner;
@@ -83,8 +84,18 @@ pub enum EventInput {
     },
     /// The running events of the server, in place of the ones the instance knows.
     Status(Arc<Vec<StatusLine>>),
-    /// The registration of an event opened, or its start comes nearer (`event_notify`).
+    /// The registration of an event opened (the join window, `event_notify`), or its start comes nearer (a line).
     Announce(Announcement),
+    /// The registration of an event closed or the event was called off: the join windows of the players here close,
+    /// except those of `spare` (registered, on their way into a room).
+    CloseWindows {
+        /// The event.
+        event: EventId,
+        /// Its name.
+        name: String,
+        /// The players whose window stays.
+        spare: Vec<CharacterId>,
+    },
     /// Count the kills for the hunting race by these rules; `None` = no race runs (Task 31).
     Hunt(Option<HuntRules>),
     /// What the running Collection Race Plus counts; `None` = no race runs (K391 (1)).
@@ -114,6 +125,33 @@ pub enum EventInput {
         /// The player.
         character: CharacterId,
     },
+    /// The Sevenfold gate window asks to take this player into the Sevenfold zone (`event-action` `travel_request` on the
+    /// clan socket, RE 15cb255dc): the instance asks the director ([`EventReport::SevenfoldTravel`]).
+    SevenfoldTravel {
+        /// The player.
+        character: CharacterId,
+    },
+    /// The director lets the player into the Sevenfold zone: it goes to its nation's arrival in `zone`, as through a
+    /// gate.
+    SevenfoldGo {
+        /// The player.
+        character: CharacterId,
+        /// The Sevenfold zone.
+        zone: ZoneId,
+    },
+    /// What the Sevenfold gate window shows (`event-action` `get_info`, RE 9ec40555f), from the status the instance
+    /// was told last; the answer is dropped where no Sevenfold event is defined.
+    SevenfoldInfo {
+        /// Where the answer goes.
+        reply: oneshot::Sender<super::sevenfold::GateInfo>,
+    },
+    /// The director keeps the player out of the Sevenfold zone: a line of the system channel says why.
+    SevenfoldRefused {
+        /// The player.
+        character: CharacterId,
+        /// Why.
+        refusal: super::sevenfold::EntryRefusal,
+    },
     /// Where the instance sends what its players ask of the events: before anything else.
     Connect(EventReporter),
     /// How is this player? The answer is dropped when it is not here.
@@ -140,7 +178,12 @@ pub enum EventInput {
 #[derive(Debug, Clone, PartialEq)]
 pub enum LuckyInput {
     /// The player asks for a ticket over the clan socket: the server's desk hands it on.
-    Ask(CharacterId),
+    Ask {
+        /// The player.
+        character: CharacterId,
+        /// The entry option its join names (RE E8); `None` = the join named none.
+        choice: Option<EntryChoice>,
+    },
     /// The player has a seat and pays for it now.
     Pay(Box<LuckyPayment>),
     /// What became of the player's request, with the tickets it has now.
@@ -174,6 +217,9 @@ pub struct LuckyPayment {
     pub hold: SeatHold,
     /// The most tickets of one player.
     pub limit: u32,
+    /// The entry option that pays, checked against the draw (K410 (5), RE E8);
+    /// [`ro_content::lucky_draw::COIN_ITEM`] = the gold.
+    pub option: ItemId,
 }
 
 /// The event scripts of one instance, on their way to it. They are made off the tick.
@@ -210,19 +256,37 @@ pub struct StatusLine {
     /// The occurrence: the season of the bingo card.
     pub run: EventRunId,
     /// Whether the client's status map lists it: the New Year is not listed (recording of 2026-12-22), but its
-    /// line reaches the instances for the bingo.
+    /// line reaches the instances for the bingo. A lucky draw is not listed either (recording of 2026-12-25: it has
+    /// its own window), but its line reaches them for the Kill Coin.
     pub is_listed: bool,
 }
 
-/// A notice before an event.
+/// How a notice before an event reaches the player (K419, user 2026-12-31).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum NoticeKind {
+    /// s2c 0x37 `event_notify`: the client opens its join window and counts the seconds down. Only at the opening of
+    /// the registration, and for a player that comes, or may enter, while it is open.
+    JoinWindow,
+    /// A system line in the chat window: the notices before the registration opens and the later ones.
+    Line,
+}
+
+/// A notice before an event. The instance tells it only to the players that may enter the event (user 2026-12-31,
+/// [`crate::world::event::registration::admits`]).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Announcement {
     /// The event.
     pub event: EventId,
     /// Its name.
     pub name: String,
-    /// Minutes until it starts.
-    pub minutes: u32,
+    /// Seconds until it starts. The client counts its join window down from this number as seconds
+    /// (`EventJoin_C.EventRegEndSeconds`), whatever the name of its parameter (`FinisMinutes`) says: a notice of
+    /// minutes closed after as many seconds (user 2026-12-31).
+    pub seconds: u32,
+    /// The join window or a line.
+    pub kind: NoticeKind,
+    /// The one player it is for, who came while the registration is open; `None` = every player of the instance.
+    pub to: Option<CharacterId>,
 }
 
 /// From an instance to the director.
@@ -240,6 +304,40 @@ pub enum EventReport {
         clan: Option<(super::castle_war::war::WarClan, String)>,
         /// A punishment keeps it out of the war.
         is_punished: bool,
+    },
+    /// A player stands in the Sevenfold zone while the occurrence runs and asks for its place (P11-098); a refusal puts
+    /// it out.
+    SevenfoldEntry {
+        /// The player.
+        character: CharacterId,
+        /// Where it is.
+        instance: crate::instance::InstanceId,
+        /// Its clan; `None` = it has none.
+        clan: Option<ro_util::ClanId>,
+        /// Its nation.
+        nation: ro_content::Nation,
+        /// A punishment keeps it out of Sevenfold (kind 29, `PunishmentSevenFold`).
+        is_punished: bool,
+    },
+    /// A player outside the Sevenfold zone asks to be taken in by the gate window (BATCH18-G); the director answers
+    /// [`EventInput::SevenfoldGo`] or [`EventInput::SevenfoldRefused`]. Its place is taken on its arrival
+    /// ([`Self::SevenfoldEntry`]).
+    SevenfoldTravel {
+        /// The player.
+        character: CharacterId,
+        /// Where it is.
+        instance: crate::instance::InstanceId,
+        /// Its clan; `None` = it has none.
+        clan: Option<ro_util::ClanId>,
+        /// Its nation.
+        nation: ro_content::Nation,
+        /// A punishment keeps it out of Sevenfold (kind 29, `PunishmentSevenFold`).
+        is_punished: bool,
+    },
+    /// A player with a place left the Sevenfold zone.
+    SevenfoldLeft {
+        /// The player.
+        character: CharacterId,
     },
     /// A player of this clan left the castle war's zone.
     WarLeft {
@@ -324,6 +422,8 @@ pub enum EventReport {
         by: CharacterId,
         /// Its king's title adds a ticket to the bought one.
         has_free_ticket: bool,
+        /// The entry option the join names (RE E8); `None` = none named (the zone's ticket request).
+        choice: Option<EntryChoice>,
     },
     /// A player's window asks for the details of the running round (`GetLuckyDrawDetails`).
     LuckyDetails {

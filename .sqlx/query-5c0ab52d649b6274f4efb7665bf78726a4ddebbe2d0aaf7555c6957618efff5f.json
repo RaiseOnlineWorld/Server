@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT event_broken_item_id, pool_item_id FROM game.event_broken_item\n         WHERE event_run_id = $1 AND drawn_at IS NULL\n         ORDER BY broken_at, event_broken_item_id\n         LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "event_broken_item_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.event_broken_item",
+            "name": "event_broken_item_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "pool_item_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.event_broken_item",
+            "name": "pool_item_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "5c0ab52d649b6274f4efb7665bf78726a4ddebbe2d0aaf7555c6957618efff5f"
+}

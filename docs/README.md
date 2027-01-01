@@ -66,6 +66,22 @@
 | [superpowers/plans/2026-12-22-phase-8-hardening.md](superpowers/plans/2026-12-22-phase-8-hardening.md) | Phase 8 (Hardening) plan |
 | [phase-9/open-list.md](phase-9/open-list.md) | Phase 9 (review) open list: what the other phases could not settle (K277), by kind, with counts |
 | [phase-11/open-list.md](phase-11/open-list.md) | Phase 11 open list: every row Phase 9 left open at its close (K408), done as RE answers and recordings arrive, with counts |
+| [phase-11/p11-lod-dungeon-monsters.md](phase-11/p11-lod-dungeon-monsters.md) | Phase 11: the dungeon monsters without combat values (Land of Despair report 2026-12-30): cause, the rows of content 0927, the measured EASY values, the other dungeons, the guessed values |
+| [phase-11/p11-follow-ups.md](phase-11/p11-follow-ups.md) | Phase 11 follow-ups of the sweeps: room zone names, the assistant in a dungeon, chest code 4, the spectator location reopened, catalog texts, a room's GameShopTax and the seller's time |
+| [phase-11/guessed-values-batch21-towers.md](phase-11/guessed-values-batch21-towers.md) | Phase 11 BATCH21-M: the guard towers (stand with their level, attack the other nation in their area): guessed values and open questions |
+| [phase-11/forum-items.md](phase-11/forum-items.md) | Forum work packages group 1 (items): what the official forum facts and K411 changed in upgrades, runes, item lock and recovery |
+| [phase-11/rare-stone-boss-chances.md](phase-11/rare-stone-boss-chances.md) | Rare-stone boss chances of the 2023 forum (K411 (6)): boss to drop table, slot 12 and tier group, the shares, what could not be placed |
+| [phase-11/forum-character-services.md](phase-11/forum-character-services.md) | The character services after the forum research: faction change moves to Dorion and ends the session, gender change resets the look (K411 (12)-(15)) |
+| [phase-11/forum-wp4-professions.md](phase-11/forum-wp4-professions.md) | Phase 11 forum work packages 4.1-4.9: grandmaster, Legendary and Ancient gathering, fishing weights, gift ban, gathering captcha, upgrade action points, The Hunt, market search, DPS meter; the key-wheel check |
+| [phase-11/guessed-values-forum-world.md](phase-11/guessed-values-forum-world.md) | Guessed values of the Phase 11 forum world work packages (dungeons, Arcstones, party battle points, Thunderbreath, premium, assistant) |
+| [phase-11/b19-client-expected-shapes.md](phase-11/b19-client-expected-shapes.md) | Phase 11 BATCH19-H: our socket replies against the client-expected record shapes of the build of 2026-12-23 (market, party board, clan treasury, P11-091) and the corrections of the RE read |
+| [phase-11/guessed-values-batch19-shapes.md](phase-11/guessed-values-batch19-shapes.md) | Guessed values of Phase 11 BATCH19-H (the party board entry's `seek_open`, the Clan Bank log window) |
+| [phase-11/guessed-values-b20j.md](phase-11/guessed-values-b20j.md) | Guessed values of Phase 11 BATCH20-J (the castle tax window, the party Recall's assistant stop) |
+| [phase-11/guessed-values-b21k.md](phase-11/guessed-values-b21k.md) | Guessed values of Phase 11 BATCH21-K (the castle tax history, the chat socket binding) |
+| [phase-11/guessed-values-b21l.md](phase-11/guessed-values-b21l.md) | Guessed values of Phase 11 BATCH21-L (the Death Valley portal gates' class, checksum and cache size) |
+| [phase-11/guessed-values-b22n.md](phase-11/guessed-values-b22n.md) | Guessed values of Phase 11 BATCH22-N (the GM panel's reward buttons, the typed `/ch`) |
+| [phase-11/guessed-values-b23p.md](phase-11/guessed-values-b23p.md) | Guessed values of Phase 11 BATCH23-P (the magic trigger execution record) |
+| [phase-11/guessed-values-b24q.md](phase-11/guessed-values-b24q.md) | Guessed values of Phase 11 BATCH24-Q (a game master's dungeon visit, Titan's Arena's refused skills) |
 | [phase-9/triage-2026-12-25.md](phase-9/triage-2026-12-25.md) | Phase 9 triage of the open rows (K345): writable now, waiting for RE or a recording, user questions, owned by another phase |
 | [phase-9/mount-race-plan.md](phase-9/mount-race-plan.md) | The mount race in the event director (K390 (3)): entry, course, event mount, ranking, end and rewards, what is guessed |
 | [phase-9/world-events-plan.md](phase-9/world-events-plan.md) | The director runs the castle war, Sevenfold and the Five Clan crystal (K390 (3)): the plan per event, the rounds and what is blocked |
@@ -78,6 +94,7 @@
 | [phase-9/re-c7-event-trade-windows.md](phase-9/re-c7-event-trade-windows.md) | RE-C7: the 17.0.1 bytecode of the event trade windows (ready states 1..5, routing, the clan dungeon window) |
 | [phase-9/re-r16-p9008-c7-6-native.md](phase-9/re-r16-p9008-c7-6-native.md) | Native RE of build 3794: the skill cooldown RPC (R16), the opposite-skill table (P9-008), the `canUse1v1Request` gate (RE-C7-6) |
 | [research/web/2026-12-22-open-rules.md](research/web/2026-12-22-open-rules.md) | Open game rules found on the public web, with source and certainty |
+| [research/guide/events-2026-12-29.md](research/guide/events-2026-12-29.md) | Every event's official rules (events page, forum guides, patch notes, the guide) and the differences from our server |
 | [research/web/2026-12-22-monster-skills.md](research/web/2026-12-22-monster-skills.md) | Monsters' skills on the public web and in our own data |
 | [2026-12-17-patch-17.0.0.md](research/web/2026-12-17-patch-17.0.0.md) | Official patch 17.0.0: events, new systems, changed values, effect on our server |
 | [research/web/2026-12-22-quests.md](research/web/2026-12-22-quests.md) | Quests and quest skills on the public web: skill books, skill transfer, the 55 open quests, repeat and party rules |
@@ -298,6 +315,9 @@
 | [data/tables/_approvals.md](data/tables/_approvals.md) | Record of the user's table approvals: one section per group, one line per table (K46) |
 | [data/tables/_template.md](data/tables/_template.md) | Template of a table design document: sources (Rise vs HDKO inspiration), columns, decisions, open questions |
 | [data/tables/character.md](data/tables/character.md) | Table group 14a (with `account`, `character_punishment`, `character_skillbar`, `character_saved_skill`, `class_start`, `class_coefficient`, `level_exp`): character, level and account tables |
+| [data/tables/character_skillbar_profile.md](data/tables/character_skillbar_profile.md) | The saved skill bar profiles 1# to 4# of the H menu's Save/Load window (K414 (5), game 1010) |
+| [data/tables/character_stat_preset.md](data/tables/character_stat_preset.md) | The saved stat presets 1# to 4# of the H menu's Save/Load window (K415 (3), game 1011) |
+| [data/tables/castle_tax_history.md](data/tables/castle_tax_history.md) | The movements of a castle's tax balance the castle tax window shows (K418 (1), game 1029) |
 | [data/tables/character_new_value.md](data/tables/character_new_value.md) | Start template of a new character (K98 O-2, with `character_new_item`, `character_new_skillbar`): start values, items and skill bar per nation and class; approved (K101) |
 | [data/tables/collection_race_scenario_rules.md](data/tables/collection_race_scenario_rules.md) | Collection Race Plus scenario rules (plan P16, P17): seven tables, approved (K391 (1)), with the seeded first scenario |
 | [data/tables/item.md](data/tables/item.md) | Group 14b item tables (`item`, `item_base`, `item_set`, `item_set_extra`, `item_change`, `item_rune_gear_score`, `game.item_instance`, `game.inventory_slot`); start here for the item number rule |
@@ -371,3 +391,4 @@
 | [data/pak-datatable-classification.md](data/pak-datatable-classification.md) | Group 14g: the 154 pak DataTables classified (server-required, covered, doubtful, client-only) |
 | [data/pak-datatable-extractor.md](data/pak-datatable-extractor.md) | Contract of the generic `ro-import` extractor `pak_datatable` (10 parameters, value decoding, errors) used by every pak DataTable mapping |
 | [data/profession-sources.md](data/profession-sources.md) | Group 14i (professions: crafting, gathering, fishing, dismantling): sources, exports, extractors and the 25 tables (`data/tables/`, `data/mapping/`) |
+- [Phase 12 open list](phase-12/open-list.md) — everything left open at the Phase 11 close (2027-01-01); Phase 12 not started

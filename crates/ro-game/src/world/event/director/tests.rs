@@ -95,6 +95,47 @@ fn daily(event: EventId, number: i16, hour: u16) -> EventSchedule {
     }
 }
 
+/// The registration lead these tests were written with: ten minutes, so that the registration opens with the
+/// first notice. The seeded lead is K409 (10)'s four (`the_seeded_registration_opens_four_minutes_ahead`).
+const TEST_LEAD_MINUTES: i64 = 10;
+
+/// The seeded rules with the test's registration lead.
+fn rules() -> DirectorRules {
+    DirectorRules::of(&ro_content::EventSettings::seeded().with(
+        ro_content::EventSettingKey::EventRegistrationLeadMinutes,
+        TEST_LEAD_MINUTES,
+    ))
+}
+
+/// K409 (10): without a lead of its own a schedule opens its registration four minutes before the start.
+#[test]
+fn the_seeded_registration_opens_four_minutes_ahead() {
+    assert_eq!(DirectorRules::default().registration_lead_minutes, 4);
+    let (mut stand, booted) = Stand::after_stop_with(
+        START - HOUR,
+        &[war(WAR)],
+        &[daily(WAR, 1, 14)],
+        &[],
+        DirectorRules::default(),
+    );
+    assert_eq!(booted, []);
+    let opened = |actions: &[DirectorAction]| {
+        actions.iter().any(|action| {
+            matches!(
+                action,
+                DirectorAction::RegistrationOpened {
+                    starts_in_seconds: 240,
+                    ..
+                }
+            )
+        })
+    };
+    let early = stand.pass(56 * MINUTE - 1);
+    assert!(!opened(&early), "{early:?}");
+    let actions = stand.pass(1);
+    assert!(opened(&actions), "{actions:?}");
+}
+
 /// A director with both clocks in the test's hand.
 struct Stand {
     director: Director,
@@ -116,9 +157,20 @@ impl Stand {
         schedules: &[EventSchedule],
         stored: &[StoredRun],
     ) -> (Self, Vec<DirectorAction>) {
+        Self::after_stop_with(wall_seconds, events, schedules, stored, rules())
+    }
+
+    /// [`Self::after_stop`] with other rules.
+    fn after_stop_with(
+        wall_seconds: i64,
+        events: &[EventDefinition],
+        schedules: &[EventSchedule],
+        stored: &[StoredRun],
+        rules: DirectorRules,
+    ) -> (Self, Vec<DirectorAction>) {
         let zone = EventZone::parse("Etc/GMT-3").unwrap();
         let mut stand = Self {
-            director: Director::new(events, schedules, zone, DirectorRules::default()),
+            director: Director::new(events, schedules, zone, rules),
             now: Moment {
                 wall_seconds,
                 monotonic: Instant::now(),
@@ -158,6 +210,12 @@ impl Stand {
         ));
         ticket
     }
+}
+
+/// K409 (10): the seeded settings open a registration 4 minutes before the start.
+#[test]
+fn registration_follows_the_seed() {
+    assert_eq!(DirectorRules::default().registration_lead_minutes, 4);
 }
 
 fn opening(actions: &[DirectorAction]) -> RunTicket {

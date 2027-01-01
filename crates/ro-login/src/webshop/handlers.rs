@@ -340,19 +340,24 @@ pub(super) fn error_json(text: &str) -> Response {
 }
 
 pub(super) fn failure_json(lang: Lang, failure: &ShopFailure) -> Response {
-    let (status, message) = match failure {
+    let (status, message) = failure_status(failure);
+    let mut answer = refusal_json(lang, message);
+    *answer.status_mut() = status;
+    answer
+}
+
+/// The status and the text of a failed call: a refusal is an answer (200) with its own text.
+pub(super) fn failure_status(failure: &ShopFailure) -> (StatusCode, &'static str) {
+    match failure {
         ShopFailure::SessionRejected => (StatusCode::FORBIDDEN, NO_SESSION_TEXT),
         ShopFailure::NotInGame => (StatusCode::FORBIDDEN, NOT_IN_GAME_TEXT),
         ShopFailure::TooManyCalls => (StatusCode::TOO_MANY_REQUESTS, TOO_MANY_CALLS_TEXT),
         ShopFailure::Refused(text) | ShopFailure::RefusedLine { text, .. } => {
-            return refusal_json(lang, text);
+            (StatusCode::OK, text)
         }
         ShopFailure::OutcomeUnknown => (StatusCode::SERVICE_UNAVAILABLE, OUTCOME_UNKNOWN_TEXT),
         ShopFailure::Unavailable => (StatusCode::SERVICE_UNAVAILABLE, UNAVAILABLE_TEXT),
-    };
-    let mut answer = refusal_json(lang, message);
-    *answer.status_mut() = status;
-    answer
+    }
 }
 
 /// The body of `/ajax/buy`; `request` is the page's key of this purchase (P9-614, [`super::requests`]).
@@ -364,7 +369,7 @@ pub(super) struct BuyBody {
 }
 
 /// The answer to a purchase that was bought.
-const BOUGHT_TEXT: &str = "Bought. Your order waits in your orders box.";
+pub(super) const BOUGHT_TEXT: &str = "Bought. Your order waits in your orders box.";
 
 /// The success answer of a purchase or a gift, with the balance after it.
 pub(super) async fn bought_json(

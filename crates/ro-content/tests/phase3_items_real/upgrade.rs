@@ -17,7 +17,8 @@ pub fn check(c: &Content) {
     assert_eq!(
         table.counts(),
         UpgradeCounts {
-            rates: 888,
+            // content 0045 (888) less the six degrades content 1000 drops
+            rates: 882,
             costs: 303,
             materials: 40,
             enchants: 54,
@@ -91,7 +92,10 @@ pub fn check(c: &Content) {
     assert_eq!(count(&done, "Restoration"), 1_413);
     assert_eq!(count(&refused, "Restoration: Result"), 12);
     assert_eq!(count(&done, "RefinedGrade"), 9_500);
-    assert_eq!((count(&done, "Up"), count(&done, "Down")), (482, 482));
+    assert_eq!((count(&done, "Up"), count(&done, "Down")), (482, 222));
+    // An accessory degrade only for Epic and Unique at +4 and +5 (F 21292, content 1000): the 260 Rare, +2
+    // and +3 accessories that could go down have no chance stored and are refused.
+    assert_eq!(count(&refused, "Accessory: Rate"), 260, "{refused:?}");
     // An accessory without a number in its name is grade 0 (jewelry_upgrade.md).
     assert_eq!(count(&done, "Up from +0"), 130);
     assert_eq!(count(&refused, "Accessory: Result"), 0, "{refused:?}");

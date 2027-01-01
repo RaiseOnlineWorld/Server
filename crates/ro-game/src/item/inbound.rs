@@ -37,7 +37,7 @@ use super::request::{TxnAction, TxnError, TxnLimits, TxnRequest};
 use super::service::ServiceRpc;
 use super::txn::{ItemOp, ItemTxn, TxnId};
 use super::wire::ItemCall;
-use super::{Container, SlotRef, plan};
+use super::{Container, ItemInstance, SlotRef, plan};
 use crate::effect::Effect;
 use crate::gm::is_full_gm;
 use crate::player::Player;
@@ -478,7 +478,7 @@ pub fn destroy_request(
     match (planned, item) {
         (Ok(txn), Some(item)) => out.push(Effect::ItemTxnNoticed {
             player: id,
-            txn,
+            txn: keep_thrown(txn, &item, items),
             notice: TxnNotice::Destroy { at, item },
         }),
         (Ok(_), None) => out.push(answer(false)),
@@ -494,6 +494,18 @@ pub fn destroy_request(
         }
     }
     out
+}
+
+/// The deletion `txn` of `item`, which also keeps the item for the item recovery in the same transaction
+/// (K412 (1), [`crate::item_recovery::thrown`]); a stackable item is never kept (official forum F 31073).
+fn keep_thrown(txn: ItemTxn, item: &ItemInstance, items: &ItemTable) -> ItemTxn {
+    match items
+        .get(item.item)
+        .and_then(|def| crate::item_recovery::thrown(item, def))
+    {
+        Some(kept) => txn.with_recovery(ro_db::RecoveryWrite::Keep(vec![kept])),
+        None => txn,
+    }
 }
 
 /// `InventorySortServer()`.

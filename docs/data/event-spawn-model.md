@@ -127,9 +127,9 @@ Seeded with decision 3 option B from the three `TimeBos` spawners of L_IsleOfCon
 
 | event_schedule | kind | start_minute_of_day | random_delay_maximum_minutes | channel_scope | missed_start / grace | row_basis |
 |---|---|---|---|---|---|---|
-| (−1, 1) | daily | 540 (09:00) | 10 | main | run_if_within / 59 | TimeBoss_1 RegTime 9, MaxRegTime 10 (row_status guessed: IsLoadDB default true) |
-| (−1, 2) | daily | 1020 (17:00) | 12 | main | run_if_within / 59 | TimeBoss_0 RegTime 17, MaxRegTime 12 (guessed, as above) |
-| (−1, 3) | daily | 1380 (23:00) | 24 | main | run_if_within / 59 | TimeBoss_11 RegTime 23, MaxRegTime 24 (guessed, as above) |
+| (−1, 1) | daily | 540 (09:00) | 10 | main | run_if_within / 59 | TimeBoss_1 RegTime 9, MaxRegTime 10 (row_status guessed: IsLoadDB default true); **switched off** (K411 (21)) |
+| (−1, 2) | daily | 1020 (17:00) | 12 | main | run_if_within / 59 | TimeBoss_0 RegTime 17, MaxRegTime 12 (guessed, as above); **switched off** (K411 (21)) |
+| (−1, 3) | daily | 1380 (23:00) | 60 | main | run_if_within / 59 | TimeBoss_11 RegTime 23; K411 (21): any minute of 23:00-00:00, official guide F 16931 (2023-02-21), verified; content 1021 |
 
 Groups `L_IsleOfConquest_Revize/time_boss_09`, `…_17`, `…_23` (one point each, entry 21001 × 1 with NULL times); `event_spawn` (−1, group, add, despawn_on_end false). `run_if_within` with 59 minutes reproduces "spawns at any minute of hour H"; the unique run per occurrence replaces the 4000 s lockout; `main` reproduces the main-zone rule.
 

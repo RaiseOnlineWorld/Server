@@ -14,8 +14,11 @@ From the bulk bp-dump + earlier DataTable work.
 - `ClinetMonsterLocation` (both params), `Client_UpdateSkillCooldownReduceOrAdd` (what sends it; `Amount`
   unit): native UFunctions on the `MMO_Native_Player` base → resolve via **live reflection** (ue5cedumper
   reads the reflected param FProperties when the client is up).
-- `Server_ChangeDamageOverrideByClassToClass` (P9-465): the native switch is at **vtable+0x9F8** → Ghidra
-  decompile of that vtable slot.
+- `Server_ChangeDamageOverrideByClassToClass` (P9-465): **RESOLVED** → c2s `Server_` RPC, client side is
+  send-only (marshals `bValue`), damage-override is server-authoritative; row **not offered**. See
+  `[[re-p9-465-changedamageoverride-server-rpc]]`. (The earlier "vtable+0x9F8" pointer could not be
+  verified in the 12-23 DB — no code xref to the name strings, no MSVC RTTI for the class — and is
+  retracted there; the verdict rests on the RPC's c2s-Server nature.)
 - `NPC_C.Multi_PlayMontage` / `Multi_PlaySound` (which asset, when): montage/sound multicasts → **recording**.
 - `tcp:0x81:magic_trigger_clear` `trigger_clear_type` / `magic_trigger_execute` `trigger_exec_type` (is it
   `EMagicTriggerExecutionTypes`?): TCP 0x81 record enum values — in the catalog's tcp opcode layout / the

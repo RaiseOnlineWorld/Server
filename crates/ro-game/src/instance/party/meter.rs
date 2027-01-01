@@ -64,8 +64,8 @@ impl Instance {
     }
 
     /// A request of the meter window of the player `id` (Phase 6 Task 9): the answer, at most one a second,
-    /// goes to the player alone; a reset by the leader starts the whole party's counts again, by another
-    /// member only its own (`guessed`). A player in no party gets nothing.
+    /// goes to the player alone; a reset by the leader starts the whole party's counts again, one by another
+    /// member changes nothing (official guide F 30901). A player in no party gets nothing.
     pub(in crate::instance) fn on_meter_request(
         &mut self,
         id: PlayerId,

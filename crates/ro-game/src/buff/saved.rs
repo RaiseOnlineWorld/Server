@@ -27,11 +27,14 @@
 //!   cost or cooldown (taken, `magst` §4.4), and without the landing's heal. Its s2c 0x23 comes
 //!   after the login burst, whose stat record shows the unbuffed values (6 of 6 official logins,
 //!   `official-session-mining.md` §1).
-//! - **Not built** (G-P3-110): the client's saved-magic set `SetSavedMagic` (entries
-//!   `{magicId @0, endTime @8 (i64)}`) and the recast calls `Server_RecastSavedMagic(strPlayerName,
-//!   BuffType)`, `ReloadMagicClinet()`, `Server_SocialCommand_ReloadMagic(ReloadType)` and
-//!   `ReloadMagicServer()`, which carry no time (`task-28-buffs.md`): no capture holds them, and the
-//!   server's own replay stands in for them.
+//! - **No saved list goes to the client** (G-P3-110, P11-045; RE 115262544,
+//!   `docs/phase-11/re-p11-045-saved-magic-recast.md` on phase-4-item): the client's saved set (a map
+//!   `magicId:i32 -> DateTime` ticks, entries `{magicId @0, endTime @8 (i64)}`) is loaded from its own local
+//!   database into `DbLoadSavedMagic` and written by its own native helper; no server call pushes it. The
+//!   recast call `Server_RecastSavedMagic(strPlayerName, BuffType)` (0 = all) carries no time and reads like an
+//!   operator command: it is decoded and answered with nothing (`gm::not_offered`), since the
+//!   server's own replay above re-applies each buff with its time left. Whether the official server answers it
+//!   stays a recording.
 
 use std::time::{Duration, Instant};
 

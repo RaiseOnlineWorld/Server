@@ -317,6 +317,43 @@ pub enum ClanSearch {
     Ally,
 }
 
+/// The moves of the Clan Bank a log window asks for (`clan-bank` `filter`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BankMove {
+    /// Something was put in (`put`).
+    Put,
+    /// Something was taken out (`take`).
+    Take,
+}
+
+/// One move of the Clan Bank, as its log window shows it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BankLogRow {
+    /// Put in or taken out.
+    pub kind: BankMove,
+    /// Who moved it.
+    pub character_name: String,
+    /// The item's name; empty for coins.
+    pub item_name: String,
+    /// The pieces of an item; 0 for coins.
+    pub pieces: i64,
+    /// The coins; 0 for an item.
+    pub coins: i64,
+    /// When, ISO 8601.
+    pub at: String,
+}
+
+/// The Clan Bank log window's view of the own clan.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BankLog {
+    /// The coins in the bank.
+    pub coins: i64,
+    /// Whether the clan's Clan Premium runs.
+    pub is_premium: bool,
+    /// The moves `filter` asked for, the newest first.
+    pub rows: Vec<BankLogRow>,
+}
+
 /// An open application to the own clan.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ApplicationView {
@@ -435,6 +472,9 @@ pub enum ClanAct {
         /// Pieces.
         count: i64,
     },
+    /// Destroy an entry of the Warehouse (`get-warehouse {action: "delete", id}`): the material with all its pieces;
+    /// nothing comes back (official, F 17974; WP-2.9). The `id` of an entry is its `item_id`.
+    DestroyMaterial(i64),
     /// Start the next level of this building.
     Upgrade(i64),
     /// Repair this building.
@@ -455,8 +495,8 @@ pub enum ClanAct {
         /// How many.
         count: i64,
     },
-    /// Something the server cannot do yet, as nobody knows what it does (question R9): stop a construction,
-    /// destroy a material. The player reads so.
+    /// Something the server cannot do yet, as nobody knows what it does (question R9): stop a construction. The
+    /// player reads so.
     NotYet,
 }
 
@@ -486,6 +526,14 @@ pub trait ClanService: Send + Sync + 'static {
 
     /// The diary of the clan of `character`, the newest first: text and moment, ISO 8601.
     fn diary(&self, character: i64) -> BoxFuture<'static, Vec<(String, String)>>;
+
+    /// The Clan Bank log of the clan of `character` with the moves of `filter` (every move when `None`); `None`
+    /// without a clan, or when nobody answers.
+    fn bank_log(
+        &self,
+        character: i64,
+        filter: Option<BankMove>,
+    ) -> BoxFuture<'static, Option<BankLog>>;
 
     /// Carries out `act` of `character`; whether it was done. The player reads a refusal in the game's own
     /// chat window: no recorded message of the socket carries one.

@@ -17,7 +17,7 @@ use crate::{ContentError, InvalidValue, Rotation};
 type Place = (String, String);
 
 pub(super) async fn read_fishing(conn: &mut PgConnection) -> Result<FishingTable, ContentError> {
-    let fish: Vec<Fish> = sqlx::query!(
+    let mut fish: Vec<Fish> = sqlx::query!(
         "SELECT fish_asset, drop_item_id, fish_weight, watch_minimum, watch_rate, fish_experience \
          FROM content.fish ORDER BY fish_asset"
     )
@@ -52,7 +52,10 @@ pub(super) async fn read_fishing(conn: &mut PgConnection) -> Result<FishingTable
         experience_percent: r.experience_bonus,
     })
     .collect();
-    Ok(FishingTable::new(fish, rods, read_areas(conn).await?))
+    let mut areas = read_areas(conn).await?;
+    // The official values the levels do not carry (forum F 20948, F 31235; Phase 11 forum work package 4.4).
+    crate::fishing::official::apply(&mut fish, &rods, &mut areas);
+    Ok(FishingTable::new(fish, rods, areas))
 }
 
 async fn read_areas(conn: &mut PgConnection) -> Result<Vec<(String, FishingArea)>, ContentError> {

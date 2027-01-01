@@ -114,25 +114,26 @@ fn the_view_adds_the_members_up() {
     assert_eq!(meter.snapshot(&view(), at(6)).members[0].per_minute, 220);
 }
 
+/// Official guide F 30901 (2026-07-16): only party leaders can reset the meter.
 #[test]
-fn reset_by_a_member_resets_only_itself() {
+fn only_the_leader_resets_the_meter() {
     let mut meter = meter();
     meter.record(LEADER, None, 70, at(1));
     meter.record(MEMBER, None, 50, at(1));
     meter.killed(MEMBER, Side::Monster);
+    // A member, and one that was kicked meanwhile, reset nothing.
     meter.reset_by(MEMBER, &view(), at(10));
-    assert_eq!(damage(&meter), [(LEADER, 70), (MEMBER, 0)]);
-    let member = meter.snapshot(&view(), at(10)).members.remove(1);
-    assert_eq!((member.joined_at, member.counted_from), (at(0), at(10)));
+    assert_eq!(damage(&meter), [(LEADER, 70), (MEMBER, 50)]);
+    meter.reset_by(STRANGER, &view(), at(11));
+    assert_eq!(damage(&meter), [(LEADER, 70), (MEMBER, 50)]);
+    // The leader resets everybody.
+    meter.reset_by(LEADER, &view(), at(13));
+    assert_eq!(damage(&meter), [(LEADER, 0), (MEMBER, 0)]);
+    let member = meter.snapshot(&view(), at(13)).members.remove(1);
+    assert_eq!((member.joined_at, member.counted_from), (at(0), at(13)));
     assert_eq!((member.monster_kills, member.last_damage_at), (0, None));
     #[cfg(feature = "party-meter-skills")]
     assert!(member.skills.is_empty());
-    // One that was kicked meanwhile resets nothing, the leader everybody.
-    meter.reset_by(STRANGER, &view(), at(11));
-    assert_eq!(damage(&meter), [(LEADER, 70), (MEMBER, 0)]);
-    meter.record(MEMBER, None, 5, at(12));
-    meter.reset_by(LEADER, &view(), at(13));
-    assert_eq!(damage(&meter), [(LEADER, 0), (MEMBER, 0)]);
 }
 
 /// The per-skill table (K357 (8): kept behind its build flag, off by default; P9-409).

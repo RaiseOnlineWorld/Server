@@ -257,7 +257,9 @@ async fn every_seeded_value_has_its_source(group: &ImportedGroup) {
     // The seed rows are the named ones (InitNpcClinet NpcName); the Phase 3 monster rows of content
     // migrations 0035 … 0037 (K161, K162) have no name and are checked by
     // `ro-content::phase3_npc_magic`.
-    let seeded = "SELECT npc_id FROM content.npc_stat WHERE name IS NOT NULL";
+    // The guard tower 100000 has a name too (content 1040, K420: the monster entry's `Tower`); it is no InitNpcClinet
+    // seed and is checked by `the_guard_towers_name_is_observed` below.
+    let seeded = "SELECT npc_id FROM content.npc_stat WHERE name IS NOT NULL AND npc_id <> 100000";
     assert_eq!(
         one(group, &format!("SELECT count(*)::text FROM ({seeded}) s")).await,
         // and Ayaz Ata 62019 of content 0330 (client build 2026-12-17)
@@ -267,8 +269,11 @@ async fn every_seeded_value_has_its_source(group: &ImportedGroup) {
         count(pool, "content.npc_stat").await,
         // ... the 8 monsters of Sevenfold of content 0304, Balrog 21005 of content 0311 (Phase 5 Task 5b) and
         // Hexcaller 70037 of content 0175 (client build 2026-12-17), the 2 Christmas monsters of content 0177 (K268)
-        // and Narungard's 23:00 Ayaz Ata 62018 of content 0552 (K331; no name)
-        31 + 72 + 2 + 102 + 38 + 54 + 8 + 1 + 1 + 2 + 1 + 1
+        // and Narungard's 23:00 Ayaz Ata 62018 of content 0552 (K331; no name), and the 230 monsters of the dungeon
+        // spawners of content 0927 (P11, tools/monster-calibration/dungeon_rows.py; no name), and Death Valley's
+        // monument and three portals of content 1032 (K415 (10); no name), and the guard tower 100000 of content 1040
+        // (Phase 11 BATCH21-M; no name)
+        31 + 72 + 2 + 102 + 38 + 54 + 8 + 1 + 1 + 2 + 1 + 1 + 230 + 4 + 1
     );
     // 0014: 31 NPCs x 7 InitNpcClinet / open values, plus maximum_mana of the 4 ids whose TCP spawn
     // was seen; 0039: 72 NPCs x 8 values, plus maximum_mana of 5 more Dorion NPCs; 0240: 2 NPCs x 8 values;
@@ -290,10 +295,21 @@ async fn every_seeded_value_has_its_source(group: &ImportedGroup) {
          unnest(ARRAY['name', 'npc_type', 'selling_group', 'level', 'title', 'box_drop_type', \
          'maximum_health']) AS c(column_name) WHERE s.name IS NOT NULL AND NOT EXISTS (SELECT 1 FROM \
          content.npc_stat_value_status v WHERE v.npc_id = s.npc_id AND v.column_name = c.column_name \
-         AND v.value_basis <> '')",
+         AND v.value_basis <> '') AND s.npc_id <> 100000",
     )
     .await;
     assert_eq!(without_status, "0");
+    // the_guard_towers_name_is_observed: K420, content 1040.
+    assert_eq!(
+        one(
+            group,
+            "SELECT s.name || ' ' || v.value_status FROM content.npc_stat s \
+             JOIN content.npc_stat_value_status v ON v.npc_id = s.npc_id AND v.column_name = 'name' \
+             WHERE s.npc_id = 100000"
+        )
+        .await,
+        "Tower observed"
+    );
     let statuses = texts(
         pool,
         &format!(

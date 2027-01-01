@@ -47,17 +47,20 @@ const QUEUE: usize = 1_024;
 const TICK: Duration = Duration::from_secs(1);
 
 /// The dungeons whose own level client 17.0.0 does not ship (`docs/phase-9/re-p9-dungeon-window-zone-level.md`
-/// section 2): K316 opens them on a shipped level, `guessed` (R-PROTO-10), content 0550. Land of Despair (15000) runs on
-/// `L_SoloDungeon`; Dragon's Lair (15500) on content's `L_ClanDungeon` until the RE peer names the shared group host
-/// (flagged). An official entry settles both (P9-340).
-pub const ON_A_GUESSED_LEVEL: [ZoneId; 2] = [ZoneId(15_000), ZoneId(15_500)];
+/// section 2): K316 opens them on a shipped level, `guessed` (R-PROTO-10), content 0550. Dragon's Lair (15500) runs on
+/// content's `L_ClanDungeon` until the RE peer names the shared group host (flagged); an official entry settles it
+/// (P11-054). Land of Despair (15000) left this list: the official server runs it on `L_SoloDungeon` (NMT_Welcome of the
+/// recording of 2026-12-26, content 0940).
+pub const ON_A_GUESSED_LEVEL: [ZoneId; 1] = [ZoneId(15_500)];
 
 /// The solo dungeons the server runs on their own levels (Task 11b), by the zone of their event definition: Svaland
-/// (`svaland_dungeon`), the lava dungeon (`lava_dungeon`), the swamp dungeon (`swamp_dungeon`) and Abandoner's Cave
+/// (`svaland_dungeon`), Land of Despair (its level `L_SoloDungeon` observed on the official server on 2026-12-26,
+/// content 0940), the lava dungeon (`lava_dungeon`), the swamp dungeon (`swamp_dungeon`) and Abandoner's Cave
 /// (`abandoners_cave_dungeon`). Which dungeon the server can run is what its code can carry, not a value of the data:
 /// `event_definition.is_enabled` does not open one by itself (P9-494, registered in `docs/phase-8/guessed-values.md`).
-pub const ON_THEIR_OWN_LEVEL: [ZoneId; 4] = [
+pub const ON_THEIR_OWN_LEVEL: [ZoneId; 5] = [
     ZoneId(8_500),
+    ZoneId(15_000),
     ZoneId(16_500),
     ZoneId(17_000),
     ZoneId(17_500),
@@ -72,7 +75,8 @@ pub struct DungeonRules {
     pub reset_minute_utc: u16,
     /// Whether entries renew without a premium (official: they do not).
     pub renewal: Renewal,
-    /// How long a finished dungeon stays open for the loot; never shorter than [`LATE_GRACE`].
+    /// How long the players stay in a finished dungeon before they go to town (F 16764: 30 s). The room itself
+    /// stays open at least [`LATE_GRACE`] for who is late.
     pub linger: Duration,
     /// The zone of the clan boss.
     pub clan_boss: ZoneId,
@@ -84,8 +88,8 @@ impl DungeonRules {
     ///
     /// Kaleb's Dungeon stays closed: its waves run, but how the door to Kaleb opens for the client and what happens to
     /// the crystal the players protect are not known. The clan boss opens through the clan alone ([`CLAN_BOSS`], Task
-    /// 11c). Land of Despair and Dragon's Lair open on their guessed levels ([`ON_A_GUESSED_LEVEL`], K316); the keys and
-    /// boxes of Dragon's Lair's own level are not known, so its room runs as the level it borrows.
+    /// 11c). Dragon's Lair opens on its guessed level ([`ON_A_GUESSED_LEVEL`], K316); the keys and boxes of its own
+    /// level are not known, so its room runs as the level it borrows.
     pub fn of(settings: &EventSettings) -> Self {
         Self {
             open: std::iter::once(CLAN_BOSS)
@@ -163,8 +167,7 @@ pub fn spawn_dungeon_desk(deps: DungeonDeps) -> DungeonDesk {
     let (desk, requests) = mpsc::channel(QUEUE);
     let (done, reports) = mpsc::channel(QUEUE);
     let presence = deps.world.subscribe_presence();
-    let mut rules = deps.rules;
-    rules.linger = rules.linger.max(LATE_GRACE);
+    let rules = deps.rules;
     let desk_task = Desk {
         door: Arc::new(Door {
             world: deps.world,
@@ -507,8 +510,17 @@ impl Desk {
         let door = Arc::clone(&self.door);
         self.spawn(
             async move {
-                if door.finish(room, difficulty).await {
+                if let Some(inside) = door.finish(room, difficulty).await {
                     tokio::time::sleep(door.rules.linger).await;
+                    // Who is late may still come back for its reward ([`LATE_GRACE`]): the room waits for it,
+                    // the players inside go to town now.
+                    if let Some(rest) = LATE_GRACE
+                        .checked_sub(door.rules.linger)
+                        .filter(|rest| !rest.is_zero())
+                    {
+                        door.send_to_town(room, &inside).await;
+                        tokio::time::sleep(rest).await;
+                    }
                 }
                 door.keeper.close(room.run, EndReason::Completed).await;
                 Done::Closed(key)
@@ -648,19 +660,25 @@ mod tests {
         assert!(!rules.open.contains(&ZoneId(9_000)), "Kaleb's Dungeon");
     }
 
-    /// K316: Land of Despair (15000) and Dragon's Lair (15500), whose own level the client does not ship, open on their
-    /// guessed levels (`docs/phase-9/re-p9-dungeon-window-zone-level.md` section 2, content 0550).
+    /// K316: Dragon's Lair (15500), whose own level the client does not ship, opens on its guessed level
+    /// (`docs/phase-9/re-p9-dungeon-window-zone-level.md` section 2, content 0550). P11-054: Land of Despair (15000) runs
+    /// on the level the official server names (content 0940), so it is no longer a guess.
     #[test]
     fn a_dungeon_without_a_cooked_level_opens_on_its_guessed_level() {
         let rules = DungeonRules::default();
         assert_eq!(
             ON_A_GUESSED_LEVEL.map(|zone| zone.0),
-            [15_000, 15_500],
+            [15_500],
             "vacuum guard"
         );
         for zone in ON_A_GUESSED_LEVEL {
             assert!(rules.open.contains(&zone), "{zone:?}");
         }
+        assert!(ON_THEIR_OWN_LEVEL.contains(&ZoneId(15_000)));
+        assert!(
+            rules.open.contains(&ZoneId(15_000)),
+            "Land of Despair stays open"
+        );
     }
 
     /// P9-286: a task that panics gives its stand-in report, so the desk lets its request go.

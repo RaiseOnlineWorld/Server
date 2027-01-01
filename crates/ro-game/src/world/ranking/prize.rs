@@ -6,17 +6,48 @@
 //! Which ranking the client's rows belong to: they all name zone 6000 (Death Valley), whose window shows the
 //! ranking of the zone ([`crate::zone_ranking`]); the plan (Task 25) gives them to the season of the battle points,
 //! and the user confirmed it (K385 (1); `docs/phase-8/guessed-values.md`, P9-480).
+//!
+//! **A nation change late in the season** (WP-2.6): a character whose nation changed in the last
+//! [`NATION_CHANGE_WITHOUT_PRIZE`] of the season keeps its place but wins nothing ([`with_prize`]; official, F 21676
+//! and F 30766). The time of a nation change is not stored yet (schema proposal in the notes of p11-fw2): the season's
+//! end asks with nothing known until then.
 
+use jiff::{SignedDuration, Timestamp};
 use ro_content::rank_reward::RankRewardTable;
 use ro_content::{ItemTable, Nation};
 use ro_db::{SeasonPlace, SeasonPrize};
-use ro_util::ZoneId;
+use ro_util::{CharacterId, ZoneId};
 
 use crate::helper::rules::DEATH_VALLEY;
 use crate::reward::lines::{Promise, numbered};
 
 /// The zone whose rank rewards the season pays (K385 (1), module documentation).
 pub const SEASON_REWARD_ZONE: ZoneId = DEATH_VALLEY;
+
+/// How long before the end of a season a nation change costs the season's prize: 5 days (official, F 30766,
+/// 2026-04-01; it was 3 days in 2025, F 21676).
+pub const NATION_CHANGE_WITHOUT_PRIZE: SignedDuration = SignedDuration::from_hours(5 * 24);
+
+/// The places of `places` that are paid: those whose character did not change the nation in the last `window` before
+/// `season_end`. `changed_at` names when a character's nation last changed; `None` = never, or not known.
+pub fn with_prize(
+    places: &[SeasonPlace],
+    season_end: Timestamp,
+    window: SignedDuration,
+    changed_at: impl Fn(CharacterId) -> Option<Timestamp>,
+) -> Vec<SeasonPlace> {
+    let from = season_end.checked_sub(window).ok();
+    places
+        .iter()
+        .filter(|place| {
+            let late = changed_at(place.character)
+                .zip(from)
+                .is_some_and(|(at, from)| at >= from && at <= season_end);
+            !late
+        })
+        .copied()
+        .collect()
+}
 
 /// What the places `places` get; a place without a row, or whose rows cannot be paid, gets nothing.
 pub fn season_prizes(
@@ -131,6 +162,42 @@ mod tests {
                 (CharacterId(9), vec![(1, 500), (2, 70)]),
             ],
             "place 3 has no row; the row of zone 21 is not the season's"
+        );
+    }
+
+    /// WP-2.6 (official, F 30766, 2026-04-01): who changed the nation in the last 5 days of the season keeps its
+    /// place and wins nothing; a change before, or none, keeps the prize.
+    #[test]
+    fn a_nation_change_in_the_last_five_days_costs_the_prize() {
+        let end = Timestamp::from_second(1_800_000_000).unwrap_or(Timestamp::UNIX_EPOCH);
+        let days = |n: i64| SignedDuration::from_hours(24 * n);
+        let ago = |by: SignedDuration| end.checked_sub(by).ok();
+        let places = [
+            place(1, 1, 7),
+            place(1, 2, 8),
+            place(2, 1, 9),
+            place(2, 2, 10),
+        ];
+        let changed = |character: CharacterId| match character.0 {
+            7 => ago(days(5)),
+            8 => ago(days(5) + SignedDuration::from_secs(1)),
+            9 => ago(days(1)),
+            _ => None,
+        };
+        let paid: Vec<CharacterId> = with_prize(&places, end, NATION_CHANGE_WITHOUT_PRIZE, changed)
+            .iter()
+            .map(|place| place.character)
+            .collect();
+        assert_eq!(paid, [CharacterId(8), CharacterId(10)]);
+        assert_eq!(NATION_CHANGE_WITHOUT_PRIZE, days(5));
+        let table = RankRewardTable::new(vec![row(12, 1, 0, SEASON_REWARD_ZONE, 500)]);
+        let kept = with_prize(&places, end, NATION_CHANGE_WITHOUT_PRIZE, changed);
+        let prizes = season_prizes(&table, &ItemTable::default(), &kept);
+        let winners: Vec<CharacterId> = prizes.iter().map(|prize| prize.character).collect();
+        assert_eq!(
+            winners,
+            Vec::<CharacterId>::new(),
+            "places 1 changed late; 8 and 10 hold place 2"
         );
     }
 

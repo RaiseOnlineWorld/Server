@@ -24,11 +24,20 @@ jiff = { workspace = true }
 tokio = { workspace = true }
 # The warn line of a waiting-process item flag cleared at character load (K59).
 tracing = { workspace = true }
+# The TOTP of the item lock (`totp`, K412 (2)): RFC 6238 codes are HMAC-SHA1; the secret is sealed at rest
+# with HMAC-SHA256 (encrypt-then-MAC), its tag compared in constant time; a new secret is drawn from the
+# caller's cryptographically secure generator. All already workspace dependencies.
+hmac = { workspace = true }
+sha1 = { workspace = true }
+subtle = { workspace = true }
+rand = { workspace = true }
 
 [dev-dependencies]
 # Enables the helper for this crate's own tests.
 ro-db = { workspace = true, features = ["test-support"] }
 tokio = { workspace = true }
+# A seeded generator for the TOTP tests.
+rand = { workspace = true, features = ["std_rng"] }
 
 [lints]
 workspace = true

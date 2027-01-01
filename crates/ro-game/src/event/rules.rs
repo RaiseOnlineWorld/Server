@@ -2,7 +2,9 @@
 //! overrides and what a death costs in its room (plan decision D8). Resolved as the zone's own rule first,
 //! then every running event by ascending priority, so the highest one decides (K15).
 //!
-//! The table of the deaths is `guessed` but for K229 (2): a death in a war event costs nothing.
+//! The table of the deaths is `guessed` but for K229 (2): a death in a war event costs nothing; and the death match,
+//! whose kills pay battle points (official: the guide F 20151 and the GM list F 31238 of 24 Dec 2026), which go back to
+//! the stored character with the stay's final write ([`crate::player::Player::take_stay_points`]).
 
 use std::collections::BTreeMap;
 
@@ -30,8 +32,8 @@ impl DeathCost {
         pays_battle_points: true,
     };
 
-    /// In the rooms of `module`. The Snowball War is a deathmatch by its module, and in the race nobody can
-    /// die, so nothing is taken there either.
+    /// In the rooms of `module`. The Snowball War is a deathmatch by its module (that its kills pay battle points
+    /// like the death match's is `guessed`); in the race nobody can die, so nothing is taken there either.
     pub const fn in_room_of(module: EventModuleKind) -> Self {
         match module {
             // The Five Clan crystal like the castle war: a clan fight for a place (`guessed`, K394).
@@ -42,7 +44,13 @@ impl DeathCost {
                     pays_battle_points: true,
                 }
             }
-            EventModuleKind::Deathmatch | EventModuleKind::MountRace => Self {
+            // Official: battle-point gain is on in the death match (F 20151, GL 24 Dec 2026).
+            EventModuleKind::Deathmatch => Self {
+                takes_experience: false,
+                wears_equipment: false,
+                pays_battle_points: true,
+            },
+            EventModuleKind::MountRace => Self {
                 takes_experience: false,
                 wears_equipment: false,
                 pays_battle_points: false,
@@ -155,7 +163,8 @@ mod tests {
         assert_eq!(cost(EventModuleKind::TeamWar), (false, false, true));
         assert_eq!(cost(EventModuleKind::CastleWar), (false, false, true));
         assert_eq!(cost(EventModuleKind::FiveClan), (false, false, true));
-        assert_eq!(cost(EventModuleKind::Deathmatch), (false, false, false));
+        // Official: the death match pays battle points (F 20151); nobody dies in the race.
+        assert_eq!(cost(EventModuleKind::Deathmatch), (false, false, true));
         assert_eq!(cost(EventModuleKind::MountRace), (false, false, false));
         // K354 (2): no experience is lost inside a dungeon.
         assert_eq!(cost(EventModuleKind::Dungeon), (false, true, true));

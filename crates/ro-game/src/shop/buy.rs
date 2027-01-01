@@ -35,6 +35,7 @@ use crate::item::{
 use crate::npc_interaction::{NpcActorRef, NpcFunction, gate};
 use crate::player::Player;
 use crate::unit::PlayerId;
+use crate::world::ranking::kingdom::TaxRate;
 
 /// The new item a purchase of `amount` pieces of `def` creates. The item table carries no flag
 /// column (`item.md`), so a bought item starts without one, as every captured purchase (`bFlag` 0);
@@ -88,6 +89,24 @@ pub fn check(
     lines: &[BuyLine],
     content: &Content,
 ) -> Result<i64, ShopRefusal> {
+    check_taxed(player, list, lines, content, TaxRate::default()).map(|(total, _)| total)
+}
+
+/// [`check`] with the kingdom's tax `tax` paid on top of the price (WP-2.2, K412 (7); official F 18550): the price
+/// and the tax. The tax is no term of the client's own check (`IsBuyingSucces` sums `BuyPrice` × pieces; RE
+/// 1c69bafcb), so a buyer whose gold covers the price but not the tax passes the client and is refused here with the
+/// same answer as any purchase it cannot pay ([`ShopRefusal::NoGold`], `BuyingErrorCode` 6), and the client shows the
+/// price without the tax: a known difference of the display.
+///
+/// # Errors
+/// [`ShopRefusal`], one variant per cause.
+pub fn check_taxed(
+    player: &Player,
+    list: &ShopList,
+    lines: &[BuyLine],
+    content: &Content,
+    tax: TaxRate,
+) -> Result<(i64, i64), ShopRefusal> {
     if player.is_dead() {
         return Err(ShopRefusal::Dead);
     }
@@ -148,7 +167,17 @@ pub fn check(
             return Err(ShopRefusal::NoFreeSlot);
         }
     }
-    Ok(total)
+    let kingdom_tax = tax.of(Gold(total)).ok_or(ShopRefusal::Overflow)?.0;
+    let paid = total
+        .checked_add(kingdom_tax)
+        .ok_or(ShopRefusal::Overflow)?;
+    if paid > cap {
+        return Err(ShopRefusal::OverCap);
+    }
+    if spendable < paid {
+        return Err(ShopRefusal::NoGold);
+    }
+    Ok((total, kingdom_tax))
 }
 
 /// The purchase `request` from `shop` by `player`, who passed the interaction gate: the NPC's list,
@@ -163,12 +192,35 @@ pub fn buy(
     request: &BuyRequest,
     content: &Content,
 ) -> Result<ItemTxn, ShopRefusal> {
+    buy_taxed(player, shop, request, content, TaxRate::default()).map(|(txn, _)| txn)
+}
+
+/// [`buy`] with the kingdom's tax `tax` (WP-2.2): the Exchange pays the price and the tax, its gold rows name both
+/// apart ([`EconomyReason::NpcPurchase`]); the tax it pays.
+///
+/// # Errors
+/// [`ShopRefusal`], one variant per cause.
+pub fn buy_taxed(
+    player: &Player,
+    shop: &ShopNpc,
+    request: &BuyRequest,
+    content: &Content,
+    tax: TaxRate,
+) -> Result<(ItemTxn, Gold), ShopRefusal> {
     let list = content
         .shops
         .list(shop.selling_group)
         .filter(|_| !content.shops.is_test_shop(shop.selling_group))
         .ok_or(ShopRefusal::WrongList(shop.selling_group))?;
-    let total = check(player, list, request.lines(), content)?;
+    let (total, kingdom_tax) = check_taxed(player, list, request.lines(), content, tax)?;
+    let total = total
+        .checked_add(kingdom_tax)
+        .ok_or(ShopRefusal::Overflow)?;
+    let reason = if kingdom_tax > 0 {
+        EconomyReason::NpcPurchase { tax: kingdom_tax }
+    } else {
+        EconomyReason::ItemGain(EGiveItemType::NpcShop)
+    };
     let mut receive = Vec::with_capacity(request.lines().len());
     for line in request.lines() {
         let def = row_of(line, content)?;
@@ -188,11 +240,12 @@ pub fn buy(
                 receive,
                 give: Vec::new(),
                 gold_delta,
-                reason: EconomyReason::ItemGain(EGiveItemType::NpcShop),
+                reason,
                 counterpart: Counterpart::Npc(shop.npc),
             }),
         },
     )
+    .map(|txn| (txn, Gold(kingdom_tax)))
     .map_err(ShopRefusal::of_planner)
 }
 
@@ -201,12 +254,13 @@ fn plan_purchase(
     who: &InstancePlayer,
     params: &pawn::SendServerShopBuyingParams,
     view: &InstanceView<'_>,
-) -> Result<ItemTxn, ShopRefusal> {
+) -> Result<(ItemTxn, Gold), ShopRefusal> {
     let content = view.content();
     let request = BuyRequest::from_wire(params.buying_packet.as_deref().unwrap_or_default())?;
     let npc = NpcActorRef(params.shop_npc.clone().unwrap_or_else(|| ObjectRef::new(0)));
     let placed = gate(who, &npc, NpcFunction::Shop, view, &content.mechanics)?;
-    buy(&who.player, &ShopNpc::from(&placed), &request, content)
+    let tax = view.kingdom_tax(who.player.nation);
+    buy_taxed(&who.player, &ShopNpc::from(&placed), &request, content, tax)
 }
 
 /// `SendServerShopBuying` of the player `id` (read-only): the noticed Exchange of the purchase, or
@@ -219,7 +273,7 @@ pub fn buy_request(
 ) -> Vec<Effect> {
     let player = &who.player;
     match plan_purchase(who, params, view) {
-        Ok(txn) => {
+        Ok((txn, tax)) => {
             let cost = Gold(txn.gold_delta().saturating_neg());
             tracing::debug!(
                 character_id = player.character.0,
@@ -232,6 +286,7 @@ pub fn buy_request(
                 notice: TxnNotice::Bought {
                     cost,
                     cap: view.content().mechanics.gold_carry_cap(),
+                    kingdom_tax: (tax.0 > 0).then_some((player.nation, tax)),
                 },
             }]
         }

@@ -68,6 +68,7 @@ fn a_panic_costs_one_command_not_the_chat() {
                     Instant::now(),
                 ),
             )),
+            salt: None,
         },
     };
     let mut task = ChatTask::new(settings, tx.downgrade());

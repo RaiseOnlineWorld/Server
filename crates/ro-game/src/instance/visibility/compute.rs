@@ -28,10 +28,14 @@ impl Instance {
                 let (class, pos) = self.zone.as_deref()?.level_actor_placement(index)?;
                 (pos, interest.level_radius(class)?)
             }
-            // A dynamic actor (Task 20): its kind tells the class.
+            // A dynamic actor (Task 20): its kind tells the class; a spawned NPC's own class may be another (a portal
+            // gate, BATCH21-L, seen from farther than a monster).
             dynamic => {
                 let (kind, pos) = self.dynamic_placement(dynamic)?;
-                (pos, interest.dynamic_radius(kind.class().name)?)
+                (
+                    pos,
+                    interest.dynamic_radius(self.dynamic_class(dynamic, kind).name)?,
+                )
             }
         };
         Some(Subject {

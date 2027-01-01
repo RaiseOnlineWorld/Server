@@ -389,6 +389,80 @@ async fn a_bonus_reaches_the_player_for_its_three_hours() {
     assert_eq!(w.hero().clan_bonuses.strength, 0);
 }
 
+/// RE-2.5 (K412; F 17332): only so many activated bonuses run at once, 3 (`guessed`, the upper of the official
+/// "2 or 3"). With 3 running, a 4th is refused; once the first has ended, at its very second, the 4th runs. The
+/// test's content gets two more buildings with a bonus to activate, and no building waits for the Main Hall.
+#[tokio::test(start_paused = true)]
+async fn a_fourth_bonus_waits_until_one_of_three_has_ended() {
+    const DEXTERITY: i32 = 11;
+    const MAGIC: i32 = 12;
+    let mut rows = buildings();
+    rows.needs.clear();
+    for (building, kind) in [
+        (DEXTERITY, EExternalBonusTypes::DexStat),
+        (MAGIC, EExternalBonusTypes::MpStat),
+    ] {
+        rows.types.push((
+            building,
+            ClanBuildingType {
+                name_protean: format!("Building {building}"),
+                name_lunaskar: format!("Building {building}"),
+                maximum_level: 1,
+            },
+        ));
+        for version in [ClanCostVersion::Aarvad, ClanCostVersion::Galantis] {
+            let price = ClanBuildingPrice {
+                gold: GOLD,
+                battle_points: POINTS,
+                blueprints: 0,
+                upgrade_seconds: i32::try_from(BUILD_S).expect("a minute fits"),
+                materials: vec![(PLANK, 1)],
+                repair: vec![(PLANK, 1)],
+            };
+            rows.prices.push((version, building, 1, price));
+        }
+        rows.effects.push((building, 1, ClanEffect::Bonus(kind), 4));
+    }
+    let mut w = Whole::led(|rules| rules, &[(0, planks(90, 9))]).await;
+    assert_eq!(ClanRules::default().bonus_active_max, 3);
+    w.f.content
+        .replace(content_of(super::alliance::capes(), rows))
+        .unwrap();
+    w.fund(9).await;
+    for building in [LIBRARY, COURAGE, DEXTERITY, MAGIC] {
+        w.build(building).await;
+    }
+    let activate = |kind| ClanCommand::ActivateBonus(kind);
+    w.done(activate(EExternalBonusTypes::MonsterXp)).await;
+    w.later(60).await;
+    w.done(activate(EExternalBonusTypes::StrStat)).await;
+    w.done(activate(EExternalBonusTypes::DexStat)).await;
+    let fourth = activate(EExternalBonusTypes::MpStat);
+    assert_eq!(
+        w.refused(fourth.clone()).await,
+        SocialRefusal::ActiveBonusLimit
+    );
+    // The first runs 10,800 s from its activation, 60 s before the others: its last second still counts.
+    w.later(10_800 - 60 - 1).await;
+    assert_eq!(
+        w.refused(fourth.clone()).await,
+        SocialRefusal::ActiveBonusLimit
+    );
+    w.later(1).await;
+    w.done(fourth).await;
+    // Vacuum guard: the three that run now are the two of the second activation and the fourth.
+    let now = jiff::Timestamp::from_millisecond(w.f.clock.unix_millis()).unwrap();
+    let running: Vec<i32> = w
+        .clan()
+        .await
+        .buildings
+        .iter()
+        .filter(|row| row.bonus_ends_at.is_some_and(|end| end > now))
+        .map(|row| row.building_id)
+        .collect();
+    assert_eq!(running, [COURAGE, DEXTERITY, MAGIC]);
+}
+
 /// `a_donated_material_leaves_the_bag_once`, `a_full_warehouse_refuses_a_fifth_kind`,
 /// `a_bound_material_is_refused`, `a_protected_material_is_refused`.
 #[tokio::test(start_paused = true)]
@@ -423,6 +497,26 @@ async fn the_warehouse_takes_free_materials_while_it_has_a_place() {
     assert_eq!(full, SocialRefusal::WarehouseFull);
     w.done(material(PLANK, 1)).await;
     assert_eq!(w.clan().await.materials[0].amount, 4);
+}
+
+/// WP-2.9 (official, F 17974): a material given by mistake is never given back; the leader or an assistant can only
+/// destroy it from the Warehouse, all its pieces, and the place is free again. A member cannot.
+#[tokio::test(start_paused = true)]
+async fn the_warehouse_destroys_a_material_with_all_its_pieces() {
+    let items = [(0, planks(93, 5))];
+    let mut w = Whole::led(|rules| rules, &items).await;
+    w.done(material(PLANK, 3)).await;
+    assert_eq!(w.clan().await.materials[0].amount, 3, "vacuum guard");
+    let member = w.f.member;
+    let by_member = w.asks(member, ClanCommand::DestroyMaterial(PLANK)).await;
+    assert_eq!(by_member, Err(SocialRefusal::NotAllowed));
+    // `asks` checks that memory and repository agree after each step.
+    w.done(ClanCommand::DestroyMaterial(PLANK)).await;
+    assert!(w.clan().await.materials.is_empty());
+    let again = w.refused(ClanCommand::DestroyMaterial(PLANK)).await;
+    assert_eq!(again, SocialRefusal::ClanLacksMaterials);
+    // Nothing came back to the leader's bag: the two planks left there are those never given.
+    assert_eq!(w.held(0).map(|item| item.amount), Some(2));
 }
 
 /// The whole stack `item`, wherever there is room.

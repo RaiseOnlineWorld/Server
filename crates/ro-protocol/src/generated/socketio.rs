@@ -170,6 +170,9 @@ pub const CLAN_CLIENT_EVENTS: &[&str] = &[
     "character-shortcuts",
     "nation-change",
     "item-recovery",
+    "event-action",
+    "clan-bank",
+    "cdw",
 ];
 /// Event names the server sends on `clan`.
 pub const CLAN_SERVER_EVENTS: &[&str] = &[
@@ -182,6 +185,8 @@ pub const CLAN_SERVER_EVENTS: &[&str] = &[
     "shout-iteminfo",
     "shout-monsterinfo",
     "notice-message",
+    "event-action",
+    "cdw",
 ];
 /// Handshake query keys of `chat_auction`. Chat and auction (pazar) share one listener, the Host header tells them apart (chat. and auction.riseonlineworld.com). Source: docs/phase-0/socketio-spike.md (query keys and event shapes of a real client run on both hosts); prototype docs/auxiliary-sockets.md 6.1 and 6.3 (captured protocol) (observed).
 pub const CHAT_AUCTION_HANDSHAKE_QUERY: &[QueryKey] = &[
@@ -531,6 +536,306 @@ impl CapesReply {
         }
     }
 }
+/// `cdw` (s2c, service `clan`). Reply to cdw (P11-104): the castle's tax balance, its owner clan and, on the history page, the history of the balance (K418 (1)). A withdrawal is answered with the balance after it, or with an error and the balance as it is.
+/// Source: client Blueprint CDW_MainTaxMenu of the build of 2026-12-23, kismet: ExecuteUbergraph reads balance, clan and results[] with value, created_at, clan_name, character_name, type (docs/phase-11/re-p11-tranche-091-093-104-105-111.md P11-104, RE ed81c7d1b); the reply is the window's own cdw event, envelope {type (compared to success and error), action, message, balance, clan, results[]} (docs/phase-11/re-p11-116-cdw-tax-history.md, RE 67fa7689b); every history-row field is read with GetStringField and shown as it is, and the window never branches on a row's type (RE 8d7a520c7; all on phase-4-item) (guessed).
+/// The event and the keys are the RE's. Guessed (docs/phase-11/guessed-values-b20j.md, docs/phase-11/guessed-values-b21k.md): balance as a number and clan as the owner clan's name; a row's created_at as the event zone's local minute ('2026-12-31 11:40'), character_name empty for a collection, type '1' a withdrawal and '2' a collection (server-defined: the window shows it and branches on nothing); the page's length (ro_game HISTORY_PAGE).
+/// catalog: socketio_event `castle_tax_window_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct CastleTaxWindowReply {
+    /// `type`: `success`; `error` makes the window show message.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `action`: The request's action (`stats`, `history` or `manage`).
+    pub action: String,
+    /// `message`: The text of a refusal; empty otherwise.
+    pub message: String,
+    /// `balance`: The gold the owner may take now (`game.event_state.gold_balance` of the castle); 0 without a castle owner.
+    pub balance: i64,
+    /// `clan`: The name of the clan that owns the castle; empty while nobody owns it.
+    pub clan: String,
+    /// `results`: The castle's tax history on the history page, the newest first (`game.castle_tax_history`, K418 (1)); empty on the other pages. One object of texts per movement (the window shows each as it is): value (the gold moved, decimal), created_at (the event zone's local minute, e.g. 2026-12-31 11:40), clan_name (the clan that owned the castle), character_name (the leader who withdrew; empty for a collection), type ('1' a withdrawal of the owner clan's leader, '2' the weekly collection of the owner's tax share).
+    pub results: Vec<::serde_json::Value>,
+}
+impl CastleTaxWindowReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "cdw";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(
+        kind: String,
+        action: String,
+        message: String,
+        balance: i64,
+        clan: String,
+        results: Vec<::serde_json::Value>,
+    ) -> Self {
+        Self {
+            kind,
+            action,
+            message,
+            balance,
+            clan,
+            results,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Answer to a refused character-shortcuts request of the Save/Load window (a skill bar load within 10 minutes of the last one, a bar, profile or value out of range, the profiles or presets unreadable now): the client shows its error branch.
+/// Source: client Blueprint bytecode of SaveSkillProfil_C, SaveSkillLoadInfo_C and SaveSkillSaveSystem_C, build 2026-12-23 (docs/phase-11/re-p11-re31-skillbar-emit-chains.md and re-p11-re31-part2-payloads.md on phase-4-item, c64ae57ca and f3c3dbe73); the stat presets: SaveLoadProfil_C and KarakterMenusuUI_C.LoadType (re-p11-sweep-stats-preset-levelnamegroup-tax.md, 9210edc7e; re-p11-019-character-shortcuts-emit.md) (verified).
+/// The client has no text for a load that comes too soon (RE-3.1 part 2): it shows its generic error.
+/// catalog: socketio_event `character_shortcuts_error`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct CharacterShortcutsError {
+    /// `event`: The request this message answers. Always `character-shortcuts`.
+    pub event: String,
+    /// `type`: Result marker: `Error`, the client's failure branch. Always `Error`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `self`: The request's `self`, written back (`saveskillbar`, `loadskillbar` or `skillbarremove`; a stat preset's `save` or its caller's value).
+    #[serde(rename = "self")]
+    pub route: String,
+}
+impl CharacterShortcutsError {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(route: String) -> Self {
+        Self {
+            event: "character-shortcuts".to_owned(),
+            kind: "Error".to_owned(),
+            route,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Answer to character-shortcuts with action stats and type delete: the stat preset is gone.
+/// Source: client Blueprint bytecode of SaveLoadProfil_C and SaveLoadInfo_C, build 2026-12-23 (docs/phase-11/re-p11-a3-stats-preset-form.md, 629f3ae50, and re-p11-batch17b-shortcuts-reply-shape.md, af8fe7df3, on phase-4-item): the delete passes its caller's `self` (verified).
+/// As the save answer: type and self only (guessed until a recording).
+/// catalog: socketio_event `character_shortcuts_preset_removed`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct CharacterShortcutsPresetRemoved {
+    /// `event`: The request this message answers. Always `character-shortcuts`.
+    pub event: String,
+    /// `type`: Result marker: `success`, as against `Error`. Always `success`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `self`: The request's `self`, written back: the stat preset window passes its caller's value.
+    #[serde(rename = "self")]
+    pub route: String,
+}
+impl CharacterShortcutsPresetRemoved {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(route: String) -> Self {
+        Self {
+            event: "character-shortcuts".to_owned(),
+            kind: "success".to_owned(),
+            route,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Answer to character-shortcuts with action stats and type save: the stat preset is stored.
+/// Source: client Blueprint bytecode of SaveLoadProfil_C and SaveLoadInfo_C, build 2026-12-23 (docs/phase-11/re-p11-a3-stats-preset-form.md, 629f3ae50, and re-p11-batch17b-shortcuts-reply-shape.md, af8fe7df3, on phase-4-item): the save emit's fixed `self` `save` (verified).
+/// That the answer carries only type and self is ours, as the skill bar's save answer (guessed until a recording).
+/// catalog: socketio_event `character_shortcuts_preset_saved`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct CharacterShortcutsPresetSaved {
+    /// `event`: The request this message answers. Always `character-shortcuts`.
+    pub event: String,
+    /// `type`: Result marker: `success`, as against `Error`. Always `success`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `self`: The client's handler: the stat preset's save. Always `save`.
+    #[serde(rename = "self")]
+    pub route: String,
+}
+impl Default for CharacterShortcutsPresetSaved {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl CharacterShortcutsPresetSaved {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new() -> Self {
+        Self {
+            event: "character-shortcuts".to_owned(),
+            kind: "success".to_owned(),
+            route: "save".to_owned(),
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Answer to character-shortcuts with action stats and type loads: every saved stat preset of the character; the window lists them as 1# to 4# and shows an unlisted one as empty.
+/// Source: client Blueprint bytecode of SaveLoadProfil_C and SaveLoadInfo_C, build 2026-12-23 (docs/phase-11/re-p11-a3-stats-preset-form.md, 629f3ae50, and re-p11-batch17b-shortcuts-reply-shape.md, af8fe7df3, on phase-4-item): the reply handler reads `self`, and per entry `slot` (a number) and `data` (an object whose five values it reads as texts) (verified).
+/// An entry per saved preset only (the client loops over the real length, af8fe7df3); the `self` of each entry is ours, as the skill bar's load answer.
+/// catalog: socketio_event `character_shortcuts_presets`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct CharacterShortcutsPresets {
+    /// `event`: The request this message answers. Always `character-shortcuts`.
+    pub event: String,
+    /// `type`: Result marker: `success`, as against `Error`. Always `success`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `self`: The request's `self`, written back: the stat preset window passes its caller's value.
+    #[serde(rename = "self")]
+    pub route: String,
+    /// `results`: One object per saved preset, by preset: `self` (the request's), `slot` (the preset 1 to 4, a number) and `data` (an object of five texts: `str`, `sta`, `dex`, `cha`, `int`, as the save sent them).
+    pub results: Vec<::serde_json::Value>,
+}
+impl CharacterShortcutsPresets {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(route: String, results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            event: "character-shortcuts".to_owned(),
+            kind: "success".to_owned(),
+            route,
+            results,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Answer to character-shortcuts with type load: every saved profile of the character; the window lists them as 1# to 4# and the player applies one.
+/// Source: client Blueprint bytecode of SaveSkillProfil_C, SaveSkillLoadInfo_C and SaveSkillSaveSystem_C, build 2026-12-23 (docs/phase-11/re-p11-re31-skillbar-emit-chains.md and re-p11-re31-part2-payloads.md on phase-4-item, c64ae57ca and f3c3dbe73); the stat presets: SaveLoadProfil_C and KarakterMenusuUI_C.LoadType (re-p11-sweep-stats-preset-levelnamegroup-tax.md, 9210edc7e; re-p11-019-character-shortcuts-emit.md) (verified).
+/// An entry per saved profile only, its `self` the request's: both ours (guessed); the client reads `self`, `slot` and `data` of each entry.
+/// catalog: socketio_event `character_shortcuts_profiles`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct CharacterShortcutsProfiles {
+    /// `event`: The request this message answers. Always `character-shortcuts`.
+    pub event: String,
+    /// `type`: Result marker: `success`, as against `Error`. Always `success`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `self`: The client's handler: the profiles. Always `loadskillbar`.
+    #[serde(rename = "self")]
+    pub route: String,
+    /// `results`: One object per saved profile, by profile: `self` (`loadskillbar`), `slot` (the profile 1 to 4, a number) and `data` (its shortcuts, each `Colum`, `slot`, `SkillID` as texts, as the save sent them).
+    pub results: Vec<::serde_json::Value>,
+}
+impl CharacterShortcutsProfiles {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            event: "character-shortcuts".to_owned(),
+            kind: "success".to_owned(),
+            route: "loadskillbar".to_owned(),
+            results,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Answer to character-shortcuts with type delete: the profile is gone.
+/// Source: client Blueprint bytecode of SaveSkillProfil_C, SaveSkillLoadInfo_C and SaveSkillSaveSystem_C, build 2026-12-23 (docs/phase-11/re-p11-re31-skillbar-emit-chains.md and re-p11-re31-part2-payloads.md on phase-4-item, c64ae57ca and f3c3dbe73); the stat presets: SaveLoadProfil_C and KarakterMenusuUI_C.LoadType (re-p11-sweep-stats-preset-levelnamegroup-tax.md, 9210edc7e; re-p11-019-character-shortcuts-emit.md) (verified).
+/// As the save answer: type and self only (guessed until a recording).
+/// catalog: socketio_event `character_shortcuts_removed`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct CharacterShortcutsRemoved {
+    /// `event`: The request this message answers. Always `character-shortcuts`.
+    pub event: String,
+    /// `type`: Result marker: `success`, as against `Error`. Always `success`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `self`: The client's handler: the delete. Always `skillbarremove`.
+    #[serde(rename = "self")]
+    pub route: String,
+}
+impl Default for CharacterShortcutsRemoved {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl CharacterShortcutsRemoved {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new() -> Self {
+        Self {
+            event: "character-shortcuts".to_owned(),
+            kind: "success".to_owned(),
+            route: "skillbarremove".to_owned(),
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Answer to character-shortcuts with type save: the profile is stored.
+/// Source: client Blueprint bytecode of SaveSkillProfil_C, SaveSkillLoadInfo_C and SaveSkillSaveSystem_C, build 2026-12-23 (docs/phase-11/re-p11-re31-skillbar-emit-chains.md and re-p11-re31-part2-payloads.md on phase-4-item, c64ae57ca and f3c3dbe73); the stat presets: SaveLoadProfil_C and KarakterMenusuUI_C.LoadType (re-p11-sweep-stats-preset-levelnamegroup-tax.md, 9210edc7e; re-p11-019-character-shortcuts-emit.md) (verified).
+/// The keys of the save answer are read from the load answer's handler; that save and delete answer only type and self is the RE's reading (guessed until a recording).
+/// catalog: socketio_event `character_shortcuts_saved`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct CharacterShortcutsSaved {
+    /// `event`: The request this message answers (MMOPlayerController_C.ClanGenericEvent's switch). Always `character-shortcuts`.
+    pub event: String,
+    /// `type`: Result marker: `success`, as against `Error`. Always `success`.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `self`: The client's handler: the save. Always `saveskillbar`.
+    #[serde(rename = "self")]
+    pub route: String,
+}
+impl Default for CharacterShortcutsSaved {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+impl CharacterShortcutsSaved {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new() -> Self {
+        Self {
+            event: "character-shortcuts".to_owned(),
+            kind: "success".to_owned(),
+            route: "saveskillbar".to_owned(),
+        }
+    }
+}
 /// `message` (s2c, service `clan`). Reply to get-clan-balances.
 /// Source: client Blueprints of the build of 2026-12-04, bytecode (docs/phase-6/re-clan.md, The windows of the buildings): the keys the client writes and reads (verified).
 /// catalog: socketio_event `clan_balances_reply`
@@ -581,6 +886,85 @@ impl ClanBalancesReply {
             total_bp,
             total_action_point,
             total_blueprint,
+            results,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to clan-bank with action get: the header of the Clan Bank log window, the coins of the bank and whether the clan has Clan Premium (the window's label Clan Premium: None or Active).
+/// Source: client Blueprints WBP_ClanBankLog and WBP_ClanBankLogRow of the build of 2026-12-23, kismet (CBL_Emit, CBL_SetFilter, CBL_OnData, CBL_FillLogs, CBL_FillInfo): docs/phase-11/re-p11-b19-shapes-corrections.md P11-034 (RE e4d362403) and docs/phase-11/sweep-r1-r8-client-expected-shapes.md R3 (on phase-4-item); the reply rides `message` with `event` = the request, as every clan answer (docs/phase-6/re-clan.md) (guessed).
+/// The keys gold and is_premium are read by CBL_FillInfo (sweep R3); that the get page carries them at the top level is guessed (docs/phase-11/guessed-values-batch19-shapes.md).
+/// catalog: socketio_event `clan_bank_info_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanBankInfoReply {
+    /// `event`: The request this message answers. Always `clan-bank`.
+    pub event: String,
+    /// `type`: `success`; `error` makes the window show message.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `action`: The page the window fills. Always `get`.
+    pub action: String,
+    /// `message`: The text the window shows with an error; empty otherwise.
+    pub message: String,
+    /// `gold`: The coins in the Clan Bank.
+    pub gold: String,
+    /// `is_premium`: 1 while the clan's Clan Premium runs, else 0.
+    pub is_premium: i32,
+}
+impl ClanBankInfoReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(kind: String, message: String, gold: String, is_premium: i32) -> Self {
+        Self {
+            event: "clan-bank".to_owned(),
+            kind,
+            action: "get".to_owned(),
+            message,
+            gold,
+            is_premium,
+        }
+    }
+}
+/// `message` (s2c, service `clan`). Reply to clan-bank with action logs: the moves of the Clan Bank, the newest first.
+/// Source: client Blueprints WBP_ClanBankLog and WBP_ClanBankLogRow of the build of 2026-12-23, kismet (CBL_Emit, CBL_SetFilter, CBL_OnData, CBL_FillLogs, CBL_FillInfo): docs/phase-11/re-p11-b19-shapes-corrections.md P11-034 (RE e4d362403) and docs/phase-11/sweep-r1-r8-client-expected-shapes.md R3 (on phase-4-item); the reply rides `message` with `event` = the request, as every clan answer (docs/phase-6/re-clan.md) (verified).
+/// Row keys left out, their meaning or values are not read: text, kind and the row's is_premium. A row of coins carries amount 0 and one of items gold "0" (guessed, docs/phase-11/guessed-values-batch19-shapes.md); how many rows the window takes is ours.
+/// catalog: socketio_event `clan_bank_log_reply`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct ClanBankLogReply {
+    /// `event`: The request this message answers. Always `clan-bank`.
+    pub event: String,
+    /// `type`: `success`; `error` makes the window show message.
+    #[serde(rename = "type")]
+    pub kind: String,
+    /// `action`: The page the window fills. Always `logs`.
+    pub action: String,
+    /// `message`: The text the window shows with an error; empty otherwise.
+    pub message: String,
+    /// `results`: One object per move: character_name (who moved it), item_name (the item's name; empty for coins), created_at (ISO 8601), amount (number: the pieces of an item), gold (text: the coins), type (`put` a deposit, `take` a withdrawal).
+    pub results: Vec<::serde_json::Value>,
+}
+impl ClanBankLogReply {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "message";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(kind: String, message: String, results: Vec<::serde_json::Value>) -> Self {
+        Self {
+            event: "clan-bank".to_owned(),
+            kind,
+            action: "logs".to_owned(),
+            message,
             results,
         }
     }
@@ -1279,11 +1663,11 @@ impl ItemFailedPoolList {
 }
 /// `item-recovery` (s2c, service `clan`). The Item-recovery window's list: the answer to a list request and, refreshed, to every buy whatever its outcome (the window leaves its loading state and shows whether the entry is claimed). The client handler ItemGenericEvent fills the window with it.
 /// Source: client Blueprints MMOPlayerController.ItemGenericEvent (docs/phase-4/re-combat.md B7) and Item-recovery_C kismet (docs/phase-9/re-k319-item-recovery-reclamation.md Q2, Q3) (observed).
-/// Entry key types are ours (guessed, docs/phase-8/guessed-values.md): buy_index and buy_id as strings, the form the client sends back; buy_price, amount and itemId as numbers; is_claimed a boolean. The entry key type is left out: its meaning is not known.
+/// Entry keys and types as Item-recovery_C reads them (P11-091, RE d0cdcb49c, docs/phase-11/re-p11-static-grind.md batch 6 on phase-4-item; GetObjectArrayField results, then per entry): itemId number, amount string, buy_price number (the per-entry cost the window shows), type string, buy_index number, buy_id string, is_claimed number. The values of type are ours (guessed, docs/phase-11/guessed-values-b22n.md): the stored source of the kept item as a decimal string (1 sold, 2 lost in an upgrade, 3 thrown away); is_claimed 1 or 0.
 /// catalog: socketio_event `item_recovery_list`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
 pub struct ItemRecoveryList {
-    /// `results`: One object per kept item the window lists, newest first: buy_index (its position in this list, from 0), buy_id (the kept item's number, which a buy names), buy_price (the gold a buy costs), amount (the pieces), itemId (the item number), is_claimed (whether it was bought back already).
+    /// `results`: One object per kept item the window lists, newest first: itemId (the item number), amount (the pieces, as a string), buy_price (the gold a buy costs), type (where the kept item comes from, as a string), buy_index (its position in this list, from 0), buy_id (the kept item's number as a string, which a buy names), is_claimed (1 when it was bought back already, else 0).
     pub results: Vec<::serde_json::Value>,
 }
 impl ItemRecoveryList {
@@ -1374,7 +1758,7 @@ pub struct KingCurrent {
     /// `self`: The `self` of the request when it is one of the client's, else empty.
     #[serde(rename = "self")]
     pub marker: String,
-    /// `current`: `current`: the kings by nation (lunaskar, protean, old_lunaskar, old_protean, each an object with name; absent without a king) and lunaskar_note, protean_note; `next`: the open election (status, created_at, join_at, vote_at, end_at, selected_at, vote {level, bp, lbp, premium, premium_text}); absent without one.
+    /// `current`: `current`: the kings by nation (lunaskar, protean, old_lunaskar, old_protean, each an object with name; absent without a king) and lunaskar_note, protean_note; `next`: the open election (status, created_at, join_at, vote_at, end_at, selected_at, vote {level, bp, lbp, premium, premium_text}); absent without one; `options`: the treasury of the own kingdom (gold, tax, min_tax, max_tax; WP-2.2, the place in the answer guessed; send_gold_limit, A9, its value guessed).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub current: Option<::serde_json::Value>,
 }
@@ -1441,7 +1825,7 @@ pub struct KingList {
     /// `self`: The `self` of the request when it is one of the client's, else empty.
     #[serde(rename = "self")]
     pub marker: String,
-    /// `results`: `applicant`: the candidates (id, name, level, class, clan_name, note, vote_percent, is_online); `kingdoms`: the past kings (end_at and an object protean or lunaskar with name); `titles`: the titles (id, title, slug, description, text, characters: the holder as a candidate row with title_id); `logs` and `buffs`: empty.
+    /// `results`: `applicant`: the candidates (id, name, level, class, clan_name, note, vote_percent, is_online); `kingdoms`: the past kings (end_at and an object protean or lunaskar with name); `titles`: the titles (id, title, slug, description, text, characters: the holder as a candidate row with title_id); `buffs`: the king's events (id, title, value_type, cost, duration in minutes, min_value, max_value, active, value, end_at; WP-2.2, the units guessed); `logs`: empty.
     pub results: Vec<::serde_json::Value>,
 }
 impl KingList {
@@ -1862,7 +2246,7 @@ pub struct PartySeekList {
     pub action: String,
     /// `page_count`: Number of pages.
     pub page_count: i32,
-    /// `results`: One object per entry: character_id, character_name, title, role (0 looks for a party, 1 leads one), jobs (index of the class looked for, 0 every class), type (EFindPartyType), min_level, max_level, level, awakelevel, class (EPlayerClass), nation, zone_id, zone (its name), current (members as n/8). The own entry is shown apart.
+    /// `results`: One object per entry: character_id, character_name, title, role (0 looks for a party, 1 leads one), jobs (index of the class looked for, 0 every class), type (EFindPartyType), min_level, max_level, level, awakelevel, class (EPlayerClass), nation, zone_id, zone (its name), current (members as n/8), seek_open (the entry's own state as in party_seek_state: 1 it leads a party, 2 it looks for one; read on every entry by the build of 2026-12-23, docs/phase-11/sweep-r1-r8-client-expected-shapes.md R2; the value guessed). The own entry is shown apart.
     pub results: Vec<::serde_json::Value>,
 }
 impl PartySeekList {
@@ -1993,6 +2377,61 @@ impl ServerInfo {
         Self {
             event: "server".to_owned(),
             server,
+        }
+    }
+}
+/// `event-action` (s2c, service `clan`). The answer to event-action `get_info` of the Sevenfold gate window: on the same Socket.IO event, routed by `event_name` `sevenfold`. Every key is a text the window shows as it is (Conv_StringToText and Text.Format, no number is read): the clan and the nation that hold the zone and the three doors after the monument's fall (ro-social clan/sevenfold.rs, ro-game event::sevenfold::gate_info).
+/// Source: client Blueprint bytecode of UserInterface/Gate/WBP_SevenFoldGate, build 2026-12-23 (docs/phase-11/re-p11-batch18g-sevenfold-gate-reply.md, RE 9ec40555f; the keys: docs/phase-11/re-p11-batch18e-sevenfold-gate-travel.md, RE 15cb255dc) (guessed).
+/// catalog: socketio_event `sevenfold_gate_info`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize, ::serde::Deserialize)]
+pub struct SevenfoldGateInfo {
+    /// `event_name`: The event the answer is about; the client's event-action handler routes by it. Always `sevenfold`. Status: verified.
+    pub event_name: String,
+    /// `clanname`: The name of the clan that holds the zone; empty while nobody holds it. Status: verified.
+    #[serde(rename = "clanname")]
+    pub clan_name: String,
+    /// `factionname`: The display name of the nation that holds the zone (shown as it is, no lookup); empty while nobody holds it. The server writes the client's names Lunaskar and Protean. Status: verified.
+    #[serde(rename = "factionname")]
+    pub faction_name: String,
+    /// `factioncolortag`: The rich-text colour tag the window writes the nation's name with (markup such as `<Red>`, not a hex colour); empty while nobody holds the zone. Which tag the official server names for each nation is not known: `<Red>` for Lunaskar and `<Blue>` for Protean are ours. Status: guessed.
+    #[serde(rename = "factioncolortag")]
+    pub faction_color_tag: String,
+    /// `firstinterval`: The first door, the minutes after the fall only the holder's clan enters, as display text (the window parses nothing). The form `0-5 min` is ours. Status: guessed.
+    #[serde(rename = "firstinterval")]
+    pub first_interval: String,
+    /// `secondinterval`: The second door, the minutes the holder's nation enters, as display text. The form `5-10 min` is ours. Status: guessed.
+    #[serde(rename = "secondinterval")]
+    pub second_interval: String,
+    /// `thirdinterval`: The third door, everybody until the occurrence ends, as display text. The form `10-120 min` (`10 min-` without an end) is ours. Status: guessed.
+    #[serde(rename = "thirdinterval")]
+    pub third_interval: String,
+}
+impl SevenfoldGateInfo {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::S2C;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "event-action";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+    /// A reply with the fixed keys set.
+    pub fn new(
+        clan_name: String,
+        faction_name: String,
+        faction_color_tag: String,
+        first_interval: String,
+        second_interval: String,
+        third_interval: String,
+    ) -> Self {
+        Self {
+            event_name: "sevenfold".to_owned(),
+            clan_name,
+            faction_name,
+            faction_color_tag,
+            first_interval,
+            second_interval,
+            third_interval,
         }
     }
 }
@@ -2649,20 +3088,124 @@ impl BuyMarketBlacklist {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
-/// `character-shortcuts` (c2s, service `clan`). Shortcuts of the character; what it is for is not known. The keys are not known: the payload is not read, the event is logged by name and refused.
-/// Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (guessed).
-/// catalog: socketio_event `character_shortcuts`
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CharacterShortcuts;
-impl<'de> ::serde::Deserialize<'de> for CharacterShortcuts {
+/// `cdw` (c2s, service `clan`). The castle tax window (CDW_MainTaxMenu, P11-104): `stats` (SendStats) and `history` (SendHistory) ask for the castle's tax balance and its history; `manage` with `q` `withdraw` (SendGold, the take button btnTakeItem) takes `value` gold of the balance. Only the leader of the clan that owns the castle takes gold, judged on the server; the gold waits in the leader's My Orders box (as a king's gift, `guessed`). Answered with castle_tax_window_reply.
+/// Source: client Blueprint CDW_MainTaxMenu of the build of 2026-12-23, kismet (SendGold, SendStats, SendHistory, ExecuteUbergraph): docs/phase-11/re-p11-tranche-091-093-104-105-111.md P11-104 (RE ed81c7d1b, on phase-4-item) (verified).
+/// catalog: socketio_event `castle_tax_window`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
+pub struct CastleTaxWindow {
+    /// `action`: `stats`, `history` or `manage`; any other value is refused as malformed.
+    pub action: String,
+    /// `q`: With `manage`: `withdraw`, the only value the window sends; any other `manage` is refused as malformed.
+    #[serde(rename = "q", default, skip_serializing_if = "Option::is_none")]
+    pub operation: Option<String>,
+    /// `value`: With `manage` `withdraw`: the gold to take, a whole number above 0 (the window's text field; a number or a text of digits is read).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value: Option<crate::sio::StringOrNumber>,
+    /// `self`: `stats` with `stats`, `history` with `history`: the page of the window that asks. Only these two words are written back.
+    #[serde(rename = "self", default, skip_serializing_if = "Option::is_none")]
+    pub marker: Option<String>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for CastleTaxWindow {
     fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        ::serde::de::IgnoredAny::deserialize(d)?;
-        Ok(Self)
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            action: String,
+            #[serde(rename = "q", default, skip_serializing_if = "Option::is_none")]
+            operation: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            value: Option<crate::sio::StringOrNumber>,
+            #[serde(rename = "self", default, skip_serializing_if = "Option::is_none")]
+            marker: Option<String>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `CastleTaxWindow`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            operation: repr.operation,
+            value: repr.value,
+            marker: repr.marker,
+        })
     }
 }
-impl ::serde::Serialize for CharacterShortcuts {
-    fn serialize<S: ::serde::Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
-        ::serde::ser::SerializeMap::end(::serde::Serializer::serialize_map(s, Some(0))?)
+impl CastleTaxWindow {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "cdw";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `character-shortcuts` (c2s, service `clan`). The H menu's Save/Load window (F 20690): the four skill bar profiles 1# to 4# of the socket's verified character, kept by the server (RE-3.1). `action` `skillbar` with `type` `save` stores `data` as the profile `index`, `load` answers every saved profile (the window applies the one the player picks; a load is refused within 10 minutes of the last one, F 20690), `delete` removes the profile `slot`. The same event carries the four stat presets (`action` `stats`, RE A3 and af8fe7df3; K415 (3)): `save` stores the one allocation of `data` as the preset `index`, `loads` answers every saved preset, `delete` removes the preset `slot`.
+/// Source: client Blueprint bytecode of SaveSkillProfil_C, SaveSkillLoadInfo_C and SaveSkillSaveSystem_C, build 2026-12-23 (docs/phase-11/re-p11-re31-skillbar-emit-chains.md and re-p11-re31-part2-payloads.md on phase-4-item, c64ae57ca and f3c3dbe73); the stat presets: SaveLoadProfil_C, SaveLoadInfo_C and KarakterMenusuUI_C.LoadType (re-p11-a3-stats-preset-form.md, 629f3ae50; re-p11-batch17b-shortcuts-reply-shape.md, af8fe7df3, which corrects the keys of re-p11-sweep-stats-preset-levelnamegroup-tax.md, 9210edc7e; re-p11-019-character-shortcuts-emit.md) Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (verified).
+/// catalog: socketio_event `character_shortcuts`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
+pub struct CharacterShortcuts {
+    /// `action`: The window: `skillbar` (the skill bar profiles); `stats` (the stat presets). Any other value is refused. Status: verified.
+    pub action: String,
+    /// `type`: What the window asks: `save`, `load` (the skill bar) or `loads` (the stat presets), `delete`. Status: verified.
+    #[serde(rename = "type")]
+    pub operation: String,
+    /// `self`: The client's handler of the answer, written back in the answer's `self`: the skill bar's `saveskillbar` with save, `loadskillbar` with load, `skillbarremove` with delete; the stat presets' `save` with save, and with `loads` and delete a value of the caller that the answer echoes. Status: verified.
+    #[serde(rename = "self")]
+    pub route: String,
+    /// `index`: With save: the profile, `1` to `4`, as text (`Conv_IntToString(Slot_Number)`). Status: verified.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub index: Option<String>,
+    /// `slot`: With delete: the profile, `1` to `4`, as text (`Conv_IntToString(Slot_Number)`). Status: verified.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub slot: Option<String>,
+    /// `data`: With save. The skill bar: the bar, one object per filled shortcut (`CreateShortCutObject`), each with three texts: `Colum` the bar (0 to 7), `slot` the place in the bar (0 to 9), `SkillID` the skill (0 for an empty place). The stat presets: one object of five texts, `str`, `sta`, `dex`, `cha`, `int` (`SetArrayField`). Status: verified.
+    #[serde(rename = "data", default, skip_serializing_if = "Vec::is_empty")]
+    pub shortcuts: Vec<::serde_json::Value>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for CharacterShortcuts {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            action: String,
+            #[serde(rename = "type")]
+            operation: String,
+            #[serde(rename = "self")]
+            route: String,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            index: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            slot: Option<String>,
+            #[serde(rename = "data", default, skip_serializing_if = "Vec::is_empty")]
+            shortcuts: Vec<::serde_json::Value>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `CharacterShortcuts`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            operation: repr.operation,
+            route: repr.route,
+            index: repr.index,
+            slot: repr.slot,
+            shortcuts: repr.shortcuts,
+        })
     }
 }
 impl CharacterShortcuts {
@@ -2672,6 +3215,53 @@ impl CharacterShortcuts {
     pub const DIRECTION: EventDirection = EventDirection::C2S;
     /// The Socket.IO event name on the wire.
     pub const EVENT: &str = "character-shortcuts";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `clan-bank` (c2s, service `clan`). The Clan Bank log window (WBP_ClanBankLog) asks for its page: `logs` lists the moves of the Clan Bank (clan_bank_log_reply), `get` its header (clan_bank_info_reply). The moves themselves go over the zone, not this socket.
+/// Source: client Blueprints WBP_ClanBankLog and WBP_ClanBankLogRow of the build of 2026-12-23, kismet (CBL_Emit, CBL_SetFilter, CBL_OnData, CBL_FillLogs, CBL_FillInfo): docs/phase-11/re-p11-b19-shapes-corrections.md P11-034 (RE e4d362403) and docs/phase-11/sweep-r1-r8-client-expected-shapes.md R3 (on phase-4-item); the reply rides `message` with `event` = the request, as every clan answer (docs/phase-6/re-clan.md) (verified).
+/// catalog: socketio_event `clan_bank`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
+pub struct ClanBank {
+    /// `action`: `logs`: the moves; `get`: the header of the window. The window compares the answer's action with these two.
+    pub action: String,
+    /// `filter`: `put`: the deposits alone, `take`: the withdrawals alone; absent or anything else: every move.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter: Option<String>,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for ClanBank {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            action: String,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            filter: Option<String>,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `ClanBank`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            action: repr.action,
+            filter: repr.filter,
+        })
+    }
+}
+impl ClanBank {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "clan-bank";
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
@@ -2973,7 +3563,7 @@ pub struct CreateClan {
     pub symbol: crate::sio::StringOrNumber,
     /// `description`: What the clan says about itself.
     pub description: String,
-    /// `application_type`: The join rule chosen in the combo box of the window; which value names which rule is not known.
+    /// `application_type`: The join rule chosen in the combo box of the window: its selected index as text, "0" Join (an applicant who meets the level and battle points joins at once), "1" Request (the leader accepts; the default), "2" Decline (no applications) (RE-2.2; the facts socketio.clan.application_type).
     pub application_type: crate::sio::StringOrNumber,
     /// `min_point`: Fewest battle points a character needs to apply.
     #[serde(rename = "min_point")]
@@ -3078,6 +3668,51 @@ impl Deposit {
     pub const DIRECTION: EventDirection = EventDirection::C2S;
     /// The Socket.IO event name on the wire.
     pub const EVENT: &str = "deposit";
+    /// Whether the event carries the session key the socket is bound to.
+    pub const BINDS_SESSION: bool = false;
+}
+/// `event-action` (c2s, service `clan`). The Sevenfold gate window (WBP_SevenFoldGate): `event_name` `sevenfold` with `action` `get_info` when the window opens (SevenFoldGateRequest) or `travel_request` from its travel button (SevenFoldTravelRequest, at most once a second by the client, with no distance check: RE 9ec40555f). The travel request names no gate and no slot: the server takes the player by a gate-style zone change to its nation's arrival in the Sevenfold zone while the director lets it in; a refusal is a line of the system channel, not a reply. `get_info` is answered with sevenfold_gate_info (ro-social clan/sevenfold.rs).
+/// Source: client Blueprint bytecode of UserInterface/Gate/WBP_SevenFoldGate, build 2026-12-23 (docs/phase-11/re-p11-batch18e-sevenfold-gate-travel.md, RE 15cb255dc; docs/phase-7/re-dungeons.md, The Sevenfold gate) (guessed).
+/// catalog: socketio_event `event_action`
+#[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
+pub struct EventAction {
+    /// `event_name`: The event the window acts on: `sevenfold`, the only value any asset sends (docs/phase-7/re-dungeons.md). Any other value is refused as malformed. Status: verified.
+    pub event_name: String,
+    /// `action`: `get_info`: the window opened and asks for the gate's state; `travel_request`: the player asks to be taken into the Sevenfold zone. Any other value is refused as malformed. Status: verified.
+    pub action: String,
+}
+/// Reads a JSON object only: serde's derived form would also read a JSON array of the
+/// values in field order, which is not a form of the event (R-PROTO-7).
+impl<'de> ::serde::Deserialize<'de> for EventAction {
+    fn deserialize<D: ::serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+        #[derive(::serde::Deserialize)]
+        struct Repr {
+            event_name: String,
+            action: String,
+        }
+        let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
+            ::serde_json::Value::Object(map) => map,
+            _ => {
+                return Err(<D::Error as ::serde::de::Error>::custom(
+                    "expected a JSON object for `EventAction`",
+                ));
+            }
+        };
+        let repr: Repr = ::serde_json::from_value(::serde_json::Value::Object(map))
+            .map_err(<D::Error as ::serde::de::Error>::custom)?;
+        Ok(Self {
+            event_name: repr.event_name,
+            action: repr.action,
+        })
+    }
+}
+impl EventAction {
+    /// The service of the event.
+    pub const SERVICE: Service = Service::Clan;
+    /// Who emits the event.
+    pub const DIRECTION: EventDirection = EventDirection::C2S;
+    /// The Socket.IO event name on the wire.
+    pub const EVENT: &str = "event-action";
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
@@ -3806,7 +4441,7 @@ impl JoinClan {
     /// Whether the event carries the session key the socket is bound to.
     pub const BINDS_SESSION: bool = false;
 }
-/// `kingdom` (c2s, service `clan`). The king, the election and the titles of the king: `action` and `self` choose the page, the answer is `king-message` (ro-social clan/king.rs). A candidate's `note` comes with `join` and `applicant_note` and is kept (K258 (1)). The treasury, the tax, the notices and the bonus events are refused.
+/// `kingdom` (c2s, service `clan`). The king, the election, the titles and the kingdom of the king: `action` and `self` choose the page, the answer is `king-message` (ro-social clan/king.rs). A candidate's `note` comes with `join` and `applicant_note` and is kept (K258 (1)). `options` shows the treasury and the tax, `buffs` the king's events; `manage` sets the tax, sends gold and starts an event (WP-2.2, K412 (5)); the notices are refused.
 /// Source: client Blueprint bytecode of King/KingWD and KingTitleDialog (docs/phase-7/re-events.md, the kingdom window's own code) (guessed).
 /// catalog: socketio_event `kingdom`
 #[derive(Debug, Clone, PartialEq, Eq, ::serde::Serialize)]
@@ -3822,15 +4457,18 @@ pub struct Kingdom {
     /// `note`: `join`: the leader's note for the candidate; `applicant_note`: the candidate's or the king's own note. Absent or null = empty; at most 1,020 bytes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
-    /// `do`: `manage`: `add_title` or `remove_title`; `buff_active`, `send_gold`, `notice` and `tax` are refused.
+    /// `do`: `manage`: `add_title`, `remove_title`, `tax`, `send_gold` or `buff_active` (WP-2.2); `notice` is refused.
     #[serde(rename = "do", default, skip_serializing_if = "Option::is_none")]
     pub operation: Option<String>,
-    /// `id`: `manage`: the title (`EExternalTitleTag`); text of digits.
+    /// `id`: `manage`: the title (`EExternalTitleTag`) for `add_title` and `remove_title`, the event (the kind's code, 1 to 5) for `buff_active`; text of digits.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub id: Option<crate::sio::StringOrNumber>,
-    /// `nick`: `manage` with `add_title`: the name of the character that gets the title; at most 64 bytes.
+    /// `nick`: `manage` with `add_title` or `send_gold`: the name of the character that gets the title or the gold; at most 64 bytes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nick: Option<String>,
+    /// `value`: `manage`: the tax in percent (`tax`), the gold (`send_gold`) or the rate the slider chose (`buff_active`); text of digits (RE 7-29).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value: Option<crate::sio::StringOrNumber>,
 }
 /// Reads a JSON object only: serde's derived form would also read a JSON array of the
 /// values in field order, which is not a form of the event (R-PROTO-7).
@@ -3851,6 +4489,8 @@ impl<'de> ::serde::Deserialize<'de> for Kingdom {
             id: Option<crate::sio::StringOrNumber>,
             #[serde(default, skip_serializing_if = "Option::is_none")]
             nick: Option<String>,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            value: Option<crate::sio::StringOrNumber>,
         }
         let map = match <::serde_json::Value as ::serde::Deserialize>::deserialize(d)? {
             ::serde_json::Value::Object(map) => map,
@@ -3870,6 +4510,7 @@ impl<'de> ::serde::Deserialize<'de> for Kingdom {
             operation: repr.operation,
             id: repr.id,
             nick: repr.nick,
+            value: repr.value,
         })
     }
 }
@@ -3896,7 +4537,7 @@ pub struct Lucky {
     /// `id`: `detail`, `participants`, `winners` and `join`: the running draw (the `id` of a draw); text of at most 19 digits, above 0.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub id: Option<crate::sio::StringOrNumber>,
-    /// `items`: `join`: the items the client lists for the price; never read, the price is the server's own (R-PROTO-7).
+    /// `items`: `join`: the one entry option the player chose (RE E8, docs/phase-11/re-p11-e8-luckydraw-join-items-chosen-only.md): an array of exactly one object {type: GOLD or ITEM, item_id, quantity}, all text; read by ro-social clan/lucky.rs (JoinChoice) only to name which of the draw's own options pays, checked against the server's table (R-PROTO-7).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub items: Option<::serde_json::Value>,
 }
@@ -5275,7 +5916,67 @@ pub const EVENTS: &[EventInfo] = &[
     EventInfo {
         service: Service::Clan,
         direction: EventDirection::S2C,
+        name: "castle_tax_window_reply",
+        event: "cdw",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "character_shortcuts_error",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "character_shortcuts_preset_removed",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "character_shortcuts_preset_saved",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "character_shortcuts_presets",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "character_shortcuts_profiles",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "character_shortcuts_removed",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "character_shortcuts_saved",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
         name: "clan_balances_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "clan_bank_info_reply",
+        event: "message",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
+        name: "clan_bank_log_reply",
         event: "message",
     },
     EventInfo {
@@ -5533,6 +6234,12 @@ pub const EVENTS: &[EventInfo] = &[
     EventInfo {
         service: Service::Clan,
         direction: EventDirection::S2C,
+        name: "sevenfold_gate_info",
+        event: "event-action",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::S2C,
         name: "shout_item",
         event: "shout-iteminfo",
     },
@@ -5629,8 +6336,20 @@ pub const EVENTS: &[EventInfo] = &[
     EventInfo {
         service: Service::Clan,
         direction: EventDirection::C2S,
+        name: "castle_tax_window",
+        event: "cdw",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
         name: "character_shortcuts",
         event: "character-shortcuts",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "clan_bank",
+        event: "clan-bank",
     },
     EventInfo {
         service: Service::Clan,
@@ -5679,6 +6398,12 @@ pub const EVENTS: &[EventInfo] = &[
         direction: EventDirection::C2S,
         name: "deposit",
         event: "deposit",
+    },
+    EventInfo {
+        service: Service::Clan,
+        direction: EventDirection::C2S,
+        name: "event_action",
+        event: "event-action",
     },
     EventInfo {
         service: Service::Clan,

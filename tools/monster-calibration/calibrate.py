@@ -99,6 +99,9 @@ EXCLUDED = {
 }
 # Seasonal monsters whose lists carry the publisher's own event chances: no evidence for field monsters.
 EVENT_LISTS = {62001: "Santa Claus", 62002: "Snowman", 62006: "Chestmunch", 62018: "Ayaz Ata", 62020: "Santa Claus"}
+# K410 (14): a boss whose lists carry a decided chance of their own (forum thread 20957: 50 % without Farm Premium): no
+# evidence for field monsters either.
+OWN_LISTS = {21005: "Balrog of Titan's Arena"}
 # K404 (4): a sourced chance that holds for the named monsters only: no evidence for any other monster's slot.
 OWN_ONLY = {("item", 389044000): ({62010, 62011, 62012, 62013},
                                   "K404 (4): the 15 % of K236 holds for the four Death Valley mini bosses only")}
@@ -440,7 +443,8 @@ def evidence(inp, rows):
     """The measured or sourced chances above 0 of the served lists (no event list, no placeholder)."""
     out = []
     for (npc, slot), r in sorted(rows.items()):
-        if r["status"] not in ("observed", "guessed", "verified") or not number(r["chance"]) or npc in EVENT_LISTS:
+        if r["status"] not in ("observed", "guessed", "verified") or not number(r["chance"]) or npc in EVENT_LISTS \
+                or npc in OWN_LISTS:
             continue
         if inp.difficulty.get(npc) == "easy":
             continue  # a dungeon's boxes (EASY mode, K357 (9)) are no evidence for the open world: reported only
@@ -689,8 +693,10 @@ def report_page(inp, points, refused, models, values, floors, fitted, skipped, e
             "Floors (`floors.csv`): %g of the fitted HP and attack of each of the %d monsters with a level." % (
                 FLOOR_SHARE, sum(1 for f in floors if not f["exempt"])), ""]
     out += ["## Drop chances", "",
-            "Evidence: %d measured or sourced slot(s) of %d target(s) (event lists left out: %s)." % (
-                len(ev), len({e["target"] for e in ev}), ", ".join("%d %s" % kv for kv in sorted(EVENT_LISTS.items()))), "",
+            "Evidence: %d measured or sourced slot(s) of %d target(s) (event lists left out: %s; lists with chances of "
+            "their own left out: %s)." % (
+                len(ev), len({e["target"] for e in ev}), ", ".join("%d %s" % kv for kv in sorted(EVENT_LISTS.items())),
+                ", ".join("%d %s" % kv for kv in sorted(OWN_LISTS.items()))), "",
             "| Class | Targets | Median chance | Targets and chances |", "|---|---|---|---|"]
     for key, entries in sorted(chance_model["class"].items()):
         med = sorted(e[1] for e in entries)

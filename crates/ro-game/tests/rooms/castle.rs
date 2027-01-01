@@ -241,3 +241,227 @@ async fn a_share_for_a_former_owner_is_not_written() {
     pass().await;
     assert_eq!(runs.deposits(), [deposit(42, 30)]);
 }
+
+/// K409 (7), PN 10.0.6: the share goes to the balance once a week. The first minute asks for the week of the event zone
+/// it is in (Monday 00:00 in Turkey, guessed); a minute of a week asked already asks nothing; a minute of the next
+/// week asks again.
+#[tokio::test(start_paused = true)]
+async fn the_share_is_assigned_once_a_week() {
+    use ro_game::world::event::schedule::{EventZone, week_start};
+
+    const WEEK_SECONDS: u64 = 7 * 24 * 3600;
+    let turkey = EventZone::parse("Etc/GMT-3").unwrap();
+    let runs = Arc::new(Runs::default());
+    runs.castle_row(key(CASTLE, 0), owned(Some(41), None));
+    let (s, _taxes) = taxed_scene(Arc::clone(&runs)).await;
+    let week_now = || week_start(s.f.clock.unix_millis().div_euclid(1000), turkey).unwrap();
+    assert_eq!(
+        runs.assigned(),
+        [],
+        "vacuum guard: not before the first minute"
+    );
+    s.f.clock.advance(Duration::from_secs(61));
+    pass().await;
+    let first = week_now();
+    assert_eq!(runs.assigned(), [(key(CASTLE, 0), first)]);
+    s.f.clock.advance(Duration::from_secs(61));
+    pass().await;
+    if week_now() == first {
+        assert_eq!(runs.assigned().len(), 1, "the same week asks nothing");
+    }
+    s.f.clock.advance(Duration::from_secs(WEEK_SECONDS));
+    pass().await;
+    let assigned = runs.assigned();
+    assert_eq!(assigned.last(), Some(&(key(CASTLE, 0), week_now())));
+    assert!(week_now() > first, "a later week");
+}
+
+/// The castle of [`CASTLE`] owned by `clan` with `balance` gold to take.
+fn holding(clan: i32, balance: i64) -> CastleState {
+    CastleState {
+        balance: Gold(balance),
+        ..owned(Some(clan), None)
+    }
+}
+
+fn ask_window(
+    character: i64,
+    clan: Option<i32>,
+    is_leader: bool,
+    request: ro_game::event::castle_war::tax::TaxWindowRequest,
+) -> ro_game::event::castle_war::tax::TaxWindowAsk {
+    ro_game::event::castle_war::tax::TaxWindowAsk {
+        character: CharacterId(character),
+        who: ro_game::event::castle_war::tax::Withdrawer {
+            clan: clan.map(ClanId),
+            is_leader,
+        },
+        request,
+    }
+}
+
+/// P11-104 (RE ed81c7d1b, `cdw` `stats` and `history`): the castle tax window shows the owner and the balance the
+/// castle's row holds, to anybody who asks; nothing is taken.
+#[tokio::test(start_paused = true)]
+async fn the_tax_window_shows_the_owner_and_the_balance() {
+    use ro_game::event::castle_war::tax::{TaxWindowAnswer, TaxWindowRequest};
+
+    let runs = Arc::new(Runs::default());
+    runs.castle_row(key(CASTLE, 0), holding(41, 500));
+    let (s, _taxes) = taxed_scene(Arc::clone(&runs)).await;
+    let shown = TaxWindowAnswer {
+        owner: Some(ClanId(41)),
+        balance: Gold(500),
+        refusal: None,
+        history: Vec::new(),
+    };
+    for request in [TaxWindowRequest::Stats, TaxWindowRequest::History] {
+        for (clan, is_leader) in [(Some(41), true), (Some(42), false), (None, false)] {
+            let answer = s
+                .events
+                .tax_window(ask_window(7, clan, is_leader, request))
+                .await
+                .unwrap();
+            assert_eq!(answer, shown, "{request:?} {clan:?}");
+        }
+    }
+    assert_eq!(runs.withdrawn(), []);
+    assert_eq!(runs.balance(key(CASTLE, 0)), Some(Gold(500)));
+}
+
+/// K418 (1), RE 67fa7689b: the history page lists the castle's tax history as the database keeps it (newest first,
+/// at most a page); the balance page carries none, and another castle's entries never show.
+#[tokio::test(start_paused = true)]
+async fn the_history_page_lists_the_castles_movements() {
+    use ro_db::{CastleTaxEntry, CastleTaxEntryKind};
+    use ro_game::event::castle_war::tax::{HISTORY_PAGE, TaxWindowRequest};
+
+    let runs = Arc::new(Runs::default());
+    runs.castle_row(key(CASTLE, 0), holding(41, 500));
+    let entry =
+        |kind: CastleTaxEntryKind, gold: i64, name: Option<&str>, second: i64| CastleTaxEntry {
+            kind,
+            amount: Gold(gold),
+            clan: ClanId(41),
+            clan_name: "Keepers".to_owned(),
+            character_name: name.map(str::to_owned),
+            at: Timestamp::from_second(1_767_000_000 + second).unwrap(),
+        };
+    let taken = entry(CastleTaxEntryKind::Withdrawal, 200, Some("Keeper"), 2);
+    let collected = entry(CastleTaxEntryKind::Collection, 700, None, 1);
+    runs.tax_entry(key(CASTLE, 0), taken.clone());
+    runs.tax_entry(key(CASTLE, 0), collected.clone());
+    runs.tax_entry(
+        key(SECOND_CASTLE, 0),
+        entry(CastleTaxEntryKind::Collection, 9, None, 3),
+    );
+    for extra in 0..HISTORY_PAGE {
+        runs.tax_entry(
+            key(CASTLE, 0),
+            entry(CastleTaxEntryKind::Collection, 1, None, -extra),
+        );
+    }
+    let (s, _taxes) = taxed_scene(Arc::clone(&runs)).await;
+    let history = s
+        .events
+        .tax_window(ask_window(7, None, false, TaxWindowRequest::History))
+        .await
+        .unwrap();
+    assert_eq!(history.refusal, None);
+    assert_eq!(history.balance, Gold(500));
+    assert_eq!(
+        history.history.len(),
+        usize::try_from(HISTORY_PAGE).unwrap(),
+        "one page"
+    );
+    assert_eq!(history.history[..2], [taken, collected]);
+    assert!(
+        history.history.iter().all(|entry| entry.amount != Gold(9)),
+        "only this castle's"
+    );
+    let stats = s
+        .events
+        .tax_window(ask_window(7, None, false, TaxWindowRequest::Stats))
+        .await
+        .unwrap();
+    assert_eq!(stats.history, [], "the balance page carries no history");
+}
+
+/// P11-104 (`cdw` `manage` `withdraw`; PN 11.0.0: only the clan leader withdraws): only the leader of the owner clan
+/// takes gold, at most the balance and more than 0; it goes into the leader's box and the window shows what is left.
+#[tokio::test(start_paused = true)]
+async fn only_the_owner_clans_leader_takes_the_castle_tax() {
+    use ro_game::event::castle_war::tax::{TaxWindowRefusal, TaxWindowRequest, WithdrawalRefusal};
+
+    let runs = Arc::new(Runs::default());
+    runs.castle_row(key(CASTLE, 0), holding(41, 500));
+    let (s, _taxes) = taxed_scene(Arc::clone(&runs)).await;
+    let take = |gold: i64| TaxWindowRequest::Withdraw(Gold(gold));
+    for (clan, is_leader, gold, why) in [
+        (Some(41), false, 100, WithdrawalRefusal::NotTheLeader),
+        (Some(42), true, 100, WithdrawalRefusal::NotTheOwner),
+        (None, false, 100, WithdrawalRefusal::NotTheOwner),
+        (Some(41), true, 0, WithdrawalRefusal::Amount),
+        (Some(41), true, 501, WithdrawalRefusal::Balance),
+    ] {
+        let answer = s
+            .events
+            .tax_window(ask_window(7, clan, is_leader, take(gold)))
+            .await
+            .unwrap();
+        assert_eq!(
+            answer.refusal,
+            Some(TaxWindowRefusal::Withdrawal(why)),
+            "{clan:?} {is_leader} {gold}"
+        );
+        assert_eq!(answer.balance, Gold(500));
+    }
+    assert_eq!(runs.withdrawn(), [], "a refusal writes nothing");
+    let answer = s
+        .events
+        .tax_window(ask_window(7, Some(41), true, take(200)))
+        .await
+        .unwrap();
+    assert_eq!(answer.refusal, None);
+    assert_eq!(answer.balance, Gold(300));
+    assert_eq!(answer.owner, Some(ClanId(41)));
+    assert_eq!(
+        runs.withdrawn(),
+        [(key(CASTLE, 0), ClanId(41), CharacterId(7), Gold(200))]
+    );
+    assert_eq!(runs.balance(key(CASTLE, 0)), Some(Gold(300)));
+}
+
+/// A castle nobody owns: the window shows no balance, and a withdrawal is refused without a write.
+#[tokio::test(start_paused = true)]
+async fn the_tax_window_of_a_castle_nobody_owns_takes_nothing() {
+    use ro_game::event::castle_war::tax::{TaxWindowRefusal, TaxWindowRequest, WithdrawalRefusal};
+
+    let runs = Arc::new(Runs::default());
+    runs.castle_row(key(CASTLE, 0), owned(None, None));
+    let (s, _taxes) = taxed_scene(Arc::clone(&runs)).await;
+    let stats = s
+        .events
+        .tax_window(ask_window(7, Some(41), true, TaxWindowRequest::Stats))
+        .await
+        .unwrap();
+    assert_eq!(
+        (stats.owner, stats.balance, stats.refusal),
+        (None, Gold(0), None)
+    );
+    let taken = s
+        .events
+        .tax_window(ask_window(
+            7,
+            Some(41),
+            true,
+            TaxWindowRequest::Withdraw(Gold(1)),
+        ))
+        .await
+        .unwrap();
+    assert_eq!(
+        taken.refusal,
+        Some(TaxWindowRefusal::Withdrawal(WithdrawalRefusal::NotTheOwner))
+    );
+    assert_eq!(runs.withdrawn(), []);
+}

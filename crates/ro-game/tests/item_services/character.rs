@@ -35,7 +35,7 @@ use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_protocol::rpcs::social_system_component_c as social;
 use ro_protocol::ue::ObjectRef;
 use ro_protocol::{FString, TcpMessage};
-use ro_util::{AccountId, Clock, ItemId};
+use ro_util::{AccountId, Clock, ItemId, ZoneId};
 
 use crate::{SWORD, Services, flagged, held, inv, rows, services};
 
@@ -410,10 +410,28 @@ async fn a_new_nation_moves_the_account() {
     ask_nation(&mut s, Nation::Elmorad);
     let record = s.answer(Ok(()));
     took(&record, NATION_SCROLL);
-    let Some(ServiceChange::Identity { from, change }) = record.service.as_deref() else {
-        panic!("an identity change, got {:?}", record.service);
+    let Some(ServiceChange::Nation { from, change, exit }) = record.service.as_deref() else {
+        panic!("a nation change, got {:?}", record.service);
     };
     assert_eq!(*from, stored());
+    // K411 (12): the account's characters on a Karus map go to the Elmorad town of Dorion.
+    let zones = &s.h.instance.content().zones;
+    let dorion = zones.default_level(ZoneId(7000)).unwrap();
+    let town = zones
+        .start_point(&dorion.level_path, Nation::Elmorad)
+        .unwrap();
+    let karus = zones
+        .start_point(&dorion.level_path, Nation::Karus)
+        .unwrap();
+    assert_ne!(town.location_cm, karus.location_cm, "vacuum guard");
+    assert_eq!(
+        *exit,
+        ro_db::NationMapExit {
+            zones: vec![2000, 3000],
+            zone: 7000,
+            position: town.location_cm.round().as_ivec3().to_array(),
+        }
+    );
     let IdentityChange::Nation {
         account: moved,
         nation,
@@ -551,6 +569,59 @@ async fn a_new_race_keeps_the_job() {
         (Race::OrcWarriorFemale, PlayerClass::Warlord)
     );
     assert_eq!(races(&s, mark), [(0, Some(Race::OrcWarriorFemale), 3)]);
+}
+
+/// K411 (14), F 31017 / F 17293: after a gender change the look is the default one of the new race, in memory and in
+/// the next save; the colours stay (`guessed`, RE-3.3).
+#[tokio::test]
+async fn a_new_race_takes_the_default_look() {
+    let mut s = with(RACE_SCROLL).await;
+    let chosen = ro_db::Appearance {
+        skin_color_index: 2,
+        eye_index: 3,
+        hair_index: 4,
+        hair_color: -5,
+        head_tattoo_image_index: 1,
+        mask_scalar: 40,
+        fade_distance: 30,
+        morph_array: vec![7; ro_db::MORPH_ARRAY_LEN],
+        ..s.player().appearance.clone()
+    };
+    s.player_mut().appearance = chosen.clone();
+    ask_race(&mut s, Race::OrcWarriorFemale);
+    s.answer(Ok(()));
+    let content = s.h.instance.content();
+    let expected = ro_content::creation::default_appearance(
+        Race::OrcWarriorFemale,
+        &content.appearance,
+        &chosen,
+    );
+    assert_ne!(expected, chosen, "vacuum guard");
+    let p = s.player();
+    assert_eq!(p.race, Race::OrcWarriorFemale);
+    assert_eq!(p.appearance, expected);
+    assert_eq!(p.appearance.hair_color, -5, "the colours stay");
+    assert_eq!(p.snapshot().appearance, expected, "the next save writes it");
+}
+
+/// The look stays with a refused gender change and with any other service.
+#[tokio::test]
+async fn only_a_gender_change_resets_the_look() {
+    let mut s = with(RACE_SCROLL).await;
+    let chosen = ro_db::Appearance {
+        hair_index: 4,
+        mask_scalar: 40,
+        ..s.player().appearance.clone()
+    };
+    s.player_mut().appearance = chosen.clone();
+    ask_race(&mut s, Race::HumanWarriorBarbar);
+    s.no_job();
+    assert_eq!(s.player().appearance, chosen, "the other nation is refused");
+    s.rest();
+    press_job(&mut s, 3);
+    s.answer(Ok(()));
+    assert_eq!(s.player().class, PlayerClass::Archmage, "vacuum guard");
+    assert_eq!(s.player().appearance, chosen, "a job change");
 }
 
 #[tokio::test]

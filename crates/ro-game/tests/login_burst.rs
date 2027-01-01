@@ -10,6 +10,7 @@ use common::{DORION, content, content_with_zone, dorion, entry, mage_row, player
 use glam::Vec3;
 use ro_content::{PlayerClass, ZoneDefinition};
 use ro_db::CharacterShortcut;
+use ro_db::EventRoomRunId;
 use ro_game::event::free_for_all::character_swap::RoomMode;
 use ro_game::instance::ActorIdAllocator;
 use ro_game::player::tcp_out::{BurstContext, ServerEvents, SocialPorts, framing, login_burst};
@@ -17,11 +18,12 @@ use ro_game::player::{
     AbnormalType, Player, PlayerError, SKILL_BAR_MAX, SPAWN_PROTECTION, skill_bar_from_rows,
 };
 use ro_game::unit::ActorId;
+use ro_game::world::{HomePlace, RoomKey, RoomPlace, RoomSeat};
 use ro_net_tcp::Framing;
 use ro_protocol::enums::RoomType;
 use ro_protocol::{Dir, TcpMessage, decode_tcp, facts, tcp};
-use ro_util::CharacterId;
 use ro_util::credential::GuidHash;
+use ro_util::{CharacterId, EventId, ZoneId};
 use std::time::{Duration, Instant};
 
 fn social() -> SocialPorts {
@@ -184,6 +186,83 @@ fn zone_info_announces_the_configured_social_ports() {
     assert_eq!(
         info.anim_break_min_montage_percent.to_bits(),
         30.0_f32.to_bits()
+    );
+}
+
+/// A seat in room 1 of `zone`.
+fn seat_in(zone: i32) -> RoomSeat {
+    RoomSeat {
+        run: EventRoomRunId(1),
+        key: RoomKey {
+            zone: ZoneId(zone),
+            room: 1,
+        },
+        event: EventId(-1),
+        room_type: None,
+        team: None,
+        home: HomePlace {
+            zone: ZoneId(DORION),
+            channel: None,
+            place: RoomPlace {
+                position: Vec3::ZERO,
+                rotation_yaw: 0.0,
+            },
+        },
+    }
+}
+
+// covers: rpc:MMOPlayerState_C.SetZoneName
+#[test]
+fn a_room_server_sends_its_name_dash_zone_in_0x35_and_set_zone_name() {
+    // K409 (11): the official room servers name themselves "LandOfDespair-15000" and "SnowWar-18501" in the
+    // 0x35 zone_name and in SetZoneName (recordings of 2026-12-26 and 2026-12-25); a channel says "<Zone> n".
+    let mut zone = dorion();
+    zone.zone_id = ZoneId(15000);
+    zone.zone_name = "Land of Despair".to_owned();
+    let mut p = player(&warrior_row(), 1);
+    let outside = p
+        .zone_info(&zone, 1, &social(), ServerEvents::default())
+        .unwrap();
+    assert_eq!(outside.zone_name.as_bytes(), b"Land of Despair 1");
+    p.room = Some(seat_in(15000));
+    let info = p
+        .zone_info(&zone, 1, &social(), ServerEvents::default())
+        .unwrap();
+    assert_eq!(info.zone_name.as_bytes(), b"LandOfDespair-15000");
+    assert_eq!(info.zone_number, 15000);
+    let set = p.zone_name(ZoneId(15000), &zone.zone_name, 1, false);
+    assert_eq!(
+        set.zone_name.unwrap().to_text().unwrap(),
+        "LandOfDespair-15000"
+    );
+    assert_eq!(set.zone_number, Some(15000));
+    // The zone-entry line names the zone as SetZoneName does (guessed for a room: no recording holds it).
+    let line = p.zone_entry_message(&zone.zone_name, ZoneId(15000), 1);
+    let text = line.message.unwrap().to_text().unwrap();
+    assert_eq!(
+        text,
+        format!(
+            "{}LandOfDespair-15000",
+            facts::UDP_ZONE_ENTRY_MESSAGE_PREFIX
+        )
+    );
+
+    let mut snow = dorion();
+    snow.zone_id = ZoneId(18501);
+    snow.zone_name = "SnowWar".to_owned();
+    p.room = Some(seat_in(18501));
+    let info = p
+        .zone_info(&snow, 1, &social(), ServerEvents::default())
+        .unwrap();
+    assert_eq!(info.zone_name.as_bytes(), b"SnowWar-18501");
+    // Outside a room the names stay "<Zone> n".
+    p.room = None;
+    let set = p.zone_name(ZoneId(DORION + 1), "Dorion", 2, false);
+    assert_eq!(set.zone_name.unwrap().to_text().unwrap(), "Dorion 2");
+    let line = p.zone_entry_message("Dorion", ZoneId(DORION + 1), 2);
+    assert_eq!(
+        line.message.unwrap().to_text().unwrap(),
+        format!("{}Dorion 2", facts::UDP_ZONE_ENTRY_MESSAGE_PREFIX)
     );
 }
 

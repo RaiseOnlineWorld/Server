@@ -21,7 +21,7 @@
 //!   navmesh a monster's height is a blend (M-6), so a 3D distance would judge a guess (registered).
 
 use glam::Vec3;
-use ro_content::{AggroTrigger, Content, EnumScanType, SwingSkill};
+use ro_content::{AggroTrigger, Content, EnumScanType, Nation, SwingSkill};
 use ro_protocol::facts;
 use ro_util::NpcId;
 
@@ -234,6 +234,38 @@ impl<'a> AiView<'a> {
                 eyes.is_none_or(|eyes| self.sees(eyes, self.feet(facts.unit, facts.position)))
             };
             if is_target(&facts) && seen(&facts) {
+                let distance = horizontal_cm(center, facts.position);
+                let better = best
+                    .is_none_or(|(d, b)| distance < d || (distance == d && facts.unit < b.unit));
+                if better {
+                    best = Some((distance, facts));
+                }
+            }
+            false
+        });
+        best.map(|(_, facts)| facts)
+    }
+
+    /// The nearest player within `radius_cm` (horizontal) of `center` that passes [`is_target`] and is not of
+    /// `nation` (a tie goes to the lower unit reference): the target of a guard tower of `nation`
+    /// ([`super::tower`]). A player of the tower's own nation is never taken, nor a player on a side of an event's
+    /// room, where the teams fight whatever their nation ([`crate::event::side`]; `guessed`: the event decides).
+    pub fn nearest_enemy_of(
+        &self,
+        center: Vec3,
+        radius_cm: f32,
+        nation: Nation,
+    ) -> Option<UnitFacts> {
+        let mut best: Option<(f32, UnitFacts)> = None;
+        self.any_player(center, radius_cm, |facts| {
+            let enemy = match facts.unit {
+                UnitRef::Player(id) => self.view.player(id).is_some_and(|placed| {
+                    let unit = &placed.player.unit;
+                    unit.faction.0 != nation && unit.combat.event_side.is_none()
+                }),
+                _ => false,
+            };
+            if enemy && is_target(&facts) {
                 let distance = horizontal_cm(center, facts.position);
                 let better = best
                     .is_none_or(|(d, b)| distance < d || (distance == d && facts.unit < b.unit));

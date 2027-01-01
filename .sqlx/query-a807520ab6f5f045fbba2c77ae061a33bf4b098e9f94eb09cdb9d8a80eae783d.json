@@ -1,0 +1,86 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT h.kind, h.amount, h.clan_id, c.name AS \"clan_name?\", p.name AS \"character_name?\",\n                      (extract(epoch FROM h.created_at) * 1000000)::bigint AS \"created_us!\"\n               FROM game.castle_tax_history h\n               LEFT JOIN game.clan c ON c.clan_id = h.clan_id\n               LEFT JOIN game.character p ON p.character_id = h.character_id\n               WHERE h.event_id = $1 AND h.zone_id IS NOT DISTINCT FROM $2::int4 AND h.channel_number = $3\n               ORDER BY h.created_at DESC, h.castle_tax_history_id DESC\n               LIMIT GREATEST($4::int8, 0)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.castle_tax_history",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "amount",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.castle_tax_history",
+            "name": "amount"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "clan_id",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "game.castle_tax_history",
+            "name": "clan_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "clan_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.clan",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "character_name?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "created_us!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int2",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "a807520ab6f5f045fbba2c77ae061a33bf4b098e9f94eb09cdb9d8a80eae783d"
+}

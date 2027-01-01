@@ -12,6 +12,7 @@
 | login | POST | /login | LoginRequest | LoginResponse | ErrorEnvelope | prototype logs/server\_fullproxy2.log:145,147, server\_fullproxy3.log:145,147 (accepted), server\_fullproxy.log:144,146 (refused); login-cache/\*.json (cached official response) | observed |
 | logout | POST | /logout | LogoutRequest | LogoutResponse |  | prototype server/components/login-http-api.js:620-625; docs/pcap-c2s-parser-spec.md D.2 (registered defensively, never called by the client in any logged session) | guessed |
 | pre\_login | POST | /pre-login | PreLoginRequest | PreLoginResponse | ErrorEnvelope | prototype logs/server\_fullproxy2.log:125,128 and server\_fullproxy3.log:125,128 (request and official response); 15 logged requests of the same shape | observed |
+| security | POST | /security | SecurityRequest | SecurityResponse | ErrorEnvelope | MMOPlayerState\_C kismet of build 2026-12-23: Create Get Security builds \<login host\> + "security", POST, SetStringField("code", \<otp\>) and SetHeader("Authorization", \<token of /login\>); On Response Security reads type and message (docs/phase-11/re-p11-a2-followup-CORRECTION-login-2fa.md Q3, Q4). No exchange was recorded | verified |
 | select\_character | POST | /select-character | SelectCharacterRequest | SelectCharacterResponse | ErrorEnvelope | prototype logs/server\_fullproxy2.log:191,193 and server\_fullproxy3.log:191,193 (request and official response); 10 logged requests | observed |
 | servers | GET, POST | /servers | ServersRequest | ServersResponse | ErrorEnvelope | prototype logs/server\_fullproxy2.log:152,160 and server\_fullproxy3.log:152,160 (POST with body {} and the official response); login-http-api.js:397-398,760-761 (GET answered too) | observed |
 
@@ -20,6 +21,8 @@
 - `check`: The official answer is a Cloudflare page (prototype server/components/login-http-api.js:107-114), never recorded; the body is ours.
 
 - `pre_login`: The secret is not verified in Phase 1 (K91 item 12).
+
+- `security`: K414 (4): the second step of a login whose answer had redirect \`security\`; the Authorization header is the /login token (raw JWT) as on every later request. A refusal is the shared envelope (type \`error\`, our message), which the client shows.
 
 - `servers`: Official shape {type, results}; the brief's {servers: {results}} wrapping comes from a static reading of MMOInstance that the official response contradicts.
 
@@ -199,7 +202,7 @@
 | Field | Wire key | Type | Max length | Unit | Range | Meaning | Value source | Status | Note |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | outcome | type | string |  |  | success | outcome of the login; \`success\`, compared by the client (pcap-all-ports-inventory.md B.3.2) |  | verified |  |
-| redirect | redirect | string |  |  | authorized | where the login leads; \`authorized\` after a successful login. The client reads it without branching on it (docs/mmoinstance-and-playerstate-login-flow.md section 4, 0x2C706) |  | verified |  |
+| redirect | redirect | string |  |  | authorized, security | where the login leads: \`authorized\` after a successful login; \`security\` opens the client's two-factor step (On Response Login\_0 compares redirect == "security" and calls SecurritySystemLogin; docs/phase-11/re-p11-a2-followup-CORRECTION-login-2fa.md Q1, K414 (4)): the client keeps this answer's token and sessionkey and sends the code to /security |  | verified |  |
 | message | message | string |  |  | Giriş başarılı. | Turkish text for the player |  | verified |  |
 | token | token | string |  |  | 559 characters in the official responses | session token: a JWT signed with HS256 (catalog/http/facts.toml http.jwt.\*); the client sends it as the Authorization header of every later request |  | verified |  |
 | token2 | token2 | string |  |  | 32 hexadecimal characters | second login token, unused by the client: the /login parser assigns it to MMOPlayerState Token2 without a branch and no reader exists (no native reference, not the EAC token branch, which gates on the anticheat status, not the zone login hashes, which the client computes itself; .superpowers/sdd/phase-1/peer-re-results.md section "Login API keys") | a random 32-hexadecimal string per session, distinct from token3. Deliberate deviation (R-PROTO-10, guessed-value register): the official value was equal across the two recorded logins of one account and machine (prototype logs/server\_fullproxy2.log:147, server\_fullproxy3.log:147), i.e. stable per account or hardware; no client reader exists, so a per-session value cannot change client behaviour | verified |  |
@@ -262,6 +265,25 @@
 | ip | ip | string |  |  | \`a.b.c.d:port\` | the client's address and port as the server saw them | the /pre-login peer address; a peer inside the LAN is written as game.game\_server.lan\_public\_ip with the peer's port (Task 42, guessed) | verified |  |
 | exp | exp | i64 |  | Unix seconds | iat + 50 in every official ticket | expires at | iat + ro-login config::PRE\_LOGIN\_TICKET\_TTL\_S | verified |  |
 | iat | iat | i64 |  | Unix seconds |  | issued at | the server clock | verified |  |
+
+### SecurityRequest
+
+- Direction: c2s
+- Source: MMOPlayerState\_C kismet of build 2026-12-23: Create Get Security sets exactly one body key, SetStringField("code", \<otp\>) (docs/phase-11/re-p11-a2-followup-CORRECTION-login-2fa.md Q3) (status `verified`)
+
+| Field | Wire key | Type | Max length | Unit | Range | Meaning | Value source | Status | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| code | code | string | 64 |  | 6 digits | the code the player typed into the client's 6-digit field (WBP\_GenericInputOTP): the current TOTP code of the account (K412 (2), K414 (4)) |  | verified |  |
+
+### SecurityResponse
+
+- Direction: s2c
+- Source: MMOPlayerState\_C kismet of build 2026-12-23: On Response Security reads type (compared case-insensitively with "success") and message, no other key, no new token (docs/phase-11/re-p11-a2-followup-CORRECTION-login-2fa.md Q4); key order ours (no official answer recorded) (status `verified`)
+
+| Field | Wire key | Type | Max length | Unit | Range | Meaning | Value source | Status | Note |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| outcome | type | string |  |  | success | outcome; \`success\`: the code is right and the client goes on with the /login token and sessionkey |  | verified |  |
+| message | message | string |  |  |  | text for the player |  | verified |  |
 
 ### SelectCharacterRequest
 

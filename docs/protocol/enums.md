@@ -521,6 +521,7 @@ The first name of a value is the Rust variant, later names are associated consta
 | ClanLogEvent::SpedUp |  | 26 | variant \`SpedUp\` |
 | ClanLogEvent::NationChanged |  | 27 | variant \`NationChanged\` |
 | ClanLogEvent::NameShown |  | 28 | variant \`NameShown\` |
+| ClanLogEvent::MaterialDestroyed |  | 29 | variant \`MaterialDestroyed\` |
 
 ## ClassRace (`ClassRace`)
 
@@ -5194,6 +5195,19 @@ The first name of a value is the Rust variant, later names are associated consta
 | EClanBankaCloseReason::GradeTooLow |  | 6 | variant \`GradeTooLow\` |
 | EClanBankaCloseReason::EClanBankaCloseReason\_MAX |  | 7 | not generated (\`\_MAX\`) |
 
+## EClanBankaEventType (`EClanBankaEventType`)
+
+- Source: Ghidra, build-17 image of 2026-12-23: enumerator array 0x149fc5240, name strings 0x149fc5938.. (RE 39f6597cc) (status `verified`)
+- Client name: EClanBankaEventType
+- Underlying: -
+
+| Name | Client name | Value | Generated as |
+| --- | --- | --- | --- |
+| EClanBankaEventType::PutItem |  | 0 | variant \`PutItem\` |
+| EClanBankaEventType::TakeItem |  | 1 | variant \`TakeItem\` |
+| EClanBankaEventType::PutGold |  | 2 | variant \`PutGold\` |
+| EClanBankaEventType::TakeGold |  | 3 | variant \`TakeGold\` |
+
 ## EClanBankaLogOpType (`EClanBankaLogOpType`)
 
 - Source: RiseOnline-Win64-Shipping-dump-Ingame\_17-20261223-020543.jsonl (status `verified`)
@@ -5214,6 +5228,24 @@ The first name of a value is the Rust variant, later names are associated consta
 | EClanBankaLogOpType::MoveItemDenied |  | 109 | variant \`MoveItemDenied\` |
 | EClanBankaLogOpType::TakeGoldDenied |  | 110 | variant \`TakeGoldDenied\` |
 | EClanBankaLogOpType::EClanBankaLogOpType\_MAX |  | 111 | not generated (\`\_MAX\`) |
+
+## EClanBankaPortalOp (`EClanBankaPortalOp`)
+
+- Source: Ghidra, build-17 image of 2026-12-23: enumerator array 0x149fd1420, name strings 0x149fd17b8.. (RE 39f6597cc) (status `verified`)
+- Client name: EClanBankaPortalOp
+- Underlying: -
+
+| Name | Client name | Value | Generated as |
+| --- | --- | --- | --- |
+| EClanBankaPortalOp::Open |  | 0 | variant \`Open\` |
+| EClanBankaPortalOp::PutItem |  | 1 | variant \`PutItem\` |
+| EClanBankaPortalOp::TakeItem |  | 2 | variant \`TakeItem\` |
+| EClanBankaPortalOp::MoveItem |  | 3 | variant \`MoveItem\` |
+| EClanBankaPortalOp::PutGold |  | 4 | variant \`PutGold\` |
+| EClanBankaPortalOp::TakeGold |  | 5 | variant \`TakeGold\` |
+| EClanBankaPortalOp::RollbackItem |  | 6 | variant \`RollbackItem\` |
+| EClanBankaPortalOp::RollbackGold |  | 7 | variant \`RollbackGold\` |
+| EClanBankaPortalOp::Close |  | 8 | variant \`Close\` |
 
 ## EClanBankaPortalResult (`EClanBankaPortalResult`)
 
@@ -40915,7 +40947,7 @@ The first name of a value is the Rust variant, later names are associated consta
 
 ## MarketClaimReason (`MarketClaimReason`)
 
-- Source: docs/data/tables/market\_claim.md, column reason: why an entry waits in the My Orders box; for the audit, never sent (docs/phase-6/re-market.md P6-R7: the client's record has no reason) (status `guessed`)
+- Source: docs/data/tables/market\_claim.md, column reason: why an entry waits in the My Orders box; for the audit, never sent (docs/phase-6/re-market.md P6-R7: the client's record has no reason). LuckyDraw and LuckyDrawRefund: the prizes and the refunds of a lucky draw round, which officially wait in the Auction House inbox (F19479, K409 (9)). Recovered: an item bought back from the item recovery, which officially arrives through the Auction House inbox (F 31073, K411). KingdomGift: gold a king sent from the treasury (F 18550, K412 (5)). CastleTax: castle tax gold the leader of the owner clan took in the castle tax window (P11-104; that it waits in the box as a king's gift does is guessed) (status `guessed`)
 - Client name: MarketClaimReason
 - Underlying: -
 
@@ -40926,6 +40958,11 @@ The first name of a value is the Rust variant, later names are associated consta
 | MarketClaimReason::Cancelled |  | 3 | variant \`Cancelled\` |
 | MarketClaimReason::Expired |  | 4 | variant \`Expired\` |
 | MarketClaimReason::ClanRefund |  | 5 | variant \`ClanRefund\` |
+| MarketClaimReason::LuckyDraw |  | 6 | variant \`LuckyDraw\` |
+| MarketClaimReason::LuckyDrawRefund |  | 7 | variant \`LuckyDrawRefund\` |
+| MarketClaimReason::Recovered |  | 8 | variant \`Recovered\` |
+| MarketClaimReason::KingdomGift |  | 9 | variant \`KingdomGift\` |
+| MarketClaimReason::CastleTax |  | 10 | variant \`CastleTax\` |
 
 ## MediaTextureOrientation (`MediaTextureOrientation`)
 
@@ -41765,7 +41802,7 @@ The first name of a value is the Rust variant, later names are associated consta
 
 ## ServerEconomyReason (`ServerEconomyReason`)
 
-- Source: K133 (docs/data/tables/economy\_log.md section 2, decoding rule of reason): reasons of an economy\_log row that no client enum names, in their own range from 1000; checked against EGiveItemType, EItemDeleteOperationType and EGoldLossType in Phase 3 Task 15: a monster drop, a GM give, an NPC shop purchase and the test shop (FreeShopReward) are EGiveItemType members, so they need none here; 1000 and 1001 named a player's drop to the ground and its pick-up until Phase 4 Task 9 found that the client has no such request (docs/phase-4/RE.md Q9-2): they were never written and are not given out again; Phase 4 Task 8 adds the deposit into the account bank and the withdrawal out of it, which no member of those enums names for an item (gold has EGoldLossType::Banka); Phase 4 Task 11b: no EGiveItemType member names the item an upgrade gives (the item it takes is EItemDeleteOperationType::DeleteOperationUpgrade, the fee EGoldLossType::ItemUpgrade), so it needs one too; Phase 4 Task 10: no EItemDeleteOperationType member names an item given away in a trade (the item received is EGiveItemType::Trade, the gold EGoldLossType::TradeGold); Phase 4 Task 28 (K203): no EGoldLossType member names the web shop, so what a purchase pays (gold, Rise Cash, Action Points) is CashShopPurchase; its items are EGiveItemType::ShopingMall; Phase 4 Task 34: no member names an item used up for a character service (a new name, faction or gender) or a premium coupon, nor the gold of battle points (K220 (1)); Phase 4 Task 36 (K212): Rise Cash paid for a gift to another account is CashShopGift; P9-306 (K284): no EGiveItemType or EGoldLossType member names the gift a new character gets at its creation (its gold and its start items), so both are NewCharacterGift; Phase 7 Task 10: no EItemDeleteOperationType member names the key an entry into a dungeon uses up (DungeonKey; 1020 to 1023 belong to Phase 6); Phase 6 Task 3 (economy\_log.md section 9): goods that go on sale, goods or gold that come back unsold, the tax of a sale and material given to a clan have no member; the price of a purchase and of a sale is EGoldLossType::Pazar, goods bought EGiveItemType::AuctionHouse, gold for a clan EGoldLossType::Clan and a refund EGoldLossType::ClanRefund; Phase 6 Task 12c: an item put into the Clan Bank or taken out of it has no member either (status `guessed`)
+- Source: K133 (docs/data/tables/economy\_log.md section 2, decoding rule of reason): reasons of an economy\_log row that no client enum names, in their own range from 1000; checked against EGiveItemType, EItemDeleteOperationType and EGoldLossType in Phase 3 Task 15: a monster drop, a GM give, an NPC shop purchase and the test shop (FreeShopReward) are EGiveItemType members, so they need none here; 1000 and 1001 named a player's drop to the ground and its pick-up until Phase 4 Task 9 found that the client has no such request (docs/phase-4/RE.md Q9-2): they were never written and are not given out again; Phase 4 Task 8 adds the deposit into the account bank and the withdrawal out of it, which no member of those enums names for an item (gold has EGoldLossType::Banka); Phase 4 Task 11b: no EGiveItemType member names the item an upgrade gives (the item it takes is EItemDeleteOperationType::DeleteOperationUpgrade, the fee EGoldLossType::ItemUpgrade), so it needs one too; Phase 4 Task 10: no EItemDeleteOperationType member names an item given away in a trade (the item received is EGiveItemType::Trade, the gold EGoldLossType::TradeGold); Phase 4 Task 28 (K203): no EGoldLossType member names the web shop, so what a purchase pays (gold, Rise Cash, Action Points) is CashShopPurchase; its items are EGiveItemType::ShopingMall; Phase 4 Task 34: no member names an item used up for a character service (a new name, faction or gender) or a premium coupon, nor the gold of battle points (K220 (1)); Phase 4 Task 36 (K212): Rise Cash paid for a gift to another account is CashShopGift; P9-306 (K284): no EGiveItemType or EGoldLossType member names the gift a new character gets at its creation (its gold and its start items), so both are NewCharacterGift; Phase 7 Task 10: no EItemDeleteOperationType member names the key an entry into a dungeon uses up (DungeonKey; 1020 to 1023 belong to Phase 6); Phase 6 Task 3 (economy\_log.md section 9): goods that go on sale, goods or gold that come back unsold, the tax of a sale and material given to a clan have no member; the price of a purchase and of a sale is EGoldLossType::Pazar, goods bought EGiveItemType::AuctionHouse, gold for a clan EGoldLossType::Clan and a refund EGoldLossType::ClanRefund; Phase 6 Task 12c: an item put into the Clan Bank or taken out of it has no member either; P11-104: no EGoldLossType member names castle tax gold the owner clan's leader took, collected from the My Orders box (CastleTaxWithdrawn) (status `guessed`)
 - Client name: ServerEconomyReason
 - Underlying: -
 
@@ -41786,6 +41823,9 @@ The first name of a value is the Rust variant, later names are associated consta
 | ServerEconomyReason::ClanMaterialDonated |  | 1023 | variant \`ClanMaterialDonated\` |
 | ServerEconomyReason::ClanBankDeposit |  | 1024 | variant \`ClanBankDeposit\` |
 | ServerEconomyReason::ClanBankWithdrawal |  | 1025 | variant \`ClanBankWithdrawal\` |
+| ServerEconomyReason::KingdomTax |  | 1026 | variant \`KingdomTax\` |
+| ServerEconomyReason::KingdomGift |  | 1027 | variant \`KingdomGift\` |
+| ServerEconomyReason::CastleTaxWithdrawn |  | 1028 | variant \`CastleTaxWithdrawn\` |
 
 ## SkeletalMeshOptimizationImportance (`SkeletalMeshOptimizationImportance`)
 

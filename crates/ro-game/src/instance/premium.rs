@@ -155,7 +155,8 @@ impl Instance {
     }
 
     /// After the commit of a coupon (Phase 4 Task 34): `seconds` more of the premium `kind`, counted as
-    /// the stored rows were, then a save of the state as it is now.
+    /// the stored rows were (a new kind ends the running one: [`crate::premium::Premiums::use_coupon`]),
+    /// then a save of the state as it is now.
     pub(super) fn premium_bought(
         &mut self,
         id: PlayerId,
@@ -170,7 +171,7 @@ impl Instance {
         let player = &mut placed.player;
         let mut premiums = player.premiums.clone();
         premiums.refresh(now_s);
-        if let Err(error) = premiums.give(kind, seconds, now_s, &content.premiums) {
+        if let Err(error) = premiums.use_coupon(kind, seconds, now_s, &content.premiums) {
             // Planned with the same values: a bug. The database holds the time and memory cannot, so
             // the player loads the stored premiums next (K145), and its final save writes none.
             tracing::error!(

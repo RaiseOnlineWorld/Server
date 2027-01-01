@@ -11,6 +11,8 @@
     reason = "test code"
 )]
 
+#[path = "event_rooms/castle_tax.rs"]
+mod castle_tax;
 #[path = "event_rooms/collection_race.rs"]
 mod collection_race;
 #[path = "event_rooms/dungeon_entries.rs"]
@@ -21,6 +23,8 @@ mod elections;
 mod hunting;
 #[path = "event_rooms/king_titles.rs"]
 mod king_titles;
+#[path = "event_rooms/kingdom.rs"]
+mod kingdom;
 #[path = "event_rooms/lucky_draw.rs"]
 mod lucky_draw;
 #[path = "event_rooms/ranking.rs"]
@@ -843,4 +847,80 @@ async fn a_bonus_event_keeps_its_place_and_its_rate() {
     .await
     .unwrap();
     assert_eq!(whole, 1);
+}
+
+/// K413 (3): a full GM bars a character from the next events; every occurrence that ends counts it down,
+/// joined or not, a cancelled one does not, and the row goes with the last event. A player is no GM.
+#[tokio::test]
+async fn a_gm_ban_counted_in_events_ends_after_its_events() {
+    let w = world().await;
+    let (ali, gm_hero) = (w.character("Ali", 0).await, w.character("Gm", 0).await);
+    let account_of = |character: CharacterId| {
+        let pool = w.db.pool().clone();
+        async move {
+            let account: i64 =
+                sqlx::query_scalar("SELECT account_id FROM game.character WHERE character_id = $1")
+                    .bind(character.0)
+                    .fetch_one(&pool)
+                    .await
+                    .unwrap();
+            ro_util::AccountId(account)
+        }
+    };
+    let gm = account_of(gm_hero).await;
+    let repo = EventBanRepo::new(w.db.pool().clone());
+    let two = std::num::NonZeroU8::new(2).unwrap();
+    assert_eq!(
+        repo.ban_by_count(gm, ali, two, "sabotage", at(5))
+            .await
+            .unwrap(),
+        Err(ro_db::moderation::PunishmentRefusal::NotAGm),
+        "a player is no GM"
+    );
+    assert_eq!(repo.banned_by_count(&[ali]).await.unwrap(), []);
+    sqlx::query("UPDATE game.account SET authority = 0 WHERE account_id = $1")
+        .bind(gm.0)
+        .execute(w.db.pool())
+        .await
+        .unwrap();
+    repo.ban_by_count(gm, ali, two, "sabotage", at(5))
+        .await
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        repo.banned_by_count(&[ali, gm_hero]).await.unwrap(),
+        [(ali, 2)]
+    );
+    // The closure takes the world by reference, so it can run once per event.
+    let w = &w;
+    let close = |event: EventId, reason: EndReason| async move {
+        let run = w.occurrence(event, None).await;
+        assert!(
+            w.occurrences
+                .close(run, reason, COMPLETED, at(20))
+                .await
+                .unwrap()
+        );
+        // Closed again, it counts nothing.
+        assert!(
+            !w.occurrences
+                .close(run, reason, COMPLETED, at(21))
+                .await
+                .unwrap()
+        );
+    };
+    close(BLOOD_VALLEY, EndReason::Cancelled).await;
+    assert_eq!(
+        repo.banned_by_count(&[ali]).await.unwrap(),
+        [(ali, 2)],
+        "cancelled"
+    );
+    close(CRYSTAL_FORTRESS, EndReason::Completed).await;
+    assert_eq!(repo.banned_by_count(&[ali]).await.unwrap(), [(ali, 1)]);
+    close(BLOOD_VALLEY, EndReason::Empty).await;
+    assert_eq!(
+        repo.banned_by_count(&[ali]).await.unwrap(),
+        [],
+        "its last event"
+    );
 }

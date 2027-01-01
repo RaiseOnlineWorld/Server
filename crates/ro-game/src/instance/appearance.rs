@@ -1,11 +1,13 @@
 //! The appearance requests in the instance (Phase 4 Task 31, [`crate::appearance`]), in the apply
 //! phase (R-ARCH-2): the player's display state changes at once; at the end of the phase its mirror goes
-//! to its own pawn and to every player that sees it, at the pace of [`crate::appearance::Mirrors`].
+//! to its own pawn and to every player that sees it, at the pace of [`crate::appearance::Mirrors`]. The
+//! cape's bonus source is answered with the s2c 0x29/0x02 of the cape slot, to the same players (P11-037).
 
 use std::time::Instant;
 
 use super::Instance;
-use crate::appearance::{AppearanceRpc, Mirror};
+use crate::appearance::{AppearanceRpc, CAPE_SLOT, Mirror};
+use crate::effect::Effect;
 use crate::item::ItemCall;
 use crate::progression::PawnTarget;
 use crate::unit::{PlayerId, UnitRef};
@@ -42,6 +44,9 @@ impl Instance {
             rpc = rpc.name(),
             "appearance changed"
         );
+        if matches!(rpc, AppearanceRpc::CapeBonus(_)) {
+            placed.mirrors.want_cape();
+        }
         if let Some(mirror) = mirror {
             placed.mirrors.want(mirror);
         }
@@ -50,6 +55,7 @@ impl Instance {
     /// The end of the apply phase at `now`: every mirror that may be shown goes out once.
     pub(super) fn show_appearances(&mut self, now: Instant) {
         let mut due: Vec<(PlayerId, Mirror)> = Vec::new();
+        let mut capes: Vec<PlayerId> = Vec::new();
         for (id, placed) in &mut self.players {
             let player = &placed.player;
             due.extend(
@@ -59,9 +65,19 @@ impl Instance {
                     .filter(|mirror| player.still_shows(mirror))
                     .map(|mirror| (id, mirror)),
             );
+            if placed.mirrors.cape_due(now) {
+                capes.push(id);
+            }
         }
         for (id, mirror) in due {
             self.show_mirror(id, &mirror);
+        }
+        // The worn cape, its durability and the clan cape skin, to the owner and its observers.
+        for player in capes {
+            self.apply_effect(Effect::EquipmentChanged {
+                player,
+                slot: CAPE_SLOT,
+            });
         }
     }
 

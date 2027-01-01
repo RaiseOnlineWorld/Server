@@ -33,23 +33,29 @@ fn full_counts() {
     // Task 17 wrote the one RPC of the hired merchant's own class, MerchantProxy_C.MultiCastPazarPreview, from
     // the client file (commit ea87eb0ee); its index in this build is derived from its parent's net cache.
     // Client build 2026-12-23 (17.0.1) brought two more, written by hand from its object dump:
-    // Client_PossesRiverMessage and Server_PossesRiverSlot.
-    assert_eq!(c.rpcs.len(), 850 + 17 + 1 + 2);
+    // Client_PossesRiverMessage and Server_PossesRiverSlot. Phase 11 BATCH21-L wrote BP_PortalGate_C.SpawnInit by hand
+    // (RE c3ed68fb5); its index comes from the build layers of 2026-12-17 and 2026-12-23, none in this build.
+    assert_eq!(c.rpcs.len(), 850 + 17 + 1 + 2 + 1);
     let (beacon, cached): (Vec<_>, Vec<_>) = c
         .rpcs
         .iter()
         .partition(|r| r.class == "MMOOnlineBeaconClientServer");
     assert_eq!(beacon.len(), 2);
     assert!(beacon.iter().all(|r| r.index.is_none()));
-    // The 17 of 2026-12-17 and the 2 of 2026-12-23 have no index in this build.
-    assert_eq!(cached.iter().filter(|r| r.index.is_none()).count(), 17 + 2);
+    // The 17 of 2026-12-17, the 2 of 2026-12-23 and the portal gate's SpawnInit have no index in this build.
+    assert_eq!(
+        cached.iter().filter(|r| r.index.is_none()).count(),
+        17 + 2 + 1
+    );
     // 11 imported classes and the 13 written by hand (see HAND_WRITTEN): in Phase 1 the generic
     // `Actor` RepLayout (G-P1-02) and the four classes the server exports by path (G-P1-06), in
     // Phase 3 Task 17 the spawned NPCs' `BP_NPC_Base_C` and the loot box `DropBox_C`, in Phase 4
     // Task 11b the anvil `Bp_Anvil_C`, Task 13 the pet `Pet_C`, in Phase 5 Task 15b the gathering
     // nodes' `NativeObjectBaseActor_C`, in Phase 6 Task 17 the hired merchant `MerchantProxy_C`, in Phase 9 the bases of
-    // Titan's Arena `FiveClansTownArena_C` and the castle war's doors `BP_CastleDefenseWarInteractableDoor_C`.
-    assert_eq!(c.udp_classes.len(), 11 + 13);
+    // Titan's Arena `FiveClansTownArena_C` and the castle war's doors `BP_CastleDefenseWarInteractableDoor_C`; in Phase 11
+    // BATCH21-L the Death Valley portal gates `BP_PortalGate_C` with its Toxic, Lava01 and Void children and the
+    // monument `RocoMoniment_Base_C`.
+    assert_eq!(c.udp_classes.len(), 11 + 13 + 5);
     let phase1: Vec<&str> = c
         .udp_classes
         .iter()
@@ -197,7 +203,7 @@ fn full_counts() {
     // target (56349f543), Phase 7 the event notice, its score and the squad signal (71b08c571, aeaf1621a): 57; a
     // value that varies by build is `per_build` and lives in the build layer (validated below). Phase 9 group G7
     // added s2c 0x25/0x03 and 0x81/0x01 (d22ef0c16): 59; group G8 the frame kinds of s2c 0x08/0x05, 0x08/0x06 and
-    // 0x08/0x07 (4034ff599): 62.
+    // 0x08/0x07 (4034ff599): 62; Phase 11 BATCH23-P the frame kind of s2c 0x81/0x04 magic_trigger_execute: 63.
     let constants_file = std::fs::read_to_string(
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../catalog/udp/constants.toml"),
     )
@@ -206,7 +212,7 @@ fn full_counts() {
         !constants_file.contains("[[constant]]"),
         "build values are no constants (R-PROTO-11)"
     );
-    assert_eq!(c.constants.len(), 44 + 62);
+    assert_eq!(c.constants.len(), 44 + 63);
     let errors: Vec<_> = validate(&c)
         .into_iter()
         .filter(|f| f.severity() == Severity::Error)
@@ -215,7 +221,7 @@ fn full_counts() {
 }
 
 /// The files of `catalog/udp` written by hand, not by these importers (each says so in its header).
-const HAND_WRITTEN: [&str; 17] = [
+const HAND_WRITTEN: [&str; 23] = [
     // Session-level observations (Phase 0 Task 6).
     "facts.toml",
     // The UDP packet layer below the channels (Phase 1 Task 8, commit e0cc9c0).
@@ -246,6 +252,13 @@ const HAND_WRITTEN: [&str; 17] = [
     "classes/five_clans_town_arena_c.toml",
     // The castle war's doors (Phase 9, CW-DOOR): in no table of the prototype.
     "classes/bp_castle_defense_war_interactable_door_c.toml",
+    // The Death Valley portal gates and the monument (Phase 11 BATCH21-L, RE c3ed68fb5): in no table of the prototype.
+    "classes/bp_portal_gate_c.toml",
+    "classes/bp_portal_gate_lava01_c.toml",
+    "classes/bp_portal_gate_toxic_c.toml",
+    "classes/bp_portal_gate_void_c.toml",
+    "classes/roco_moniment_base_c.toml",
+    "rpcs/bp_portal_gate_c.toml",
 ];
 
 fn files_below(dir: &Path) -> BTreeMap<String, String> {

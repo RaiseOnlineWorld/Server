@@ -80,6 +80,30 @@ struct Work {
     at: jiff::Timestamp,
 }
 
+/// Makes the box entries the item transactions wrote (a recovered item, K319) entries of the market: Postgres
+/// writes them in the transaction of the claim, so they exist for every record and read after it.
+fn take_boxed(market: &mut Market, characters: &mut Characters) {
+    for boxed in characters.boxed.drain(..) {
+        market.next_claim = market.next_claim.saturating_add(1);
+        let id = ClaimId(market.next_claim);
+        let row = ClaimRow {
+            id,
+            owner: boxed.owner,
+            reason: boxed.reason,
+            // The goods replace it when the box is read (`MemMarketRepo::rows`), as for every entry of goods.
+            content: ClaimContent::Gold { gold: 0, tax: 0 },
+            listing: None,
+            sold: None,
+            created_at: boxed.at,
+        };
+        let entry = Entry {
+            row,
+            serial: Some(boxed.serial),
+        };
+        market.claims.insert(id, entry);
+    }
+}
+
 fn conflict<T>(what: &'static str) -> Result<T, MarketError> {
     Err(MarketError::Conflict(what))
 }
@@ -347,6 +371,7 @@ impl MemMarketRepo {
         }
         let mut market = locked(&self.state);
         let mut characters = locked(&self.characters.state);
+        take_boxed(&mut market, &mut characters);
         let mut work = Work {
             characters: characters.clone(),
             market: market.clone(),
@@ -371,8 +396,9 @@ impl MemMarketRepo {
 
     /// What Postgres reads in one snapshot.
     fn rows(&self) -> Result<MarketRows, DbError> {
-        let market = locked(&self.state);
-        let characters = locked(&self.characters.state);
+        let mut market = locked(&self.state);
+        let mut characters = locked(&self.characters.state);
+        take_boxed(&mut market, &mut characters);
         let mut goods: BTreeMap<i64, CharacterItem> = characters
             .escrowed
             .iter()

@@ -87,8 +87,8 @@ const TOWER_COMPONENTS: Drop = Drop {
     reason: "components of the character (mesh, movement, capsule, replication, timeline, decals)",
 };
 const TOWER_RESPAWN: Drop = Drop {
-    members: &["RespawnTime", "MaxRTime", "OnDeathDisappearTime", "ReSpawn"],
-    reason: "respawn settings of the character Blueprint: a tower entry has no times (spawn_point.md section 7) and the respawn of placed towers is open (spawn_point.md 5 q3)",
+    members: &["MaxRTime", "ReSpawn"],
+    reason: "respawn switches of the character Blueprint: the tower's times are read from RespawnTime and OnDeathDisappearTime (Phase 11 BATCH21-M, as a placed pawn's, K390 (3)); its point never respawns (no slot, is_map_npc false), as ReSpawn false says",
 };
 const PAWN_RESPAWN: Drop = Drop {
     members: &[

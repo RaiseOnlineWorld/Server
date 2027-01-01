@@ -24,7 +24,7 @@ use ro_util::{CharacterId, ClientBuild, EventId, ItemId, ZoneId};
 
 use super::choice::{Participant, PayingTable, Payments, paying_table, payments};
 use super::lines::{BATTLE_POINT_ITEM, EXPERIENCE_ITEM, Promise, PromiseError, contents, numbered};
-use super::pool::draw;
+use super::pool::{draw, rounds};
 use crate::awake::ACTION_POINT_ITEM;
 use crate::loot::GOLD_ITEM;
 
@@ -389,17 +389,31 @@ fn chance_in_basis_points_is_drawn_once_a_person() {
     assert!((836..=1_164).contains(&lucky), "{lucky}");
 }
 
+/// The result and a pool line are one payment. The room may give no pool line at all (PN 11.0.0, F 21668: 0 to 3
+/// players), so the seeds show both.
 #[test]
 fn the_result_and_the_pool_are_one_payment() {
     let who = [participant(FIRST, result(MatchResult::Win))];
-    let paid = paid(WAR, &who, 3);
-    assert_eq!(paid.now.len(), 1);
-    let numbers: Vec<i16> = paid.now[0].lines.iter().map(|line| line.number).collect();
-    // Two rows of the result, and the only participant is hit by all three draws and paid once.
-    assert_eq!(numbers, [1, 2, 3]);
+    let mut lengths = BTreeSet::new();
+    for seed in 0..50 {
+        let paid = paid(WAR, &who, seed);
+        assert_eq!(paid.now.len(), 1);
+        let numbers: Vec<i16> = paid.now[0].lines.iter().map(|line| line.number).collect();
+        // Two rows of the result, and the only participant is paid the pool once however often it is hit.
+        assert!(
+            numbers == [1, 2] || numbers == [1, 2, 3],
+            "seed {seed}: {numbers:?}"
+        );
+        assert_eq!(
+            paid.now[0].lines[1].content,
+            RewardContent::ActionPoints(100)
+        );
+        lengths.insert(numbers.len());
+    }
     assert_eq!(
-        paid.now[0].lines[1].content,
-        RewardContent::ActionPoints(100)
+        lengths,
+        BTreeSet::from([2, 3]),
+        "with and without the pool line"
     );
 }
 
@@ -414,15 +428,22 @@ fn the_winners_of_the_pool_are_named_with_their_line() {
             ..participant(SECOND, result(MatchResult::Lose))
         },
     ];
-    let paid = paid(WAR, &who, 3);
-    // Vacuum guard: the only one inside is hit by the draws.
-    assert_eq!(paid.drawn.len(), 1, "{:?}", paid.drawn);
-    let (winner, line) = paid.drawn[0];
-    assert_eq!(winner, FIRST);
-    let numbers: Vec<i16> = paid.now[0].lines.iter().map(|l| l.number).collect();
-    assert_eq!(numbers.last().copied(), Some(3), "the pool line is paid");
-    assert!(line.drop_rate > 0);
-    assert!(paid.drawn.iter().all(|(character, _)| *character != SECOND));
+    let mut named = 0;
+    for seed in 0..50 {
+        let paid = paid(WAR, &who, seed);
+        assert!(paid.drawn.len() <= 1, "{:?}", paid.drawn);
+        assert!(paid.drawn.iter().all(|(character, _)| *character != SECOND));
+        let Some((winner, line)) = paid.drawn.first().copied() else {
+            continue;
+        };
+        assert_eq!(winner, FIRST);
+        let numbers: Vec<i16> = paid.now[0].lines.iter().map(|l| l.number).collect();
+        assert_eq!(numbers.last().copied(), Some(3), "the pool line is paid");
+        assert!(line.drop_rate > 0);
+        named += 1;
+    }
+    // Vacuum guard: the only one inside is hit in some rooms.
+    assert!(named > 0);
 }
 
 #[test]
@@ -435,17 +456,25 @@ fn who_is_late_is_paid_the_result_and_no_pool() {
             ..participant(SECOND, result(MatchResult::Lose))
         },
     ];
+    let mut pool_lines = 0;
     for seed in 0..20 {
         let paid = paid(WAR, &who, seed);
-        // A draw pays nothing by result here, so the first one has the pool line alone.
-        assert_eq!(paid.now.len(), 1);
-        assert_eq!(paid.now[0].character, FIRST);
-        assert_eq!(paid.now[0].lines.len(), 1);
+        // A draw pays nothing by result here, so the first one has the pool line alone, when the room gives one.
+        assert!(paid.now.len() <= 1);
+        if let Some(first) = paid.now.first() {
+            assert_eq!(first.character, FIRST);
+            assert_eq!(first.lines.len(), 1);
+            pool_lines += 1;
+        }
         assert_eq!(paid.late.len(), 1);
         assert_eq!(paid.late[0].character, SECOND);
         assert_eq!(paid.late[0].lines.len(), 1);
         assert_eq!(paid.late[0].basis.team, Some(2));
     }
+    assert!(
+        pool_lines > 0,
+        "vacuum guard: some rooms give the pool line"
+    );
 }
 
 /// A player inside whom the module keeps out of the pool (a Deathmatch player below its kills, PN 12.0.0) draws
@@ -615,4 +644,18 @@ fn a_promise_nobody_can_keep_leaves_the_others() {
             },
         ]
     );
+}
+
+/// PN 11.0.0, F 21668: a room gives the pool to 0 to 3 players, with no guarantee: every number of rounds up to the
+/// count comes, and never more.
+#[test]
+fn a_room_draws_zero_to_its_count_of_rounds() {
+    let mut seen = BTreeSet::new();
+    for seed in 0..200 {
+        let drawn = rounds(3, &mut rng(seed));
+        assert!(drawn <= 3, "{drawn}");
+        seen.insert(drawn);
+    }
+    assert_eq!(seen, BTreeSet::from([0, 1, 2, 3]));
+    assert_eq!(rounds(0, &mut rng(1)), 0);
 }

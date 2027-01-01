@@ -104,6 +104,29 @@ impl EventService {
                 is_punished,
             } => self.war_entry(character, instance, clan, is_punished).await,
             EventReport::WarLeft { clan } => self.world_events.war_left(clan),
+            EventReport::SevenfoldEntry {
+                character,
+                instance,
+                clan,
+                nation,
+                is_punished,
+            } => {
+                self.sevenfold_entry(character, instance, clan, nation, is_punished)
+                    .await;
+            }
+            EventReport::SevenfoldTravel {
+                character,
+                instance,
+                clan,
+                nation,
+                is_punished,
+            } => {
+                self.sevenfold_travel(character, instance, clan, nation, is_punished)
+                    .await;
+            }
+            EventReport::SevenfoldLeft { character } => {
+                self.world_events.sevenfold_left(character);
+            }
             EventReport::FiveClanEntry {
                 character,
                 instance,
@@ -161,7 +184,8 @@ impl EventService {
             EventReport::LuckyJoin {
                 by,
                 has_free_ticket,
-            } => self.lucky_asked(by, has_free_ticket).await,
+                choice,
+            } => self.lucky_asked(by, has_free_ticket, choice).await,
             EventReport::LuckyDetails { by, is_refresh } => {
                 self.lucky_details(by, is_refresh).await;
             }

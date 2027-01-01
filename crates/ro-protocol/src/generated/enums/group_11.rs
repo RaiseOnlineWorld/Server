@@ -1219,6 +1219,41 @@ impl From<EChaosVdAccelerationStructureType> for u8 {
         }
     }
 }
+/// `EClanBankaEventType`. Source: Ghidra, build-17 image of 2026-12-23: enumerator array 0x149fc5240, name strings 0x149fc5938.. (RE 39f6597cc) (verified).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum EClanBankaEventType {
+    /// `EClanBankaEventType::PutItem`
+    PutItem = 0,
+    /// `EClanBankaEventType::TakeItem`
+    TakeItem = 1,
+    /// `EClanBankaEventType::PutGold`
+    PutGold = 2,
+    /// `EClanBankaEventType::TakeGold`
+    TakeGold = 3,
+}
+impl TryFrom<u8> for EClanBankaEventType {
+    type Error = u8;
+    fn try_from(value: u8) -> Result<Self, u8> {
+        match value {
+            0 => Ok(Self::PutItem),
+            1 => Ok(Self::TakeItem),
+            2 => Ok(Self::PutGold),
+            3 => Ok(Self::TakeGold),
+            other => Err(other),
+        }
+    }
+}
+impl From<EClanBankaEventType> for u8 {
+    fn from(value: EClanBankaEventType) -> Self {
+        match value {
+            EClanBankaEventType::PutItem => 0,
+            EClanBankaEventType::TakeItem => 1,
+            EClanBankaEventType::PutGold => 2,
+            EClanBankaEventType::TakeGold => 3,
+        }
+    }
+}
 /// `EClusterSizeMethodEnum`. Source: dump-20261204-193545-Ingame.jsonl (verified).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]

@@ -170,6 +170,28 @@ impl Instance {
         })
     }
 
+    /// A king sent gold to `character`, who plays here (WP-2.2): the market reads its box again, so the gift shows in
+    /// My Orders at once.
+    pub(super) fn gift_waits(&self, character: CharacterId) {
+        let Some(id) = self.player_id(character) else {
+            return;
+        };
+        let (Some(placed), Some(ports)) = (self.players.get(id), self.session.transfers.social())
+        else {
+            return;
+        };
+        let by = Asker {
+            character,
+            admission: placed.admission,
+        };
+        if !ports.market.send(by, MarketCommand::Reread(character)) {
+            tracing::warn!(
+                character_id = character.0,
+                "the gift of a treasury shows at the next read of the box"
+            );
+        }
+    }
+
     /// The character of player `id` has another name: its clan's owner reads it again.
     pub(super) fn clan_member_changed(&self, id: PlayerId) {
         let (Some(placed), Some(ports)) = (self.players.get(id), self.session.transfers.social())

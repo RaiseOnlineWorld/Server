@@ -89,6 +89,12 @@ pub enum EndReason {
 }
 
 impl EndReason {
+    /// Whether an occurrence that ends so counts a GM's event ban down (K413 (3): every event that passes,
+    /// joined or not): all but a cancelled one, which never began (guessed, as the leave ban counts them).
+    pub const fn counts_a_ban_down(self) -> bool {
+        !matches!(self, Self::Cancelled)
+    }
+
     /// The stored text.
     pub const fn as_str(self) -> &'static str {
         match self {
@@ -301,6 +307,10 @@ impl EventRunRepo {
     /// Ends an occurrence: `true` when this call ended it, `false` when it had ended before (nothing
     /// changes then) or does not exist. Its rooms are ended first, by the caller.
     ///
+    /// An occurrence that ends, unless it was cancelled, counts down every GM's event ban counted in events
+    /// (`game.character_event_ban_by_count`, K413 (3)) in the same statement, so a close written once counts once;
+    /// a ban whose last event this was goes.
+    ///
     /// # Errors
     /// [`DbError`].
     pub async fn close(
@@ -311,20 +321,33 @@ impl EventRunRepo {
         at: Timestamp,
     ) -> Result<bool, DbError> {
         // A clock that stepped back does not put the end before the start.
-        let done = sqlx::query!(
-            "UPDATE game.event_run
-             SET ended_at = GREATEST(started_at, TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond'),
-                 end_reason = $2, state = $3,
-                 updated_at = TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond'
-             WHERE event_run_id = $1 AND ended_at IS NULL",
+        let closed = sqlx::query_scalar!(
+            r#"WITH closed AS (
+                   UPDATE game.event_run
+                   SET ended_at = GREATEST(started_at, TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond'),
+                       end_reason = $2, state = $3,
+                       updated_at = TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond'
+                   WHERE event_run_id = $1 AND ended_at IS NULL
+                   RETURNING event_run_id
+               ), passed AS (
+                   SELECT event_run_id FROM closed WHERE $5::bool
+               ), finished AS (
+                   DELETE FROM game.character_event_ban_by_count
+                   WHERE events_left <= 1 AND EXISTS (SELECT 1 FROM passed)
+               ), counted AS (
+                   UPDATE game.character_event_ban_by_count SET events_left = events_left - 1
+                   WHERE events_left > 1 AND EXISTS (SELECT 1 FROM passed)
+               )
+               SELECT count(*) AS "closed!" FROM closed"#,
             run.0,
             reason.as_str(),
             state,
             at.as_microsecond(),
+            reason.counts_a_ban_down(),
         )
-        .execute(&self.pool)
+        .fetch_one(&self.pool)
         .await?;
-        Ok(done.rows_affected() == 1)
+        Ok(closed == 1)
     }
 
     /// The occurrences without an end, oldest first.

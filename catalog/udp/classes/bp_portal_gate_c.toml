@@ -1,0 +1,12 @@
+# The base class of the portal gates (BATCH21-L): the class that declares the gates' own net fields, MeteorLocation and
+# the multicasts ServerDebug and SpawnInit. No actor of it is opened (a gate is one of its element classes,
+# bp_portal_gate_*_c.toml); the record carries its RPC records (catalog/udp/rpcs/bp_portal_gate_c.toml), written with
+# the cache size of the element classes, which own no net field (as NPC_C's records on a spawned NPC's channel,
+# G-P3-36). Its RepLayout is BP_NPC_Base_C's and MeteorLocation, which is not coded. Maintained by hand.
+
+[[class]]
+name = "BP_PortalGate_C"
+path = "/Game/MMO/MMOObje/Portal/BaseBP/BP_PortalGate.BP_PortalGate_C"
+phase = 11
+source = "RE 4e1741f58 and c3ed68fb5 (on phase-4-item): super boss_NPC_Base_Child_C, NumReplicatedProperties 1 (MeteorLocation); read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31, BATCH21-L): MeteorLocation StructProperty Vector (CPF_Net | CPF_RepNotify), the net functions ServerDebug (flags 0x0C004040) and SpawnInit (0x0C0040C0), the other 29 functions without FUNC_Net; boss_NPC_Base_Child_C owns no net field (object dump of 17.0.1 by the tools/build-layer/make_cache.py rule)"
+status = "observed"

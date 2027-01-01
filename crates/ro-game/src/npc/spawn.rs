@@ -24,7 +24,7 @@
 //! Every draw comes from the instance's seeded RNG (R-ARCH-8) at instance start or in the apply
 //! phase; compute only reads (R-ARCH-2).
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::time::Instant;
 
 use glam::Vec3;
@@ -89,6 +89,8 @@ pub struct SpawnManager {
     pub(super) groups: BTreeMap<String, Attachment>,
     /// When each point of an hour window may spawn again.
     pub(super) window_waits: BTreeMap<usize, Instant>,
+    /// The level's own groups an event holds off while it runs (`npc::attach`, Death Valley's Deathmatch mode).
+    pub(super) held_off: BTreeMap<super::SpawnOwner, BTreeSet<String>>,
     /// The spawnable points of the level and of every group an event ever brought, each with its
     /// spawnable entries. A point is never removed, so a body's position in the list stays valid.
     pub(super) points: Vec<SpawnPointDef>,
@@ -126,6 +128,7 @@ impl SpawnManager {
             level_path: String::new(),
             groups: BTreeMap::new(),
             window_waits: BTreeMap::new(),
+            held_off: BTreeMap::new(),
             points: Vec::new(),
             by_id: HashMap::new(),
             queue: WakeQueue::default(),
@@ -268,12 +271,17 @@ impl SpawnManager {
             return false;
         };
         match class {
-            // A placed pawn of a world event spawns like a field slot of one body at its place (K390 (3)).
+            // A placed pawn of a world event spawns like a field slot of one body at its place (K390 (3)); so do a
+            // monument and a portal, on their boss points (K415 (10), `SpawnerClass::stands_with_its_level`), and a
+            // guard tower at its place (Phase 11 BATCH21-M).
             SpawnerClass::FieldSlot
             | SpawnerClass::CastleWarCrystal
             | SpawnerClass::CastleWarDoor
             | SpawnerClass::SevenfoldMonument
-            | SpawnerClass::FiveClanCrystal => {
+            | SpawnerClass::FiveClanCrystal
+            | SpawnerClass::Monument
+            | SpawnerClass::Portal
+            | SpawnerClass::Tower => {
                 let placement = placement::draw(def, rng);
                 self.queue.push(
                     after(now, settings.first_delay_ms),
@@ -428,6 +436,11 @@ impl SpawnManager {
             .map(|location| location.placement.location_cm)
             .min_by(|a, b| distance(*a).total_cmp(&distance(*b)));
         Some(nearest.unwrap_or(def.placement.location_cm))
+    }
+
+    /// The spawnable points of the level (and of the groups an event brought), in their order.
+    pub(crate) fn points(&self) -> &[SpawnPointDef] {
+        &self.points
     }
 
     /// The point `id`, if this instance spawns it.

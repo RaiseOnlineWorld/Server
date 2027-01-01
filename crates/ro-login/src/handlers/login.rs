@@ -16,8 +16,13 @@
 //!
 //! A password that the account web panel changes while a login checks the old one ends that login too
 //! ([`crate::password_changes`]).
+//!
+//! **2FA** (K414 (4), [`crate::two_factor`]): for an account with 2FA on the answer has `redirect: "security"` and
+//! the session stays closed until `/security` took the current code; the token and the session key are the ones
+//! the client keeps.
 
 use std::net::{IpAddr, SocketAddr};
+use std::time::Duration;
 
 use axum::Extension;
 use axum::body::Bytes;
@@ -211,6 +216,8 @@ async fn login(
         );
         return Err(refused("password_changed", Refusal::CREDENTIALS));
     }
+    // K414 (4): an account with 2FA on keeps its session closed until `/security` took its code.
+    let asks_code = asks_code(inner, &account, &session).await?;
     // The account's history: the login with its shortened address (K300 (3)).
     inner.gateway.logged_in(account.id, peer.ip()).await;
     let iat = inner.now_s();
@@ -248,11 +255,23 @@ async fn login(
         Refusal::SERVER_ERROR
     })?;
     let (token2, token3) = inner.token_pair();
-    tracing::info!(account_id = account.id.0, %session, "login accepted");
+    let (redirect, message) = if asks_code {
+        tracing::info!(
+            account_id = account.id.0,
+            "login accepted, waits for its 2fa code"
+        );
+        (
+            facts::HTTP_LOGIN_REDIRECT_SECURITY,
+            facts::HTTP_LOGIN_MESSAGE_SECURITY,
+        )
+    } else {
+        tracing::info!(account_id = account.id.0, %session, "login accepted");
+        (facts::HTTP_LOGIN_REDIRECT, facts::HTTP_LOGIN_MESSAGE)
+    };
     Ok(LoginResponse {
         outcome: facts::HTTP_OUTCOME_SUCCESS.to_owned(),
-        redirect: facts::HTTP_LOGIN_REDIRECT.to_owned(),
-        message: facts::HTTP_LOGIN_MESSAGE.to_owned(),
+        redirect: redirect.to_owned(),
+        message: message.to_owned(),
         token,
         token2,
         token3,
@@ -263,6 +282,43 @@ async fn login(
         client_address: client_address(peer),
         last_version,
     })
+}
+
+/// Whether the login of `account` asks the 2FA code (K414 (4)); if so its `session` is closed until `/security`
+/// took the code. A state that cannot be read, or no room to wait, ends the session: never a login without its code.
+async fn asks_code(
+    inner: &Inner,
+    account: &AccountRow,
+    session: &ro_util::credential::SessionKey,
+) -> Result<bool, Refusal> {
+    let Some(desk) = inner.two_factor.desk() else {
+        return Ok(false);
+    };
+    let refusal = match desk.is_on(account.id).await {
+        Some(false) => return Ok(false),
+        Some(true) => {
+            let ttl = Duration::from_secs(inner.session_ttl_s);
+            if inner
+                .two_factor
+                .close(session.as_str(), account.id, inner.clock.now(), ttl)
+            {
+                return Ok(true);
+            }
+            log_repeated(inner, "two_factor_full");
+            refused("two_factor_full", Refusal::LOGIN_WAIT)
+        }
+        None => {
+            tracing::error!(
+                account_id = account.id.0,
+                "2fa state of the account not read, login refused"
+            );
+            refused("server_error", Refusal::SERVER_ERROR)
+        }
+    };
+    if let Err(error) = inner.gateway.logout(session).await {
+        tracing::error!(account_id = account.id.0, %error, "session of a refused 2fa login not ended");
+    }
+    Err(refusal)
 }
 
 /// The `ip` key: the peer's address and port as the server saw them (K94 P2); an IPv4 peer on a

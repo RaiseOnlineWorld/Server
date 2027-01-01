@@ -12,6 +12,7 @@ Rule of the user (K240 (5)): whoever uses a GM function is verified as a GM **by
 | The typed punishments (`/Mute`, `/DisableAttack`, `/Banned` and their `Un…`, G-P8-56) | The two of a typed command, then Phase 6's one way in (`ro_db::moderation::verify_in`): the rank and the status of the account's row, locked in the transaction of the punishment ([gm-chat-commands.md](gm-chat-commands.md)) |
 | `/PartyTeleport <name>` (G-P8-56) | The two of a typed command; each member comes by the GM's summon (`GmCommand::Summon`) |
 | The admin commands `punish` and `pardon` | No account on the admin API (below), and still Phase 6's one way in: the GM login named in the command must be a full GM with an active account |
+| The admin command `event_ban <gm login> <character id> <events> <reason...>` (K413 (3)) | The same: the repository verifies the named GM (a full GM with an active account, the target no GM) in the transaction of the ban (`ro_db::EventBanRepo::ban_by_count`) |
 | `Server_ClearMyInventoryRequest`, `Server_CraftingXPManupulation`, `Server_RecoverItem`, `Server_ReloadPremiumFromDB` | Their own handlers in the instance |
 | The content editor in the browser | Password at the login; the database is asked on every page; the rank is locked while an edit is written |
 | A login with a GM's account | Only from the networks of `RO_GM_NETWORKS` |

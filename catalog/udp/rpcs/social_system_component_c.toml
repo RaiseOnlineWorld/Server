@@ -322,7 +322,7 @@ meaning = "the result of the rename: 0 done (no line); 1 the name's length is ou
 range = "0 to 4"
 value_source = "server: 0 after the commit of the rename's payment; a refusal by its reason (BadName 1, NoClan or NoSuchClan 2, NameTaken 3, else 4)"
 status = "guessed"
-note = "the handler's switch has the cases 0 to 4 and the four texts (RE 110952233, matrix-86 #65); which of 1 to 4 logs which text is inferred from the order of the jump targets, not byte-proven"
+note = "the handler's switch has the cases 0 to 4 and the four texts (RE 110952233, matrix-86 #65); which of 1 to 4 logs which text is inferred from the order of the jump targets, not byte-proven. P11-018 (RE 3e3764953, docs/phase-11/re-p11-static-grind.md on phase-4-item): the request window WBP_MasterHLM switches the result on 0 to 5, each case a localization-table text with no inline string, so the client knows six codes and which code shows which text cannot be read offline; it needs the resolved locres or a recording of each refusal. The server keeps sending only the guessed 0 to 4 above (no new code)"
 
 [[rpc.params]]
 name = "NewClanName"
@@ -1704,7 +1704,7 @@ note = "Phase 2 Task 16: ESystemMessageType is the client name of MMO_ESystemMes
 name = "Message"
 type = "fstring"
 meaning = "message text (\"You have entered <zone name>\")"
-value_source = "facts:udp.zone_entry_message_prefix + zone:name + \" \" + zone:channel number (official capture zone-20261204-141121-multi frame 1547: \"You have entered Dorion 1\"; the text of SetZoneName follows the prefix)"
+value_source = "facts:udp.zone_entry_message_prefix + zone:name + \" \" + zone:channel number (official capture zone-20261204-141121-multi frame 1547: \"You have entered Dorion 1\"; the text of SetZoneName follows the prefix; in a room \"<Name>-<zone>\" as SetZoneName, guessed: no recording holds a room's entry line)"
 
 [[rpc]]
 class = "SocialSystemComponent_C"
@@ -3407,12 +3407,11 @@ value_source = "client: the name typed in the GM panel"
 [[rpc.params]]
 name = "iRewardType"
 type = "u8"
-meaning = "the kind of reward given"
+meaning = "the kind of reward given: 1 experience, 2 gold, 3 battle points (the panel's RP), 4 action points (the panel's ACP); facts udp.gm.reward_type.*"
 unit = "code"
-range = "0..=255; values not resolved"
-value_source = "client: the GM panel"
-status = "guessed"
-note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.Enum null) in client 17.0.0, live read_class calibrated on Server_JoinChannelID.ChannelType (docs/phase-4/re-c2-enum-widths.md); the parameter is the same in 2026-12-04; status guessed for the meaning only (docs/phase-4/enum-widths.md); the meaning applies client-side; enum-review 1b: values unknown; that the kinds are gold, experience or another currency is a guess from the name"
+range = "1..=4; any other value is refused"
+value_source = "client: the GM panel, one fixed value per reward button"
+note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.Enum null) in client 17.0.0, live read_class calibrated on Server_JoinChannelID.ChannelType (docs/phase-4/re-c2-enum-widths.md); the parameter is the same in 2026-12-04. Values (P11-024, RE 7b6631e44, docs/phase-9/re-p9-190-522-c8-gm-hide.md 'iRewardType labels'): ExecuteUbergraph_WBP_RAP_UserPage passes 1 with txtExpText, 2 with txtGoldText, 3 with txtRpText, 4 with txtAcpText; RP is the battle point (docs/data/tables/quest.md), ACP the action points (docs/protocol/socketio.md). What the official server does with each is server-side; ours: crates/ro-game/src/gm/reward.rs (guessed where it says so)"
 
 [[rpc.params]]
 name = "iRewardCount"

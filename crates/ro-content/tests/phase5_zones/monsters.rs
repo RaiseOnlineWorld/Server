@@ -92,18 +92,16 @@ async fn every_kill_target_of_a_served_zone_has_stats() {
     // vacuum guard: the field slots and bosses of the seven default levels of build 2026-12-17: Dorion
     // 353 + 2, the renewed Lunaskar 176 + 2 and Protean 189 + 2, Death Valley 92 + 15, the renewed Haddar
     // and Hagard 131 each, Narun Tower 61 (1154); Arden Valley 7, Sevenfold's 47 field slots
-    // (content 0304; Exile Island has none) and the one boss point of the closed dungeons and arenas (Balrog
-    // 21005 in L_ClanBoss_5v5, content 0311; Phase 5 Task 5b), counted in build 2026-12-04 (their levels did not
-    // change their slots in 2026-12-17, docs/tools/level-data-17.0.0.md); and kill targets of each. Dorion's 30
+    // (content 0304; Exile Island has none), counted in build 2026-12-04 (their levels did not change their slots in
+    // 2026-12-17, docs/tools/level-data-17.0.0.md); and kill targets of each. The one boss point of the closed
+    // dungeons and arenas (Balrog 21005 in L_ClanBoss_5v5, content 0311) stands in its fight's own group since
+    // content 0985 (F20957: it appears 5 to 7 minutes after the map opens): only Titan's Arena brings it. Dorion's 30
     // slots of the Snowmen and the Chestmunch (15 each) stand in the New Year's own group `L_Dorion/christmas`,
     // not in the level's group: only the event brings them (Phase 7, content 0542, the seed's `SEASONS`); so does
     // Narungard's one boss point (K331, content 0552). Build 2026-12-23 (17.0.1) adds 14 field slots to the renewed
     // Lunaskar, 176 to 190: `Chicken` to `Chicken14` (`BP_SpawnerSlot_C` of `L_LunaskarKingdomNew` in the level
     // export of `data/builds/2026-12-23`).
-    assert_eq!(
-        slots,
-        1154 + 14 - 30 + 7 + 47 + 1 + CLAN_DUNGEON_BOSS_POINTS
-    );
+    assert_eq!(slots, 1154 + 14 - 30 + 7 + 47 + CLAN_DUNGEON_BOSS_POINTS);
     assert!(wanted.len() > 100, "{}", wanted.len());
     for npc in [52001, 40001, 60004, 70001, 70036] {
         assert!(wanted.contains(&npc), "{npc}");
@@ -118,7 +116,25 @@ async fn death_valley_spawns_are_enabled() {
     let of = |class| level.spawnable.iter().filter(|p| p.class == class).count();
     assert_eq!(of(SpawnerClass::FieldSlot), 92);
     assert_eq!(of(SpawnerClass::Boss), 15);
-    assert_eq!(level.spawnable.len(), 107, "nothing else spawns");
+    // K415 (10), content 1032: the monument 65001 and the portals 65014 to 65016 stand with their level.
+    assert_eq!(of(SpawnerClass::Monument), 1);
+    assert_eq!(of(SpawnerClass::Portal), 3);
+    // Phase 11 BATCH21-M, content 1040: the 44 guard towers stand with their level, each a guard of its nation.
+    assert_eq!(of(SpawnerClass::Tower), 44);
+    let guards: Vec<_> = level
+        .spawnable
+        .iter()
+        .filter(|p| p.class == SpawnerClass::Tower)
+        .filter_map(|p| c.spawns.guard_tower_of(&p.id))
+        .collect();
+    assert_eq!(guards.len(), 44, "every tower guards");
+    let karus = guards
+        .iter()
+        .filter(|g| g.nation == ro_content::Nation::Karus)
+        .count();
+    assert_eq!((karus, guards.len() - karus), (26, 18));
+    assert!(guards.iter().all(|g| g.target_area_radius_cm > 2000.0));
+    assert_eq!(level.spawnable.len(), 155, "nothing else spawns");
 }
 
 /// The 54 monsters of content 0111.

@@ -2,6 +2,13 @@
 # Written by tools/build-layer/derive_rpcs.py from tools/build-layer/cache-2026-12-17.json; do not edit by hand.
 
 [[rpc]]
+class = "BP_PortalGate_C"
+name = "SpawnInit"
+index = 199
+source = "derived (K272 (2)): the class net cache of BP_PortalGate_C is that of BP_NPC_Base_C in client build 2026-12-17 (0 to 196, tools/build-layer/cache-2026-12-17.json), boss_NPC_Base_Child_C adding no net field, and its own three fields in name order (read live in client build 2026-12-23, UE5CEDumper, 2026-12-31, BATCH21-L)"
+status = "guessed"
+
+[[rpc]]
 class = "CharacterHelperComponent_C"
 name = "ClinetGetStatus"
 index = 2

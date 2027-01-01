@@ -10,7 +10,7 @@ use ro_db::{
     PgAccountEvents, PgAccountRepo, PgPool, SealReset,
 };
 use ro_game::item::service::{
-    SealChanged, SealChanges, SealCheck, SealDesk, SealPassword, SealVerdict,
+    SealChanged, SealChanges, SealCheck, SealDesk, SealPassword, SealPurpose, SealVerdict,
     spawn_seal_desk_with_changes,
 };
 use ro_login::panel::{PanelFailure, PanelGateway as _};
@@ -104,6 +104,7 @@ impl Panel {
             account: account.id,
             password: SealPassword::from_text(typed).unwrap(),
             stored: Some(self.loaded.clone()),
+            purpose: SealPurpose::Lock,
             reply,
         };
         self.desk.try_send(check).unwrap();

@@ -13,8 +13,14 @@
 //! socket binds to the one candidate whose identity the client's `ClientRegistration {clanID,
 //! zoneID}` confirms ([`confirms`]); when more than one confirms it (players behind one address in
 //! the same zone), nothing is bound (K128). The client's values never choose the character
-//! (R-PROTO-7). With the client's identity token this rule is not used ([`super::identity`], Phase 6
-//! Task 5).
+//! (R-PROTO-7). The client's identity token ([`super::identity`], Phase 6 Task 5) is not used: RE 93b1b391c read
+//! `GUID`, `RND` and `TKN` as pure per-connect values, so the handshake proves nothing of its own and the token path is
+//! dropped (K418 (2); the boot ignores `RO_CHAT_IDENTITY_KEY`, `RO_CHAT_SALT` stays for the auction socket's hash).
+//!
+//! **One character, two sockets (K418 (2), option a).** A chat socket this rule binds does not replace the same
+//! character's chat socket that a clan socket verified ([`BindRule::ClanSocket`]) while that one is still connected: the
+//! new socket stays unbound and binds once the old one lets the character go (it closes, or loses its binding). A socket
+//! bound by a zone admission alone is replaced by a newer one, as at a reconnect.
 //!
 //! **A player in transfer** (Phase 2 Task 30; Task 18 review M-2 and N-2): the client re-sends its
 //! `ClientRegistration` at every zone or channel change, and it can arrive before World admits the

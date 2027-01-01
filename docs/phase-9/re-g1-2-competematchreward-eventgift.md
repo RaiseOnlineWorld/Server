@@ -13,6 +13,14 @@
 > Droprate: int32`. So each winner's reward entry carries item number + amount + rental/expiry timing +
 > a rune-slot detail + a drop rate.
 
+## Sender / display (row 5 follow-up)
+Sent by the server **at compete-match end** as the s2c `Client_GiveResultEventCompeteMatchReward` (on
+`MMO_Native_Player`). Displayed by the catch-all event UI **`WBP_Event_Reward`**
+(`/Game/MMO/Blueprints/UserInterface/Event_Reward/WBP_Event_Reward`), which threads the
+`EventCompleteMatchReward` struct through its reward-display graph (28 `EventCompleteMatchReward` pins).
+The exact display function name isn't isolated (the struct flows through the shared reward panel), but the
+owning widget is `WBP_Event_Reward`.
+
 Follow-up to `[[re-g1-events-rooms-rpcs]]` (the `rewardList` of `Client_GiveResultEventCompeteMatchReward`
 was routed to "a targeted bp-dump of the compete-match event BP"). **Strong candidate: `rewardList` is
 `TArray<EventGift>`** — but this is inferred from the event-room reward system, not a direct read of the

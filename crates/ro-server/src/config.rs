@@ -9,6 +9,7 @@ use std::time::Duration;
 
 use anyhow::{Context, bail};
 use confique::Config as _;
+use ro_db::totp::TotpKey;
 use ro_game::equipment::ItemsConfig;
 use ro_game::hardware_id::HardwareKey;
 use ro_game::instance::{ActorIdRange, InstanceConfig};
@@ -197,6 +198,12 @@ pub struct Config {
     /// `RO_HARDWARE_KEY`, at least 32 characters; without it no machine is noted. Never stored in files.
     #[config(env = "RO_HARDWARE_KEY")]
     pub hardware_key: Option<Secret>,
+    /// The key the TOTP secrets of the accounts' two-factor authentication are sealed under (K412 (2)), from
+    /// `RO_TOTP_KEY`, at least 32 characters; without it the account web panel offers no 2FA and an account
+    /// that has it on cannot lock or unlock items. Never stored in files; a changed key makes every stored
+    /// secret unreadable.
+    #[config(env = "RO_TOTP_KEY")]
+    pub totp_key: Option<Secret>,
     /// The text the client appends to the name in the `secret` of `/pre-login` (Phase 8 Task 20), from
     /// `RO_PRELOGIN_SALT`; without it the secret is not looked at. Never stored in files.
     #[config(env = "RO_PRELOGIN_SALT")]
@@ -998,6 +1005,26 @@ impl Config {
         Ok(Some(key))
     }
 
+    /// The key of the 2FA secrets; an empty setting is none.
+    ///
+    /// # Errors
+    /// A key that is too short to keep anybody from trying it out.
+    pub fn totp_key(&self) -> anyhow::Result<Option<TotpKey>> {
+        let Some(secret) = self.totp_key.as_ref().map(Secret::expose) else {
+            return Ok(None);
+        };
+        if secret.is_empty() {
+            return Ok(None);
+        }
+        let Some(key) = TotpKey::new(secret) else {
+            bail!(
+                "totp_key (RO_TOTP_KEY) has fewer than {} characters: `openssl rand -hex 32` makes one",
+                TotpKey::SHORTEST
+            );
+        };
+        Ok(Some(key))
+    }
+
     /// The quest rules of the instances: `[quest]`, `[quest_wheel]` and `daily_reset_minute_utc`.
     pub fn quest_settings(&self) -> QuestSettings {
         QuestSettings {
@@ -1094,6 +1121,7 @@ impl Config {
         self.gm_networks()?;
         self.support_ticket_place()?;
         self.hardware_key()?;
+        self.totp_key()?;
         let limits = self.limits.clone().unwrap_or_default();
         limits.login()?;
         if self.mode == Mode::Production && !limits.trusted_test_sources.is_empty() {
@@ -1413,17 +1441,28 @@ impl MetricsConfig {
 #[derive(Debug, confique::Config)]
 pub struct ChatConfig {
     /// The client's constant in its identity token (`ro_social::IdentityKey`), from
-    /// `RO_CHAT_IDENTITY_KEY`. Never stored in files. Unset or empty: chat sockets are bound by address
-    /// (K128). Set it only once it is proven which field of the handshake carries the token (G-P6-08):
-    /// with it a socket without a fitting token cannot chat.
+    /// `RO_CHAT_IDENTITY_KEY`. Never stored in files. **Ignored since K418 (2):** the chat handshake's `TKN` is a
+    /// per-connect value (RE 93b1b391c), so no field carries a token and the server binds chat sockets by address
+    /// (K128) with the clan-verified socket kept (the boot warns when it is set). Kept only so an old `.env` loads.
     #[config(env = "RO_CHAT_IDENTITY_KEY")]
     pub identity_key: Option<Secret>,
+    /// The salt every client holds for the hashes of its chat and auction sockets (`ro_social::ChatSalt`, P9-592,
+    /// K417), from `RO_CHAT_SALT`. Never stored in files. Unset or empty: the registration hash of the auction
+    /// socket's `pazarItems` is not looked at (the session key alone decides), as the secret of `/pre-login`
+    /// without `RO_PRELOGIN_SALT`.
+    #[config(env = "RO_CHAT_SALT")]
+    pub salt: Option<Secret>,
 }
 
 impl ChatConfig {
     /// The key for the chat service, if one is set.
     pub fn identity_key(&self) -> Option<ro_social::IdentityKey> {
         ro_social::IdentityKey::new(self.identity_key.as_ref()?.expose())
+    }
+
+    /// The salt of the chat and auction sockets' hashes, if one is set (K417).
+    pub fn salt(&self) -> Option<ro_social::ChatSalt> {
+        ro_social::ChatSalt::new(self.salt.as_ref()?.expose())
     }
 }
 

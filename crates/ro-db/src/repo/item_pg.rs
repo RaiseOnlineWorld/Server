@@ -761,6 +761,17 @@ pub(super) async fn commit(tx: sqlx::Transaction<'_, sqlx::Postgres>) -> Result<
         .map_err(|error| ItemRepoError::OutcomeUnknown(DbError::from(error)))
 }
 
+impl super::event_broken_item::BrokenItemPool for PgItemRepo {
+    fn oldest_undrawn(
+        &self,
+        run: super::event_run::EventRunId,
+    ) -> impl Future<Output = Result<Option<super::event_broken_item::PooledItem>, DbError>> + Send
+    {
+        let pool = self.pool.clone();
+        async move { super::event_broken_item::oldest_undrawn(&pool, run).await }
+    }
+}
+
 impl super::recoverable_item::RecoverableItems for PgItemRepo {
     fn kept(
         &self,
@@ -889,6 +900,10 @@ pub(super) async fn apply_in(
     // K319: the kept items with the sale or the loss; a claim marks its row once.
     if let Some(recovery) = &txn.recovery {
         super::recoverable_item::write(tx, txn.character, recovery, txn.occurred_at).await?;
+    }
+    // K412 (3): the item a failed upgrade broke goes into the New Year pool; a draw marks its row once.
+    if let Some(write) = &txn.broken_pool {
+        super::event_broken_item::write(tx, txn.character, write, txn.occurred_at).await?;
     }
     Ok(())
 }

@@ -6,10 +6,10 @@ Mapping: [`../mapping/king_title_bonus.toml`](../mapping/king_title_bonus.toml).
 |---|---|
 | Kind | server_owned |
 | Task group | Phase 7, Task 26 |
-| Table status | guessed |
+| Table status | observed |
 | Approval | approved 2026-12-22 (K240 (1); P14 of the Phase 7 plan, changed: decision 1); migration `migrations/content/0361_king_title.sql` |
 | Extractor | none |
-| Rows | 0: no official text and nothing in the client names a bonus. An operator's local values may bring rows (`ro-import local-values`) |
+| Rows | 25 (content/1005, WP-2.1): the roles page of the official king guide F 18550 (2023-09-26, read 2026-12-29). A database whose operator wrote rows of its own keeps them |
 
 ## 1. Sources
 
@@ -61,7 +61,7 @@ None.
 
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
-| 1 | The official values | nothing: titles work without | an official source, or the operator |
+| 1 | ~~The official values~~ settled by F 18550 (content/1005); newer official values, if any, would replace them | nothing | a newer official source |
 
 ## 6. Verification
 

@@ -4,22 +4,28 @@
 //! **Sevenfold.** The occurrence begins when its run starts, or again when it goes on after a restart: what fell
 //! before the stop is not kept (`guessed`). The monument is an attackable pawn of the level (RE G5E-Q1); the instance
 //! where it dies reports the hitter's clan and nation ([`WorldEvents::monument_fell`]). The machine that is over,
-//! completed or cancelled because the monument stood too long, ends its run ([`WorldEvents::over`]).
+//! completed or cancelled because the monument stood too long, ends its run ([`WorldEvents::over`]). The instance of
+//! its level asks for the place of every player there ([`WorldEvents::sevenfold_entry`], P11-098): the service counts
+//! the players of each nation inside for the nation limit of PN 12.0.0, over every channel of the zone (`guessed`: the
+//! official text does not say whether the limit counts a channel or the zone).
 //!
 //! **The castle war** ([`war`]): the Phase 7 machine on the official rules.
 //!
 //! **The Five Clan crystal** ([`five_clan`]): the machine of [`crate::event::five_clan`] (K394).
 
+use std::collections::BTreeMap;
 use std::time::Duration;
 
 use jiff::Timestamp;
+use ro_content::Nation;
 use ro_content::event::config::EventConfig;
 use ro_content::event::definition::EventDefinition;
 use ro_protocol::enums::ESevenFoldState;
+use ro_util::{CharacterId, ClanId, ZoneId};
 
 use super::super::director::RunTicket;
 use crate::event::castle_war::owner::CastleOwner;
-use crate::event::sevenfold::{Owner, Sevenfold, SevenfoldView};
+use crate::event::sevenfold::{EntryRefusal, Owner, Sevenfold, SevenfoldView};
 
 mod five_clan;
 mod war;
@@ -32,6 +38,30 @@ struct RunningSevenfold {
     ticket: RunTicket,
     machine: Sevenfold,
     owner_clan_name: String,
+    /// The level of its zone (`event_definition.level_path`).
+    level_path: Option<String>,
+    /// Its zone (`event_definition.zone`): where the gate window's travel goes.
+    zone: Option<ZoneId>,
+    /// The players inside its zone, with their nations.
+    inside: BTreeMap<CharacterId, Nation>,
+}
+
+impl RunningSevenfold {
+    /// The players inside of `nation` and of the other one, `character` itself not counted.
+    fn count(&self, character: CharacterId, nation: Nation) -> (u32, u32) {
+        let (mut own, mut other) = (0_u32, 0_u32);
+        for (who, of) in &self.inside {
+            if *who == character {
+                continue;
+            }
+            if *of == nation {
+                own = own.saturating_add(1);
+            } else {
+                other = other.saturating_add(1);
+            }
+        }
+        (own, other)
+    }
 }
 
 /// The world events that run now.
@@ -65,6 +95,9 @@ impl WorldEvents {
                 ticket,
                 machine: Sevenfold::begin(*config, open_for, now),
                 owner_clan_name: String::new(),
+                level_path: definition.level_path.clone(),
+                zone: definition.zone,
+                inside: BTreeMap::new(),
             });
         }
     }
@@ -100,6 +133,59 @@ impl WorldEvents {
         fell
     }
 
+    /// The player `character` of `clan` and `nation` stands in the Sevenfold zone at `now`; `is_punished` = a Sevenfold
+    /// punishment keeps it out (kind 29). Accepted, it counts as inside until [`Self::sevenfold_left`].
+    ///
+    /// # Errors
+    /// [`EntryRefusal`]: the player must leave the zone; [`EntryRefusal::Closed`] without an occurrence.
+    pub(super) fn sevenfold_entry(
+        &mut self,
+        character: CharacterId,
+        clan: Option<ClanId>,
+        nation: Nation,
+        is_punished: bool,
+        now: Timestamp,
+    ) -> Result<(), EntryRefusal> {
+        let running = self.sevenfold.as_mut().ok_or(EntryRefusal::Closed)?;
+        running.machine.advance(now);
+        let (own, other) = running.count(character, nation);
+        running
+            .machine
+            .may_enter(clan, nation, own, other, is_punished)?;
+        running.inside.insert(character, nation);
+        Ok(())
+    }
+
+    /// The player `character` of `clan` and `nation` outside the Sevenfold zone asks the gate window's travel at `now`
+    /// (BATCH18-G): the zone it goes to, if the doors let it in now as they would at its arrival. Nobody is counted
+    /// inside by it: the place is taken on the arrival ([`Self::sevenfold_entry`]).
+    ///
+    /// # Errors
+    /// [`EntryRefusal`]; [`EntryRefusal::Closed`] without an occurrence or a zone.
+    pub(super) fn sevenfold_travel(
+        &mut self,
+        character: CharacterId,
+        clan: Option<ClanId>,
+        nation: Nation,
+        is_punished: bool,
+        now: Timestamp,
+    ) -> Result<ZoneId, EntryRefusal> {
+        let running = self.sevenfold.as_mut().ok_or(EntryRefusal::Closed)?;
+        running.machine.advance(now);
+        let (own, other) = running.count(character, nation);
+        running
+            .machine
+            .may_enter(clan, nation, own, other, is_punished)?;
+        running.zone.ok_or(EntryRefusal::Closed)
+    }
+
+    /// The player `character` left the Sevenfold zone.
+    pub(super) fn sevenfold_left(&mut self, character: CharacterId) {
+        if let Some(running) = &mut self.sevenfold {
+            running.inside.remove(&character);
+        }
+    }
+
     /// The run whose machine is over while the run still lasts, with whether it was completed (else cancelled);
     /// `None` = none.
     pub(super) fn over(&self) -> Option<(RunTicket, bool)> {
@@ -126,6 +212,7 @@ impl WorldEvents {
         self.sevenfold.as_ref().map(|running| SevenfoldView {
             status: running.machine.status(),
             owner_clan_name: running.owner_clan_name.clone(),
+            level_path: running.level_path.clone(),
         })
     }
 }

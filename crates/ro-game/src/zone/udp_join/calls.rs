@@ -39,6 +39,10 @@ pub(super) enum Call {
     /// The machine the client names, served by the instance (Phase 8 Task 20).
     Hardware(crate::hardware_id::HardwareClaim),
     ShortTimeout,
+    /// `ServerSetSpectatorLocation`: the engine's camera report, sent once at every join while the controller
+    /// has no pawn yet; read, checked and taken with nothing to do (the engine applies it only to a spectating
+    /// controller, and a Rise player never spectates; the official server answers nothing, K363, K398 (1)).
+    SpectatorLocation,
     GetEventStatusMap,
     /// A bingo request (Phase 7 Task 29), served by the instance.
     Bingo(crate::daily::bingo::BingoRpc),
@@ -294,6 +298,13 @@ pub(super) fn decode_call(
         ("MMOPlayerController_C", "ServerShortTimeout") => {
             params::<pc::ServerShortTimeoutParams>(payload)?;
             Call::ShortTimeout
+        }
+        (
+            pc::ServerSetSpectatorLocationParams::CLASS,
+            pc::ServerSetSpectatorLocationParams::NAME,
+        ) => {
+            params::<pc::ServerSetSpectatorLocationParams>(payload)?;
+            Call::SpectatorLocation
         }
         ("MMOPlayerController_C", "E106F975E") => {
             let p = params::<pc::E106F975EParams>(payload)?;

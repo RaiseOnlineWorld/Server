@@ -26,8 +26,8 @@ const SOURCE_FILE: &str = "data/levels/level-actors.jsonl";
 const LEVEL_GROUP: &str = "level";
 const HOUR_WINDOW_GROUP: &str = "hour_window";
 /// Monsters that stand in a level only while an event runs. The migration of the event owns the group and its
-/// `event_spawn` row; nothing attaches the group to a zone.
-const SEASONS: [Season; 2] = [
+/// `event_spawn` row (or, for Titan's Arena, the setting that names the group); nothing attaches the group to a zone.
+const SEASONS: [Season; 3] = [
     Season {
         level_path: "/Game/Maps/Dorion/L_Dorion",
         // Snowman and Chestmunch: 15 slots each, new in the client of patch 17.0.0 (migration content/0542).
@@ -46,6 +46,14 @@ const SEASONS: [Season; 2] = [
             why: "K331: the boss of Narungard's 23:00 event (patch 17.0.0) is Ayaz Ata 62018 at the level's Santa \
                   Claus point, guessed (62018 and 62020 are the same client row; no level places either)",
         }),
+    },
+    Season {
+        level_path: "/Game/Maps/ClanBoss5v5/L_ClanBoss_5v5",
+        // Balrog 21005, the boss of Titan's Arena: it appears 5 to 7 minutes after the map opens (F20957), so only the
+        // fight brings it (migration content/0985; event -105's `boss_spawn_group`).
+        npcs: &[21_005],
+        group: "L_ClanBoss_5v5/titan_boss",
+        replaced: None,
     },
 ];
 /// A monster the event puts at the slot in place of the level's.
@@ -90,6 +98,37 @@ const CHANNEL_GROUPS: [ChannelGroup; 1] = [ChannelGroup {
     why: "K302 (4): the four skill book bosses of Death Valley spawn on channels 1 and 2 only (PN 9.0.4) and \
           every 4 minutes, all four alike (PN 9.0.4); the body time is guessed (the level's 10 s)",
 }];
+
+/// An event-room actor whose return an official text sets in place of the level's `ActorRespawnTime`.
+pub(super) struct RoomActorReturn {
+    pub(super) level_path: &'static str,
+    pub(super) actor: &'static str,
+    /// Seconds until it comes back.
+    pub(super) respawn_seconds: f32,
+    /// Why, for `row_basis`.
+    pub(super) why: &'static str,
+}
+
+/// The Crystals of Order and Chaos of Crystal Fortress War (K410 (9)); migration content/0961 writes the same into a
+/// database that was seeded before.
+pub(super) const ROOM_ACTOR_RETURNS: [RoomActorReturn; 2] = [
+    RoomActorReturn {
+        level_path: CRYSTAL_FORTRESS,
+        actor: "TeamAactorSpawn",
+        respawn_seconds: CRYSTAL_RETURN_SECONDS,
+        why: CRYSTAL_RETURN_WHY,
+    },
+    RoomActorReturn {
+        level_path: CRYSTAL_FORTRESS,
+        actor: "TeamBActorSpawn",
+        respawn_seconds: CRYSTAL_RETURN_SECONDS,
+        why: CRYSTAL_RETURN_WHY,
+    },
+];
+const CRYSTAL_FORTRESS: &str = "/Game/Maps/CrystalFortress/L_CrystalFortress";
+/// 10 minutes.
+const CRYSTAL_RETURN_SECONDS: f32 = 600.0;
+const CRYSTAL_RETURN_WHY: &str = "K410 (9): the Crystal of Order and the Crystal of Chaos come back after 10 minutes, as the official guide F 12820 (2026 text) says; the level's ActorRespawnTime is 300 s";
 
 /// The channel group of `spawner`, if it stands in one.
 fn channel_group(level: &LevelSpawners, spawner: &Spawner) -> Option<&'static ChannelGroup> {
@@ -569,7 +608,24 @@ fn entries(
         })
     };
     match &spawner.spawns {
-        Spawns::Tower { npc_id } => Ok(vec![entry(0, *npc_id, SINGLE_COUNT)?]),
+        Spawns::Tower {
+            npc_id,
+            respawn_time_seconds,
+            disappear_time_seconds,
+        } => {
+            let mut row = entry(0, *npc_id, SINGLE_COUNT)?;
+            row.respawn_time_seconds = Some(*respawn_time_seconds);
+            row.maximum_respawn_time_seconds = Some(*respawn_time_seconds);
+            row.disappear_time_seconds = Some(*disappear_time_seconds);
+            row.provenance = Provenance::new(
+                RowStatus::Guessed,
+                format!(
+                    "{SOURCE_FILE}: {}: the character's RespawnTime and OnDeathDisappearTime, read as a placed pawn's (K390 (3)); how the official server respawns a guard tower is not recorded, and its point (no slot, is_map_npc false) never respawns its body, as the level's ReSpawn false says (Phase 11 BATCH21-M)",
+                    spawner.source_reference
+                ),
+            );
+            Ok(vec![row])
+        }
         Spawns::Pawn {
             npc_id,
             respawn_time_seconds,
@@ -596,6 +652,18 @@ fn entries(
             let mut row = entry(0, *npc_id, SINGLE_COUNT)?;
             row.respawn_time_seconds = Some(*respawn_time_seconds);
             row.disappear_time_seconds = Some(*disappear_time_seconds);
+            if let Some(official) = ROOM_ACTOR_RETURNS.iter().find(|official| {
+                official.level_path == level.level_path && official.actor == spawner.name
+            }) {
+                row.respawn_time_seconds = Some(official.respawn_seconds);
+                row.provenance = Provenance::new(
+                    RowStatus::Guessed,
+                    format!(
+                        "{SOURCE_FILE}: {}; return: {}",
+                        spawner.source_reference, official.why
+                    ),
+                );
+            }
             Ok(vec![row])
         }
         Spawns::Slots(lists) => {

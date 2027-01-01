@@ -86,6 +86,25 @@ pub fn channel_name(zone_name: &str, channel: ChannelNo) -> String {
     format!("{zone_name} {channel}")
 }
 
+/// The name a room's server gives itself on the wire: "`<Name>-<zone>`", the zone name in one word (each word
+/// begun with a capital, the blanks dropped) and the room's zone number (K409 (11)). Observed: the official 0x35
+/// `zone_name` and `SetZoneName` "LandOfDespair-15000" (recording of 2026-12-26) and "SnowWar-18501" (recording of
+/// 2026-12-25). Both name parts are also spellings of the client's `EGameLevelNameGroup`; that the official server
+/// takes them from there is not known, so the one-word rule is `guessed` (R-PROTO-10) for every other room zone.
+pub fn room_name(zone_name: &str, zone: ZoneId) -> String {
+    let mut name = String::with_capacity(zone_name.len().saturating_add(12));
+    for word in zone_name.split_whitespace() {
+        let mut letters = word.chars();
+        if let Some(first) = letters.next() {
+            name.extend(first.to_uppercase());
+            name.push_str(letters.as_str());
+        }
+    }
+    name.push('-');
+    name.push_str(&zone.0.to_string());
+    name
+}
+
 /// The rules of one channel (`content.zone_channel_rule`, `ChannelSpesificRulesData` without its
 /// `ChannelId`): the content's row type. A channel without a row has every flag false (as
 /// observed on the first channels of the official hunting zones, `zone_channel_rule.md` section 7).

@@ -12,6 +12,8 @@ use super::{MechanicProblem, MechanicRow, MechanicUnit, parse_whole};
 const MS_PER_MINUTE: i64 = 60_000;
 const HOUR_MS: i64 = 60 * MS_PER_MINUTE;
 const LAST_MINUTE_OF_DAY: i64 = 1_439;
+/// The largest item number (`content.item.item_id` is an `integer`).
+const ITEM_MAXIMUM: i64 = 2_147_483_647;
 
 macro_rules! event_settings {
     ($($(#[$doc:meta])+ $key:ident: $unit:ident, $minimum:expr, $maximum:expr, $start:expr;)+) => {
@@ -64,8 +66,9 @@ event_settings! {
     EventPlayerKillPoints: Count, 0, 1_000, 1;
     /// How long the corpse of an event's boss lies that has no time of its own (`guessed`).
     EventBossCorpseMs: Milliseconds, 0, HOUR_MS, 60_000;
-    /// The registration of an event with rooms opens so long before its start (`guessed`).
-    EventRegistrationLeadMinutes: Count, 0, 1_440, 10;
+    /// The registration of an event with rooms opens so long before its start (K409 (10): 4 minutes, `guessed`: no
+    /// official text names one).
+    EventRegistrationLeadMinutes: Count, 0, 1_440, 4;
     /// The most players of a team where the event names no number (`guessed`).
     EventTeamSize: Count, 1, 255, 8;
     /// The fewest players of a team where the event names no number (`guessed`; the user keeps 2, K303 (3)).
@@ -80,9 +83,9 @@ event_settings! {
     EventDungeonResetMinuteUtc: Count, 0, LAST_MINUTE_OF_DAY, 540;
     /// 1 = a dungeon entry needs an active premium (official).
     EventDungeonEntryNeedsPremium: Count, 0, 1, 1;
-    /// How long a finished dungeon stays open for the loot (`guessed`); never shorter than the time a player
-    /// without a connection has to come back.
-    EventDungeonLingerMs: Milliseconds, 60_000, HOUR_MS, 120_000;
+    /// How long the players stay in a finished dungeon before they go to town: 30 s (official guide F 16764,
+    /// 2023-02-03; K411). The room waits longer for a player without a connection (`LATE_GRACE`).
+    EventDungeonLingerMs: Milliseconds, 0, HOUR_MS, 30_000;
     /// The first vote to give up comes so long after the start of the fight (`guessed`).
     EventSurrenderEarliestMs: Milliseconds, 0, HOUR_MS, 300_000;
     /// How long a vote to give up is open (`guessed`).
@@ -95,6 +98,16 @@ event_settings! {
     EventInactiveVoteMs: Milliseconds, 1_000, HOUR_MS, 30_000;
     /// No new vote against the same player for so long (`guessed`).
     EventInactiveAgainMs: Milliseconds, 0, HOUR_MS, 180_000;
+    /// The Kill Coin of the lucky draw (PN 10.0.6, 17 May 2025): the item a kill of the enemy nation gives while a
+    /// draw sells tickets; 0 = none. The number is the client's item "Kill coin" (`ITEMEXT_22` 508210007).
+    EventKillCoinItem: Count, 0, ITEM_MAXIMUM, 508_210_007;
+    /// The zone whose kills give the Kill Coin: Death Valley (PN 10.0.6).
+    EventKillCoinZone: Count, 1, 65_535, 6_000;
+    /// Kill Coins of one kill for each taker (PN 10.0.6: "each kill drops 1").
+    EventKillCoinsPerKill: Count, 0, 1_000, 1;
+    /// Sevenfold: a monster stops taking damage when living players of both nations stand in its slot for longer
+    /// than this (official, F 22130, 2025-12-04).
+    EventSevenfoldContestMs: Milliseconds, 0, HOUR_MS, 60_000;
     /// The HP each side of a duel needs ("You need to have at least 100 hp to duel.", client text).
     DuelMinimumHealth: Count, 1, 1_000_000, 100;
     /// The radius of the ring of a duel, as the client draws it.
@@ -261,7 +274,7 @@ mod tests {
 
     #[test]
     fn every_key_is_read_back_by_its_name_and_starts_inside_its_range() {
-        assert_eq!(SETTINGS.len(), 34, "vacuum guard");
+        assert_eq!(SETTINGS.len(), 38, "vacuum guard");
         for (place, setting) in SETTINGS.iter().enumerate() {
             assert_eq!(setting.key.index(), place, "{}", setting.name);
             assert_eq!(EventSettingKey::parse(setting.name), Some(setting.key));
@@ -280,6 +293,23 @@ mod tests {
             EventSettings::from_rows(&seeded()),
             Ok(EventSettings::seeded())
         );
+    }
+
+    /// K409 (10): rooms take registrations 4 minutes before the start; PN 10.0.6: one Kill Coin per kill in Death
+    /// Valley (zone 6000), the client's item 508210007.
+    #[test]
+    fn the_seed_holds_the_four_minute_registration_and_the_kill_coin() {
+        let seeded = EventSettings::seeded();
+        assert_eq!(
+            seeded.count(EventSettingKey::EventRegistrationLeadMinutes),
+            4
+        );
+        assert_eq!(
+            seeded.count(EventSettingKey::EventKillCoinItem),
+            508_210_007
+        );
+        assert_eq!(seeded.count(EventSettingKey::EventKillCoinZone), 6_000);
+        assert_eq!(seeded.count(EventSettingKey::EventKillCoinsPerKill), 1);
     }
 
     #[test]

@@ -64,12 +64,16 @@ mod support_tickets;
 mod tickets;
 #[path = "api/tokens.rs"]
 mod tokens;
+#[path = "api/two_factor.rs"]
+mod two_factor;
 #[path = "api/webshop.rs"]
 mod webshop;
 #[path = "api/webshop_cart.rs"]
 mod webshop_cart;
 #[path = "api/webshop_orders.rs"]
 mod webshop_orders;
+#[path = "api/webshop_showroom.rs"]
+mod webshop_showroom;
 
 const START_MILLIS: i64 = 1_765_000_000_000;
 const SESSION_TTL_S: u64 = 7_200;

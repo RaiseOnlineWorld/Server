@@ -38,7 +38,7 @@ fn valid_place(at: Place) -> Result<(), ItemRepoError> {
     }
 }
 
-fn new_item(at: Place, row: &NewItemRow) -> CharacterItem {
+pub(super) fn new_item(at: Place, row: &NewItemRow) -> CharacterItem {
     CharacterItem {
         serial: row.serial,
         item_id: row.item_id,

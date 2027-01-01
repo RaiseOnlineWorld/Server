@@ -46,6 +46,7 @@ pub mod row_effects;
 pub mod settings;
 pub mod skill_actor;
 pub mod state;
+pub mod teleport_area;
 pub mod trigger;
 pub mod type1;
 pub mod type18;

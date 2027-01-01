@@ -6,7 +6,8 @@
 //! it waits for every payment under way, and every later one is refused with its price untouched.
 //!
 //! **A round ends once** ([`LuckyDrawRepo::finish`]): the result, the winners or the refunds, and everything
-//! that is paid out, on the condition that it is not finished. A second call finds it finished.
+//! that is paid out, on the condition that it is not finished. A second call finds it finished. What is paid out goes
+//! into the players' My Orders boxes (K409 (9), [`super::lucky_box`]).
 
 use std::collections::BTreeMap;
 
@@ -15,7 +16,9 @@ use ro_util::{CharacterId, ItemId};
 use sqlx::{PgConnection, PgPool};
 
 use super::event_run::EventRunId;
-use super::pending_reward::{self, RewardLineRow, RewardSource};
+use super::lucky_box::{self, BoxLine};
+use super::market::ClaimReason;
+use super::pending_reward::RewardSource;
 use crate::DbError;
 
 /// Bytes of a stored seed.
@@ -73,7 +76,7 @@ pub enum LuckyResult {
         method: i16,
         /// Its random source.
         seed: [u8; SEED_BYTES],
-        /// The winner of each prize.
+        /// The winner of each prize; a player stands once for each prize it won.
         winners: Vec<(CharacterId, i16)>,
     },
     /// Fewer players than the draw asks for: everything is paid back.
@@ -99,8 +102,9 @@ pub struct FinishRound {
     pub run: EventRunId,
     /// How.
     pub result: LuckyResult,
-    /// What each player gets: the prizes, or what the tickets had cost.
-    pub payouts: Vec<(CharacterId, Vec<RewardLineRow>)>,
+    /// What each player gets in its My Orders box (K409 (9)): the prizes, or what the tickets had cost. One entry per
+    /// player.
+    pub payouts: Vec<(CharacterId, Vec<BoxLine>)>,
     /// Now.
     pub at: Timestamp,
 }
@@ -129,8 +133,8 @@ pub struct SoldTicket {
     pub name: String,
     /// Its tickets.
     pub tickets: i16,
-    /// The prize it won, 1 = drawn first.
-    pub winning_group: Option<i16>,
+    /// The prizes it won, 1 = drawn first, in their order; empty = none (game 0975: several, one per ticket).
+    pub winning_groups: Vec<i16>,
 }
 
 /// The rounds in Postgres.
@@ -332,12 +336,14 @@ impl LuckyDrawRepo {
         limit: i64,
     ) -> Result<Vec<SoldTicket>, DbError> {
         let rows = sqlx::query!(
-            "SELECT t.character_id, c.name, t.ticket_count, t.winning_group
+            r#"SELECT t.character_id, c.name, t.ticket_count,
+                      ARRAY(SELECT g.value::int2 FROM jsonb_array_elements_text(t.winning_groups)
+                            WITH ORDINALITY AS g(value, position) ORDER BY g.position) AS "winning_groups!"
              FROM game.lucky_draw_ticket AS t JOIN game.character AS c USING (character_id)
-             WHERE t.event_run_id = $1 AND (NOT $2::bool OR t.winning_group IS NOT NULL)
-             ORDER BY CASE WHEN $2::bool THEN t.winning_group END,
+             WHERE t.event_run_id = $1 AND (NOT $2::bool OR jsonb_array_length(t.winning_groups) > 0)
+             ORDER BY CASE WHEN $2::bool THEN (t.winning_groups->>0)::int2 END,
                       t.ticket_count DESC, t.character_id
-             LIMIT $3",
+             LIMIT $3"#,
             run.0,
             only_winners,
             limit,
@@ -350,7 +356,7 @@ impl LuckyDrawRepo {
                 character: CharacterId(row.character_id),
                 name: row.name,
                 tickets: row.ticket_count,
-                winning_group: row.winning_group,
+                winning_groups: row.winning_groups,
             })
             .collect())
     }
@@ -404,9 +410,12 @@ impl LuckyDrawRepo {
         let source = if let LuckyResult::Drawn { winners, .. } = &finish.result {
             let characters: Vec<i64> = winners.iter().map(|(who, _)| who.0).collect();
             let groups: Vec<i16> = winners.iter().map(|(_, group)| *group).collect();
+            // A player that won several prizes gets all of them in its one row.
             let won = sqlx::query!(
-                "UPDATE game.lucky_draw_ticket AS t SET winning_group = w.prize
-                 FROM unnest($2::int8[], $3::int2[]) AS w(winner, prize)
+                "UPDATE game.lucky_draw_ticket AS t SET winning_groups = w.prizes
+                 FROM (SELECT u.winner, jsonb_agg(u.prize ORDER BY u.prize) AS prizes
+                       FROM unnest($2::int8[], $3::int2[]) AS u(winner, prize)
+                       GROUP BY u.winner) AS w
                  WHERE t.event_run_id = $1 AND t.character_id = w.winner",
                 finish.run.0,
                 &characters,
@@ -414,11 +423,15 @@ impl LuckyDrawRepo {
             )
             .execute(&mut *tx)
             .await?;
-            if usize::try_from(won.rows_affected()).is_ok_and(|rows| rows != winners.len()) {
+            let players = characters
+                .iter()
+                .collect::<std::collections::BTreeSet<_>>()
+                .len();
+            if usize::try_from(won.rows_affected()).is_ok_and(|rows| rows != players) {
                 // A winner without a ticket: the caller drew from another list.
-                return Err(DbError::StoredValue("lucky_draw_ticket.winning_group"));
+                return Err(DbError::StoredValue("lucky_draw_ticket.winning_groups"));
             }
-            RewardSource::LuckyDraw
+            (ClaimReason::LuckyDraw, RewardSource::LuckyDraw)
         } else {
             sqlx::query!(
                 "UPDATE game.lucky_draw_ticket
@@ -429,12 +442,11 @@ impl LuckyDrawRepo {
             )
             .execute(&mut *tx)
             .await?;
-            RewardSource::LuckyDrawRefund
+            (ClaimReason::LuckyDrawRefund, RewardSource::LuckyDrawRefund)
         };
         for (character, lines) in &finish.payouts {
-            // `false` = the character was deleted; a round pays each player once by its own condition above.
-            pending_reward::park(&mut tx, *character, source, finish.run.0, lines, finish.at)
-                .await?;
+            // A round pays each player once by its own condition above: the entries are made once.
+            lucky_box::deliver(&mut tx, *character, source, finish.run.0, lines, finish.at).await?;
         }
         tx.commit().await.map_err(DbError::commit)?;
         Ok(true)

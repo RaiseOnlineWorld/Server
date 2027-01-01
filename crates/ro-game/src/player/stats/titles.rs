@@ -3,7 +3,9 @@
 //!
 //! **Sources:** the battle-point ranking (the place in the primary, else the secondary ranking,
 //! `0x145777FF0`) and the grandmaster title (`0x145778A90`), both read from `content.specific_title_bonus`;
-//! no grandmaster value is of a kind the recalc reads (its kinds are 24 … 50, gathering and crafting). The
+//! no grandmaster value is of a kind the stat recalc reads (its kinds are 24 … 50, gathering and crafting), but
+//! the gathering and crafting readers of `ext` do. The grade is the character's own
+//! (`crate::craft::grandmaster`, Phase 11), added by `Player::refresh_stats`. The
 //! clan ranking comes from the same table and the king's title from `content.king_title_bonus`; the writers
 //! of these two were not read, they are filled in the same way (guessed, Phase 7 Task 26). Who holds what
 //! comes from World ([`crate::player::titles`]). The achievement and nation-wide sources have no data.

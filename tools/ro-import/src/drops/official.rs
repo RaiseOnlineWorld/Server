@@ -225,6 +225,14 @@ mod tests {
             if line.contains(",650005220,,5000,,verified,") || line.contains(",385155000,,5000,,") {
                 continue;
             }
+            // K410 (14): Titan's Arena boss Balrog's three lists at the publisher's 50 % without Farm Premium
+            // (official forum thread 20957), guessed for the fit of each list
+            if line.starts_with("21005,")
+                && line.contains(",5000,,guessed,")
+                && line.contains("official forum thread 20957")
+            {
+                continue;
+            }
             assert!(
                 line.contains(",5000,,placeholder,") && line.contains("quest item"),
                 "a chance of 50 % without a source: {line}"

@@ -126,7 +126,9 @@ pub struct Merchant {
     pub spot: Spot,
     /// Its lines are buy orders.
     pub is_buying: bool,
-    /// When it was opened; the oldest open order.
+    /// The seller's time on the auction socket (`UnixTime`): a hired merchant's opening; for the orders of the
+    /// marketplace the later of the newest order and the last deal (sweep A: the official time moved to the second of
+    /// a purchase; the newest order without a deal is `guessed`).
     pub since: Timestamp,
     /// What is left, in the order of the listings.
     pub lines: Vec<MerchantLine>,
@@ -210,7 +212,12 @@ fn merchant_of(shelf: &Shelf, key: MerchantKey) -> Option<Merchant> {
             } else {
                 ListingKind::BuyOrder
             };
-            let since = shelf.orders(kind).map(|row| row.listed_at).min()?;
+            let newest = shelf.orders(kind).map(|row| row.listed_at).max()?;
+            let last_deal = match kind {
+                ListingKind::Sale => shelf.last_sold_at,
+                ListingKind::BuyOrder => shelf.last_filled_at,
+            };
+            let since = last_deal.map_or(newest, |deal| deal.max(newest));
             (Spot::from(place), since, !sales, shown(shelf.orders(kind)))
         }
         MerchantKind::Attended => return None,

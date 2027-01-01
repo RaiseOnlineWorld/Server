@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.character_event_ban_by_count\n                 (character_id, events_left, given_by_account_id, given_at, reason)\n             VALUES ($1, $2, $3, TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond', $5)\n             ON CONFLICT (character_id) DO UPDATE\n             SET events_left = GREATEST(game.character_event_ban_by_count.events_left, EXCLUDED.events_left),\n                 given_by_account_id = EXCLUDED.given_by_account_id,\n                 given_at = EXCLUDED.given_at, reason = EXCLUDED.reason",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2",
+        "Int8",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fabeedb9b625447ed6a5f7e80049b20e37e9b39dd9e319c5508fbc4f3b14eb10"
+}

@@ -67,6 +67,7 @@ None.
 |---|---|---|---|
 | 1 | Imported from the pak instead of the riserehberi seed of K60 | Rise's own 41 assets exist; riserehberi only confirms them (one difference: the EXP of Shrimp) | export (user decision asked) |
 | 2 | fish_experience stays real: recorded exception to N-16 | Rise declares FishExp as a float; a bigint column would change the source type; all 41 values are integral | R-DATA-1, reviewer |
+| 3 | The Shrimp teaches 32 a catch, not the row's 50: the content loader lays the official value over it (`ro_content::fishing::official`); every other fish equals the guide | the official guide lists 32 | forum F 31235 (2026-12-23); K411 |
 
 ## 5. Open questions
 

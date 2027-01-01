@@ -160,3 +160,47 @@ fn a_punished_player_stays_outside() {
     assert_eq!(event.may_enter(LIONS, Nation::Karus, 0, 0, true), refused);
     assert_eq!(event.may_enter(LIONS, Nation::Karus, 0, 0, false), Ok(()));
 }
+
+/// RE 9ec40555f: the gate window shows the holder's clan, its nation's name with a colour tag and the three doors as
+/// texts; without a holder the names and the tag are empty, the doors are always shown.
+#[test]
+fn the_gate_window_shows_the_holder_and_the_doors() {
+    let held = SevenfoldView {
+        status: fallen().status(),
+        owner_clan_name: "Lions".to_owned(),
+        level_path: None,
+    };
+    let info = gate_info(Some(&held), &config(), Some(120));
+    assert_eq!(
+        info,
+        GateInfo {
+            clan_name: "Lions".to_owned(),
+            faction_name: "Lunaskar".to_owned(),
+            faction_color_tag: "<Red>".to_owned(),
+            intervals: [
+                "0-5 min".to_owned(),
+                "5-10 min".to_owned(),
+                "10-120 min".to_owned()
+            ],
+        }
+    );
+    let waiting = SevenfoldView {
+        status: Sevenfold::begin(config(), OPEN, at(0)).status(),
+        owner_clan_name: String::new(),
+        level_path: None,
+    };
+    for view in [Some(&waiting), None] {
+        let info = gate_info(view, &config(), Some(120));
+        assert_eq!(
+            (info.clan_name, info.faction_name, info.faction_color_tag),
+            (String::new(), String::new(), String::new())
+        );
+        assert_eq!(info.intervals[2], "10-120 min");
+    }
+    // A short occurrence cuts the doors; one without an end leaves the last open.
+    assert_eq!(
+        gate_info(None, &config(), Some(7)).intervals,
+        ["0-5 min", "5-7 min", "7-7 min"].map(str::to_owned)
+    );
+    assert_eq!(gate_info(None, &config(), None).intervals[2], "10 min-");
+}

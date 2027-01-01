@@ -586,6 +586,13 @@ pub(crate) async fn load_network(cfg: &Config, pool: &PgPool) -> Result<Network,
     network
         .limit_addresses(&cfg.limits.clone().unwrap_or_default())
         .map_err(|e| BootError::Config(format!("{e:#}")))?;
+    network.social.chat_salt = cfg.chat.salt();
+    if network.social.chat_salt.is_none() {
+        tracing::info!(
+            target: subsystem::BOOT,
+            "the hash of the auction socket's pazarItems is not checked: RO_CHAT_SALT is not set (K417)"
+        );
+    }
     tracing::info!(
         target: subsystem::BOOT,
         step = BootStep::GameServer.as_str(),

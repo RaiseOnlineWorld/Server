@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.character\n         SET zone_id = $2, channel = NULL, position_x = $3, position_y = $4, position_z = $5\n         WHERE account_id = $1 AND deleted_at IS NULL AND zone_id = ANY($6)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f696405b3c3e6a772f2767eb8f348c5a38b5afe3345ea417ca5212a8cafc15f6"
+}

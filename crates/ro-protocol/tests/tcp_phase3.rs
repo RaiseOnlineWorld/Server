@@ -544,7 +544,8 @@ fn moved_cases() -> Vec<Case> {
             S2C,
             "tcp:0x81:magic_trigger_execute",
             B::sub(0x81, 0x04).u8(1).i32(3).text("Target").done(),
-            &[(7, 0xff)],
+            // 2: the execution type, 0xff no value of EMagicTriggerExecutionTypes (P11-061, RE dc1bf1758).
+            &[(2, 0xff), (7, 0xff)],
         ),
     ];
     for (sub, record) in [

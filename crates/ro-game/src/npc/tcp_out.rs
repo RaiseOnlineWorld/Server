@@ -6,15 +6,17 @@
 //! with its short body; the facts `tcp.actor.monster_*`): selector
 //! `tcp.actor.monster_list_selector` (the client's actor kind of NPCs and monsters), the actor id,
 //! the maximum HP and the HP, the mana and the maximum mana (equal: a monster's mana is not spent on
-//! the wire), the nation `tcp.actor.monster_nation`, unit type `UnitMonster`, then the short body:
+//! the wire), the nation `tcp.actor.monster_nation` (a guard tower's own nation, Phase 11 BATCH21-M), unit type
+//! `UnitMonster`, then the short body:
 //! the name, the level, the box drop type (the body's own, rolled at its spawn, Task 30), the AI HP
 //! turn `tcp.actor.monster_ai_hp_turn`, the
 //! maximum HP and the HP restated, the clan id `tcp.actor.monster_clan_id` (none), and the name
 //! tail `tcp.actor.monster_list_tail_kind` with an empty name. The 734 monster entries of the walked
 //! official captures all have this form.
 //!
-//! The name is the template's (`npc_template.name`, the client's `MonsterStructe` name: the captured
-//! entries' names), the level the stat row's, the box drop type and the vitals the NPC's own (0
+//! The name is the stat row's `name` where it has one (K420: the guard tower 100000 is `Tower` in the official
+//! entries, `Oracle` in the client's template), else the template's (`npc_template.name`, the client's
+//! `MonsterStructe` name: the captured entries' names), the level the stat row's, the box drop type and the vitals the NPC's own (0
 //! while the runtime flag of the roll is off, as `tcp.actor.monster_box_drop_type_unset` and all 734
 //! captured entries).
 //!
@@ -129,7 +131,12 @@ impl Npc {
         let level = stat.level.ok_or(NpcEntryError::NoLevel)?.value;
         let level = u8::try_from(level).map_err(|_| NpcEntryError::OutOfRange("level"))?;
         let box_drop_type = self.box_drop_type;
-        let name = AnsiString::from_ascii(&template.name).ok_or(NpcEntryError::Name)?;
+        // K420: the server's own name where its stat row has one (the guard tower `Tower`), else the template's.
+        let name = stat
+            .name
+            .as_ref()
+            .map_or(template.name.as_str(), |name| name.value.as_str());
+        let name = AnsiString::from_ascii(name).ok_or(NpcEntryError::Name)?;
         Ok(ActorSpawnFullListEntries {
             selector: MONSTER_LIST_SELECTOR,
             actor_id: self.actor_id.get(),
@@ -138,7 +145,7 @@ impl Npc {
                 hp,
                 mana,
                 max_mana,
-                nation: Nation::try_from(MONSTER_NATION).map_err(|_| NpcEntryError::Nation)?,
+                nation: self.entry_nation()?,
                 unit_type: UnitType::UnitMonster,
                 full_body: None,
                 short_body: Some(ActorSpawnFullListEntriesCharacterShortBody {
@@ -156,6 +163,18 @@ impl Npc {
             post_state_byte: None,
             actor_name: Some(Vec::new()),
         })
+    }
+}
+
+impl Npc {
+    /// The nation of the NPC's entry: `tcp.actor.monster_nation` for a monster; the nation of a guard tower (Phase 11
+    /// BATCH21-M: the 26 `Tower` entries of the Death Valley recording D6A-V carry nation 1, `KARUS`, the nation of
+    /// the towers in view; `docs/phase-3/observation-offline.md` section 3).
+    fn entry_nation(&self) -> Result<Nation, NpcEntryError> {
+        match self.guard {
+            Some(guard) => Ok(guard.nation),
+            None => Nation::try_from(MONSTER_NATION).map_err(|_| NpcEntryError::Nation),
+        }
     }
 }
 

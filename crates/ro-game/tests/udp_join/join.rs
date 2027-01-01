@@ -224,10 +224,10 @@ async fn verify_view_target_gets_the_pawn_as_view_target() {
 // covers: rpc:MMOPlayerController_C.ServerSetSpectatorLocation
 #[tokio::test]
 async fn spectator_location_gets_no_answer_and_the_link_stays() {
-    // An `expected` refusal since Phase 8 Task 15 (K363): the official server answers nothing
-    // (docs/phase-8/refusals.md), so nothing is sent, the link stays open and the next call is
-    // answered as usual. The count and the absent violation: `ro-game::refusals`
-    // `the_spectator_location_of_every_login_is_expected_and_counted`.
+    // The official server answers nothing (Phase 8 Task 15, K363; the recordings of 2026-12-25 and
+    // 2026-12-26): since the row reopened (K398 (1)) the call is served and taken without an answer, so
+    // nothing is sent, the link stays open and the next call is answered as usual. No refusal and no
+    // violation: `ro-game::refusals` `the_spectator_location_of_every_login_is_taken_without_an_answer`.
     let mut h = Harness::new().await;
     h.join();
     let mark = h.mark();

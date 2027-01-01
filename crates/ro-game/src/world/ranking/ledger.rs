@@ -8,8 +8,9 @@ use jiff::Timestamp;
 use ro_db::moderation::PunishmentRow;
 use ro_db::{
     CharacterRepo, CharacterRow, DbError, KingElectionRepo, KingNote, KingTitleHolder,
-    KingTitleRepo, PastKing, PgCharacterRepo, PgPool, RankingRepo, SeasonPlace, SeasonPrize,
-    StoredCandidate, StoredElection, StoredElectionTimes, StoredScore, StoredSeason, StoredVote,
+    KingTitleRepo, KingdomRepo, PastKing, PgCharacterRepo, PgPool, RankingRepo, SeasonPlace,
+    SeasonPrize, SocialRepoError, StoredCandidate, StoredElection, StoredElectionTimes,
+    StoredKingEvent, StoredKingdom, StoredScore, StoredSeason, StoredVote,
 };
 use ro_util::{AccountId, CharacterId};
 
@@ -123,6 +124,83 @@ pub trait RankingLedger: Send + Sync {
 
     /// The last elected kings ([`KingElectionRepo::past`]).
     fn past_kings(&self, limit: i64) -> RankingFuture<'_, Vec<PastKing>>;
+
+    /// The kingdom of each nation that had a reign ([`KingdomRepo::kingdoms`], WP-2.2). Without records of them:
+    /// none.
+    fn kingdoms(&self) -> RankingFuture<'_, Vec<StoredKingdom>> {
+        Box::pin(std::future::ready(Ok(Vec::new())))
+    }
+
+    /// The events of a reign that run at `now` or later ([`KingdomRepo::events`]).
+    fn king_events(
+        &self,
+        election: i64,
+        now: Timestamp,
+    ) -> RankingFuture<'_, Vec<StoredKingEvent>> {
+        let _ = (election, now);
+        Box::pin(std::future::ready(Ok(Vec::new())))
+    }
+
+    /// Sets the tax of a reign ([`KingdomRepo::set_tax`]); `false` = no treasury.
+    fn set_kingdom_tax(
+        &self,
+        election: i64,
+        percent: i16,
+        at: Timestamp,
+    ) -> RankingFuture<'_, bool> {
+        let _ = (election, percent, at);
+        Box::pin(std::future::ready(Ok(false)))
+    }
+
+    /// Adds collected taxes ([`KingdomRepo::add_gold`]); the treasury after it, `None` = not written.
+    fn add_kingdom_gold(
+        &self,
+        election: i64,
+        delta: i64,
+        at: Timestamp,
+    ) -> RankingFuture<'_, Option<i64>> {
+        let _ = (election, delta, at);
+        Box::pin(std::future::ready(Ok(None)))
+    }
+
+    /// Pays and writes an event ([`KingdomRepo::start_event`]); the treasury after it, `None` = too little.
+    fn start_king_event<'a>(
+        &'a self,
+        election: i64,
+        event: &'a StoredKingEvent,
+        at: Timestamp,
+    ) -> RankingFuture<'a, Option<i64>> {
+        let _ = (election, event, at);
+        Box::pin(std::future::ready(Ok(None)))
+    }
+
+    /// Sends gold of the treasury to a character's box ([`KingdomRepo::send_gold`]); the treasury after it, `None` =
+    /// too little.
+    fn send_kingdom_gold(
+        &self,
+        election: i64,
+        to: CharacterId,
+        gold: i64,
+        at: Timestamp,
+    ) -> RankingFuture<'_, Option<i64>> {
+        let _ = (election, to, gold, at);
+        Box::pin(std::future::ready(Ok(None)))
+    }
+
+    /// When the nation of an account last changed ([`KingdomRepo::account_changed_at`], WP-2.3, WP-2.6).
+    fn account_nation_changed_at(
+        &self,
+        account: AccountId,
+    ) -> RankingFuture<'_, Option<Timestamp>> {
+        let _ = account;
+        Box::pin(std::future::ready(Ok(None)))
+    }
+
+    /// When a clan last moved to the other nation ([`KingdomRepo::clan_changed_at`], WP-2.3).
+    fn clan_nation_changed_at(&self, clan: i32) -> RankingFuture<'_, Option<Timestamp>> {
+        let _ = clan;
+        Box::pin(std::future::ready(Ok(None)))
+    }
 }
 
 /// The records in Postgres.
@@ -131,6 +209,7 @@ pub struct PgRankingLedger {
     rankings: RankingRepo,
     kings: KingTitleRepo,
     elections: KingElectionRepo,
+    kingdoms: KingdomRepo,
     characters: PgCharacterRepo,
 }
 
@@ -141,6 +220,7 @@ impl PgRankingLedger {
             rankings: RankingRepo::new(pool.clone()),
             kings: KingTitleRepo::new(pool.clone()),
             elections: KingElectionRepo::new(pool.clone()),
+            kingdoms: KingdomRepo::new(pool.clone()),
             characters: PgCharacterRepo::new(pool),
         }
     }
@@ -268,5 +348,75 @@ impl RankingLedger for PgRankingLedger {
 
     fn past_kings(&self, limit: i64) -> RankingFuture<'_, Vec<PastKing>> {
         Box::pin(self.elections.past(limit))
+    }
+
+    fn kingdoms(&self) -> RankingFuture<'_, Vec<StoredKingdom>> {
+        Box::pin(self.kingdoms.kingdoms())
+    }
+
+    fn king_events(
+        &self,
+        election: i64,
+        now: Timestamp,
+    ) -> RankingFuture<'_, Vec<StoredKingEvent>> {
+        Box::pin(self.kingdoms.events(election, now))
+    }
+
+    fn set_kingdom_tax(
+        &self,
+        election: i64,
+        percent: i16,
+        at: Timestamp,
+    ) -> RankingFuture<'_, bool> {
+        Box::pin(self.kingdoms.set_tax(election, percent, at))
+    }
+
+    fn add_kingdom_gold(
+        &self,
+        election: i64,
+        delta: i64,
+        at: Timestamp,
+    ) -> RankingFuture<'_, Option<i64>> {
+        Box::pin(self.kingdoms.add_gold(election, delta, at))
+    }
+
+    fn start_king_event<'a>(
+        &'a self,
+        election: i64,
+        event: &'a StoredKingEvent,
+        at: Timestamp,
+    ) -> RankingFuture<'a, Option<i64>> {
+        Box::pin(self.kingdoms.start_event(election, event, at))
+    }
+
+    fn send_kingdom_gold(
+        &self,
+        election: i64,
+        to: CharacterId,
+        gold: i64,
+        at: Timestamp,
+    ) -> RankingFuture<'_, Option<i64>> {
+        Box::pin(async move {
+            self.kingdoms
+                .send_gold(election, to, gold, at)
+                .await
+                .map_err(|error| match error {
+                    SocialRepoError::Db(error) | SocialRepoError::OutcomeUnknown(error) => error,
+                    SocialRepoError::Conflict(_)
+                    | SocialRepoError::NameTaken
+                    | SocialRepoError::SerialTaken(_) => DbError::StoredValue("kingdom gift"),
+                })
+        })
+    }
+
+    fn account_nation_changed_at(
+        &self,
+        account: AccountId,
+    ) -> RankingFuture<'_, Option<Timestamp>> {
+        Box::pin(self.kingdoms.account_changed_at(account.0))
+    }
+
+    fn clan_nation_changed_at(&self, clan: i32) -> RankingFuture<'_, Option<Timestamp>> {
+        Box::pin(self.kingdoms.clan_changed_at(clan))
     }
 }

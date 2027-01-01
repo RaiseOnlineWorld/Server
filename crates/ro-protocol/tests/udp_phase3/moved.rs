@@ -12,7 +12,7 @@ use super::*;
 /// 101) and the six of Task 32 (`Server_UpdateForceAttackDamageGMEvent` and its answer,
 /// `Server_ChangeDamageOverrideByClassToClass`, `SetTargetAttackRateDeffence`,
 /// `SetTargetResistances`, `Server_GmGiveRewardEx`: the meaning that decides their effect is read
-/// from a name only, or `iRewardType` is open, R-PROTO-1), and the fourteen the final review moved
+/// from a name only, or `iRewardType` was open, R-PROTO-1; `Server_GmGiveRewardEx` is served since P11-024), and the fourteen the final review moved
 /// pending evidence (K171 (5), `docs/phase-3/pending-rows.md`): the special box and the magic loot
 /// (G-P3-122), `Client_UpdateSkillCooldownReduceOrAdd` (G-P3-87), the `NPC_C` multicasts (no call on a
 /// captured monster channel; `AIFlyAtack` went back to phase 4 with Phase 4 Task 38c), `Client_ExchangeItemRunResult` (G-P3-123; the play-test fix of 2026-12-23 took it back to phase 4 with RE8-14's codes, and `ro-game`'s `item_services` test `fortune_teller.rs` decodes it end to end, so it is not here) and the three

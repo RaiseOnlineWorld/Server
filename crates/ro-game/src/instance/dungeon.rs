@@ -19,6 +19,8 @@ use tokio::sync::oneshot;
 use super::item_expiry::can_be_told;
 use super::{Instance, InstancePlayer};
 use crate::craft::wire::CraftCall;
+use crate::event::dungeon::lair::{self, LairOutcome, LairRoom, LairUse};
+use crate::event::dungeon::objects::ObjectUser;
 use crate::event::dungeon::port::{
     DungeonDesk, DungeonInput, DungeonNotice, DungeonRequest, DungeonStart, KeyPayment, MemberFacts,
 };
@@ -31,9 +33,11 @@ use crate::item::{
     SlotRef, TxnAction, TxnId, TxnLimits, TxnNotice, TxnRequest, plan,
 };
 use crate::moderation::punishment::Forbidden;
+use crate::movement::Placement;
 use crate::npc::NpcKey;
 use crate::player::Player;
-use crate::unit::PlayerId;
+use crate::teleport::{TeleportKind, teleport_within_zone};
+use crate::unit::{PlayerId, UnitRef};
 use crate::world::RoomKey;
 use ro_protocol::enums::{ItemFlag, ServerEconomyReason};
 use ro_util::ItemId;
@@ -75,6 +79,8 @@ struct RoomOfDungeon {
     told: BTreeSet<CharacterId>,
     /// The end is to be reported to the desk, not before this.
     report_at: Option<Instant>,
+    /// The key gates and the elevator, when the room is Dragon's Lair ([`lair`], K416).
+    lair: Option<LairRoom>,
 }
 
 /// Who was shown as there in the window that waits for the group.
@@ -212,7 +218,7 @@ impl Instance {
         self.dungeons.asked.insert(by, now);
         match &rpc {
             DungeonRpc::UseObject(actor) => {
-                self.refuse_object(id, by, actor.net_guid);
+                self.use_object(id, by, actor.net_guid);
                 return;
             }
             DungeonRpc::ResetByItem => {
@@ -287,6 +293,149 @@ impl Instance {
                 false
             }
         }
+    }
+
+    /// A world object used (`ServerRecvObjeTrigger`): a device of Dragon's Lair when the room has one of that actor,
+    /// else refused.
+    fn use_object(&mut self, id: PlayerId, character: CharacterId, net_guid: u64) {
+        let is_device = self
+            .dungeons
+            .run
+            .as_ref()
+            .and_then(|room| room.lair.as_ref())
+            .is_some_and(|lair| lair.device_of(net_guid).is_some());
+        if is_device {
+            self.use_lair_device(id, character, net_guid);
+        } else {
+            self.refuse_object(id, character, net_guid);
+        }
+    }
+
+    /// A gate or the elevator of Dragon's Lair (K416): checked, then one key is taken from the user's bag (a Consume,
+    /// carried out here), then the gate brings its section or the elevator moves its user. A refusal takes nothing.
+    fn use_lair_device(&mut self, id: PlayerId, character: CharacterId, net_guid: u64) {
+        let Some(placed) = self.players.get(id) else {
+            return;
+        };
+        let player = &placed.player;
+        let Some(devices) = self
+            .dungeons
+            .run
+            .as_ref()
+            .and_then(|room| room.lair.as_ref())
+        else {
+            return;
+        };
+        let key = devices
+            .device_of(net_guid)
+            .map(|device| device.device.key());
+        let user = ObjectUser {
+            position: player.unit.position,
+            level: u32::try_from(player.level).unwrap_or(0),
+            gear_score: u32::try_from(player.derived.gear.gear_score).unwrap_or(0),
+            holds_item: key.is_some_and(|key| {
+                player
+                    .inventory
+                    .entries(Container::Inventory)
+                    .any(|entry| entry.item.item == key && !player.inventory.is_locked(entry.at))
+            }),
+        };
+        let checked = if player.is_dead() || placed.is_leaving() || placed.transfer.is_some() {
+            Err(lair::LairRefusal::NoSuchDevice)
+        } else {
+            devices.check(net_guid, &user)
+        };
+        let lair_use = match checked {
+            Ok(lair_use) => lair_use,
+            Err(refusal) => {
+                tracing::info!(
+                    character_id = character.0,
+                    net_guid,
+                    %refusal,
+                    "use of a Dragon's Lair device refused"
+                );
+                self.object_error(id, refusal.code());
+                return;
+            }
+        };
+        let LairUse { key, outcome } = lair_use;
+        let planned = self.plan_for(
+            id,
+            TxnAction::UseOf {
+                item: key,
+                count: 1,
+            },
+        );
+        let Some(Ok(txn)) = planned else {
+            self.object_error(id, Some(EObjectErrorMessageType::RequiredUseItemNotFound));
+            return;
+        };
+        if !self.start_noticed_txn(id, txn, TxnNotice::Changed) {
+            return;
+        }
+        tracing::info!(
+            character_id = character.0,
+            net_guid,
+            key_item_id = key.0,
+            ?outcome,
+            "a Dragon's Lair device was used"
+        );
+        match outcome {
+            LairOutcome::OpenStage(stage) => self.open_lair_stage(stage),
+            LairOutcome::Move(to) => {
+                // The user alone (`guessed`, unwired: no elevator has a destination). RE 134783bb1: the official
+                // elevator is the `Asansor` platform that carries every rider, not a teleport (P11-109).
+                let placement = Placement {
+                    position: to,
+                    yaw_deg: None,
+                };
+                let now = self.tick_at;
+                for effect in
+                    teleport_within_zone(UnitRef::Player(id), placement, TeleportKind::Gate, now)
+                {
+                    self.apply_effect(effect);
+                }
+            }
+        }
+    }
+
+    /// A gate brought the section `stage` (K416, A6): its switched-off slots come now, each once.
+    fn open_lair_stage(&mut self, stage: u8) {
+        let now = self.tick_at;
+        let Some(room) = self.dungeons.run.as_mut() else {
+            return;
+        };
+        if !room.lair.as_mut().is_some_and(|lair| lair.open(stage)) {
+            return;
+        }
+        let points: Vec<SpawnPointId> = room
+            .run
+            .held_slots()
+            .filter(|point| lair::stage_of(&point.slot_object_name) == Some(stage))
+            .cloned()
+            .collect();
+        let forced: Vec<SpawnPointId> = points
+            .into_iter()
+            .filter(|point| room.run.force_held(point))
+            .collect();
+        let start = room.start.clone();
+        for point in forced {
+            let bodies = self.call_held_slot(&start, &point, now);
+            if let Some(room) = self.dungeons.run.as_mut() {
+                room.run.forced_came(point, bodies);
+            }
+        }
+    }
+
+    /// `Client_ObjectEventLogMessage` with `code`; without one nothing is shown.
+    fn object_error(&mut self, id: PlayerId, code: Option<EObjectErrorMessageType>) {
+        let Some(code) = code else {
+            return;
+        };
+        let call = CraftCall::Gathering(social::ClientObjectEventLogMessageParams {
+            err_type: Some(code),
+        });
+        self.queue_item_call(id, ItemCall::Craft(Box::new(call)));
     }
 
     /// No level that is open has an object of this kind ([`crate::event::dungeon::objects`]).
@@ -497,6 +646,8 @@ impl Instance {
             .map(|spawner| Waves::new(spawner.times, spawner.of(start.difficulty).count()));
         // Only a level with waves, Kaleb's, has a text for the window.
         let is_group = waves.is_some() && start.roster.len() > 1;
+        // Its devices' actors are not known (open, `lair`): the room has none yet.
+        let devices = (start.room.zone == lair::ZONE).then(LairRoom::default);
         let mut room = RoomOfDungeon {
             start,
             run,
@@ -504,6 +655,7 @@ impl Instance {
             loading: is_group.then(Loading::default),
             told: BTreeSet::new(),
             report_at: None,
+            lair: devices,
         };
         let opened = room.run.opens();
         let start = room.start.clone();

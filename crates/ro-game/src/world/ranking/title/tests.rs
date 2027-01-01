@@ -221,6 +221,34 @@ fn a_holder_that_changed_gives_its_title_up() {
     assert_eq!(book.no_longer_fits(&mage, &titles), None);
 }
 
+/// WP-2.3 (official, F 19669 notes, 2025-10-14): a king who changes the nation loses the throne. The book names the
+/// king's own title, which `check_titles` takes as a game master at the next entry; a change of class or gender keeps
+/// it (the King has no condition).
+#[test]
+fn a_king_who_changes_the_nation_loses_the_throne() {
+    let (book, titles) = (book(), titles());
+    let king = candidate(KING.0);
+    assert_eq!(book.no_longer_fits(&king, &titles), None);
+    let moved = TitleCandidate {
+        nation: Nation::Elmorad,
+        ..king
+    };
+    assert_eq!(
+        book.no_longer_fits(&moved, &titles),
+        Some((Nation::Karus, KingTitleId::KING))
+    );
+    assert_eq!(
+        book.check_take(TitleGiver::GameMaster, Nation::Karus, KingTitleId::KING),
+        Ok(KING)
+    );
+    let other = TitleCandidate {
+        class: Some(ClassType::ClassMage),
+        gender: Some(ECharacterGender::Male),
+        ..king
+    };
+    assert_eq!(book.no_longer_fits(&other, &titles), None);
+}
+
 #[test]
 fn a_new_king_ends_the_titles_of_his_nation_only() {
     let mut book = book();

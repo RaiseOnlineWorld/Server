@@ -52,7 +52,7 @@ use super::runs::RunLedger;
 use super::schedule::EventZone;
 use crate::event::castle_war::owner::CastleOwner;
 use crate::event::castle_war::tax::CollectedTax;
-use crate::event::message::{EventReport, EventReporter};
+use crate::event::message::{EventReport, EventReporter, NoticeKind};
 use crate::event::module::is_built;
 use crate::event::script::EventScriptSource;
 use crate::world::WorldHandle;
@@ -69,6 +69,7 @@ mod registration;
 mod rooms;
 mod world_events;
 mod world_five_clan;
+mod world_sevenfold;
 mod world_war;
 
 pub use handle::{EventCommandError, EventCommands, EventDirectorHandle, EventLine, Stopped};
@@ -88,6 +89,8 @@ const TICK: Duration = Duration::from_secs(1);
 const OPEN_RETRY: Duration = Duration::from_secs(1);
 /// `channel_number` of a state that belongs to the whole zone.
 const WHOLE_ZONE: i16 = 0;
+/// A notice's minutes in seconds.
+const SECONDS_PER_MINUTE: u64 = 60;
 
 /// What the service needs.
 pub struct EventDeps {
@@ -117,8 +120,11 @@ pub struct EventDeps {
     /// The tax of the market's committed sales, whose share the castle's owner gets (Phase 7 Task 23b, P9-491).
     /// `None` = no market tells it.
     pub taxes: Option<mpsc::UnboundedReceiver<CollectedTax>>,
-    /// Draws the seeds of the lucky draw: unguessable, unlike `rng`.
+    /// Draws the seeds of the lucky draw and the serials of its box items: unguessable, unlike `rng`.
     pub seeds: Box<dyn rand::CryptoRng + Send>,
+    /// The market's owner of the My Orders boxes, told to read a box again after a lucky draw put its prizes or
+    /// refunds there (K409 (9)). `None` = no market (it reads every box at its start).
+    pub boxes: Option<Arc<dyn crate::social::clan::BoxKeeper>>,
     /// The scripts of the events, for each instance its own.
     pub scripts: Arc<dyn EventScriptSource>,
     /// The zone the calendar counts in.
@@ -380,16 +386,22 @@ impl EventService {
             } => {
                 tracing::info!(event_id = event.0, starts_in_seconds, "registration opened");
                 self.open_registration(ticket, event);
-                let minutes = u32::try_from(starts_in_seconds.div_ceil(60)).unwrap_or(u32::MAX);
-                self.announce(event, minutes).await;
+                // K419: the join window opens with the registration.
+                self.announce(event, starts_in_seconds, NoticeKind::JoinWindow)
+                    .await;
                 Vec::new()
             }
             DirectorAction::Notice {
+                ticket,
                 event,
                 minutes_left,
-                ..
             } => {
-                self.announce(event, minutes_left).await;
+                // K419: the notices before the opening, and the later ones, are a system line; the time the
+                // director awaits, else the notice's minutes.
+                let seconds = self
+                    .seconds_until_start(ticket)
+                    .unwrap_or_else(|| u64::from(minutes_left).saturating_mul(SECONDS_PER_MINUTE));
+                self.announce(event, seconds, NoticeKind::Line).await;
                 Vec::new()
             }
             DirectorAction::OpenRun {
@@ -623,6 +635,8 @@ impl EventService {
                 return Vec::new();
             }
             tracing::info!(event_id = event.0, "no room opened: the event is cancelled");
+            // K419: the windows the registration's close spared for the registered close too.
+            self.close_windows(event, Vec::new()).await;
             return self.director.stop(ticket, EndCause::Cancelled);
         }
         // Attached: the next comparison brings it to its instances.
@@ -871,6 +885,9 @@ impl EventService {
             self.world_events
                 .begin(ticket, definition, self.castle, now);
         }
+        // Titan's Arena: the moment its boss appears (F20957).
+        self.world_events
+            .draw_five_clan_boss(ticket, &mut self.deps.rng);
     }
 
     /// After a war of the castles `event` started or ended: whether one runs now (P9-415).

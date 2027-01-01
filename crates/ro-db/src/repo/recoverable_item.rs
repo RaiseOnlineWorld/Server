@@ -1,12 +1,19 @@
 //! Items kept for a buy-back (K319, `game.recoverable_item`, `docs/data/tables/recoverable_item.md`): what a
-//! character sold to an NPC or lost in a failed upgrade, until it is claimed once.
+//! character sold to an NPC, lost in a failed upgrade or threw away (K412 (1)), until it is claimed once.
 //!
-//! **Writes** ride the item transaction that removes or gives back the item ([`super::item::ItemTxnRecord::recovery`]):
-//! [`RecoveryWrite::Keep`] inserts the rows in the database transaction of the sale or of the failed upgrade,
-//! [`RecoveryWrite::Claim`] marks one row claimed in the transaction that gives the item back. The mark is a
-//! conditional update (`claimed_at IS NULL`, the row is the character's and was kept after the oldest time still
-//! served); when it changes no row the whole transaction is refused with [`RECOVERY_NOT_CLAIMABLE`], so a row is
-//! bought back once even when two claims race (spec 11.4).
+//! **Writes** ride the item transaction that removes the item or pays for its claim
+//! ([`super::item::ItemTxnRecord::recovery`]): [`RecoveryWrite::Keep`] inserts the rows in the database transaction
+//! of the sale or of the failed upgrade, [`RecoveryWrite::Claim`] marks one row claimed and delivers the item into
+//! the claimer's My Orders box in the transaction that takes the price. The mark is a conditional update
+//! (`claimed_at IS NULL`, the row is the character's and was kept in the month served); when it changes no row the
+//! whole transaction is refused with [`RECOVERY_NOT_CLAIMABLE`], so a row is bought back once even when two claims
+//! race (spec 11.4).
+//!
+//! **The Auction House box** (official forum F 31073, 2026-10-29: a recovered item arrives through the Auction
+//! House inbox): the claim writes the item into container 101 of the claimer at the lowest free slot and a
+//! `game.market_claim` entry of reason [`ClaimReason::Recovered`], in the same database transaction as the gold and
+//! the mark. The market reads that box again when the instance tells it (`MarketCommand::Reread`), as for the
+//! refund of a clan. A full box refuses the claim with [`RECOVERY_BOX_FULL`].
 //!
 //! **Reads** happen only when a window asks ([`RecoverableItems::kept`], K171).
 
@@ -16,14 +23,19 @@ use jiff::Timestamp;
 use ro_util::CharacterId;
 use sqlx::Row;
 
-use super::character::ItemRune;
-use super::item::{ItemRepoError, NewItemRow};
+use super::character::{ItemRune, MARKET_CLAIM_CONTAINER};
+use super::item::{ItemOpRecord, ItemRepoError, NewItemRow, Place};
+use super::item_owner::Owners;
+use super::market::ClaimReason;
 use super::timestamp;
 use crate::DbError;
 
 /// The conflict of a claim of a row that is not the character's, was claimed already or is too old.
 pub const RECOVERY_NOT_CLAIMABLE: &str =
     "the kept item is not the character's, was claimed already or is too old";
+
+/// The conflict of a claim whose item finds no free slot in the claimer's My Orders box (container 101).
+pub const RECOVERY_BOX_FULL: &str = "the My Orders box has no free slot for the recovered item";
 
 /// Where a kept item comes from (`game.recoverable_item.source`), and so which window lists it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -32,6 +44,9 @@ pub enum RecoverableSource {
     Sold,
     /// Destroyed by a failed upgrade: the Gift of Reclamation window (`item-failed-pool`).
     LostInUpgrade,
+    /// Thrown away by the player (`DestroyInventoryStack`): the item-recovery window (`item-recovery`), beside
+    /// the sold items (official forum F 31073; K412 (1), migration game/1001).
+    ThrownAway,
 }
 
 impl RecoverableSource {
@@ -40,6 +55,7 @@ impl RecoverableSource {
         match self {
             Self::Sold => 1,
             Self::LostInUpgrade => 2,
+            Self::ThrownAway => 3,
         }
     }
 
@@ -48,6 +64,7 @@ impl RecoverableSource {
         match code {
             1 => Some(Self::Sold),
             2 => Some(Self::LostInUpgrade),
+            3 => Some(Self::ThrownAway),
             _ => None,
         }
     }
@@ -60,7 +77,7 @@ pub struct KeptItem {
     pub source: RecoverableSource,
     /// The item as it was removed, `amount` the pieces sold or lost; `serial` is the serial it had.
     pub item: NewItemRow,
-    /// The gold the sale paid for these pieces; 0 for a loss.
+    /// The gold the sale paid for these pieces; 0 for a loss or a deletion.
     pub sale_price: i64,
     /// The gold a claim costs.
     pub price: i64,
@@ -71,13 +88,18 @@ pub struct KeptItem {
 pub enum RecoveryWrite {
     /// Keeps these items for the transaction's character, kept at the transaction's time.
     Keep(Vec<KeptItem>),
-    /// Marks the kept item `id` claimed at the transaction's time: refused with [`RECOVERY_NOT_CLAIMABLE`]
-    /// unless it is the transaction's character's, is not claimed and was kept after `kept_after`.
+    /// Marks the kept item `id` claimed at the transaction's time and puts `item` into the character's My
+    /// Orders box (container 101, the lowest free slot) with an entry of reason [`ClaimReason::Recovered`]:
+    /// refused with [`RECOVERY_NOT_CLAIMABLE`] unless the row is the transaction's character's, is not claimed
+    /// and was kept at `kept_since` or later; with [`RECOVERY_BOX_FULL`] when the box has no free slot.
     Claim {
         /// `recoverable_item_id`.
         id: i64,
-        /// The oldest time still served (exclusive).
-        kept_after: Timestamp,
+        /// The start of the month served (inclusive): the list starts again on the first day of each month
+        /// (F 31073).
+        kept_since: Timestamp,
+        /// The item that comes back, under a new serial the instance drew (K58); boxed, as the largest variant.
+        item: Box<NewItemRow>,
     },
 }
 
@@ -96,13 +118,13 @@ pub struct RecoverableItem {
 
 /// Reads the kept items.
 pub trait RecoverableItems: Send + Sync {
-    /// The items of `character` from `source` kept after `kept_after`, newest first, at most `limit`;
+    /// The items of `character` from `source` kept at `kept_since` or later, newest first, at most `limit`;
     /// claimed ones included.
     fn kept(
         &self,
         character: CharacterId,
         source: RecoverableSource,
-        kept_after: Timestamp,
+        kept_since: Timestamp,
         limit: i64,
     ) -> impl Future<Output = Result<Vec<RecoverableItem>, DbError>> + Send;
 }
@@ -193,29 +215,79 @@ pub(super) async fn write(
             }
             Ok(())
         }
-        RecoveryWrite::Claim { id, kept_after } => {
+        RecoveryWrite::Claim {
+            id,
+            kept_since,
+            item,
+        } => {
             let done = sqlx::query(
                 "UPDATE game.recoverable_item
                  SET claimed_at = TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond'
                  WHERE recoverable_item_id = $1 AND character_id = $2 AND claimed_at IS NULL
-                   AND kept_at > TIMESTAMPTZ 'epoch' + $4::bigint * INTERVAL '1 microsecond'",
+                   AND kept_at >= TIMESTAMPTZ 'epoch' + $4::bigint * INTERVAL '1 microsecond'",
             )
             .bind(*id)
             .bind(character.0)
             .bind(now.as_microsecond())
-            .bind(kept_after.as_microsecond())
+            .bind(kept_since.as_microsecond())
             .execute(&mut *tx)
             .await?;
-            if done.rows_affected() == 1 {
-                Ok(())
-            } else {
-                Err(ItemRepoError::Conflict(RECOVERY_NOT_CLAIMABLE))
+            if done.rows_affected() != 1 {
+                return Err(ItemRepoError::Conflict(RECOVERY_NOT_CLAIMABLE));
             }
+            deliver(tx, character, item, now).await
         }
     }
 }
 
-/// The read of [`RecoverableItems::kept`]: `$1` character, `$2` source, `$3` kept after, `$4` limit.
+/// The lowest free slot of a character's My Orders box: `$1` character, `$2` container, `$3` its slots.
+const FREE_BOX_SLOT_SQL: &str = "SELECT n FROM generate_series(0, $3::int4 - 1) AS n
+     WHERE NOT EXISTS (SELECT 1 FROM game.inventory_slot
+                       WHERE character_id = $1 AND container = $2 AND slot_number = n)
+     ORDER BY n LIMIT 1";
+
+/// The entry of a recovered item in the box: `$1` character, `$2` reason, `$3` the item, `$4` the time.
+const INSERT_BOX_ENTRY_SQL: &str = "INSERT INTO game.market_claim
+         (character_id, reason, item_serial, gold, tax, market_listing_id, created_at)
+     VALUES ($1, $2, $3, 0, 0, NULL, TIMESTAMPTZ 'epoch' + $4::bigint * INTERVAL '1 microsecond')";
+
+/// Puts the recovered `item` into the My Orders box of `character` (F 31073): the item in the lowest free slot
+/// of container 101, then its entry. A serial that exists is [`ItemRepoError::SerialTaken`] (the instance draws
+/// again, K58); a full box [`RECOVERY_BOX_FULL`]. The slot keys are deferred and checked at the end of the
+/// transaction, so a market step that took the same slot meanwhile refuses this one.
+async fn deliver(
+    tx: &mut sqlx::PgConnection,
+    character: CharacterId,
+    item: &NewItemRow,
+    now: Timestamp,
+) -> Result<(), ItemRepoError> {
+    let (container, slots) = MARKET_CLAIM_CONTAINER;
+    let slot: Option<i32> = sqlx::query_scalar(FREE_BOX_SLOT_SQL)
+        .bind(character.0)
+        .bind(container)
+        .bind(slots)
+        .fetch_optional(&mut *tx)
+        .await?;
+    let slot_number = slot.ok_or(ItemRepoError::Conflict(RECOVERY_BOX_FULL))?;
+    let create = ItemOpRecord::Create {
+        at: Place {
+            container,
+            slot_number,
+        },
+        item: item.clone(),
+    };
+    super::item_pg::apply_op(tx, Owners::of_character(character.0), &create).await?;
+    sqlx::query(INSERT_BOX_ENTRY_SQL)
+        .bind(character.0)
+        .bind(ClaimReason::Recovered.code())
+        .bind(item.serial)
+        .bind(now.as_microsecond())
+        .execute(&mut *tx)
+        .await?;
+    Ok(())
+}
+
+/// The read of [`RecoverableItems::kept`]: `$1` character, `$2` source, `$3` kept since, `$4` limit.
 fn select_sql() -> String {
     let micros =
         |column: &str| format!("(extract(epoch FROM {column}) * 1000000)::bigint AS {column}");
@@ -234,7 +306,7 @@ fn select_sql() -> String {
         "SELECT recoverable_item_id, source, {columns}, sale_price, price, {}, {} \
          FROM game.recoverable_item \
          WHERE character_id = $1 AND source = $2 \
-           AND kept_at > TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond' \
+           AND kept_at >= TIMESTAMPTZ 'epoch' + $3::bigint * INTERVAL '1 microsecond' \
          ORDER BY kept_at DESC, recoverable_item_id DESC LIMIT $4",
         micros("kept_at"),
         micros("claimed_at"),
@@ -329,14 +401,14 @@ pub(super) async fn kept(
     pool: &sqlx::PgPool,
     character: CharacterId,
     source: RecoverableSource,
-    kept_after: Timestamp,
+    kept_since: Timestamp,
     limit: i64,
 ) -> Result<Vec<RecoverableItem>, DbError> {
     let sql = select_sql();
     let rows = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
         .bind(character.0)
         .bind(source.code())
-        .bind(kept_after.as_microsecond())
+        .bind(kept_since.as_microsecond())
         .bind(limit)
         .fetch_all(pool)
         .await?;
@@ -393,5 +465,32 @@ mod tests {
         let sql = select_sql();
         assert_eq!(sql.matches("* 1000000)::bigint AS").count(), 7, "{sql}");
         assert!(sql.contains("ORDER BY kept_at DESC"), "{sql}");
+        // F 31073: the month served starts at its first moment, which is served.
+        assert!(sql.contains("AND kept_at >= TIMESTAMPTZ"), "{sql}");
+    }
+
+    #[test]
+    fn every_source_has_its_stored_code() {
+        use super::RecoverableSource;
+        let all = [
+            RecoverableSource::Sold,
+            RecoverableSource::LostInUpgrade,
+            RecoverableSource::ThrownAway,
+        ];
+        assert_eq!(all.map(RecoverableSource::code), [1, 2, 3]);
+        for source in all {
+            assert_eq!(RecoverableSource::from_code(source.code()), Some(source));
+        }
+        // Migration game/1001 allows 1 to 3.
+        assert_eq!(RecoverableSource::from_code(0), None);
+        assert_eq!(RecoverableSource::from_code(4), None);
+    }
+
+    #[test]
+    fn the_box_entry_holds_the_item_and_no_gold() {
+        let sql = super::INSERT_BOX_ENTRY_SQL;
+        assert!(sql.contains("VALUES ($1, $2, $3, 0, 0, NULL,"), "{sql}");
+        assert!(!sql.contains("$5"), "{sql}");
+        assert!(super::FREE_BOX_SLOT_SQL.contains("ORDER BY n LIMIT 1"));
     }
 }

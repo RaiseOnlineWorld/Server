@@ -9,6 +9,7 @@
 //! `docs/pc-rpc-sequence.md` "Sequence" and `docs/rpc-value-matrix.md`.
 
 use super::Player;
+use crate::world::room_name;
 use ro_net_ue::NetGuid;
 use ro_protocol::enums::{
     CharacterNftMintOpcodes, EViewTargetBlendFunction, MmoESystemMessageType,
@@ -165,23 +166,28 @@ impl Player {
     /// the zone-entry line, `Alert` and "You have entered <zone name> <channel>" (official frame
     /// 1547: "You have entered Dorion 1"; K136, G-P3-24). The name and channel are the ones
     /// [`Player::zone_name`] sends in `SetZoneName`.
+    ///
+    /// In a room the line names the room as `SetZoneName` does ("<Name>-<zone>"): `guessed` (R-PROTO-10), no
+    /// recording holds the line of a room entry.
     pub fn zone_entry_message(
         &self,
         zone_name: &str,
+        wire_zone: ZoneId,
         channel: u32,
     ) -> social::ClientReceiveSystemMessageParams {
         social::ClientReceiveSystemMessageParams {
             system_message_type: Some(MmoESystemMessageType::Alert),
             message: Some(FString::new(&format!(
-                "{}{zone_name} {channel}",
-                facts::UDP_ZONE_ENTRY_MESSAGE_PREFIX
+                "{}{}",
+                facts::UDP_ZONE_ENTRY_MESSAGE_PREFIX,
+                self.wire_zone_name(zone_name, wire_zone, channel)
             ))),
         }
     }
 
-    /// `SetZoneName` on the PlayerState: "<zone> <channel>" (the 0x35 name of the TCP login:
-    /// "Dorion 1" and "Dorion 2" official), the channel's wire zone number (`zone + channel - 1`,
-    /// K113 Q2) and its event flag.
+    /// `SetZoneName` on the PlayerState: the zone's name as this player's server sends it
+    /// ([`Player::wire_zone_name`]: "Dorion 1" and "Dorion 2" official on a channel, "LandOfDespair-15000" in a
+    /// room), the channel's wire zone number (`zone + channel - 1`, K113 Q2) and its event flag.
     pub fn zone_name(
         &self,
         wire_zone: ZoneId,
@@ -190,9 +196,24 @@ impl Player {
         is_event_zone: bool,
     ) -> ps::SetZoneNameParams {
         ps::SetZoneNameParams {
-            zone_name: Some(FString::new(&format!("{zone_name} {channel}"))),
+            zone_name: Some(FString::new(
+                &self.wire_zone_name(zone_name, wire_zone, channel),
+            )),
             zone_number: Some(wire_zone.0),
             is_event_zone,
+        }
+    }
+
+    /// The zone's name as this player's server sends it in 0x35 `zone_name`, `SetZoneName` and the zone-entry
+    /// line: on a channel "`<Zone> n`" (official "Dorion 1", "Dorion 2"); for a member of a room, whose server is
+    /// the room's, "`<Name>-<zone>`" ([`room_name`], K409 (11): official "LandOfDespair-15000",
+    /// "SnowWar-18501"). `wire_zone` is the channel's wire zone number; a room runs as channel 1, so it is the
+    /// zone's own (K349).
+    pub fn wire_zone_name(&self, zone_name: &str, wire_zone: ZoneId, channel: u32) -> String {
+        if self.room.is_some() {
+            room_name(zone_name, wire_zone)
+        } else {
+            format!("{zone_name} {channel}")
         }
     }
 }

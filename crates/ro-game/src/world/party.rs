@@ -19,6 +19,7 @@ use super::{World, WorldError};
 use crate::instance::{InstanceId, InstanceInput};
 use crate::party::{
     PartyCommand, PartyInput, PartyMember, PartyRefusal, PartyUpdate, PartyView, PartyVitals,
+    RoomTeam,
 };
 use crate::world::ChannelKey;
 use ro_db::CharacterRepo;
@@ -108,6 +109,18 @@ impl<C: CharacterRepo + 'static> World<C> {
             }
             PartyCommand::Vitals(vitals) => {
                 self.party_vitals(by.character, *vitals, now);
+                return Ok(());
+            }
+            // RE E3: the room's team party, only in a room World opened (a stray one changes nothing).
+            PartyCommand::JoinRoomParty { team } => {
+                if self.is_room(instance) {
+                    let room = RoomTeam {
+                        instance,
+                        team: *team,
+                    };
+                    let updates = self.parties.join_room_party(room, &by);
+                    self.publish_parties(updates, now);
+                }
                 return Ok(());
             }
             PartyCommand::Resync => {

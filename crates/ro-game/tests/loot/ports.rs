@@ -9,7 +9,7 @@ use ro_game::loot::box_type::{BoxTypeRoll, at_spawn};
 use ro_game::loot::gold::{self, Eligible, PartyMember, gold_amount, party_coin_drop};
 use ro_game::loot::group::{self, LooterTraits};
 use ro_game::loot::limits::{Admission, DropLimitView};
-use ro_game::loot::owner::{self, Damager, OwnerNpc, select};
+use ro_game::loot::owner::{self, Damager, OwnerNpc, select, select_random};
 use ro_game::loot::roll::{
     self, ChannelDrops, DropContent, DropLooter, DropNpc, LootStreams, SPECIAL_ITEM, slot_roll,
 };
@@ -679,6 +679,39 @@ fn owner_modes_1_2_6_8_follow_the_body() {
     assert_eq!(
         select(&far, &owner_npc(8), true, 255, Some(c), &mut stream(1)),
         Some(c)
+    );
+}
+
+/// K411 (22): Thunderbreath's loot goes to a random attacker or party (official guide F 16931): the draw of mode 1
+/// whatever the box drop type and the flag; the top damager is not preferred.
+#[test]
+fn a_time_boss_draws_its_owner_among_the_attackers_in_range() {
+    let (a, b, c) = ids();
+    let list = [
+        damager(a, 1, 10, 10.0),
+        damager(b, 2, 900, 10.0),
+        damager(c, 3, 900, 60.0),
+    ];
+    let index = ro_game::random_stream::truncate(
+        ro_game::random_stream::fraction_of(stream(1).step()) * 2.0,
+    ) as usize;
+    assert_eq!(
+        select_random(&list, 255, &mut stream(1)),
+        Some([a, b][index])
+    );
+    assert_eq!(
+        select_random(&list, 255, &mut stream(1)),
+        select(&list, &owner_npc(1), true, 255, None, &mut stream(1)),
+        "the same draw as mode 1"
+    );
+    // Over many monsters the smallest attacker wins too, and the one out of range never.
+    let mut s = stream(7);
+    let owners: Vec<_> = (0..64).map(|_| select_random(&list, 255, &mut s)).collect();
+    assert!(owners.contains(&Some(a)) && owners.contains(&Some(b)));
+    assert!(!owners.contains(&Some(c)));
+    assert_eq!(
+        select_random(&[damager(a, 1, 10, 80.0)], 255, &mut stream(1)),
+        None
     );
 }
 

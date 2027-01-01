@@ -51,6 +51,9 @@ pub const LUCKY_CHARM: ItemId = ItemId(379_258_000);
 pub const GUARANTEED_REFINED: ItemId = ItemId(810_420_000);
 pub const COUPON: ItemId = ItemId(810_421_000);
 pub const POTION: ItemId = ItemId(389_010_000);
+/// The Epic Arcstone and the Arcstone Upgrade Scroll (WP-5.4).
+pub const ARCSTONE: ItemId = ItemId(508_150_115);
+pub const ARCSTONE_SCROLL: ItemId = ItemId(379_266_000);
 
 /// `Duration` of the bracers of every grade but +7, which has its own, so that a duration shows which
 /// item it comes from.
@@ -133,6 +136,8 @@ pub fn items() -> Vec<ItemDef> {
         single(ARCANA, "Arcana Scroll", 1),
         single(GUARANTEED, "Guaranteed item upgrade scroll", 7),
         single(LUCKY_CHARM, "Lucky Charm", 1),
+        def(ARCSTONE, "Epic Arcstone", 192, 0, 0, 1),
+        scroll(ARCSTONE_SCROLL, "Arcstone Upgrade Scroll"),
         single(
             GUARANTEED_REFINED,
             "Guaranteed refinement upgrade scroll",

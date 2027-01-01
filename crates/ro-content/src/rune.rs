@@ -27,6 +27,8 @@
 //! all is the client's rule ([`RuneBonusTable::has_temporary_socket`]). When a timed rune ends, its
 //! socket is refreshed to the matching record of its place's table ([`RuneTable::has_record`]).
 
+pub mod arcstone;
+
 use std::collections::{BTreeMap, BTreeSet};
 
 use ro_protocol::enums::{EItemClassQuality, ERuinFlagType, ERuinLimitedSlotType, ERuinType};
@@ -108,7 +110,7 @@ pub enum RuneStoneUse {
     WriteTemporary(RuneTier),
     /// Writes one rune of a shoulder.
     WriteShoulder,
-    /// Replaces the four runes of a shoulder.
+    /// Replaces every rune a shoulder holds, whatever their number (official: F 30935, 2026-08-08).
     RenewShoulder,
 }
 
@@ -502,6 +504,12 @@ impl RuneTable {
         self.pools
             .get(&(table, stone))
             .map_or(&[], |pool| pool.as_slice())
+    }
+
+    /// Whether some table holds bonuses of the stone `stone` (an item number, or the [`timed_rune_key`] of a
+    /// temporary rune): the next level of an Arcstone exists ([`arcstone`]).
+    pub fn has_stone(&self, stone: i32) -> bool {
+        self.pools.keys().any(|(_, key)| *key == stone)
     }
 
     /// Whether `table` holds a record whose bonus is `kind` with `value` in its range: the record an

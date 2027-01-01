@@ -70,7 +70,7 @@ async fn bound_auction(server: &Running) -> SioClient {
     let claim = json!({
         "character_id": KNOWN_CHARACTER.to_string(),
         "session_key": KNOWN_SESSION,
-        "hash": ro_social::registration_hash(KNOWN_CHARACTER, KNOWN_SESSION),
+        "hash": ro_social::registration_hash(&support::chat_salt(), KNOWN_CHARACTER, KNOWN_SESSION),
     });
     client.emit("pazarItems", claim).await;
     wait_for_log(&[

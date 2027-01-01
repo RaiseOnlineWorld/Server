@@ -3,6 +3,7 @@ properties the class adds, in declaration order.
 
     python tools/build-layer/class_checksum.py 0x295e1466 CurrentGateState:bool
     python tools/build-layer/class_checksum.py --unfold 0x3d06ca97 SpawnSSid:int32 IsNpcSleep:bool
+    python tools/build-layer/class_checksum.py 0x3d06ca97 "MeteorLocation:FVector@Vector=X:double,Y:double,Z:double"
 
 `--unfold` goes the other way: the checksum of the base, from a class's checksum and the properties it owns (CRC-32 is
 invertible byte by byte). CW-DOOR: AICharacter_C's checksum 0x5347882e is BP_NPC_Base_C's 0x3d06ca97 unfolded by the
@@ -14,6 +15,16 @@ its lower-case C++ type and its array dimension are folded into the checksum wit
 character as four bytes. Checked against the captured checksums: AActor 0x295e1466 with [BoxType uint8, OwnerID
 FString, OwnerParty int32] gives DropBox_C's 0xd9acb8d3, and UActorComponent 0xcaaaee3e with [IsAway bool] gives
 SocialSystemComponent_C's 0xa012a0a3 (run with --check).
+
+A struct property folds its children after its own three values (GetPropertyChecksum with bIncludeChildren): the
+lower-case name of the struct, then every member of the struct the same way, in declaration order. On the command line
+a struct is `Name:FType@Struct=Member:type,Member:type`. An object property's C++ type is spelt `TObjectPtr<AClass>`.
+Checked against a captured checksum (--check): AActor 0x295e1466 with [PlayerState TObjectPtr<APlayerState>, Pawn
+TObjectPtr<APawn>] (AController) and [TargetViewRotation FRotator of Rotator {Pitch, Yaw, Roll double}, SpawnLocation
+FVector of Vector {X, Y, Z double}] (APlayerController) gives MMOPlayerController_C's 0xe4b6c635 (the export of
+Default__MMOPlayerController_C in the capture zone-20261204-141121-multi, frame 1450); of 1728 spellings (object type,
+struct name or not, members sorted or not, float or double, every order of the four) only this one gives it (BATCH21-L,
+the portal gates' MeteorLocation FVector).
 """
 
 import sys
@@ -37,12 +48,25 @@ def str_crc32(text, crc):
     return ~crc & 0xFFFFFFFF
 
 
+def fold_property(prop, crc):
+    """One property: (name, C++ type, array dimension) or, for a struct, (name, C++ type, dimension, (struct name,
+    [members as properties]))."""
+    name, cpp_type, dim = prop[:3]
+    crc = str_crc32(name.lower(), crc)
+    crc = str_crc32(cpp_type.lower(), crc)
+    crc = str_crc32(str(dim), crc)
+    if len(prop) > 3:
+        struct_name, members = prop[3]
+        crc = str_crc32(struct_name.lower(), crc)
+        for member in members:
+            crc = fold_property(member, crc)
+    return crc
+
+
 def fold(base, properties):
     crc = base
-    for name, cpp_type, dim in properties:
-        crc = str_crc32(name.lower(), crc)
-        crc = str_crc32(cpp_type.lower(), crc)
-        crc = str_crc32(str(dim), crc)
+    for prop in properties:
+        crc = fold_property(prop, crc)
     return crc
 
 
@@ -66,7 +90,10 @@ def str_uncrc32(text, crc):
 
 def unfold(checksum, properties):
     crc = checksum
-    for name, cpp_type, dim in reversed(properties):
+    for prop in reversed(properties):
+        if len(prop) > 3:
+            sys.exit("--unfold takes no struct property")
+        name, cpp_type, dim = prop
         crc = str_uncrc32(str(dim), crc)
         crc = str_uncrc32(cpp_type.lower(), crc)
         crc = str_uncrc32(name.lower(), crc)
@@ -74,8 +101,17 @@ def unfold(checksum, properties):
 
 
 def parse(arg):
-    parts = arg.split(":")
-    return parts[0], parts[1], int(parts[2]) if len(parts) > 2 else 1
+    head, _, struct = arg.partition("@")
+    parts = head.split(":")
+    prop = (parts[0], parts[1], int(parts[2]) if len(parts) > 2 else 1)
+    if not struct:
+        return prop
+    struct_name, _, members = struct.partition("=")
+    return prop + ((struct_name, [parse(m) for m in members.split(",")]),)
+
+
+VECTOR = ("Vector", [("X", "double", 1), ("Y", "double", 1), ("Z", "double", 1)])
+ROTATOR = ("Rotator", [("Pitch", "double", 1), ("Yaw", "double", 1), ("Roll", "double", 1)])
 
 
 def check():
@@ -95,7 +131,17 @@ def check():
     door = fold(ai_character, [("DoorStatus", "bool", 1)])
     if (ai_character, door) != (0x5347882E, 0x035597B1):
         sys.exit(f"AICharacter_C 0x{ai_character:08x}, the door 0x{door:08x}")
-    print("both captured checksums are reproduced and unfolded; AICharacter_C 0x5347882e, the door 0x035597b1")
+    controller = fold(actor, [
+        ("PlayerState", "TObjectPtr<APlayerState>", 1),
+        ("Pawn", "TObjectPtr<APawn>", 1),
+        ("TargetViewRotation", "FRotator", 1, ROTATOR),
+        ("SpawnLocation", "FVector", 1, VECTOR),
+    ])
+    if controller != 0xE4B6C635:
+        sys.exit(f"MMOPlayerController_C 0x{controller:08x} is not the captured 0xe4b6c635")
+    gate = fold(0x3D06CA97, [("MeteorLocation", "FVector", 1, VECTOR)])
+    print("the captured checksums are reproduced and unfolded; AICharacter_C 0x5347882e, the door 0x035597b1,"
+          f" MMOPlayerController_C 0xe4b6c635 (struct children); BP_PortalGate_C 0x{gate:08x}")
 
 
 if __name__ == "__main__":

@@ -7,6 +7,7 @@ use crate::npc::NpcKey;
 use crate::npc::replicated::RPC_NET_CACHE_CLASS;
 use crate::npc::skill_calls::NpcSkillCall;
 use crate::unit::UnitRef;
+use crate::zone::dynamic_actors::DynamicActor;
 
 impl UdpSession {
     /// Apply phase: queues a call; before the join is written there is no channel, so it is dropped.
@@ -28,29 +29,20 @@ impl UdpSession {
                 | NpcSkillCall::Emitter(npc, _)
                 | NpcSkillCall::Niagara(npc, _) => *npc,
             };
-            if zone
-                .dynamic
-                .get(UnitRef::Npc(npc))
-                .is_some_and(|actor| actor.is_placed)
-            {
+            let actor = zone.dynamic.get(UnitRef::Npc(npc));
+            if actor.is_some_and(|actor| actor.is_placed) {
                 continue;
             }
+            // A portal gate (BATCH21-L) inherits BP_NPC_Base_C's multicasts: the same records with its cache size.
+            let class = actor
+                .and_then(DynamicActor::npc_rpc_class)
+                .unwrap_or(RPC_NET_CACHE_CLASS);
             match call {
-                NpcSkillCall::Area(npc, p) => {
-                    self.write_call_on(on(npc), &p, RPC_NET_CACHE_CLASS, zone)?;
-                }
-                NpcSkillCall::Montage(npc, p) => {
-                    self.write_call_on(on(npc), &p, RPC_NET_CACHE_CLASS, zone)?;
-                }
-                NpcSkillCall::Throw(npc, p) => {
-                    self.write_call_on(on(npc), &p, RPC_NET_CACHE_CLASS, zone)?;
-                }
-                NpcSkillCall::Emitter(npc, p) => {
-                    self.write_call_on(on(npc), &p, RPC_NET_CACHE_CLASS, zone)?;
-                }
-                NpcSkillCall::Niagara(npc, p) => {
-                    self.write_call_on(on(npc), &p, RPC_NET_CACHE_CLASS, zone)?;
-                }
+                NpcSkillCall::Area(npc, p) => self.write_call_on(on(npc), &p, class, zone)?,
+                NpcSkillCall::Montage(npc, p) => self.write_call_on(on(npc), &p, class, zone)?,
+                NpcSkillCall::Throw(npc, p) => self.write_call_on(on(npc), &p, class, zone)?,
+                NpcSkillCall::Emitter(npc, p) => self.write_call_on(on(npc), &p, class, zone)?,
+                NpcSkillCall::Niagara(npc, p) => self.write_call_on(on(npc), &p, class, zone)?,
             }
         }
         Ok(())

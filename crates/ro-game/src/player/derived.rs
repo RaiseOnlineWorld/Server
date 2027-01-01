@@ -6,10 +6,13 @@ use super::stats::{
 };
 use super::{AbilityBonus, CombatStats, Player, PlayerError, Stats};
 use crate::combat::stats::ExternalBonuses;
+use crate::craft::grandmaster::grand_master_level;
 use crate::item::{Container, Inventory};
 use ro_content::{CharacterClass, Content, CountKey, ItemTable, PlayerClass, Race};
 use ro_db::SKILL_POINT_COLUMNS;
-use ro_protocol::enums::{ESetUserAbilityPacketBonusType, PlayerResHpType, SkillPointCategory};
+use ro_protocol::enums::{
+    EPlayerRankingGroups, ESetUserAbilityPacketBonusType, PlayerResHpType, SkillPointCategory,
+};
 
 /// What a stat refresh changed ([`Player::refresh_stats`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -327,6 +330,14 @@ impl Player {
                 .king_title
                 .and_then(|title| content.king_titles.title(title));
             let mut external = title_bonuses(&content.title_bonuses, &self.titles);
+            // The grand master title comes from the character's own professions, not from World
+            // (`crate::craft::grandmaster`, forum F 20932).
+            let grade = grand_master_level(&self.professions, content);
+            external.entries.extend(title_members(
+                content
+                    .title_bonuses
+                    .title(EPlayerRankingGroups::GrandmasterTitle, grade),
+            ));
             external
                 .entries
                 .extend(king.map_or_else(Vec::new, |king| title_members(&king.bonuses)));

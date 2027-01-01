@@ -326,6 +326,50 @@ async fn points_are_saved_as_differences() {
     assert_eq!(points().await, (0, 0, before.2));
 }
 
+/// The battle points a stay detached from the stored character keeps (a death match room, official guide F 20151,
+/// PN 11.0.4): added to the stored values alone, nothing else of the row changes; an empty difference writes nothing,
+/// and a character that is not there is an error.
+#[tokio::test]
+async fn the_points_of_a_detached_stay_are_added_alone() {
+    let (_db, repo, row) = character().await;
+    let before = stored(&repo, &row).await;
+    let earned = PointDelta {
+        battle_points: 30,
+        battle_points_monthly: 30,
+        ..PointDelta::none(day(11, 5))
+    };
+    repo.add_points(row.id, &earned).await.unwrap();
+    let after = stored(&repo, &row).await;
+    assert_eq!(
+        (after.loyalty, after.loyalty_monthly),
+        (before.loyalty + 30, before.loyalty_monthly + 30)
+    );
+    assert_eq!(
+        (
+            after.level,
+            after.experience,
+            after.zone_id,
+            after.action_points
+        ),
+        (
+            before.level,
+            before.experience,
+            before.zone_id,
+            before.action_points
+        ),
+        "nothing else is written"
+    );
+    repo.add_points(row.id, &PointDelta::none(day(11, 5)))
+        .await
+        .unwrap();
+    assert_eq!(stored(&repo, &row).await.loyalty, before.loyalty + 30);
+    assert!(matches!(
+        repo.add_points(ro_util::CharacterId(i64::MAX), &earned)
+            .await,
+        Err(ro_db::DbError::NoSuchRow(_))
+    ));
+}
+
 /// Action points belong to a month; a delta without any does not touch them unless it brings the month
 /// (`a_late_save_does_not_bring_back_last_months_points`).
 #[tokio::test]

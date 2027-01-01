@@ -14,12 +14,16 @@ pub const HTTP_JWT_SIGN_KEY: &str = "=b1zimSe2retKey!here";
 pub const HTTP_LOGIN_LAST_VERSION: i64 = 6;
 /// `http.login.message`. Source: official /login responses (prototype login-cache/*.json; logs/server_fullproxy2.log:147, server_fullproxy3.log:147) (observed).
 pub const HTTP_LOGIN_MESSAGE: &str = "Giriş başarılı.";
+/// `http.login.message_security`. Source: our text (K414 (4)): the branch reads message; no official answer of a 2FA account was recorded (guessed).
+pub const HTTP_LOGIN_MESSAGE_SECURITY: &str = "Doğrulama uygulamandaki 6 haneli kodu gir.";
 /// `http.login.nation`. Source: the official server sent 0 for an account whose characters are nation 1 (prototype logs/server_fullproxy3.log:147 and 175); the client assigns it without a branch (.superpowers/sdd/phase-1/peer-re-results.md "Login API keys") (verified).
 pub const HTTP_LOGIN_NATION: i64 = 0;
 /// `http.login.password_form`. Source: 197 logged bodies of POST /login (52 in logs/*.log, 23 of them equal to the user name; 145 in logs/server.log.*.bak, 97 equal): plain text of 5 to 13 characters, never a digest; same form accepted by the official server (logs/server_proxy5.log:147,149) (verified).
 pub const HTTP_LOGIN_PASSWORD_FORM: &str = "raw";
 /// `http.login.redirect`. Source: official /login responses (prototype login-cache/*.json; logs/server_fullproxy2.log:147, server_fullproxy3.log:147) (observed).
 pub const HTTP_LOGIN_REDIRECT: &str = "authorized";
+/// `http.login.redirect_security`. Source: MMOPlayerState_C kismet of build 2026-12-23: On Response Login_0 compares redirect == "security" and calls SecurritySystemLogin (docs/phase-11/re-p11-a2-followup-CORRECTION-login-2fa.md Q1) (verified).
+pub const HTTP_LOGIN_REDIRECT_SECURITY: &str = "security";
 /// `http.logout.message`. Source: prototype server/components/login-http-api.js:624; the client never called /logout in a logged session (guessed).
 pub const HTTP_LOGOUT_MESSAGE: &str = "Logged out";
 /// `http.outcome.error`. Source: official refusals of /login (prototype logs/server_fullproxy.log:146,181) (observed).
@@ -65,12 +69,26 @@ pub const HTTP_REFUSAL_SERVER_ERROR: &str = "Server error, please try again late
 /// `http.refusal.ticket_invalid`. Source: official refusal of a /login with an empty ticket (prototype logs/server_fullproxy.log:144-146, 181) (observed).
 pub const HTTP_REFUSAL_TICKET_INVALID: &str =
     "Giriş bileti geçersiz veya süresi dolmuş olabilir, lütfen tekrar giriş yapınız.";
+/// `http.refusal.two_factor_expired`. Source: our text; the time is guessed (ro_login::two_factor::CODE_WINDOW) (guessed).
+pub const HTTP_REFUSAL_TWO_FACTOR_EXPIRED: &str =
+    "The time for the code is over. Please log in again.";
+/// `http.refusal.two_factor_not_asked`. Source: our text: a /security without a login that waits for a code (guessed).
+pub const HTTP_REFUSAL_TWO_FACTOR_NOT_ASKED: &str =
+    "No code is asked for this login. Please log in again.";
+/// `http.refusal.two_factor_wait`. Source: our text; the wait is the item lock's (K198 (1), one count per account) (guessed).
+pub const HTTP_REFUSAL_TWO_FACTOR_WAIT: &str =
+    "Too many wrong codes. Please wait a few minutes and try again.";
+/// `http.refusal.two_factor_wrong`. Source: our text: no official refusal was recorded (guessed).
+pub const HTTP_REFUSAL_TWO_FACTOR_WRONG: &str =
+    "The code is wrong or was used already. Type the current code of your authenticator app.";
 /// `http.refusal.zone_full`. Source: our text (user decision 2026-12-09): no official refusal of a selection was recorded (guessed).
 pub const HTTP_REFUSAL_ZONE_FULL: &str = "The zone is full, please try again later.";
 /// `http.refusal.zone_unavailable`. Source: our text (user decision 2026-12-09): no official refusal of a selection was recorded (guessed).
 pub const HTTP_REFUSAL_ZONE_UNAVAILABLE: &str = "The character's zone is not available.";
 /// `http.response.content_type`. Source: response headers of the official /login response cached by the prototype (login-cache/*.json, `content-type`) (observed).
 pub const HTTP_RESPONSE_CONTENT_TYPE: &str = "application/json; charset=utf-8";
+/// `http.security.message`. Source: our text (K414 (4)): On Response Security reads message; no official answer was recorded (guessed).
+pub const HTTP_SECURITY_MESSAGE: &str = "Doğrulama başarılı.";
 /// `http.select_character.message_prefix`. Source: official /select-character responses (prototype logs/server_fullproxy2.log:193, server_fullproxy3.log:193): `Lütfen bekleyiniz, <ZoneName> giriş yapılıyor..` with the ZoneName of the same body (observed).
 pub const HTTP_SELECT_CHARACTER_MESSAGE_PREFIX: &str = "Lütfen bekleyiniz, ";
 /// `http.select_character.message_suffix`. Source: official /select-character responses (prototype logs/server_fullproxy2.log:193, server_fullproxy3.log:193) (observed).
@@ -85,6 +103,8 @@ pub const HTTP_TOKEN_MOBILE_LOGIN: i64 = 0;
 pub const HTTP_TOKEN_SECURITY: &str = "";
 /// `http.token.world_route_bytes`. Source: 64 lower-case hexadecimal characters in every official character ticket (prototype logs/server_fullproxy2.log:189,191, server_fullproxy3.log:189,191); decision K123: random bytes, stored per character and instance (guessed).
 pub const HTTP_TOKEN_WORLD_ROUTE_BYTES: i64 = 32;
+/// `http.two_factor.send_mail_action`. Source: MainMenu_C kismet of build 2026-12-23: SetStringField("action", "send_mail") on the GatedJsonRequest of the security step (docs/phase-11/re-p11-a2-login-2fa.md, RE A2) (verified).
+pub const HTTP_TWO_FACTOR_SEND_MAIL_ACTION: &str = "send_mail";
 /// `inventory.stack_maximum`. Source: client bytecode of MMOPlayerCharacter_C.MoveInventoryStackFunc: EX_Let StackMaximum = EX_IntConst 0x270F, read live with UE5CEDumper 2026-12-11 (docs/phase-3/blockers.md R3-01; peer R3-01) (verified).
 pub const INVENTORY_STACK_MAXIMUM: i64 = 9999;
 /// `lz4.usage`. Source: 0x04 uses EName 0x101 = Zlib in both directions (0x1456C657E, 0x1456CA45B; LZ4 would be 0x103, UnrealNames.inl:210-212); 282 of 282 frames are zlib; 8 captured zone UDP sessions decode without decompression; lz4js is a dependency of the prototype that no component loads (verified).
@@ -109,14 +129,18 @@ pub const SOCKETIO_AUCTION_HOST: &str = "auction.riseonlineworld.com";
 pub const SOCKETIO_AUCTION_PORT: i64 = 8443;
 /// `socketio.auction.port_alt`. Source: 0x35 of the same 4 sessions (observed).
 pub const SOCKETIO_AUCTION_PORT_ALT: i64 = 8444;
-/// `socketio.auction.registration_hash_salt`. Source: FText SourceString of the Text.Format in MMOPlayerController_C 'Socket Connected Auction_contller' (build 2026-12-23; docs/phase-9/re-p9-592-chat-socket-identity-token.md, peer 34e599ac0) (verified).
-pub const SOCKETIO_AUCTION_REGISTRATION_HASH_SALT: &str = "<RO_CHAT_SALT (in .env, K417)>";
 /// `socketio.chat.host`. Source: https://chat.riseonlineworld.com URL in 0x35 of 8 of 8 sessions (socketio.url_source); Host and SNI of the chat connection in the Socket.IO spike (docs/phase-0/socketio-spike.md) (observed).
 pub const SOCKETIO_CHAT_HOST: &str = "chat.riseonlineworld.com";
 /// `socketio.chat.port`. Source: 0x35 of 4 sessions (TCP client ports 62798, 64730, 49613, 58011) (observed).
 pub const SOCKETIO_CHAT_PORT: i64 = 8443;
 /// `socketio.chat.port_alt`. Source: 0x35 of 4 sessions (TCP client ports 51328, 51369, 49194, 49201) (observed).
 pub const SOCKETIO_CHAT_PORT_ALT: i64 = 8444;
+/// `socketio.clan.application_type.decline`. Source: RE-2.2 (phase-4/re e04f8ab25, 2026-12-29): the create-clan window sends the selected index of its combo box as text; index 2 is Decline: the clan takes no applications (official guide F 16730) (verified).
+pub const SOCKETIO_CLAN_APPLICATION_TYPE_DECLINE: i64 = 2;
+/// `socketio.clan.application_type.join`. Source: RE-2.2 (phase-4/re e04f8ab25, 2026-12-29): the create-clan window sends the selected index of its combo box as text; index 0 is Join: an applicant who meets the level and the battle points joins at once, without approval (official guide F 16730) (verified).
+pub const SOCKETIO_CLAN_APPLICATION_TYPE_JOIN: i64 = 0;
+/// `socketio.clan.application_type.request`. Source: RE-2.2 (phase-4/re e04f8ab25, 2026-12-29): the create-clan window sends the selected index of its combo box as text; index 1 is Request, the window's default: the leader accepts or refuses the applicants who meet the level and the battle points (official guide F 16730) (verified).
+pub const SOCKETIO_CLAN_APPLICATION_TYPE_REQUEST: i64 = 1;
 /// `socketio.clan.dungeon.guild_boss`. Source: no source: the client's window reads 0 as "no entry, ask the price" (docs/phase-7/re-dungeons.md, The clan boss); every clan of this server has its free entry of the day and nothing is sold, because the price of an entry is not known (P9-502, K383) (guessed).
 pub const SOCKETIO_CLAN_DUNGEON_GUILD_BOSS: i64 = 1;
 /// `socketio.clan.handshake_login.seek_open`. Source: captured handshake_login (prototype docs/auxiliary-sockets.md 6.2: 0); Node social-model.js:212 ('not in store -> default 0'); the real client accepted 0 in the Socket.IO spike; meaning unresolved, sent as captured by user decision (Task 27 review I-4) (guessed).
@@ -125,8 +149,8 @@ pub const SOCKETIO_CLAN_HANDSHAKE_LOGIN_SEEK_OPEN: i64 = 0;
 pub const SOCKETIO_CLAN_HOST: &str = "clan.riseonlineworld.com";
 /// `socketio.clan.name_change.price`. Source: official forum guide of the clan nation change (read for K391 (3)): a new clan name costs 2,750 Rise Cash from the clan's donations, no scroll needed, done from the clan tab; K392 (observed).
 pub const SOCKETIO_CLAN_NAME_CHANGE_PRICE: i64 = 2750;
-/// `socketio.clan.nation_change.price`. Source: no source: the official forum says only "a sufficient amount of Rise Cash as a Clan Donation" (docs/phase-9/re-k384-2-clan-nation-name-change.md); ten character Faction Change Scrolls (2,400 Rise Cash each, official forum), guessed (K384 (5)) (guessed).
-pub const SOCKETIO_CLAN_NATION_CHANGE_PRICE: i64 = 24000;
+/// `socketio.clan.nation_change.price`. Source: official forum F 18278 (2024-09-05) and F 18414: the window picture of the clan faction change shows Cost: 38,000 of the clan's donated Rise Cash (read 2026-12-29, docs/research/guide/forum-2026-12-29.md N6); K411 (observed).
+pub const SOCKETIO_CLAN_NATION_CHANGE_PRICE: i64 = 38000;
 /// `socketio.clan.port`. Source: 0x35 of the same 4 sessions (observed).
 pub const SOCKETIO_CLAN_PORT: i64 = 2096;
 /// `socketio.clan.port_alt`. Source: 0x35 of the same 4 sessions (observed).
@@ -704,6 +728,8 @@ pub const UDP_EXCHANGE_ITEM_RESULT_BUSY_OR_DEAD: i64 = 1;
 pub const UDP_EXCHANGE_ITEM_RESULT_DONE: i64 = 0;
 /// `udp.exchange_item.result.materials_mismatch`. Source: WBP_ExchangeItem.ExchangeResult cases 3, 4 and 5: 'Item materials do not match!' (RE8-14) (verified).
 pub const UDP_EXCHANGE_ITEM_RESULT_MATERIALS_MISMATCH: i64 = 3;
+/// `udp.exchange_item.result.not_a_chest`. Source: WBP_ExchangeItem.ExchangeResult case 4, the text of cases 3 and 5: 'Item materials do not match!' (RE8-14); the official server sends 4 to a Server_ExchangeItemRun that names an item without an exchange group (an equipment piece; recording of 2026-12-25, docs/phase-11/p11-d-recordings-sweep.md P11-053) (observed).
+pub const UDP_EXCHANGE_ITEM_RESULT_NOT_A_CHEST: i64 = 4;
 /// `udp.game_state.game_mode_class`. Source: pcap zone-20261204-141121-multi: NMT_Welcome GameName /Game/MMO/Blueprints/GameModes/MMOGame.MMOGame_C (frame 1092, tests/golden/2026-12-04/nmt.jsonl) and the GameModeClass export of the SocialGameState_C open (frame 1484); catalog/udp/classes/mmo_game_c.toml (observed).
 pub const UDP_GAME_STATE_GAME_MODE_CLASS: &str = "MMOGame_C";
 /// `udp.game_state.match_state_in_progress`. Source: UE 5.8.2 Engine/Private/GameMode.cpp MatchState::InProgress = FName(TEXT("InProgress")); pcap frame 1484: SocialGameState_C open MatchState 'InProgress' (prototype data/pcap-actor-opens-walk.jsonl) (verified).
@@ -714,12 +740,24 @@ pub const UDP_GAME_STATE_SPECTATOR_CLASS: &str = "SpectatorPawn";
 pub const UDP_GATHERING_NODE_CLASS_PACKAGE_DIR: &str = "/Game/MMO/MMOObje/MineObjects";
 /// `udp.gathering_node.placed_is_spawned`. Source: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recording of 2026-12-22: every node open is dynamic, with spawn information and the archetype /Game/MMO/MMOObje/MineObjects/<X>.Default__<X>_C, none is opened by a path (docs/phase-5/re-gathering.md section 1a; docs/tools/level-data-17.0.0.md section 5: 436 opens); every node of the level has bNetLoadOnClient false in this build (guessed). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recording of 2026-12-22: every node open is dynamic, with spawn information and the archetype /Game/MMO/MMOObje/MineObjects/<X>.Default__<X>_C, none is opened by a path (docs/phase-5/re-gathering.md section 1a; docs/tools/level-data-17.0.0.md section 5: 436 opens); every node of the level has bNetLoadOnClient false in this build (guessed).
 pub const UDP_GATHERING_NODE_PLACED_IS_SPAWNED: bool = true;
+/// `udp.gm.reward_type.action_points`. Source: docs/phase-9/re-p9-190-522-c8-gm-hide.md 'iRewardType labels' (RE 7b6631e44): the Acp change button reads txtAcpText and calls Server_GmGiveRewardEx(name, 4, amount); ACP = action points (docs/protocol/socketio.md deposit kind ACP) (verified).
+pub const UDP_GM_REWARD_TYPE_ACTION_POINTS: i64 = 4;
+/// `udp.gm.reward_type.battle_points`. Source: docs/phase-9/re-p9-190-522-c8-gm-hide.md 'iRewardType labels' (RE 7b6631e44): the Rp change button reads txtRpText and calls Server_GmGiveRewardEx(name, 3, amount); RP = battle points (docs/data/tables/quest.md column battle_point = RP) (verified).
+pub const UDP_GM_REWARD_TYPE_BATTLE_POINTS: i64 = 3;
+/// `udp.gm.reward_type.experience`. Source: docs/phase-9/re-p9-190-522-c8-gm-hide.md 'iRewardType labels' (RE 7b6631e44): ExecuteUbergraph_WBP_RAP_UserPage, the Exp change button reads txtExpText and calls Server_GmGiveRewardEx(name, 1, amount) (verified).
+pub const UDP_GM_REWARD_TYPE_EXPERIENCE: i64 = 1;
+/// `udp.gm.reward_type.gold`. Source: docs/phase-9/re-p9-190-522-c8-gm-hide.md 'iRewardType labels' (RE 7b6631e44): the Gold change button reads txtGoldText and calls Server_GmGiveRewardEx(name, 2, amount) (verified).
+pub const UDP_GM_REWARD_TYPE_GOLD: i64 = 2;
 /// `udp.gold_change.type_loot`. Source: official session 2026-12-12 (docs/phase-3/official-session-mining.md section 12; tests/golden/2026-12-04/phase3/official/udp-loot.jsonl, Phase 3 Task 30): Type 3 with each of the 18 gold pick-ups, newGold the box's gold entry (observed).
 pub const UDP_GOLD_CHANGE_TYPE_LOOT: i64 = 3;
 /// `udp.gold_change.type_sale`. Source: official session 2026-12-12 (docs/phase-3/official-session-mining.md section 11): Type 2 with all three sales (newGold not sent for the two arrow sales worth 0, 129,600 for the Falchion) (observed).
 pub const UDP_GOLD_CHANGE_TYPE_SALE: i64 = 2;
 /// `udp.gold_change.type_spent`. Source: official session 2026-12-12 (docs/phase-3/official-session-mining.md section 11): Type 1 with both purchases (newGold 2 and 200) and with every gate and zone change cost (5000, 7000, 12000) (observed).
 pub const UDP_GOLD_CHANGE_TYPE_SPENT: i64 = 1;
+/// `udp.helper.centre_npc`. Source: K421 (2) (user, 2026-12-31): the Death Valley Nation Crystal 65001, the Monument of Fate of monomentSpawner_C (K415 (10), content 1032); its points come from content.spawn_point (verified).
+pub const UDP_HELPER_CENTRE_NPC: i64 = 65001;
+/// `udp.helper.centre_radius_cm`. Source: K421 (2): a radius around the Nation Crystal, its size guessed (100 m on the ground plane); no client asset names the centre's bounds (P11-020) (guessed).
+pub const UDP_HELPER_CENTRE_RADIUS_CM: i64 = 10000;
 /// `udp.helper.magic_puppet_daily_s`. Source: official forum guide 'R.o.w Assistant Guide' (thread 14051): Magic Puppet daily usage 18 hours; patch 5.0.0 said 15 (older) (guessed).
 pub const UDP_HELPER_MAGIC_PUPPET_DAILY_S: i64 = 64800;
 /// `udp.helper.magic_puppet_item`. Source: data/builds/2026-12-04 ITEMEXT_22: 810413000 'Magic Puppet', 'Adds auto-attack balance to the R.O.W. Assistant'; official patch notes 3.0.3 (verified).
@@ -862,6 +900,16 @@ pub const UDP_RELEVANCY_BP_NPC_BASE_C_NET_PRIORITY: f64 = 3.0;
 pub const UDP_RELEVANCY_BP_NPC_BASE_C_NET_UPDATE_FREQUENCY: f64 = 5.0;
 /// `udp.relevancy.bp_npc_base_c.only_relevant_to_owner`. Source: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed).
 pub const UDP_RELEVANCY_BP_NPC_BASE_C_ONLY_RELEVANT_TO_OWNER: bool = false;
+/// `udp.relevancy.bp_portal_gate_c.always_relevant`. Source: class default objects Default__BP_PortalGate_C and Default__BP_PortalGate_Void_C, read live from our own client build 2026-12-23 (UE5CEDumper, 2026-12-31) (verified).
+pub const UDP_RELEVANCY_BP_PORTAL_GATE_C_ALWAYS_RELEVANT: bool = false;
+/// `udp.relevancy.bp_portal_gate_c.net_cull_distance_sq`. Source: class default objects Default__BP_PortalGate_C, Default__BP_PortalGate_Toxic_C, Default__BP_PortalGate_Lava01_C and Default__BP_PortalGate_Void_C, read live from our own client build 2026-12-23 (UE5CEDumper, 2026-12-31): NetCullDistanceSquared 144000000 in all four (BP_NPC_Base_C's is 64000000) (verified).
+pub const UDP_RELEVANCY_BP_PORTAL_GATE_C_NET_CULL_DISTANCE_SQ: i64 = 144000000;
+/// `udp.relevancy.bp_portal_gate_c.net_load_on_client`. Source: class default objects Default__BP_PortalGate_C and Default__BP_PortalGate_Void_C, read live from our own client build 2026-12-23 (UE5CEDumper, 2026-12-31); the official PortalTimeSpawner_C spawns the gate at run time (RE 4e1741f58) (verified).
+pub const UDP_RELEVANCY_BP_PORTAL_GATE_C_NET_LOAD_ON_CLIENT: bool = false;
+/// `udp.relevancy.bp_portal_gate_c.net_update_frequency`. Source: class default objects Default__BP_PortalGate_C and Default__BP_PortalGate_Void_C, read live from our own client build 2026-12-23 (UE5CEDumper, 2026-12-31): NetUpdateFrequency 5, MinNetUpdateFrequency 2, NetPriority 3, as BP_NPC_Base_C (verified).
+pub const UDP_RELEVANCY_BP_PORTAL_GATE_C_NET_UPDATE_FREQUENCY: f64 = 5.0;
+/// `udp.relevancy.bp_portal_gate_c.only_relevant_to_owner`. Source: class default objects Default__BP_PortalGate_C and Default__BP_PortalGate_Void_C, read live from our own client build 2026-12-23 (UE5CEDumper, 2026-12-31) (verified).
+pub const UDP_RELEVANCY_BP_PORTAL_GATE_C_ONLY_RELEVANT_TO_OWNER: bool = false;
 /// `udp.relevancy.drop_box_c.always_relevant`. Source: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed).
 pub const UDP_RELEVANCY_DROP_BOX_C_ALWAYS_RELEVANT: bool = false;
 /// `udp.relevancy.drop_box_c.net_cull_distance_sq`. Source: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no read of Default__DropBox_C in this build yet); there verified: read live from Default__DropBox_C in client build 2026-12-17 (17.0.0) on 2026-12-22: NetCullDistanceSquared 225000000 (150 m) and NetUpdateFrequency 100, equal to the UE 5.8.2 AActor defaults (docs/phase-4/RE-live-results.md A2; G-P3-37, P9-118) (guessed). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no read of Default__DropBox_C in this build yet); there verified: read live from Default__DropBox_C in client build 2026-12-17 (17.0.0) on 2026-12-22: NetCullDistanceSquared 225000000 (150 m) and NetUpdateFrequency 100, equal to the UE 5.8.2 AActor defaults (docs/phase-4/RE-live-results.md A2; G-P3-37, P9-118) (guessed).
@@ -948,6 +996,14 @@ pub const UDP_RELEVANCY_PET_C_NET_CULL_DISTANCE_SQ: i64 = 64000000;
 pub const UDP_RELEVANCY_PET_C_NET_UPDATE_FREQUENCY: f64 = 5.0;
 /// `udp.relevancy.pet_c.only_relevant_to_owner`. Source: the captures (docs/phase-4/re-mount-pet.md section 24): 40 captured Pet_C channels are pets of other players than the observing one, so the class is not relevant to its owner only; build-specific, restated by the build layer (observed).
 pub const UDP_RELEVANCY_PET_C_ONLY_RELEVANT_TO_OWNER: bool = false;
+/// `udp.relevancy.roco_moniment_base_c.always_relevant`. Source: not read: as BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.always_relevant), its super class, until a live read of Default__RocoMoniment_Base_C (guessed).
+pub const UDP_RELEVANCY_ROCO_MONIMENT_BASE_C_ALWAYS_RELEVANT: bool = false;
+/// `udp.relevancy.roco_moniment_base_c.net_cull_distance_sq`. Source: not read: the value of its super class BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.net_cull_distance_sq), which a Blueprint child inherits unless it overrides it, until a live read of Default__RocoMoniment_Base_C (guessed).
+pub const UDP_RELEVANCY_ROCO_MONIMENT_BASE_C_NET_CULL_DISTANCE_SQ: i64 = 64000000;
+/// `udp.relevancy.roco_moniment_base_c.net_update_frequency`. Source: not read: the value of its super class BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.net_update_frequency), until a live read of Default__RocoMoniment_Base_C (guessed).
+pub const UDP_RELEVANCY_ROCO_MONIMENT_BASE_C_NET_UPDATE_FREQUENCY: f64 = 5.0;
+/// `udp.relevancy.roco_moniment_base_c.only_relevant_to_owner`. Source: a monument has no owning connection (spawned by the level's monomentSpawner_C), so an owner-only one would reach nobody (verified).
+pub const UDP_RELEVANCY_ROCO_MONIMENT_BASE_C_ONLY_RELEVANT_TO_OWNER: bool = false;
 /// `udp.relevancy.social_game_state_c.always_relevant`. Source: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed).
 pub const UDP_RELEVANCY_SOCIAL_GAME_STATE_C_ALWAYS_RELEVANT: bool = true;
 /// `udp.relevancy.world_settings.always_relevant`. Source: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed).

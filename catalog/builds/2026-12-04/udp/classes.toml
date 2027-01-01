@@ -829,3 +829,38 @@ fields = [
     { name = "FiveClanCrystalVisability", handle = 69 },
     { name = "DoorStatus", handle = 70 },
 ]
+
+[[class]]
+name = "BP_PortalGate_Toxic_C"
+checksum = 0x9f944caa
+net_field_count = 190
+source = "BATCH21-L, read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31): BP_PortalGate_Toxic_C owns no net field, its super BP_PortalGate_C owns MeteorLocation (CPF_Net, StructProperty Vector) and the net functions ServerDebug and SpawnInit, and boss_NPC_Base_Child_C above it owns none (the object dump of 17.0.1 by the tools/build-layer/make_cache.py rule); so the class net cache is BP_NPC_Base_C's 187 (BP_NPC_Base_C's count of this build; not read in it), then MeteorLocation, ServerDebug and SpawnInit (the property first, the functions by name; tools/build-layer/make_cache.py rule): 190. The checksum is computed, not captured: BP_NPC_Base_C's 0x3d06ca97 (which boss_NPC_Base_Child_C keeps) folded with MeteorLocation FVector and its struct's children (tools/build-layer/class_checksum.py, whose struct rule reproduces the captured MMOPlayerController_C 0xe4b6c635); no recording of a portal exists"
+status = "guessed"
+
+[[class]]
+name = "BP_PortalGate_Lava01_C"
+checksum = 0x9f944caa
+net_field_count = 190
+source = "BATCH21-L, read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31): BP_PortalGate_Lava01_C owns no net field, its super BP_PortalGate_C owns MeteorLocation (CPF_Net, StructProperty Vector) and the net functions ServerDebug and SpawnInit, and boss_NPC_Base_Child_C above it owns none (the object dump of 17.0.1 by the tools/build-layer/make_cache.py rule); so the class net cache is BP_NPC_Base_C's 187 (BP_NPC_Base_C's count of this build; not read in it), then MeteorLocation, ServerDebug and SpawnInit (the property first, the functions by name; tools/build-layer/make_cache.py rule): 190. The checksum is computed, not captured: BP_NPC_Base_C's 0x3d06ca97 (which boss_NPC_Base_Child_C keeps) folded with MeteorLocation FVector and its struct's children (tools/build-layer/class_checksum.py, whose struct rule reproduces the captured MMOPlayerController_C 0xe4b6c635); no recording of a portal exists"
+status = "guessed"
+
+[[class]]
+name = "BP_PortalGate_Void_C"
+checksum = 0x9f944caa
+net_field_count = 190
+source = "BATCH21-L, read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31): BP_PortalGate_Void_C owns no net field, its super BP_PortalGate_C owns MeteorLocation (CPF_Net, StructProperty Vector) and the net functions ServerDebug and SpawnInit, and boss_NPC_Base_Child_C above it owns none (the object dump of 17.0.1 by the tools/build-layer/make_cache.py rule); so the class net cache is BP_NPC_Base_C's 187 (BP_NPC_Base_C's count of this build; not read in it), then MeteorLocation, ServerDebug and SpawnInit (the property first, the functions by name; tools/build-layer/make_cache.py rule): 190. The checksum is computed, not captured: BP_NPC_Base_C's 0x3d06ca97 (which boss_NPC_Base_Child_C keeps) folded with MeteorLocation FVector and its struct's children (tools/build-layer/class_checksum.py, whose struct rule reproduces the captured MMOPlayerController_C 0xe4b6c635); no recording of a portal exists"
+status = "guessed"
+
+[[class]]
+name = "BP_PortalGate_C"
+checksum = 0x9f944caa
+net_field_count = 190
+source = "BATCH21-L, read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31): BP_PortalGate_C owns MeteorLocation (CPF_Net, StructProperty Vector) and the net functions ServerDebug and SpawnInit, and boss_NPC_Base_Child_C above it owns no net field; so its class net cache is BP_NPC_Base_C's 187 (this build's; not read in it), then MeteorLocation, ServerDebug and SpawnInit: 190, the size of its element classes too, which own no net field. The checksum is computed, not captured: BP_NPC_Base_C's 0x3d06ca97 folded with MeteorLocation FVector and its struct's children (tools/build-layer/class_checksum.py); no actor of it is opened, its records are written on its element classes' channels"
+status = "guessed"
+
+[[class]]
+name = "RocoMoniment_Base_C"
+checksum = 0x3d06ca97
+net_field_count = 187
+source = "BATCH21-L, RE 1f25af5a5 (the class exported with cue4parse) and a live read of client build 2026-12-23 (UE5CEDumper, 2026-12-31): RocoMoniment_Base_C, super BP_NPC_Base_C, owns no replicated property (NumReplicatedProperties 0; its own properties are ExposeOnSpawn configuration without CPF_Net) and no net function, so its class net cache is BP_NPC_Base_C's (187 in this layer) and its checksum is BP_NPC_Base_C's 0x3d06ca97 (a class folds only the properties it owns, CoreNet.cpp:181-184). Not captured: no recording opens the monument"
+status = "guessed"

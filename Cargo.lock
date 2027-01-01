@@ -2624,11 +2624,15 @@ dependencies = [
  "argon2",
  "dotenvy",
  "glam",
+ "hmac",
  "jiff",
+ "rand 0.10.4",
  "ro-db",
  "ro-util",
+ "sha1 0.11.0",
  "sha2",
  "sqlx",
+ "subtle",
  "thiserror",
  "tokio",
  "tracing",
@@ -2756,6 +2760,7 @@ dependencies = [
  "tower",
  "tracing",
  "tracing-subscriber",
+ "zeroize",
 ]
 
 [[package]]

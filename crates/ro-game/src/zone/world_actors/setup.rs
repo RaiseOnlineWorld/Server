@@ -69,6 +69,16 @@ pub struct ZoneSetup {
 const NOT_OPENED_CLASSES: [&str; 1] = [crate::jail::GATE_CLASS];
 
 impl ZoneSetup {
+    /// The setup of a room's server: `GameShopTax` at the room's rate (`MarketRoomMerchantTaxPercent`; 3.0 on the
+    /// official room servers of Land of Despair, 2026-12-26, and of the Snowball War, 2026-12-25, against 2.0 on
+    /// every other zone server). The marketplace rates (`GameAHTax`) stay.
+    pub fn room_market_taxes(&mut self, content: &Content) {
+        let rules = MarketRules::from_mechanics(&content.mechanics);
+        self.game_state
+            .game_shop_tax
+            .set(percent_rate(rules.room_merchant_tax_percent));
+    }
+
     /// The classes of the level's placed actors (`level_actors`), each once.
     pub fn level_classes(&self) -> std::collections::BTreeSet<&str> {
         self.level_actors
@@ -234,11 +244,15 @@ const TAXED_KINDS: usize = 10;
 /// that is free, officially too (0.0 in the recording).
 const TAKE_BACK_KIND: usize = 5;
 
+/// A whole percent as the game state's rate fields carry it (the settings hold whole percents far below 2^16).
+fn percent_rate(percent: u32) -> f32 {
+    f32::from(u16::try_from(percent).unwrap_or(u16::MAX))
+}
+
 /// The game state with the rates the market takes, which the setup window of a stall and of a marketplace
 /// order shows (`SellingPazar.PazarTax`), and the fields it sets. Every premium pays the same here.
 fn market_taxes(rules: &MarketRules) -> (SocialGameStateCRep, FieldMask) {
-    // Whole percents far below 2^16.
-    let rate = |percent: u32| f32::from(u16::try_from(percent).unwrap_or(u16::MAX));
+    let rate = percent_rate;
     let mut state = SocialGameStateCRep::default();
     state.game_shop_tax.set(rate(rules.merchant_tax_percent));
     let rate_of = |kind| {

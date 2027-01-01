@@ -219,6 +219,7 @@ async fn a_purchase_keeps_the_anti_dupe_rules() {
             PersistJob::Trade(_) => panic!("nobody traded"),
             PersistJob::Social(_) => panic!("nobody paid a social service"),
             PersistJob::Quest(_) => panic!("nobody has a quest"),
+            PersistJob::DetachedPoints { .. } => panic!("no detached stay"),
         }
     }
     assert!(saw_final);

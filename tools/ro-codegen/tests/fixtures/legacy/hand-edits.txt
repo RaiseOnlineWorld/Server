@@ -9402,3 +9402,32 @@ tcp/opcodes/movement.toml | /opcode["position_sync" 0x02]/sub_opcodes["position_
 tcp/opcodes/movement.toml | /opcode["position_sync" 0x02]/sub_opcodes["position_smoothsync_state" "c2s"]/fields["smooth_sync_state"]/fields["angular_velocity_x"] | status | ab6db7eeb
 tcp/opcodes/movement.toml | /opcode["position_sync" 0x02]/sub_opcodes["position_smoothsync_state" "c2s"]/fields["smooth_sync_state"]/fields["angular_velocity_y"] | status | ab6db7eeb
 tcp/opcodes/movement.toml | /opcode["position_sync" 0x02]/sub_opcodes["position_smoothsync_state" "c2s"]/fields["smooth_sync_state"]/fields["angular_velocity_z"] | status | ab6db7eeb
+# commit f2866ecae: feat(game): a room's server names itself <Name>-<zone> in 0x35 and SetZoneName (K409 (11))
+tcp/opcodes/login.toml | /opcode["zone_info" 0x35]/sub_opcodes["zone_info" 0x01 "s2c"]/fields["zone_name"] | value_source | f2866ecae
+udp/rpcs/mmo_player_state_c.toml | /rpc["MMOPlayerState_C" "SetZoneName" "s2c"]/params["ZoneName"] | value_source | f2866ecae
+# commit 3bdd37eba: docs(catalog): sweep C and D facts in the catalog texts (P11-037, P11-062, K409 (1))
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerPlayerRocoItem" "c2s"]/params["ItemNum"] | meaning | 3bdd37eba
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerPlayerRocoItem" "c2s"]/params["ItemNum"] | range | 3bdd37eba
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerPlayerRocoItem" "c2s"]/params["ItemNum"] | unit | 3bdd37eba
+udp/rpcs/mmo_player_controller_c.toml | /rpc["MMOPlayerController_C" "ServerPlayerRocoItem" "c2s"]/params["ItemNum"] | value_source | 3bdd37eba
+udp/rpcs/modular_player_character_c.toml | /rpc["ModularPlayerCharacter_C" "ChangeCapeSkinBonusType" "c2s"] | source | 3bdd37eba
+# commit 9cbd77296: fix(events): event_notify carries seconds; a level up tells the notice
+tcp/opcodes/other.toml | /opcode["event" 0x37]/sub_opcodes["event_notify" 0x01 "s2c"]/fields["finish_minutes"] | meaning | 9cbd77296
+tcp/opcodes/other.toml | /opcode["event" 0x37]/sub_opcodes["event_notify" 0x01 "s2c"]/fields["finish_minutes"] | note | 9cbd77296
+tcp/opcodes/other.toml | /opcode["event" 0x37]/sub_opcodes["event_notify" 0x01 "s2c"]/fields["finish_minutes"] | value_source | 9cbd77296
+# commit 96e9db183: P11 BATCH21-L: the Death Valley portals open as their gate class (BP_PortalGate_*), not BP_NPC_Base_C
+udp-build/classes.toml | /class["BP_PortalGate_Lava01_C"] | <record> | 96e9db183
+udp-build/classes.toml | /class["BP_PortalGate_Toxic_C"] | <record> | 96e9db183
+udp-build/classes.toml | /class["BP_PortalGate_Void_C"] | <record> | 96e9db183
+# commit 8e041192b: P11 BATCH21-L: a portal gate gets its SpawnInit multicast after the open and when it comes back
+udp-build/classes.toml | /class["BP_PortalGate_C"] | <record> | 8e041192b
+# commit 0d0758da9: P11 BATCH21-L: the Monument of Fate (65001) opens as RocoMoniment_Base_C, the class its template names
+udp-build/classes.toml | /class["RocoMoniment_Base_C"] | <record> | 0d0758da9
+# commit b6ffe39ff: feat(magic): s2c 0x81/0x04 magic_trigger_execute; clan bank server enums (BATCH23-P)
+tcp/opcodes/combat.toml | /opcode["magic_trigger" 0x81]/sub_opcodes["magic_trigger_clear" 0x02 "s2c"]/fields["trigger_clear_type"] | note | b6ffe39ff
+tcp/opcodes/combat.toml | /opcode["magic_trigger" 0x81]/sub_opcodes["magic_trigger_execute" 0x04 "s2c"]/fields["trigger_exec_type"] | enum | b6ffe39ff
+tcp/opcodes/combat.toml | /opcode["magic_trigger" 0x81]/sub_opcodes["magic_trigger_execute" 0x04 "s2c"]/fields["trigger_exec_type"] | meaning | b6ffe39ff
+tcp/opcodes/combat.toml | /opcode["magic_trigger" 0x81]/sub_opcodes["magic_trigger_execute" 0x04 "s2c"]/fields["trigger_exec_type"] | note | b6ffe39ff
+tcp/opcodes/combat.toml | /opcode["magic_trigger" 0x81]/sub_opcodes["magic_trigger_execute" 0x04 "s2c"]/fields["trigger_exec_type"] | value_source | b6ffe39ff
+# commit b16a22228: feat(gm): the panel's reward buttons and /ch (P11-024)
+udp/rpcs/social_system_component_c.toml | /rpc["SocialSystemComponent_C" "Server_GmGiveRewardEx" "c2s"]/params["iRewardType"] | status | b16a22228

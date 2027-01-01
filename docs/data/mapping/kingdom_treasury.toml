@@ -1,0 +1,41 @@
+target = "game.kingdom_treasury"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (WP-2.2, K412 (5); official F 18550, F 19669)"
+origin = "none"
+
+[[column]]
+target = "king_election_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the election whose count began the reign (foreign key)"
+
+[[column]]
+target = "nation"
+ty = "integer"
+status = "guessed"
+basis = "server: new"
+note = "enum Nation, 1 or 2"
+
+[[column]]
+target = "tax_percent"
+ty = "smallint"
+unit = "percent_x1"
+status = "observed"
+basis = "official F 18550: the king sets 0 to 3 %"
+note = "the tax on purchases from NPCs in the own kingdom and in Hagard"
+
+[[column]]
+target = "gold"
+ty = "bigint"
+status = "observed"
+basis = "official F 19669 note 2, K411 (11): 2,000,000,000 at the start of a reign"
+note = "the treasury, never below 0"
+
+[[column]]
+target = "updated_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "the last change"

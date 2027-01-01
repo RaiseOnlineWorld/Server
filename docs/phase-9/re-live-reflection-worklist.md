@@ -30,5 +30,19 @@ next time the game client is running.
   while changing the `/servers` selection; compare with `MMOInstance.ServerId`; answer whether it takes the
   `/servers` id or stays `1`.
 
+## Zone-TCP s2c opcode → handler mapping (runtime) — P9-540/541 + G7 0x81
+The 12-23 zone-TCP s2c dispatch could NOT be pinned statically: the handlers show only `.pdata`/`.xdata`
+xrefs (no code-referenced jump table), the old `MMOClient_ZoneDispatcher @0x14563E780` shifted to an
+unrelated stub, and no older build (12-04/12-17) is in the Ghidra project to lift a byte-pattern from. So the
+dispatch is **virtualized (Themida) or built at runtime** → map these at the live client:
+- **`tcp:0x8f/0xd0`** and **`tcp:0x3f/0x46`** (P9-540/541, the two new 128 B records): breakpoint the
+  zone-TCP recv/dispatch, trigger each, read the handler + its field parse. Field readers are known:
+  `FUN_14168b370` = FByteProperty (u8), `FUN_14168b8f0` = FIntProperty (i32) — so the parse is a sequence of
+  byte/int fields off those calls.
+- **`tcp:0x81`** magic_trigger (G7): read the sub-dispatch on `payload[1]` and the `trigger_clear_type` /
+  `trigger_exec_type` enum values.
+Method: client up → HW breakpoint on the recv dispatch (or read the runtime dispatch table), send/receive
+each opcode, capture the handler address + deserialized fields.
+
 Note: the skill-damage residuals (P9-029) are already confirmed server-side (client applicator stubbed); the
 above are client-side param shapes only, not damage math.

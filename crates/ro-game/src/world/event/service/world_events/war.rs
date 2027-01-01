@@ -116,8 +116,17 @@ impl WorldEvents {
                 status,
                 zone: running.zone,
                 level_path: running.level_path.clone(),
+                holder_alliance: running.machine.holder_alliance(),
             }
         })
+    }
+
+    /// The clan that leads the alliance of `clan` in the running war, as its players said (PN 12.0.0: the owner and
+    /// its allied clan defend the castle, so a new owner keeps its ally); `None` = it has no ally, or no war runs.
+    pub(in super::super) fn war_alliance_of(&self, clan: ClanId) -> Option<ClanId> {
+        self.war
+            .as_ref()
+            .and_then(|running| running.machine.alliance_of(clan))
     }
 
     /// The run whose war is over while the run lasts, with its event, zone and end; `None` = none.

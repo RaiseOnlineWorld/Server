@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.lucky_draw_ticket AS t SET winning_groups = w.prizes\n                 FROM (SELECT u.winner, jsonb_agg(u.prize ORDER BY u.prize) AS prizes\n                       FROM unnest($2::int8[], $3::int2[]) AS u(winner, prize)\n                       GROUP BY u.winner) AS w\n                 WHERE t.event_run_id = $1 AND t.character_id = w.winner",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8Array",
+        "Int2Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "245de393582ceffc9aec1863f737551884967e6b516f8df20d9a1653eeb4b4e9"
+}

@@ -9,6 +9,7 @@ use ro_util::source_limit::{SourceRate, Sources};
 use ro_util::source_places::PlaceLimits;
 
 use crate::SocialError;
+use crate::auction::ChatSalt;
 use crate::chat::limit::ChatLimits;
 
 /// Where the side services listen. Every service may have several listeners; each address gets its
@@ -38,6 +39,9 @@ pub struct SocialConfig {
     pub sources: Sources,
     /// The chat limits of every chat socket (Phase 2 Task 18; guessed, `ChatLimits::DEVELOPMENT`).
     pub chat_limits: ChatLimits,
+    /// The client's salt of the auction socket's registration hash, the operator's `RO_CHAT_SALT` (K417);
+    /// `None`: the hash is not looked at.
+    pub chat_salt: Option<ChatSalt>,
 }
 
 /// The development connection cap per listener. Ours (no source gives a figure), guessed: register
@@ -83,6 +87,7 @@ impl SocialConfig {
             players_per_address: PLAYERS_PER_ADDRESS,
             sources: Sources::default(),
             chat_limits: ChatLimits::DEVELOPMENT,
+            chat_salt: None,
         })
     }
 

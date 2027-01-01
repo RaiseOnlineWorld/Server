@@ -298,6 +298,7 @@ async fn change(
         ClanChange::Donate { .. }
         | ClanChange::DonateMaterial { .. }
         | ClanChange::BuyMaterial { .. }
+        | ClanChange::DestroyMaterial { .. }
         | ClanChange::BankCoins { .. }
         | ClanChange::SpeedUp { .. }
         | ClanChange::BankMove { .. }

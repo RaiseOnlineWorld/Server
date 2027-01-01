@@ -52,7 +52,7 @@ pub async fn schedules(conn: &mut PgConnection) -> Result<Vec<EventSchedule>, Se
     let rows = sqlx::query!(
         r#"SELECT event_id, schedule_number, kind, weekday_mask, start_minute_of_day,
                end_minute_of_day, extract(epoch FROM start_at)::bigint AS start_at_seconds,
-               interval_minutes, interval_maximum_minutes,
+               extract(epoch FROM valid_from)::bigint AS valid_from_seconds, interval_minutes, interval_maximum_minutes,
                random_delay_maximum_minutes, duration_minutes, registration_lead_minutes,
                announcement_minutes_before_start::text AS announcement, zone_id, channel_scope,
                channel_number, missed_start, missed_grace_minutes, is_enabled, calendar_event_key,
@@ -84,6 +84,7 @@ pub async fn schedules(conn: &mut PgConnection) -> Result<Vec<EventSchedule>, Se
                 start_minute_of_day: r.start_minute_of_day,
                 end_minute_of_day: r.end_minute_of_day,
                 start_at_seconds: r.start_at_seconds,
+                valid_from_seconds: r.valid_from_seconds,
                 interval_minutes: r.interval_minutes,
                 interval_maximum_minutes: r.interval_maximum_minutes,
                 random_delay_maximum_minutes: r.random_delay_maximum_minutes,

@@ -171,6 +171,7 @@ impl ItemTxn {
             occurred_at,
             shop_order: self.shop_order().map(|write| Box::new(shop_record(write))),
             recovery: self.recovery().cloned(),
+            broken_pool: self.broken_pool(),
             sign_in: self.sign_in().map(|gift| gift.claim),
             bingo: self.bingo().cloned(),
             reward: self.reward().cloned().map(Box::new),

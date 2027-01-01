@@ -47,7 +47,8 @@ pub struct GmForward {
 /// - Phase 3 (plan Task 32): `Server_GmKillPlayer`, `Server_GmChangeLevel`, `…Class`, `…Nation`,
 ///   `…Race`, `Server_GmResetPlayerStatSkill`, `Server_UpdateForceDamageGMEvent`,
 ///   `Server_GmGiveRewardItem` and `Server_GmGetUserInventory` become the admin API's commands of
-///   the same name; the GM's client then hears `Client_GMForceDamageEvent` or
+///   the same name (P11-024: `Server_GmGiveRewardEx` becomes the `gold` command or [`GmCommand::GiveReward`],
+///   [`super::reward`]); the GM's client then hears `Client_GMForceDamageEvent` or
 ///   `Client_OutputInventoryDetails` ([`GmAction::Tell`]). Phase 8 Task 22c:
 ///   `Server_UpdateForceAttackDamageGMEvent` becomes [`GmCommand::AddAttackDamage`], answered with
 ///   `Client_GMAddAttackDamageEvent`; the values of one target are the GM's own instance's. The spawns and the kills of an actor
@@ -154,6 +155,9 @@ pub async fn carry_out(
             item: ro_util::ItemId(item),
             character: named(ctx, name, target).await?,
         },
+        GmCall::GiveReward { name, kind, amount } => {
+            super::reward::command(named(ctx, name, target).await?, kind, amount)?
+        }
         // The panel's call is the typed `/PartyTeleport` (K383): one path, one answer.
         GmCall::SummonParty { name } => {
             let member = named(ctx, name, target).await?;
@@ -252,6 +256,11 @@ pub async fn carry_out(
                 Typed::GoTo(player) => GmCommand::Summon {
                     character: forward.gm,
                     to: named(ctx, player, target).await?,
+                },
+                // `/ch` (P11-024, guessed): the panel's summon.
+                Typed::Bring(player) => GmCommand::Summon {
+                    character: named(ctx, player, target).await?,
+                    to: forward.gm,
                 },
                 Typed::Disconnect(player) => GmCommand::Disconnect {
                     character: named(ctx, player, target).await?,

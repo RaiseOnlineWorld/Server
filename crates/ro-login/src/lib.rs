@@ -15,6 +15,7 @@ mod error;
 pub mod forwarded;
 pub mod gateway;
 mod gm_networks;
+pub mod gm_two_factor;
 mod handlers;
 pub mod jwt;
 pub mod kicks;
@@ -29,6 +30,7 @@ mod state;
 pub mod support;
 mod throttle;
 pub mod tls;
+pub mod two_factor;
 pub mod webshop;
 
 pub use config::{ListedServer, LoginConfig, LoginLimits, PanelConfig};

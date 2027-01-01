@@ -31,6 +31,43 @@ pub const NO_TATTOO: i16 = 255;
 /// Largest value of a byte column (`character_*_check`: 0 to 255).
 const BYTE_MAX: i16 = 255;
 
+/// The position a list starts with: the creator's first choice (`guessed` for a list the race lacks).
+const FIRST_POSITION: i16 = 0;
+/// A morph slider at its default: `DefauldValue` is 0.0 in every `morph_slider_limit` row, and the creator's actor
+/// starts `MorfDefineArray` as 123 zero bytes (`PlayerSkinActor` `UserConstructionScript`).
+const DEFAULT_MORPH_BYTE: u8 = 0;
+/// `MaskScalar` of the creator before a choice: its slider's default 1.6 stored as `FTrunc(value * 10)`
+/// (`UMG_Cosmetic` `SliderEyelashScaler.SliderDefaultValue`; prototype `data/character-creation-rules.json`).
+pub const DEFAULT_MASK_SCALAR: i16 = 16;
+/// `FadeDistance` of the creator before a choice: its slider's default 0.1, stored the same way
+/// (`SliderEyelashDistance.SliderDefaultValue`).
+pub const DEFAULT_FADE_DISTANCE: i16 = 1;
+
+/// The look a character of `race` is given back after a gender change (K411 (14); F 31017, F 17293: the look is not
+/// chosen, a default one is given): what the creator shows before any choice. The first position of the race's skin
+/// colour, eye and hair lists, no head tattoo, every morph slider at its default and the creator's mask scalar and
+/// fade distance. The colours stay those of `current`: the creator's first colours are not traced. Which fields the
+/// official server resets is not known (RE-3.3): the set is `guessed`.
+pub fn default_appearance(race: Race, lists: &AppearanceTable, current: &Appearance) -> Appearance {
+    let first = |list: AppearanceList| {
+        lists
+            .options(race, list)
+            .first()
+            .and_then(|option| i16::try_from(option.position).ok())
+            .unwrap_or(FIRST_POSITION)
+    };
+    Appearance {
+        skin_color_index: first(AppearanceList::SkinColor),
+        eye_index: first(AppearanceList::EyeTexture),
+        hair_index: first(AppearanceList::HairMesh),
+        head_tattoo_image_index: NO_TATTOO,
+        mask_scalar: DEFAULT_MASK_SCALAR,
+        fade_distance: DEFAULT_FADE_DISTANCE,
+        morph_array: vec![DEFAULT_MORPH_BYTE; MORPH_ARRAY_LEN],
+        ..current.clone()
+    }
+}
+
 fn out_of_range(field: &'static str) -> CreateRejection {
     CreateRejection::AppearanceOutOfRange { field }
 }
@@ -125,4 +162,92 @@ fn morph_within_bounds(morph: &[u8], lists: &AppearanceTable) -> bool {
         bound
             .is_none_or(|(low, high)| (low..=high).contains(&i32::from(i8::from_ne_bytes([*byte]))))
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::AppearanceOption;
+
+    fn option(position: i32) -> AppearanceOption {
+        AppearanceOption {
+            position,
+            color: None,
+            asset_path: None,
+        }
+    }
+
+    fn chosen() -> Appearance {
+        Appearance {
+            skin_color_index: 3,
+            eye_index: 4,
+            hair_index: 5,
+            hair_color: -11,
+            eye_color: -12,
+            lip_edge_color: -13,
+            lip_center_color: -14,
+            eye_shadow_color: -15,
+            eyelash_color: -16,
+            head_tattoo_image_index: 2,
+            tattoo_color: -17,
+            mask_scalar: 40,
+            fade_distance: 30,
+            morph_array: vec![7; MORPH_ARRAY_LEN],
+        }
+    }
+
+    /// K411 (14): the indices go to the first position of the new race's lists, the tattoo, the sliders, the mask
+    /// scalar and the fade distance to the creator's start; the colours stay.
+    #[test]
+    fn the_default_look_is_the_creators_start_with_the_colours_kept() {
+        let race = Race::OrcWarriorFemale;
+        let lists = AppearanceTable::new(
+            vec![
+                (race, AppearanceList::SkinColor, option(1)),
+                (race, AppearanceList::SkinColor, option(2)),
+                (race, AppearanceList::EyeTexture, option(0)),
+                (race, AppearanceList::HairMesh, option(6)),
+                (Race::OrcWarriorMale, AppearanceList::EyeTexture, option(9)),
+            ],
+            vec![],
+            vec![],
+            vec![],
+        );
+        let before = chosen();
+        let after = default_appearance(race, &lists, &before);
+        assert_ne!(after, before, "vacuum guard");
+        assert_eq!(
+            (after.skin_color_index, after.eye_index, after.hair_index),
+            (1, 0, 6)
+        );
+        assert_eq!(after.head_tattoo_image_index, NO_TATTOO);
+        assert_eq!((after.mask_scalar, after.fade_distance), (16, 1));
+        assert_eq!(after.morph_array, [0; MORPH_ARRAY_LEN]);
+        let colours = |a: &Appearance| {
+            [
+                a.hair_color,
+                a.eye_color,
+                a.lip_edge_color,
+                a.lip_center_color,
+                a.eye_shadow_color,
+                a.eyelash_color,
+                a.tattoo_color,
+            ]
+        };
+        assert_eq!(colours(&after), colours(&before));
+    }
+
+    /// A list the race lacks starts at position 0.
+    #[test]
+    fn a_race_without_lists_starts_at_the_first_position() {
+        let after = default_appearance(
+            Race::HumanWarriorMale,
+            &AppearanceTable::default(),
+            &chosen(),
+        );
+        assert_eq!(
+            (after.skin_color_index, after.eye_index, after.hair_index),
+            (0, 0, 0)
+        );
+    }
 }

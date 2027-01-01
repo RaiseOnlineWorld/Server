@@ -652,6 +652,45 @@ async fn tcp_login_joins_the_instance_and_forwards_messages() {
     }
 }
 
+/// P11-006 (A14, `docs/phase-11/re-p11-a14-p11-005-008.md`): a client whose zone TCP link closes after its login but
+/// before the s2c 0x78 never finishes the login, and the server drops the half-open session. Ours: the join that
+/// already reached the instance is followed by the ordinary leave of a lost connection, with the same admission, so
+/// the instance never keeps a player whose link is gone.
+#[tokio::test]
+async fn a_link_closed_before_the_login_answer_is_left_as_a_lost_connection() {
+    let mut f = fixture().await;
+    let (account, character, key) = f.selected("Ali").await;
+    let (addr, _metrics) = start_tcp(&f);
+
+    let mut client = TcpClient::connect(addr).await;
+    client
+        .send(&login(
+            account.id.0,
+            character,
+            &account.login_name,
+            key.as_str(),
+        ))
+        .await;
+    let join = expect_join(f.next_input().await);
+    assert_eq!(join.admission.character, character);
+    let admission = join.admission.admission;
+
+    // The link closes before the instance answered the login.
+    drop(client);
+    match f.next_input().await {
+        InstanceInput::PlayerLeave {
+            character: c,
+            admission: a,
+            reason,
+        } => {
+            assert_eq!(c, character);
+            assert_eq!(a, admission);
+            assert_eq!(reason, LeaveReason::Disconnected);
+        }
+        other => panic!("expected PlayerLeave, got {other:?}"),
+    }
+}
+
 // --- UDP -----------------------------------------------------------------------------------------
 
 /// A connection datagram of a fresh client without bunches (its content does not matter where

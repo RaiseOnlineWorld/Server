@@ -547,11 +547,18 @@ fn a_switched_off_log_writes_no_upgrade_line() {
 fn a_socketio_event_carries_json_only_without_a_marked_field() {
     let (dump, rx) = WireDump::channel(8);
     let tap = dump.tap(Peer::Socket("abc".to_owned()));
-    // A record that is not implemented (an implemented one is not written, `socketio_event`).
+    // A record that is not implemented (an implemented one is not written, `socketio_event`): the monster shout,
+    // since every clan request is served (the last one, character-shortcuts, by P11 forum WP-3.3).
+    assert_eq!(
+        matrix::socketio_record("clan", ro_protocol::Dir::S2C, "shout-monsterinfo")
+            .map(|r| r.impl_state),
+        Some(Impl::None),
+        "vacuum guard: a record that is not implemented"
+    );
     tap.socketio(
-        Flow::In,
+        Flow::Out,
         "clan",
-        "character-shortcuts",
+        "shout-monsterinfo",
         Outcome::Refused,
         || r#"{"text":"merhaba"}"#.to_owned(),
         || None,
@@ -559,8 +566,8 @@ fn a_socketio_event_carries_json_only_without_a_marked_field() {
     let line = format_event(&only_event(&rx));
     assert_eq!(
         line,
-        "[SIO-IN rec=socketio:clan.c2s.character_shortcuts impl=none phase=11 peer=sid:abc \
-         outcome=refused service=clan event=character-shortcuts len=18 json={\"text\":\"merhaba\"}]"
+        "[SIO-OUT rec=socketio:clan.s2c.shout_monster impl=none phase=11 peer=sid:abc \
+         outcome=refused service=clan event=shout-monsterinfo len=18 json={\"text\":\"merhaba\"}]"
     );
     // The subevent sign-in carries the session key; it is implemented since P9-499, so it is not written at all.
     tap.socketio(

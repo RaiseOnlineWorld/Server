@@ -1,7 +1,8 @@
 //! The skill bar in the character save (Phase 2 Task 11, G-P1-34): a snapshot that carries a bar
 //! replaces every `game.character_skillbar` row of the character in the save's transaction; one
 //! without a bar leaves the rows. Rollback-mode database (`TestDb::tx`), so the rows the test seeds
-//! are never committed. `RO_TEST_DB_URL` is mandatory (db category, never skipped).
+//! are never committed. `RO_TEST_DB_URL` is mandatory (db category, never skipped). The saved skill bar profiles
+//! (game 1010) and stat presets (game 1011) of the H menu's Save/Load window live here too.
 #![allow(
     clippy::unwrap_used,
     clippy::expect_used,
@@ -254,4 +255,87 @@ async fn auto_loot_filter_survives_save_and_load() {
             .is_err()
     );
     assert_eq!(stored().await, Some(filter(&[], 0)));
+}
+
+/// P11 forum WP-3.3 (RE-3.1, F 20690): the window's skill bar profiles. A save replaces the whole profile and leaves
+/// the others; an empty save leaves the profile unsaved; a delete removes one; the load lists the saved ones by
+/// profile; a skill the build does not have refuses the save, which then changes nothing.
+#[tokio::test]
+async fn skill_bar_profiles_save_load_and_remove() {
+    use ro_db::skillbar_profile::{PgSkillBarProfiles, ProfileError, StoredProfile};
+
+    let (db, _repo, row) = character().await;
+    let profiles = PgSkillBarProfiles::new(db.pool().clone());
+    assert!(
+        profiles.load(row.id).await.unwrap().is_empty(),
+        "vacuum guard: none yet"
+    );
+
+    let first = vec![entry(0, 0, MAGIC[0]), entry(4, 9, MAGIC[1])];
+    profiles.save(row.id, 1, &first).await.unwrap();
+    profiles
+        .save(row.id, 3, &[entry(7, 2, MAGIC[2])])
+        .await
+        .unwrap();
+    let replaced = vec![entry(1, 1, MAGIC[1])];
+    profiles.save(row.id, 1, &replaced).await.unwrap();
+    assert_eq!(
+        profiles.load(row.id).await.unwrap(),
+        [
+            StoredProfile {
+                profile: 1,
+                shortcuts: replaced.clone(),
+            },
+            StoredProfile {
+                profile: 3,
+                shortcuts: vec![entry(7, 2, MAGIC[2])],
+            },
+        ]
+    );
+
+    let unknown = profiles.save(row.id, 1, &[entry(2, 2, 999_999_999)]).await;
+    assert!(
+        matches!(unknown, Err(ProfileError::UnknownSkill)),
+        "{unknown:?}"
+    );
+    assert_eq!(profiles.load(row.id).await.unwrap()[0].shortcuts, replaced);
+
+    profiles.remove(row.id, 3).await.unwrap();
+    profiles.remove(row.id, 4).await.unwrap();
+    profiles.save(row.id, 1, &[]).await.unwrap();
+    assert!(profiles.load(row.id).await.unwrap().is_empty());
+}
+
+/// The stat presets of the H menu's Save/Load window (game 1011, K415 (3)): a save stores or replaces a preset, a load
+/// lists them by profile, a remove takes one away (also one never saved). The ranges are the desk's to check before
+/// (`ro_server::stat_preset_desk`): a statement the table refuses would end this test's rollback transaction.
+#[tokio::test]
+async fn stat_presets_save_load_and_remove() {
+    use ro_db::stat_preset::{PgStatPresets, StoredPreset};
+
+    let (db, _repo, row) = character().await;
+    let presets = PgStatPresets::new(db.pool().clone());
+    assert!(
+        presets.load(row.id).await.unwrap().is_empty(),
+        "vacuum guard: none yet"
+    );
+    let preset = |profile, strength| StoredPreset {
+        profile,
+        strength,
+        stamina: 60,
+        dexterity: 45,
+        charisma: 10,
+        intelligence: 20,
+    };
+    presets.save(row.id, preset(2, 150)).await.unwrap();
+    presets.save(row.id, preset(4, 90)).await.unwrap();
+    presets.save(row.id, preset(2, 155)).await.unwrap();
+    assert_eq!(
+        presets.load(row.id).await.unwrap(),
+        [preset(2, 155), preset(4, 90)]
+    );
+
+    presets.remove(row.id, 4).await.unwrap();
+    presets.remove(row.id, 3).await.unwrap();
+    assert_eq!(presets.load(row.id).await.unwrap(), [preset(2, 155)]);
 }

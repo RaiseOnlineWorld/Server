@@ -53,6 +53,10 @@ pub enum SurrenderRefusal {
     /// The team votes already.
     #[error("a vote is open")]
     Voting,
+    /// The other team votes: while one team's vote runs, the other cannot start one (official, F 30904,
+    /// 2026-07-17).
+    #[error("the other team votes")]
+    OtherTeamVoting,
     /// Whoever asks is not in the team.
     #[error("no member of the team")]
     NoMember,
@@ -69,7 +73,8 @@ pub struct SurrenderEnd {
     pub tally: Tally,
 }
 
-/// The surrender votes of one room, one per team at a time.
+/// The surrender votes of one room: one vote at a time in the whole room, as the official guide F 30904
+/// (2026-07-17) says that while team A's vote runs team B cannot start one.
 #[derive(Debug)]
 pub struct SurrenderVotes {
     rules: SurrenderRules,
@@ -116,6 +121,9 @@ impl SurrenderVotes {
         }
         if self.open.contains_key(&team) {
             return Err(SurrenderRefusal::Voting);
+        }
+        if !self.open.is_empty() {
+            return Err(SurrenderRefusal::OtherTeamVoting);
         }
         let blocked = self.blocked_until.get(&team).is_some_and(|end| now < *end);
         if now < self.not_before || blocked {
@@ -277,14 +285,32 @@ mod tests {
             votes.start(A, CharacterId(2), &team(1..=3), now),
             Err(SurrenderRefusal::Voting)
         );
-        // The other team has a vote of its own, and no voice in this one.
-        votes
-            .start(B, CharacterId(11), &team(11..=13), now)
-            .unwrap();
+        // The other team has no voice in this one.
         assert_eq!(
             votes.cast(A, CharacterId(11), true, now),
             Err(CastRefusal::NoVoter)
         );
+    }
+
+    /// WP-2.5: while team A's vote runs, team B cannot start one (official, F 30904, 2026-07-17); once A's vote
+    /// has ended without giving up, B may.
+    #[test]
+    fn the_other_team_waits_for_the_open_vote() {
+        let (mut votes, now) = votes();
+        votes.start(A, CharacterId(1), &team(1..=3), now).unwrap();
+        assert_eq!(
+            votes.start(B, CharacterId(11), &team(11..=13), now),
+            Err(SurrenderRefusal::OtherTeamVoting)
+        );
+        assert_eq!(votes.seconds_left(B, now), 0, "no vote of B was opened");
+        let end = now + seconds(30);
+        let ended = votes.tick(end);
+        assert_eq!(ended.len(), 1);
+        assert!(!ended[0].is_surrendered);
+        let tally = votes
+            .start(B, CharacterId(11), &team(11..=13), end)
+            .unwrap();
+        assert_eq!((tally.yes, tally.needed), (1, 2));
     }
 
     #[test]
@@ -331,7 +357,10 @@ mod tests {
     fn only_one_team_can_give_up() {
         let (mut votes, now) = votes();
         votes.start(A, CharacterId(1), &team(1..=1), now).unwrap();
-        votes.start(B, CharacterId(2), &team(2..=2), now).unwrap();
+        assert_eq!(
+            votes.start(B, CharacterId(2), &team(2..=2), now),
+            Err(SurrenderRefusal::OtherTeamVoting)
+        );
         let ended = votes.tick(now);
         assert_eq!(ended.len(), 1);
         assert_eq!((ended[0].team, ended[0].is_surrendered), (A, true));

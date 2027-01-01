@@ -70,7 +70,7 @@ The command `ro-import copy-drops` (task 14e-copy, K79; section 2f) copies the i
 | monsters without any list (MonsterInfoDb rows) | 350 of 1,104 (344 of 1,098 without variant suffix) |
 | slots naming the missing pools 11008, 11011, 55006 | 5 |
 
-**Official chances:** slot 1 of the drop tables 62010 to 62013 (the Skill Book of the four mini bosses of Death Valley) is **1,500** (K236 (1); patch notes 9.0.4). The copy writes it into new rows, migration content 0250 into rows that still hold the placeholder. The seven slots of the Snowman (62002) hold the official chances of patch notes 17.0.0 in the same way (migration content 0541; [New Year event](../new-year-event.md)).
+**Official chances:** slot 1 of the drop tables 62010 to 62013 (the Skill Book of the four mini bosses of Death Valley) is **1,500** (K236 (1); patch notes 9.0.4). The copy writes it into new rows, migration content 0250 into rows that still hold the placeholder. The seven slots of the Snowman (62002) hold the official chances of patch notes 17.0.0 in the same way (migration content 0541; [New Year event](../new-year-event.md)). **Research chances (K411 (6)):** the rare-stone tier groups (pools 15001..15005, which no client list names) get a slot 12 on the drop tables of 15 bosses with the 2023 forum chances, and their tier shares as member weights (an S+A draw half S, half A, K412 (4)), `guessed`, `verified_on` NULL, by migration content 1002 in a database the copy filled ([rare-stone boss chances](../../phase-11/rare-stone-boss-chances.md); a new database does not get them yet).
 
 ### 2e. Loader report `drop_coverage`
 

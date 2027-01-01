@@ -545,3 +545,60 @@ fn the_groups_are_those_of_the_client() {
         }
     }
 }
+
+/// K412 (3): the +1 form of an item that broke, for the New Year pool: the same ladder at grade 1; a refined item
+/// goes down its refined steps, back to its plain form at the first one (the restoration) and on down to +1.
+#[test]
+fn the_first_grade_of_an_item_is_its_ladder_at_plus_one_also_from_a_refined_step() {
+    let mut ladder: Vec<ItemDef> = (1..=7)
+        .map(|grade| {
+            item(
+                205_001_000 + grade,
+                &format!("Warrior Elite Chestplate (+{grade})"),
+                210,
+                3,
+            )
+        })
+        .collect();
+    let refined = ["7.1", "7.2", "7.3", "7.4", "8.1"];
+    for (number, step) in (1_205_001_001..).zip(refined) {
+        ladder.push(item(
+            number,
+            &format!("Warrior Elite Chestplate (+{step})"),
+            210,
+            5,
+        ));
+    }
+    // A ladder that starts at +2 has no +1.
+    ladder.push(item(201_005_002, "Warrior Leather Boots (+2)", 210, 1));
+    ladder.push(item(201_005_003, "Warrior Leather Boots (+3)", 210, 1));
+    let t = Tables::of(ladder, rows());
+    let first = ItemId(205_001_001);
+    assert_eq!(t.table.first_grade(ItemId(205_001_006)), Some(first));
+    assert_eq!(t.table.first_grade(ItemId(205_001_007)), Some(first));
+    assert_eq!(
+        t.table.first_grade(first),
+        Some(first),
+        "a +1 is its own first grade"
+    );
+    for refined in [1_205_001_001, 1_205_001_004, 1_205_001_005] {
+        assert_eq!(
+            t.table.first_grade(ItemId(refined)),
+            Some(first),
+            "{refined}"
+        );
+    }
+    assert_eq!(t.table.first_grade(ItemId(201_005_003)), None);
+    assert_eq!(t.table.first_grade(ItemId(999_999_999)), None);
+}
+
+/// The grade of an item is the number in its name; a refined step counts its main grade, a name without one 0.
+#[test]
+fn the_grade_of_an_item_is_the_number_in_its_name() {
+    let t = Tables::new();
+    let grade = |id: i32| UpgradeTable::grade(t.items.get(ItemId(id)).unwrap());
+    assert_eq!(grade(205_001_007), 7);
+    assert_eq!(grade(1_205_001_005), 8);
+    assert_eq!(grade(1_205_001_020), 9);
+    assert_eq!(grade(310_500_107), 0);
+}

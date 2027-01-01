@@ -572,7 +572,11 @@ impl Instance {
                     "GM: panel call refused"
                 );
                 self.note_gm_call(gm, &call, None, why.kind());
-                if matches!(call, GmCall::BagExpansion { .. }) {
+                // The reward's kind and amount (P11-024) are typed by the GM: it reads why.
+                if matches!(
+                    call,
+                    GmCall::BagExpansion { .. } | GmCall::GiveReward { .. }
+                ) {
                     self.service_line(gm, &why.to_string(), false);
                 }
                 continue;

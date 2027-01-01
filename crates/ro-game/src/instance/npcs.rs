@@ -6,7 +6,7 @@ use crate::ai::AiClocks;
 use crate::effect::Effect;
 use crate::instance::ActorIdRange;
 use crate::npc::boss::{GLOBAL_MAIN_ZONE, is_global_main_zone};
-use crate::npc::replicated::GATE_ACTOR_CLASS;
+use crate::npc::replicated::{BodyClass, GATE_ACTOR_CLASS, class_name_of_path, named_body_class};
 use crate::npc::{
     Npc, NpcAnimationKind, NpcArena, NpcConfig, NpcKey, NpcLife, NpcNet, SpawnManager, SpawnSlot,
     Vitals,
@@ -19,6 +19,7 @@ use crate::zone::world_actors::{fact_class, persistent_level};
 use ro_content::{Placement, SpawnPointId, SpawnerClass};
 use ro_net_ue::netguid::{Load, NetworkChecksum};
 use ro_protocol::facts;
+use ro_protocol::tables::ClassInfo;
 use ro_util::NpcId;
 use std::sync::Arc;
 use std::time::Instant;
@@ -204,7 +205,9 @@ impl Instance {
         let net = if is_gate {
             self.allocate_gate_net(npc, &slot.point)
         } else {
-            self.allocate_npc_net(npc, DynamicKind::Npc)
+            // BATCH21-L: a point that names its actor's class (a portal's `PortalClass`) spawns that class.
+            let class = self.body_class_of(npc, &slot.point);
+            self.allocate_body_net(npc, class)
         };
         // The client's two streams of the body (Task 24), seeded from the stream seed the injected
         // RNG drew for its clocks (no extra draw); a respawn keeps them (the same actor).
@@ -212,7 +215,14 @@ impl Instance {
         // The montage stream (G-P3-70) from the seed's other half: no extra draw either.
         let montage_stream =
             crate::random_stream::FRandomStream::with_seed(montage_seed_of(clocks.stream_seed));
+        // A guard tower stands for its nation (Phase 11 BATCH21-M): its faction is the nation's, which its monster
+        // entry sends (the D6A-V recording's `Tower` entries carry nation 1) and the target rules read.
+        let guard = self.session.content.spawns.guard_tower_of(&slot.point);
         let mut body = Npc::spawned(npc, slot, actor_id, vitals, placement, clocks, net);
+        if let Some(guard) = guard {
+            body.guard = Some(guard);
+            body.unit.faction = crate::unit::Faction(guard.nation);
+        }
         body.unit.streams = streams;
         body.montage_stream = montage_stream;
         // Task 30: the box drop type of the body, from its title (stream B; no draw while the
@@ -227,6 +237,9 @@ impl Instance {
             .unwrap_or(0);
         body.box_drop_type =
             super::loot::box_drop_type_at_spawn(title, &settings, &mut body.unit.streams.b);
+        if body.guard.is_some() {
+            body.init = self.npc_init(npc, body.box_drop_type);
+        }
         let key = self.npcs.insert(body);
         // Its regeneration clock (Task 29): the first tick one interval after the spawn; a respawn
         // keeps it (the same actor).
@@ -234,17 +247,82 @@ impl Instance {
         Ok(key)
     }
 
+    /// The `InitNpcClinet` of a guard tower's body of `npc` (Phase 11 BATCH21-M, RE 924a958e6): its stat row's
+    /// `npc_type` (content 1041: 62, which the client's `isGuardTower()` reads), name (else the template's), level and
+    /// title (else the template's), its selling group or none, and the body's `box_drop_type`. `None` without a stat row,
+    /// a level or an `npc_type`: then the body sends none.
+    fn npc_init(&self, npc: NpcId, box_drop_type: u8) -> Option<crate::npc::NpcInit> {
+        let content = &self.session.content;
+        let stat = content.npc_stats.get(npc)?;
+        let template = content.npcs.template(npc);
+        let name = match (&stat.name, template) {
+            (Some(name), _) => name.value.clone(),
+            (None, Some(template)) => template.name.clone(),
+            (None, None) => return None,
+        };
+        Some(crate::npc::NpcInit {
+            name,
+            npc_type: stat.npc_type?.value,
+            selling_group: stat.selling_group.map_or(0, |group| group.value),
+            level: stat.level?.value,
+            title: stat
+                .title
+                .map(|title| title.value)
+                .or_else(|| template.map(|t| t.npc_title))
+                .unwrap_or_default(),
+            box_drop_type,
+        })
+    }
+
+    /// The class of the actor of a body of `npc` at `point` (BATCH21-L): the class the point names (a portal's
+    /// `PortalClass`, `content.spawn_point.parameters.portal_class`), else the class its template names (the Monument
+    /// of Fate's `RocoMoniment_Base_C`, `npc_template.actor_class_path`), when the catalog holds its net layout; else a
+    /// spawned NPC's `BP_NPC_Base_C`. A class the point names that the catalog does not hold keeps `BP_NPC_Base_C`
+    /// (logged): the body stays targetable, as before the class was known.
+    fn body_class_of(&self, npc: NpcId, point: &SpawnPointId) -> BodyClass {
+        let content = &self.session.content;
+        if let Some(name) = content.spawns.actor_class_of(point) {
+            return named_body_class(name).unwrap_or_else(|| {
+                tracing::warn!(
+                    point = %point,
+                    npc_id = npc.0,
+                    class = name,
+                    "the point names an actor class without a net layout in the catalog: spawned as BP_NPC_Base_C"
+                );
+                BodyClass::SPAWNED_NPC
+            });
+        }
+        content
+            .npcs
+            .template(npc)
+            .and_then(|template| named_body_class(class_name_of_path(&template.actor_class_path)))
+            .unwrap_or(BodyClass::SPAWNED_NPC)
+    }
+
+    /// The NetGUIDs of a new spawned body of `npc` whose actor is of `class` ([`Self::allocate_npc_net`] with the
+    /// archetype of `class`).
+    fn allocate_body_net(&mut self, npc: NpcId, class: BodyClass) -> NpcNet {
+        let mut net = self.allocate_net(npc, class.actor);
+        net.class = class;
+        net
+    }
+
     /// The NetGUIDs of a new body of `npc` (Task 20): its actor and its AI controller from the
     /// world's cache, and the archetype of its `kind`'s class at the first body (a spawned NPC, or a
     /// pet: Phase 4 Task 13). Without a world, or when the cache refuses (logged), the body is not
     /// replicated.
     pub(super) fn allocate_npc_net(&mut self, npc: NpcId, kind: DynamicKind) -> NpcNet {
+        self.allocate_net(npc, kind.class())
+    }
+
+    /// The NetGUIDs of a new body of `npc` whose actor is of `class`, with the archetype of `class` at its first body.
+    fn allocate_net(&mut self, npc: NpcId, class: &'static ClassInfo) -> NpcNet {
         let Some(zone) = self.zone.as_deref_mut() else {
             return NpcNet::default();
         };
         let allocated = zone
             .dynamic
-            .ensure_archetype(kind, &mut zone.cache)
+            .ensure_class_archetype(class, &mut zone.cache)
             .and_then(|_| fact_class(facts::UDP_NPC_BEHAVIOR_COMPONENT_CLASS))
             .map_err(|error| error.to_string())
             .and_then(|behavior| {
@@ -385,6 +463,7 @@ impl Instance {
         // Task 20: the same actor at its new placement (no close; its observers keep the channel).
         self.refile_dynamic(UnitRef::Npc(key));
         self.anchor_npc(key);
+        self.portal_came_back(key);
     }
 
     /// Brings the dead body `key` back now, at a fresh placement of its spawn point, with its full vitals (the castle
@@ -411,6 +490,26 @@ impl Instance {
         }
         self.refile_dynamic(UnitRef::Npc(key));
         self.anchor_npc(key);
+        self.portal_came_back(key);
+    }
+
+    /// Apply phase: the body `key` came back; a portal gate's `SpawnInit` goes to every connection that holds its
+    /// channel (the multicast; BATCH21-L, `zone::udp_join::portal`), as its FX went dark with its death. Nothing for
+    /// another body.
+    fn portal_came_back(&mut self, key: NpcKey) {
+        if !self
+            .npcs
+            .get(key)
+            .is_some_and(|npc| npc.net.class.portal_gate)
+        {
+            return;
+        }
+        let players: Vec<crate::unit::PlayerId> = self.players.keys().collect();
+        for player in players {
+            if let Some(session) = self.udp_session_mut(player) {
+                session.queue_portal_spawn_init(key);
+            }
+        }
     }
 
     /// `placement`, drawn at the spawn point `point` for a body of `template`, with the location the

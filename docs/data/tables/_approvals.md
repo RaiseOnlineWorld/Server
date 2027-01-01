@@ -11,7 +11,7 @@ All eight tables approved by the user on 2026-12-07 (decision K68).
 | `content.level_exp` | 2026-12-07 | all 100 rows imported exactly as Rise has them ("100 tanesini de gir"), including the drop from level 85 to 86; table name `level_exp` kept |
 | `content.class_coefficient` | 2026-12-07 | table name `class_coefficient` kept |
 | `content.class_start` | 2026-12-07 | four classes open, Kurian waits (K45); guessed start values used until observed |
-| `game.account` | 2026-12-07; 2026-12-10 (K123); 2026-12-20 (K193 (2), K194); 2026-12-24 (K309 (2)) | as designed; K193 (2) adds `seal_password_hash` (game 0047); K123 adds `email` (reverses the earlier no-e-mail choice) and `sub` (a random UUID per account) for the session token claims; K309 (2) makes `email` unique without regard to case (`account_email_key`, game 0459) |
+| `game.account` | 2026-12-07; 2026-12-10 (K123); 2026-12-20 (K193 (2), K194); 2026-12-24 (K309 (2)); 2026-12-29 (K412 (2)) | as designed; K193 (2) adds `seal_password_hash` (game 0047); K123 adds `email` (reverses the earlier no-e-mail choice) and `sub` (a random UUID per account) for the session token claims; K309 (2) makes `email` unique without regard to case (`account_email_key`, game 0459); K412 (2) adds `totp_secret_encrypted` and `totp_enabled_at` (two-factor authentication for the item lock, set up in the account web panel; `account_totp_check`; game 1003) |
 | `game.character` | 2026-12-07; 2026-12-10 (K123, K127); 2026-12-22 (K242) | K242 adds `resurrection_gate_name`, the chosen resurrection point (NULL = the town). K123 adds `world_route` and `world_route_zone_id` (the character ticket's `world_route` claim, stored per instance); K127 adds `channel` (the channel last saved on; the main zone stays in `zone_id`). Event-room data (old zone, room, event, room type, team, PvP gold) goes into a separate record designed by group 14h; `game.character` keeps only the place the player entered from. The name of a deleted character is freed at once; restoring a character whose name was taken requires a rename |
 | `game.character_punishment` | 2026-12-07 | as designed |
 | `game.character_skillbar` | 2026-12-07 | as designed |
@@ -611,7 +611,7 @@ input (it is: imported by `UMG_MorphMain`), registered as guessed. Design: `morp
 
 | Table | Kind | Approved | User's choices |
 |---|---|---|---|
-| `game.account_event` | dynamic, append-only | 2026-12-22 (K234 (2), P1; user) | as proposed; Task 12 adds the kinds 12 to 17 ([`account_event.md`](account_event.md)). Migration game/0440 |
+| `game.account_event` | dynamic, append-only | 2026-12-22 (K234 (2), P1; user); kind 22 2026-12-27 (K387 (5)); kinds 23 to 25 2026-12-30 (K414 (2)) | as proposed; Task 12 adds the kinds 12 to 17 ([`account_event.md`](account_event.md)); K387 (5) kind 22 KicksCleared; K414 (2) the kinds 23 to 25 of the 2FA of the item lock (setup started, switched on, switched off; a GM's switch-off is kind 25 with source 2 Gm, the GM as actor and the reason as detail, K414 (3)). Migration game/0440; a new kind needs no migration |
 | `game.account_hardware` | dynamic | 2026-12-22 (K234 (2), P2; user) | keyed hashes only ([`account_hardware.md`](account_hardware.md)). Migration game/0444 |
 | `game.cash_shop_order_item` | dynamic, append-only | 2026-12-22 (K234 (2), P6; user) | as proposed, without the foreign key to `content.item` ([`cash_shop_order_item.md`](cash_shop_order_item.md)). Migration game/0441; `bound_hours`, `is_tradable`, `is_sellable`, `is_bankable` 2026-12-26 (K374 (2)), migration game/0560 |
 | `game.cash_shop_order.refused_at` | dynamic column | 2026-12-22 (K240 (2); user) | proposed for K223 (2). Migration game/0442 |
@@ -622,7 +622,7 @@ input (it is: imported by `UMG_MorphMain`), registered as guessed. Design: `morp
 | `game.character_export` | dynamic | 2026-12-22 (K245 (1); user) | the transfer of a character to another account ([`character_export.md`](character_export.md)). Migration game/0453 |
 | `game.character.hides_equipment_info` | one more column | 2026-12-23 (K258 (3); user) | additive; the "Hide My Equipment Information" of client 17.0.0. Migration game/0454 |
 | `game.support_ticket`, `game.support_ticket_message` | dynamic; the messages append-only | 2026-12-24 (K308 (6); user) | the support tickets of K301 (3) ([`support_ticket.md`](support_ticket.md)). Migration game/0458 |
-| `game.recoverable_item` | dynamic | 2026-12-25 (K319; user: "Evet, oyuncu tarafı yazılsın") | the items a character sold to an NPC or lost in a failed upgrade, kept for the item-recovery and Gift of Reclamation windows; prices and time limits guessed ([`recoverable_item.md`](recoverable_item.md)). Migration game/0460 |
+| `game.recoverable_item` | dynamic | 2026-12-25 (K319; user: "Evet, oyuncu tarafı yazılsın"); 2026-12-29 (K412 (1); user: "1m") | the items a character sold to an NPC or lost in a failed upgrade, kept for the item-recovery and Gift of Reclamation windows; prices and time limits guessed ([`recoverable_item.md`](recoverable_item.md)). Migration game/0460. K412 (1): thrown-away items join the list as `source` 3 (the source check widened to 1..3), bought back for a flat 1,000,000 gold. Migration game/1001 |
 
 ## Phase 5 Task 5b, maps stage 2 (K271)
 
@@ -678,3 +678,27 @@ input (it is: imported by `UMG_MorphMain`), registered as guessed. Design: `morp
 |---|---|---|---|
 | `content.map_floor_gate` | server-owned seed from the level file (new column, new rows) | 2026-12-28 (K397 (7); user) | the four 17.0.1 floor gates are added, the floored-level rules (fall catch, landing clip) stay on Narun Tower alone by the new column `is_floor_level` ([`map_floor_gate.md`](map_floor_gate.md) sections 2 and 6); Blood Valley's two come with the Five Clan event. Migration content/0914 |
 | `content.map_floor_gate_destination` | server-owned seed from the level file (new rows) | 2026-12-28 (K397 (7); user) | the menus of the added gates ([`map_floor_gate_destination.md`](map_floor_gate_destination.md)). Migration content/0914 |
+
+## Phase 11, the New Year pool of broken items (K412 (3))
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `game.event_broken_item` | dynamic (new table) | 2026-12-29 (K412 (3); user) | the server-wide pool of items a failed upgrade to +7 or higher broke during the New Year event, kept as their +1 form until a Christmas present box draws one once ([`event_broken_item.md`](event_broken_item.md)); what is not published (drawn once, no runes, the Stocking for an empty pool, the oldest first) is guessed. Migration game/1004 |
+
+## Phase 11, the skill bar profiles (K414 (5))
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `game.character_skillbar_profile` | dynamic (new table) | 2026-12-30 (K414 (5); user) | the four profiles 1# to 4# of the H menu's Save/Load window: character, profile 1 to 4, bar 0 to 7, slot 0 to 9, skill, saved time ([`character_skillbar_profile.md`](character_skillbar_profile.md)). Migration game/1010 |
+
+## Phase 11, the stat presets (K415 (3))
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `game.character_stat_preset` | dynamic (new table) | 2026-12-30 (K415 (3); user) | the four stat presets 1# to 4# of the H menu's Save/Load window: character, profile 1 to 4, str, sta, dex, cha, int, saved time ([`character_stat_preset.md`](character_stat_preset.md)). Migration game/1011 |
+
+## Phase 11, the castle tax history (K418 (1))
+
+| Table | Kind | Approved | User's choices |
+|---|---|---|---|
+| `game.castle_tax_history` | dynamic (new table) | 2026-12-31 (K418 (1); user) | the castle tax window's history (P11-116, RE 67fa7689b): castle, clan, character, kind, amount, time; the owner leader's withdrawals and the tax collections, the row `type` a server-defined category ([`castle_tax_history.md`](castle_tax_history.md)). Migration game/1029 |

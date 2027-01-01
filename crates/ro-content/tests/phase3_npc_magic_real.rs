@@ -766,15 +766,20 @@ async fn served_levels_report_their_boss_points() {
             "{level}"
         );
     }
+    // K415 (10), content 1032: the Monument of Fate and its three portals stand with them; Phase 11 BATCH21-M,
+    // content 1040: so do the 44 guard towers of the level (26 of Karus, 18 of El Morad).
     let valley = &bare.level(DEATH_VALLEY).unwrap().spawnable;
     let of = |class| valley.iter().filter(|p| p.class == class).count();
     assert_eq!(
         (
             of(SpawnerClass::FieldSlot),
             of(SpawnerClass::Boss),
+            of(SpawnerClass::Monument),
+            of(SpawnerClass::Portal),
+            of(SpawnerClass::Tower),
             valley.len()
         ),
-        (92, 15, 107)
+        (92, 15, 1, 3, 44, 155)
     );
 }
 

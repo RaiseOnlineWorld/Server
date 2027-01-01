@@ -568,6 +568,9 @@ impl Zone {
                 PersistJob::Barrier { done, .. } => {
                     let _ = done.send(());
                 }
+                PersistJob::DetachedPoints { done, .. } => {
+                    let _ = done.send(SaveCommitted::Saved);
+                }
             }
         }
     }

@@ -247,14 +247,15 @@ fn a_refused_group_changes_nothing() {
         level_slot(),
         event_slot("Event", 1, EVENT, 1),
         in_group(
-            field("Tower", 3, vec![entry(MONSTER, 1, 20, 0, 60)]),
-            "towers",
+            field("Window", 3, vec![entry(MONSTER, 1, 20, 0, 60)]),
+            "windows",
             false,
         ),
         event_slot("Off", 4, "off", 1),
         event_slot("First", 5, "first", 1),
     ];
-    points[2].class = SpawnerClass::Tower;
+    // An hour-window boss comes only with its window (a guard tower stands like a field slot since BATCH21-M).
+    points[2].class = SpawnerClass::BossHourWindow;
     points[3].group.is_enabled = false;
     let mut rules = SpawnRules::new();
     rules.link(ZoneId(common::DORION), LEVEL, ChannelLimit::default());
@@ -272,7 +273,7 @@ fn a_refused_group_changes_nothing() {
         ("nowhere", AttachRefused::UnknownGroup),
         ("off", AttachRefused::Disabled),
         ("first", AttachRefused::OtherChannel),
-        ("towers", AttachRefused::NothingToSpawn),
+        ("windows", AttachRefused::NothingToSpawn),
     ] {
         assert_eq!(attach(code), Err(refused), "{code}");
     }
@@ -439,4 +440,25 @@ fn monsters_that_stay_are_not_replaced() {
     w.tick_at(secs(15 + 180));
     w.tick_at(secs(3600));
     assert_eq!(names(&w), ["Level", "Level"]);
+}
+
+/// Death Valley's Deathmatch mode (official guide F 20151): its event holds the level's own groups off, so their
+/// bodies vanish and nothing of them respawns while it runs; the groups of events stay. Released, they come back as
+/// at the instance's start, once.
+#[test]
+fn an_event_holds_the_level_groups_off_and_brings_them_back() {
+    let mut w = world(vec![level_slot(), event_slot("Event", 1, EVENT, 1)]);
+    w.instance
+        .attach_spawn_group(EVENT, OTHER_OWNER, AttachMode::AsPlaced)
+        .unwrap();
+    w.tick_at(FIRST_DELAY);
+    assert_eq!(names(&w), ["Event", "Level", "Level"]);
+    w.instance.hold_off_level_groups(OWNER);
+    assert_eq!(names(&w), ["Event"]);
+    w.tick_at(secs(3600));
+    assert_eq!(names(&w), ["Event"], "nothing of the level comes back");
+    assert_eq!(w.instance.release_level_groups(OWNER), 2);
+    w.tick_at(secs(3600) + FIRST_DELAY);
+    assert_eq!(names(&w), ["Event", "Level", "Level"]);
+    assert_eq!(w.instance.release_level_groups(OWNER), 0, "once");
 }

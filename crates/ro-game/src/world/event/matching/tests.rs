@@ -10,6 +10,9 @@ const WAR: MatchRules = MatchRules {
     minimum_team_size: 2,
     by_nation: false,
     whole_party_only: false,
+    by_ranking: false,
+    parties_apart: false,
+    by_level: false,
 };
 const NATIONS: MatchRules = MatchRules {
     by_nation: true,
@@ -23,6 +26,8 @@ fn player(id: i64, class: CharacterClass, nation: Nation, gear_score: u32) -> Me
         nation,
         gear_score,
         group: 0,
+        season_points: 0,
+        level: 85,
     }
 }
 
@@ -313,6 +318,43 @@ fn free_rooms_are_filled_evenly_or_not_at_all() {
     assert_eq!(everybody, players);
 }
 
+/// PN 6.1.2 (Mount Race) and PN 9.5.0 (Deathmatch): the riders and fighters go to the rooms at random, not in the
+/// order they came. The rooms keep the sizes of the dealing in order, everybody gets exactly one place, and the
+/// first to come is not always in the first room.
+#[test]
+fn rooms_dealt_at_random_keep_their_sizes_and_place_everybody_once() {
+    let players: Vec<CharacterId> = (1..=40).map(CharacterId).collect();
+    let in_order = free_rooms(&players, 2, 20);
+    let mut differs = 0;
+    let mut first_elsewhere = 0;
+    for seed in 0..20 {
+        let mut rng = StdRng::seed_from_u64(seed);
+        let rooms = free_rooms_at_random(&players, 2, 20, &mut rng);
+        let sizes: Vec<usize> = rooms.iter().map(Vec::len).collect();
+        assert_eq!(sizes, [20, 20], "seed {seed}");
+        let mut everybody = rooms.concat();
+        everybody.sort_unstable();
+        assert_eq!(everybody, players, "seed {seed}");
+        differs += usize::from(rooms != in_order);
+        first_elsewhere += usize::from(
+            rooms
+                .first()
+                .is_some_and(|room| !room.contains(&CharacterId(1))),
+        );
+    }
+    assert!(
+        differs >= 19,
+        "random rooms equal the arrival order: {differs} of 20 differ"
+    );
+    assert!(
+        first_elsewhere > 0,
+        "the first to come was always in the first room"
+    );
+    // Too few players: no room, whatever the draw.
+    let mut rng = StdRng::seed_from_u64(1);
+    assert!(free_rooms_at_random(&players[..1], 2, 20, &mut rng).is_empty());
+}
+
 /// A party with a member of each of `groups`, numbered from `first` on.
 fn of_groups(first: i64, groups: &[u8]) -> Entry {
     party((first..).zip(groups).map(|(id, group)| Member {
@@ -429,4 +471,213 @@ fn nations_are_filled_from_the_lower_group_each_on_its_side() {
     assert_eq!(matches.len(), 1);
     assert_eq!(matches[0].team_a, ids([1, 2, 5]));
     assert_eq!(matches[0].team_b, ids([11, 12]));
+}
+
+/// A warrior with `points` season battle points.
+fn ranked(id: i64, points: i64) -> Entry {
+    party([Member {
+        season_points: points,
+        ..warrior(id)
+    }])
+}
+
+/// PN 3.3.1, F 12820: where the event admits by the ranking, the higher season battle points play first, whoever
+/// came first; among equals the order of arrival stays.
+#[test]
+fn the_ranking_admits_where_the_event_admits_by_it() {
+    let rules = MatchRules {
+        by_ranking: true,
+        ..WAR
+    };
+    // Player 1 came first with the fewest points; 2 and 3 share a rank.
+    let entries = || {
+        [ranked(1, 10), ranked(2, 50), ranked(3, 50)]
+            .into_iter()
+            .chain((4..=17).map(|id| ranked(id, 100 + id)))
+    };
+    let mut war = queue(rules, entries());
+    let matches = war.try_match(&mut rng());
+    assert_eq!(matches.len(), 1);
+    assert_eq!(everybody(&matches[0]), ids(2..=17));
+    assert_eq!(war.everybody().collect::<Vec<_>>(), ids([1]));
+    // Of equal rank whoever came first plays: 2 before 3.
+    let mut war = queue(
+        rules,
+        entries().filter(|entry| entry.members[0].character != CharacterId(17)),
+    );
+    war.join(ranked(18, 10)).unwrap();
+    let matches = war.try_match(&mut rng());
+    assert_eq!(everybody(&matches[0]), ids(1..=16));
+    assert_eq!(war.everybody().collect::<Vec<_>>(), ids([18]));
+    // Without the rule the order of arrival decides (vacuum guard: the same queue gives another room).
+    let mut war = queue(WAR, entries());
+    assert_eq!(everybody(&war.try_match(&mut rng())[0]), ids(1..=16));
+}
+
+/// A party stands at the rank of its best member (`guessed`), and a rank gained while waiting counts.
+#[test]
+fn a_party_ranks_by_its_best_member_and_a_new_rank_counts() {
+    let rules = MatchRules {
+        team_size: 2,
+        ..WAR
+    };
+    let rules = MatchRules {
+        by_ranking: true,
+        ..rules
+    };
+    let pair = party([
+        Member {
+            season_points: 900,
+            ..warrior(1)
+        },
+        Member {
+            season_points: 0,
+            ..warrior(2)
+        },
+    ]);
+    let mut war = queue(
+        rules,
+        [
+            ranked(11, 500),
+            ranked(12, 400),
+            pair.clone(),
+            ranked(13, 300),
+        ],
+    );
+    let rooms: Vec<_> = war.try_match(&mut rng()).iter().map(everybody).collect();
+    assert_eq!(rooms, [ids([1, 2, 11, 12])]);
+    assert_eq!(war.everybody().collect::<Vec<_>>(), ids([13]));
+    let singles = [500, 400, 300, 200, 100]
+        .into_iter()
+        .zip(11..)
+        .map(|(points, id)| ranked(id, points));
+    let mut war = queue(rules, singles);
+    war.set_season_points(CharacterId(15), 1_000);
+    let rooms: Vec<_> = war.try_match(&mut rng()).iter().map(everybody).collect();
+    assert_eq!(rooms, [ids([11, 12, 13, 15])]);
+    assert_eq!(war.everybody().collect::<Vec<_>>(), ids([14]));
+}
+
+/// Blood Valley (F 13020): parties are matched with parties, players alone with players alone, each in rooms of
+/// their own.
+#[test]
+fn parties_and_players_alone_fight_apart_where_the_event_says_so() {
+    let rules = MatchRules {
+        parties_apart: true,
+        ..WAR
+    };
+    let entries = || {
+        [
+            warriors(1, 4),
+            warriors(11, 1),
+            warriors(5, 4),
+            warriors(12, 1),
+        ]
+        .into_iter()
+        .chain([warriors(13, 1), warriors(14, 1)])
+    };
+    let rooms: Vec<_> = queue(rules, entries())
+        .try_match(&mut rng())
+        .iter()
+        .map(everybody)
+        .collect();
+    assert_eq!(rooms, [ids(1..=8), ids(11..=14)]);
+    // Without the rule they mix (vacuum guard).
+    let rooms: Vec<_> = queue(WAR, entries())
+        .try_match(&mut rng())
+        .iter()
+        .map(everybody)
+        .collect();
+    assert_eq!(rooms.len(), 1);
+    assert_eq!(rooms[0].len(), 12);
+}
+
+/// Blood Valley sides of 160 (F 13020: 20 parties against 20): the table of the teams stays one table, so a full
+/// queue of both nations makes its room, and the rest waits for the next.
+#[test]
+fn sides_of_one_hundred_sixty_fill_their_room() {
+    let rules = MatchRules {
+        team_size: 160,
+        minimum_team_size: 10,
+        by_nation: true,
+        whole_party_only: false,
+        by_ranking: true,
+        parties_apart: true,
+        by_level: false,
+    };
+    let elmorad = |id| player(id, CharacterClass::Rogue, Nation::Elmorad, 0);
+    let mut entries = Vec::new();
+    // 21 parties of eight on each side: one of each waits.
+    for party_number in 0..21_i64 {
+        let first = 1 + party_number * 8;
+        entries.push(warriors(first, 8));
+        entries.push(party(
+            (10_001 + party_number * 8..10_009 + party_number * 8).map(elmorad),
+        ));
+    }
+    let mut war = queue(rules, entries);
+    assert_eq!(war.players(), 336);
+    let matches = war.try_match(&mut rng());
+    assert_eq!(
+        matches.len(),
+        1,
+        "one room; the two parties left are below the fewest of a team"
+    );
+    assert_eq!(
+        (matches[0].team_a.len(), matches[0].team_b.len()),
+        (160, 160)
+    );
+    assert!(matches[0].team_a.iter().all(|id| (1..=168).contains(&id.0)));
+    assert_eq!(war.players(), 16);
+}
+
+/// F 18698 (Inferno Temple): the parties are made by level, not by gear score. The highest levels play first, among
+/// equal levels whoever came first.
+#[test]
+fn by_level_the_highest_levels_play_first() {
+    let rules = MatchRules {
+        by_level: true,
+        ..WAR
+    };
+    let at = |id: i64, level: u8| {
+        party([Member {
+            level,
+            ..warrior(id)
+        }])
+    };
+    let entries = || (1..=17).map(|id| at(id, if id <= 2 { 84 } else { 85 }));
+    let mut war = queue(rules, entries());
+    let matches = war.try_match(&mut rng());
+    assert_eq!(matches.len(), 1);
+    assert_eq!(war.everybody().collect::<Vec<_>>(), ids([2]));
+    // Without the rule whoever came first plays.
+    let mut war = queue(WAR, entries());
+    war.try_match(&mut rng());
+    assert_eq!(war.everybody().collect::<Vec<_>>(), ids([17]));
+}
+
+/// By level two mixed teams are evened out by their levels; else by their gear scores.
+#[test]
+fn by_level_the_teams_are_evened_out_by_level() {
+    // The gear scores are even only with both level 85 players together.
+    let of = |id: i64, level: u8, gear: u32| {
+        party([Member {
+            level,
+            ..player(id, CharacterClass::Warrior, Nation::Karus, gear)
+        }])
+    };
+    let entries = || [of(1, 85, 10), of(2, 85, 20), of(3, 80, 5), of(4, 80, 25)];
+    let together = |rules: MatchRules| {
+        let matches = queue(rules, entries()).try_match(&mut rng());
+        let team = &matches[0].team_a;
+        team.contains(&CharacterId(1)) == team.contains(&CharacterId(2))
+    };
+    assert!(together(WAR), "by gear score");
+    assert!(
+        !together(MatchRules {
+            by_level: true,
+            ..WAR
+        }),
+        "by level"
+    );
 }

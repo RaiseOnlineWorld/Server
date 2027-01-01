@@ -11,6 +11,11 @@
 //! The materials are used up, but their value goes into the item: a test-shop item among them is refused
 //! unless the item carries the mark too (K59), whatever the outcome. The mark of the item stays.
 //! A protected item is neither upgraded nor used up ([`super::protection`], K193 (1)).
+//!
+//! **A split.** An accessory degrade gives two pieces of the grade below (official: F 21292 / F 21293,
+//! 2025-06-05): the item becomes the result in its slot as above, and a second piece of the result, with
+//! the same duration, flag and test-shop mark and closed rune sockets, takes the first free inventory slot
+//! with a new serial. Whether the official server sends it as one more record is not known (RE-1.3).
 
 use ro_protocol::enums::ItemFlag;
 use ro_util::{Gold, ItemId};
@@ -20,7 +25,8 @@ use super::protection::is_protected;
 use super::request::{Give, TxnError, TxnLimits};
 use super::txn::{EconomyReason, ItemOp};
 use super::weight::weight_of;
-use super::{Inventory, SlotRef};
+use super::{Container, Inventory, ItemInstance, SlotRef};
+use crate::player::RuneSlot;
 
 /// What an upgrade attempt does to the item.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,6 +56,9 @@ pub struct Upgrade {
     pub take: Vec<Give>,
     /// The gold the attempt costs, not negative.
     pub gold: Gold,
+    /// A success also gives a second piece of the result (an accessory degrade); ignored when the item is
+    /// destroyed.
+    pub second_piece: bool,
 }
 
 /// Adds the ops of `upgrade` and returns the gold change.
@@ -108,6 +117,32 @@ pub(super) fn plan_upgrade(
                 duration,
                 flag,
             })?;
+            let heavier = if upgrade.second_piece {
+                let free = draft
+                    .work
+                    .first_free(Container::Inventory)
+                    .ok_or(TxnError::NoRoom)?;
+                let serial = draft.draft_serial()?;
+                draft.push(ItemOp::Create {
+                    at: free,
+                    instance: ItemInstance {
+                        serial,
+                        item: to,
+                        amount: 1,
+                        duration,
+                        flag,
+                        expires_at: item.expires_at,
+                        runes: [RuneSlot::default(); 4],
+                        remaining_rental_time: item.remaining_rental_time,
+                        is_test_shop_item: item.is_test_shop_item,
+                    },
+                })?;
+                weight_of(new, 1)
+                    .and_then(|twin| heavier.checked_add(twin))
+                    .ok_or(TxnError::Overweight)?
+            } else {
+                heavier
+            };
             let after = inv
                 .total_weight(draft.items())?
                 .checked_add(inv.reserve().weight_in)

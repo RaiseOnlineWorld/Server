@@ -42,6 +42,7 @@ pub mod page;
 mod pages;
 mod requests;
 mod script;
+mod showroom;
 pub mod texts;
 mod tickets;
 mod windows;
@@ -295,6 +296,7 @@ pub fn router(state: Arc<ShopState>) -> Router {
     let shop = handlers::routes()
         .merge(cart_routes::routes())
         .merge(order_routes::routes())
+        .merge(showroom::routes())
         .layer(axum::extract::DefaultBodyLimit::max(
             crate::config::BODY_LIMIT_BYTES,
         ))

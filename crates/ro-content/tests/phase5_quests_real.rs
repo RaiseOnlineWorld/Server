@@ -458,6 +458,46 @@ async fn the_quest_areas_are_loaded_with_their_shapes() {
     );
 }
 
+/// The teleport-closed areas (Phase 11 BATCH17-A, RE A5/E5): the 33 `RegionAreaEvent_C` of build 2026-12-23 whose
+/// `RegionInfo` is `RegionTeleportDisbaled` load with their spline: Inferno Temple's six door areas (not its
+/// `BossArea`), Mount Race's three, the castle war's nineteen, two each of the 8v8 arena and the mage tournament, one of
+/// Dorion. Each area holds a point of its own and not the same point 1 km above.
+#[tokio::test]
+async fn the_teleport_closed_areas_load_from_the_regions() {
+    use glam::Vec3;
+    let (_db, c) = content().await;
+    // vacuum guard (R-TEST-3)
+    assert_eq!(c.teleport_blocks.len(), 33);
+    for (level, count) in [
+        ("/Game/Maps/Inferno/L_InfernoTemple", 6),
+        ("/Game/Maps/MountRace/L_MountRace", 3),
+        ("/Game/Maps/CastleDefenceWar/L_CastleDefenceWar", 19),
+        ("/Game/Maps/Dorion/L_Dorion", 1),
+    ] {
+        let areas = c.teleport_blocks.areas_in(level);
+        assert_eq!(areas.len(), count, "{level}");
+        for area in areas {
+            let inside = area
+                .a_point_inside()
+                .unwrap_or_else(|| panic!("{level} {}: no spline", area.actor_name));
+            assert!(
+                c.teleport_blocks.blocks(level, inside),
+                "{}",
+                area.actor_name
+            );
+            assert!(
+                !area.contains(inside + Vec3::Z * 100_000.0),
+                "{} reaches 1 km up",
+                area.actor_name
+            );
+        }
+    }
+    let inferno = c
+        .teleport_blocks
+        .areas_in("/Game/Maps/Inferno/L_InfernoTemple");
+    assert!(inferno.iter().all(|a| a.actor_name.contains("TP_Block")));
+}
+
 /// The Skill Recovery Scroll moves every opened skill, so each of the 140 needs its counterpart (K232 (1)).
 #[tokio::test]
 async fn every_skill_quest_has_its_counterpart_in_the_other_nation() {

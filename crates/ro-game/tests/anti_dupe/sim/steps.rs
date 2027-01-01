@@ -162,6 +162,7 @@ impl AntiDupeSim {
                         queue_save(&mut self.stub, &self.chars, snapshot, Some(done));
                     }
                     PersistJob::Barrier { .. } => panic!("the sim never loses an instance"),
+                    PersistJob::DetachedPoints { .. } => panic!("the sim plays no death match"),
                     PersistJob::Social(job) => self.take_social(job),
                 }
             }

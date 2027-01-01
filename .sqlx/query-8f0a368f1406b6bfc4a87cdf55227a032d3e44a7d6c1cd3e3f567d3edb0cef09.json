@@ -1,0 +1,158 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT level_path, actor_name, region_info AS \"region_info!\",\n                  location_x, location_y, location_z, rotation_pitch, rotation_yaw, rotation_roll,\n                  scale_x, scale_y, scale_z\n           FROM content.map_region WHERE region_info IS NOT NULL\n           ORDER BY level_path, actor_name",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "level_path",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_region",
+            "name": "level_path"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "actor_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "content.map_region",
+            "name": "actor_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "region_info!",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "content.map_region",
+            "name": "region_info"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "location_x",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region",
+            "name": "location_x"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "location_y",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region",
+            "name": "location_y"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "location_z",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region",
+            "name": "location_z"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "rotation_pitch",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region",
+            "name": "rotation_pitch"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "rotation_yaw",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region",
+            "name": "rotation_yaw"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "rotation_roll",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region",
+            "name": "rotation_roll"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "scale_x",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region",
+            "name": "scale_x"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "scale_y",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region",
+            "name": "scale_y"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "scale_z",
+        "type_info": "Float8",
+        "origin": {
+          "Table": {
+            "table": "content.map_region",
+            "name": "scale_z"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "8f0a368f1406b6bfc4a87cdf55227a032d3e44a7d6c1cd3e3f567d3edb0cef09"
+}

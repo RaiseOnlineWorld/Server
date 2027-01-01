@@ -7,7 +7,7 @@ use super::{
 };
 use crate::movement::broadcast::{ACTOR_KIND_PLAYER, SyncParts, velocity_bytes, yaw_byte};
 use crate::player::{Player, PlayerError};
-use crate::world::{ChannelNo, channel_name, wire_zone_number};
+use crate::world::{ChannelNo, wire_zone_number};
 use ro_content::ZoneDefinition;
 use ro_protocol::{facts, tcp};
 use ro_util::ZoneId;
@@ -70,7 +70,8 @@ impl Player {
             .ok_or(PlayerError::OutOfRange("general_chat_id"))?;
         let trade_chat_id = wire_zone_number(ZoneId(zone.trade_chat_id), channel)
             .ok_or(PlayerError::OutOfRange("trade_chat_id"))?;
-        let name = channel_name(&zone.zone_name, channel);
+        // A room's server names itself "<Name>-<zone>" (K409 (11)).
+        let name = self.wire_zone_name(&zone.zone_name, zone_number, u32::from(channel.get()));
         Ok(tcp::ZoneInfo {
             zone_type: zone.zone_type,
             zone_flags: zone.zone_flags,

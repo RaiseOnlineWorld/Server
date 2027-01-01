@@ -72,6 +72,9 @@ pub struct InstancePlayer {
     /// When the player's last item service started (Phase 4 Task 11c,
     /// [`crate::item::service::INTERVAL`]).
     pub(super) last_item_service_at: Option<Instant>,
+    /// When an NFT costume of the player last changed its feature
+    /// ([`crate::item::service::costume_rune::NFT_FEATURE_INTERVAL`]).
+    pub(super) last_nft_feature_at: Option<Instant>,
     /// The walk styles the player asked for (Phase 4 Task 35).
     pub(super) walk_styles: crate::options::WalkStyles,
     /// What the player may still ask that stores something ([`crate::pace::STORED`]).
@@ -96,6 +99,8 @@ pub struct InstancePlayer {
     pub(super) teleport_punishment_told: bool,
     /// The protection whose password is being checked off the tick (Phase 4 Task 11c): one at a time.
     pub(super) seal_check: Option<super::item_service::AwaitedSeal>,
+    /// The Christmas present box whose pool read the desk is answering (K412 (3)): one at a time.
+    pub(super) pool_draw: Option<super::broken_pool::AwaitedDraw>,
     /// The stamp of the player's last upgrade attempt, in whole seconds of the server's clock: the next
     /// one waits until the second after it (Phase 4 Task 11b, `udp.upgrade.cooldown_s`).
     pub(super) last_upgrade_s: Option<i64>,
@@ -129,6 +134,9 @@ pub struct InstancePlayer {
     pub(super) is_quest_reset_ordered: bool,
     /// When the player may teleport to a quest slot again (Phase 5 Task 18, `quest_slot.rs`).
     pub(super) slot_teleport_ready_at: Option<Instant>,
+    /// The nation a paid nation change took the character from, and when its session ends for it (K411 (13),
+    /// `character_service.rs`).
+    pub(super) nation_left: Option<super::character_service::NationLeft>,
     /// The player's zone transfer under way (Phase 2 Task 27), from the accepted gate request until
     /// the player leaves or World refuses it.
     pub(super) transfer: Option<PendingTransfer>,
@@ -161,6 +169,8 @@ pub struct InstancePlayer {
     pub(super) expire_apart: bool,
     /// It is registered for an event, as the event service last said (Phase 7 Task 14).
     pub(super) is_registered: bool,
+    /// Its registration closes the market to it (`locks_market`, K410 (8)).
+    pub(super) is_market_locked: bool,
     /// It asked to end its registration, and no answer has come yet.
     pub(super) has_given_up: bool,
     /// It waits for a dungeon group, as the dungeon desk last said.
@@ -223,6 +233,7 @@ impl InstancePlayer {
             last_town_return_at: None,
             last_test_shop_give_at: None,
             last_item_service_at: None,
+            last_nft_feature_at: None,
             walk_styles: crate::options::WalkStyles::default(),
             stored: crate::pace::STORED.bucket(),
             save_due: false,
@@ -234,6 +245,7 @@ impl InstancePlayer {
             punished_version: 0,
             teleport_punishment_told: false,
             seal_check: None,
+            pool_draw: None,
             last_upgrade_s: None,
             upgrade_tally: crate::upgrade::tally::UpgradeTally::default(),
             captcha_owed: None,
@@ -245,12 +257,14 @@ impl InstancePlayer {
             quest_jobs: VecDeque::new(),
             waiting_accept: None,
             is_registered: false,
+            is_market_locked: false,
             has_given_up: false,
             is_in_pool: false,
             waiting_turn_in: None,
             quest_resets: ro_db::QuestResets::default(),
             is_quest_reset_ordered: false,
             slot_teleport_ready_at: None,
+            nation_left: None,
             transfer: None,
             transfer_reply: None,
             last_movement_state: at,
@@ -268,6 +282,11 @@ impl InstancePlayer {
             revive_offer: None,
             social: super::social::PlayerSocial::default(),
         }
+    }
+
+    /// Whether the player is registered for an event, as the event service last said (Phase 7 Task 14).
+    pub fn is_registered(&self) -> bool {
+        self.is_registered
     }
 
     /// Whether the player's leave waits for its pending exchanges (handover barrier).
@@ -354,6 +373,11 @@ impl InstancePlayer {
     /// When the player's last item service started, if it had one in this stay (Phase 4 Task 11c).
     pub fn last_item_service_at(&self) -> Option<Instant> {
         self.last_item_service_at
+    }
+
+    /// When an NFT costume of the player last changed its feature, if one did in this stay (F 14752).
+    pub fn last_nft_feature_at(&self) -> Option<Instant> {
+        self.last_nft_feature_at
     }
 
     /// The character's last job change this server knows of, if any (Phase 4 Task 34).

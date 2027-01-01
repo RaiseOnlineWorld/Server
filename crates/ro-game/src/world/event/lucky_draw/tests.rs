@@ -265,8 +265,22 @@ fn a_stored_draw_can_be_calculated_again() {
         stored(3, 1),
     ];
     let ids = |seed| -> Vec<i64> { winners(seed, &tickets, 3).iter().map(|c| c.0).collect() };
-    assert_eq!(ids(counting_seed()), [2, 1, 3]);
-    assert_eq!(ids(DrawSeed::from_bytes([7; SEED_BYTES])), [2, 4, 3]);
+    assert_eq!(ids(counting_seed()), [2, 2, 1]);
+    assert_eq!(ids(DrawSeed::from_bytes([7; SEED_BYTES])), [2, 2, 4]);
+    // A round drawn by method 1 is calculated by its own rule: a winner left with all tickets.
+    let method = |method, seed| -> Option<Vec<i64>> {
+        winners_of_method(method, seed, &tickets, 3).map(|won| won.iter().map(|c| c.0).collect())
+    };
+    assert_eq!(method(1, counting_seed()), Some(vec![2, 1, 3]));
+    assert_eq!(
+        method(1, DrawSeed::from_bytes([7; SEED_BYTES])),
+        Some(vec![2, 4, 3])
+    );
+    assert_eq!(
+        method(LUCKY_DRAW_METHOD, counting_seed()),
+        Some(vec![2, 2, 1])
+    );
+    assert_eq!(method(3, counting_seed()), None);
     let mut other_order = tickets.clone();
     other_order.reverse();
     assert_eq!(
@@ -275,11 +289,16 @@ fn a_stored_draw_can_be_calculated_again() {
     );
 }
 
+/// Official (`/events/lucky-draw`, 10 Nov 2022): a player with several tickets may win several prizes; each ticket
+/// wins once, so prizes beyond the tickets stay.
 #[test]
-fn winner_wins_once() {
+fn a_player_with_several_tickets_may_win_several_prizes() {
     let tickets = [stored(1, 1), stored(2, 10), stored(3, 1)];
     let won = winners(counting_seed(), &tickets, 5);
-    assert_eq!(won, [player(2), player(1), player(3)]);
+    assert_eq!(won, [player(2); 5]);
+    let few = [stored(1, 1), stored(2, 2)];
+    let won = winners(counting_seed(), &few, 5);
+    assert_eq!(won, [player(2), player(1), player(2)], "one prize a ticket");
 }
 
 /// 13,000 draws of one prize among 1, 10 and 2 tickets, seeds 0 to 12,999 (big-endian in the last bytes):
@@ -305,15 +324,38 @@ fn each_prize_goes_to_one_winner_and_gold_is_gold() {
         panic!("two players are enough");
     };
     assert_eq!(seed, counting_seed());
-    let mut players: Vec<i64> = winners.iter().map(|w| w.character.0).collect();
-    players.sort_unstable();
-    assert_eq!(players, [1, 2], "the third prize stays");
+    let players: Vec<i64> = winners.iter().map(|w| w.character.0).collect();
+    assert_eq!(players, [2, 1, 2], "the player of 10 tickets wins twice");
     assert_eq!(
         winners
             .iter()
             .map(|w| (w.group_number, w.payout.gold, w.payout.items.clone()))
             .collect::<Vec<_>>(),
-        [(1, 1_000, vec![(CHEST, 1)]), (2, 0, vec![(CHEST, 1)])]
+        [
+            (1, 1_000, vec![(CHEST, 1)]),
+            (2, 0, vec![(CHEST, 1)]),
+            (3, 0, vec![(CHEST, 1)])
+        ]
+    );
+    // One payout a player, in the order of its first prize: the pending store keys a round's lines by player.
+    assert_eq!(
+        payouts_by_player(&winners),
+        [
+            (
+                player(2),
+                Payout {
+                    gold: 1_000,
+                    items: vec![(CHEST, 1), (CHEST, 1)]
+                }
+            ),
+            (
+                player(1),
+                Payout {
+                    gold: 0,
+                    items: vec![(CHEST, 1)]
+                }
+            )
+        ]
     );
 }
 

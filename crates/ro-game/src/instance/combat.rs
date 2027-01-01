@@ -63,6 +63,14 @@ impl Instance {
         }
     }
 
+    /// The template number of `unit` when it is an NPC (the hit log lines).
+    pub(super) fn npc_id_of(&self, unit: UnitRef) -> Option<i32> {
+        let UnitRef::Npc(key) = unit else {
+            return None;
+        };
+        self.npcs.get(key).map(|npc| npc.template.0)
+    }
+
     /// The display name of `unit`: a player's character name, a monster's template name.
     pub(super) fn name_of(&self, unit: UnitRef) -> Option<String> {
         match unit {
@@ -157,6 +165,16 @@ impl Instance {
         let from = UnitRef::Player(attacker);
         // Task 31: an attack ends every stealth of the attacker.
         self.stealth_on_attack(from);
+        // BATCH19: one line per landing basic hit, as the skill hits' (no account or character name).
+        tracing::debug!(
+            ?from,
+            ?target,
+            target_npc = ?self.npc_id_of(target),
+            band = ?outcome.band,
+            damage = outcome.damage,
+            refusal = ?outcome.refusal,
+            "basic hit"
+        );
         let changed = self.land_hit(from, target, &outcome, DamageKind::Basic, None);
         // s2c 0x06 names a hit of the roll: none for a miss whose add-on landed (registered guess:
         // no miss was captured).

@@ -87,7 +87,7 @@ None. The **chance** is server-only: `upgrade_rate` with `item_type` 3.
 - It applies to item kinds 91..94 only.
 - A degrade from +1 gives fee 0 and 0 shards in the code. Those rows are left out: 0 may also mean "not possible" (open question 2).
 - The classes 37 and 40 have no accessory in this build.
-- **Arcstones** (508150113..508150118) are priced by the same function: `(level % 100 + 1) x 100,000` gold. That is the Arcstone Upgrade Scroll, whose recipe is not known (overview, open points).
+- **Arcstones** (508150113..508150118) are priced by the same function: `(level % 100 + 1) x 100,000` gold. That is the Arcstone Upgrade Scroll: two Arcstones of the same kind and level and the scroll make the next level, 50 %, 100 % with a Lucky Charm (official guide F 30863, 2026-06-18; `ro_content::rune::arcstone`, `ro_game::upgrade::arcstone`, Phase 11 WP-5.4).
 
 ## 3. Keys, constraints, indexes
 

@@ -96,6 +96,13 @@ pub struct ScriptUnit {
     pub is_boss: bool,
     /// The spawn group it stands in.
     pub group: String,
+    /// What destroying it is worth to its destroyer's team: the `KillPoint` of its event-room point (a crystal of
+    /// Crystal Fortress War, a monument of Blood Valley); 0 = nothing.
+    pub kill_point: u32,
+    /// The team it belongs to, whose members make nothing by it; `None` = nobody's.
+    pub owner_team: Option<u8>,
+    /// The spawn point it stands at (`slot_object_name`); empty without one.
+    pub point: String,
 }
 
 /// What a hook is about.

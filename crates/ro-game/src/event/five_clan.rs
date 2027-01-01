@@ -1,14 +1,21 @@
 //! The fight for the boss of Titan's Arena (the Five Clan mode) as a state machine without instances, clans and
 //! database. One fight runs for all channels, so the director owns it. The rules and their sources:
-//! `docs/phase-9/world-events-plan.md` (official patch notes 10.0.0 item 32 and 10.0.4, fetched 2026-12-28; K394 with
-//! the controller note that the official rules replace its guess).
+//! `docs/phase-9/world-events-plan.md` and `docs/research/guide/events-2026-12-29.md` section 7 (official patch notes
+//! 10.0.0 item 32, 10.0.4 and 12.0.1; the official forum post F20957, edited 27 Mar 2025; K394 with the controller note
+//! that the official rules replace its guess; K409 (8)).
 //!
-//! - **Who enters:** the first [`FiveClanConfig::maximum_clans`] clans of the ranking, whatever their nation. A clan
-//!   takes part by a member that enters (`guessed`, as the castle war) and takes the lowest free base.
-//! - **A crystal** stands before every base. Destroyed, it kills the players of its clan on the map (each death costs
-//!   a death right) and costs the clan a loss; at [`FiveClanConfig::crystal_losses`] the clan is out for
-//!   [`FiveClanConfig::out_hours`].
-//! - **Death rights:** a character that died [`FiveClanConfig::death_rights`] times is out for the same hours.
+//! - **Who enters:** a clan among the first [`FiveClanConfig::nation_places`] of its own nation's clan ranking (PN
+//!   12.0.1: the first clan of each nation). A clan takes part by a member that enters (`guessed`, as the castle war)
+//!   and takes the lowest free base of the [`FiveClanConfig::maximum_clans`].
+//! - **The boss appears** a moment after the map opens, drawn between the two [`FiveClanConfig::boss_delay_seconds`]
+//!   (F20957: 5 to 7 minutes; the even draw is `guessed`): the preparation ends and the fight begins, and the bases'
+//!   doors open with it. A boss slain in an earlier fight comes back only [`FiveClanConfig::boss_respawn_hours`] after
+//!   its death (PN 10.0.4: 72 h); a stop of the server forgets its death, as every boss's wait (K64 D4).
+//! - **A crystal** stands before every base. Destroyed, it kills the players of its clan on the map and costs the clan
+//!   a loss; at [`FiveClanConfig::crystal_losses`] the clan is out for [`FiveClanConfig::out_hours`].
+//! - **Deaths** are counted; there is no death limit (F20957 removed PN 10.0.0's 5 deaths). Death rights stay a
+//!   setting: a character that died [`FiveClanConfig::death_rights`] times, when they are set, is out for the same
+//!   hours.
 //! - **The boss:** below [`FiveClanConfig::closed_below_percent`] of its health nobody enters any more; below
 //!   [`FiveClanConfig::last_clan_below_percent`] the clan with the most players on the map stays and the others are
 //!   out (a tie goes to the lowest base, `guessed`); that clan's players outside may come back.
@@ -22,6 +29,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
 
 use jiff::Timestamp;
+use rand::RngExt;
 use ro_content::event::config::FiveClanConfig;
 use ro_util::{CharacterId, ClanId, NpcId, ZoneId};
 
@@ -38,7 +46,7 @@ pub const CRYSTAL_CLASS: &str = "/Game/MMO/AI/ATeam_Kristal.ATeam_Kristal_C";
 pub struct FiveClanEntrant {
     /// The clan.
     pub id: ClanId,
-    /// Its place in the ranking, 1 = the first; `None` = it has none.
+    /// Its place in its own nation's clan ranking, 1 = the first; `None` = it has none.
     pub place: Option<u32>,
 }
 
@@ -54,8 +62,8 @@ pub enum FiveClanRefusal {
     /// The player has no clan.
     #[error("no clan")]
     NoClan,
-    /// Its clan is not among the first of the ranking.
-    #[error("the clan is not among the first of the ranking")]
+    /// Its clan is not among the first of its nation's ranking.
+    #[error("the clan is not among the first of its nation's ranking")]
     Rank,
     /// The seats of its clan are taken.
     #[error("the seats of the clan are taken")]
@@ -154,6 +162,10 @@ pub enum BossStage {
 pub struct FiveClanView {
     /// Its preparation or its fight runs.
     pub is_running: bool,
+    /// Its fight runs: the boss's moment came, and the bases' doors are open (F20957).
+    pub is_fighting: bool,
+    /// The boss should stand: the fight runs and the boss is back from its last death (PN 10.0.4).
+    pub boss_due: bool,
     /// The zone of the fight (Titan's Arena); `None` = the definition names none.
     pub zone: Option<ZoneId>,
     /// The NPC of the crystals.
@@ -175,6 +187,8 @@ pub struct FiveClanView {
 pub struct FiveClan {
     config: FiveClanConfig,
     phase: Phase,
+    /// When the map opened.
+    started: Timestamp,
     fight_at: Timestamp,
     ends_at: Timestamp,
     clans: BTreeMap<ClanId, Party>,
@@ -183,6 +197,8 @@ pub struct FiveClan {
     boss_percent: u8,
     /// The clan the boss's last stage left; `None` = not reached.
     last_clan: Option<ClanId>,
+    /// When the boss was last slain, in this fight or an earlier one; `None` = not since the start of the server.
+    boss_slain_at: Option<Timestamp>,
 }
 
 fn after(at: Timestamp, length: Duration) -> Timestamp {
@@ -203,13 +219,49 @@ impl FiveClan {
         Self {
             config,
             phase: Phase::Preparation,
+            started: now,
             fight_at: after(now, preparation.min(length)),
             ends_at: after(now, length),
             clans: BTreeMap::new(),
             fighters: BTreeMap::new(),
             boss_percent: FULL_HEALTH,
             last_clan: None,
+            boss_slain_at: None,
         }
+    }
+
+    /// The same fight, its boss last slain at `at` (an earlier fight's, [`Self::boss_slain_at`]).
+    #[must_use]
+    pub fn after_slain(mut self, at: Option<Timestamp>) -> Self {
+        self.boss_slain_at = at;
+        self
+    }
+
+    /// When the boss was last slain; `None` = not since the start of the server.
+    pub const fn boss_slain_at(&self) -> Option<Timestamp> {
+        self.boss_slain_at
+    }
+
+    /// Draws the boss's moment, evenly between the two [`FiveClanConfig::boss_delay_seconds`] after the map opened
+    /// (F20957: 5 to 7 minutes; `guessed`): the preparation ends then. Only while the preparation runs; never after
+    /// the fight's end.
+    pub fn draw_boss_delay(&mut self, rng: &mut impl rand::Rng) {
+        if self.phase != Phase::Preparation {
+            return;
+        }
+        let [first, second] = self.config.boss_delay_seconds;
+        let seconds = rng.random_range(first.min(second)..=first.max(second));
+        self.fight_at =
+            after(self.started, Duration::from_secs(u64::from(seconds))).min(self.ends_at);
+    }
+
+    /// Whether the boss is back from its last death at `now` (PN 10.0.4).
+    fn boss_is_back(&self, now: Timestamp) -> bool {
+        let away = Duration::from_secs(
+            u64::from(self.config.boss_respawn_hours.get()).saturating_mul(SECONDS_PER_HOUR),
+        );
+        self.boss_slain_at
+            .is_none_or(|slain| after(slain, away) <= now)
     }
 
     fn out_for(&self) -> Duration {
@@ -240,7 +292,7 @@ impl FiveClan {
             return Err(FiveClanRefusal::Punished);
         }
         let clan = clan.ok_or(FiveClanRefusal::NoClan)?;
-        let most = u32::from(self.config.maximum_clans.get());
+        let most = u32::from(self.config.nation_places.get());
         if clan.place.is_none_or(|place| place > most) {
             return Err(FiveClanRefusal::Rank);
         }
@@ -326,20 +378,21 @@ impl FiveClan {
         })
     }
 
-    /// The player `character` died on the map at `now`: it costs a death right. `None` = no fight runs.
+    /// The player `character` died on the map at `now`: it is counted, and with death rights set it costs one. `None` =
+    /// no fight runs.
     pub fn died(&mut self, character: CharacterId, now: Timestamp) -> Option<DeathCount> {
         self.advance(now);
         if self.phase != Phase::Fight {
             return None;
         }
         let out_for = self.out_for();
-        let most = self.config.death_rights.get();
+        let rights = self.config.death_rights;
         let fighter = self.fighters.entry(character).or_default();
         if fighter.is_out(now) {
             return None;
         }
         fighter.deaths = fighter.deaths.saturating_add(1);
-        let is_out = fighter.deaths >= most;
+        let is_out = rights.is_some_and(|most| fighter.deaths >= most.get());
         if is_out {
             fighter.out_until = Some(after(now, out_for));
         }
@@ -377,12 +430,14 @@ impl FiveClan {
         (!was_closed && self.is_closed()).then_some(BossStage::Closed)
     }
 
-    /// The boss died to a player of `clan` at `now`: the clan wins when it takes part and stands.
+    /// The boss died to a player of `clan` at `now`: the clan wins when it takes part and stands. The boss stays away
+    /// for its respawn hours from now on.
     pub fn boss_died(&mut self, clan: Option<ClanId>, now: Timestamp) -> bool {
         self.advance(now);
         if self.phase != Phase::Fight {
             return false;
         }
+        self.boss_slain_at = Some(now);
         let winner =
             clan.filter(|clan| self.clans.get(clan).is_some_and(|party| !party.is_out(now)));
         self.phase = Phase::Over(FiveClanEnd::Decided(winner));
@@ -440,6 +495,8 @@ impl FiveClan {
         }
         FiveClanView {
             is_running: matches!(self.phase, Phase::Preparation | Phase::Fight),
+            is_fighting: self.phase == Phase::Fight,
+            boss_due: self.phase == Phase::Fight && self.boss_is_back(now),
             zone,
             crystal_npc: NpcId(self.config.crystal_npc_id),
             boss_npc: NpcId(self.config.boss_npc_id),
@@ -462,6 +519,9 @@ mod tests {
 
     use std::num::{NonZeroU8, NonZeroU16};
 
+    use rand::SeedableRng;
+    use rand::rngs::Xoshiro256PlusPlus;
+
     use super::*;
 
     const WOLVES: ClanId = ClanId(1);
@@ -470,19 +530,34 @@ mod tests {
     const ALI: CharacterId = CharacterId(11);
     const KAAN: CharacterId = CharacterId(12);
 
+    /// The official rules (content 0913, 0985), with 3 seats per clan and the first 5 places of each nation so that the
+    /// tests can seat several clans.
     fn config() -> FiveClanConfig {
         FiveClanConfig {
             maximum_clans: NonZeroU8::new(5).unwrap(),
+            nation_places: NonZeroU8::new(5).unwrap(),
             clan_seats: NonZeroU16::new(3).unwrap(),
             crystal_losses: NonZeroU8::new(3).unwrap(),
             out_hours: NonZeroU16::new(5).unwrap(),
             crystal_npc_id: 4317,
-            death_rights: NonZeroU8::new(5).unwrap(),
+            death_rights: None,
             boss_npc_id: 21005,
             closed_below_percent: 50,
             last_clan_below_percent: 20,
             dead_out_seconds: NonZeroU16::new(120).unwrap(),
+            boss_delay_seconds: [300, 420],
+            boss_respawn_hours: NonZeroU16::new(72).unwrap(),
+            boss_spawn_group: "L_ClanBoss_5v5/titan_boss".to_owned(),
+            refused_skills: Vec::new(),
             bases: Vec::new(),
+        }
+    }
+
+    /// PN 10.0.0's 5 death rights, which F20957 removed: still a setting.
+    fn with_death_rights() -> FiveClanConfig {
+        FiveClanConfig {
+            death_rights: NonZeroU8::new(5),
+            ..config()
         }
     }
 
@@ -510,7 +585,13 @@ mod tests {
 
     /// Wolves on base 1 (two players), bears on base 2 (three), hawks on base 3 (one), in the fight.
     fn three() -> FiveClan {
-        let mut five = fight();
+        three_with(config())
+    }
+
+    /// [`three`] on `config`.
+    fn three_with(config: FiveClanConfig) -> FiveClan {
+        let minutes = |minutes: u64| Duration::from_secs(minutes * 60);
+        let mut five = FiveClan::begin(config, minutes(10), minutes(70), at(0));
         for (id, place, players) in [(WOLVES, 1, 2), (BEARS, 2, 3), (HAWKS, 5, 1)] {
             for n in 0..players {
                 five.enter(someone(id, n), clan(id, place), false, at(1))
@@ -597,11 +678,67 @@ mod tests {
         assert_eq!(five.end(), None, "the boss decides, not the last clan");
     }
 
+    /// PN 12.0.1: only the first clan of each nation's ranking enters (both are place 1 of their own ranking); the
+    /// second of a ranking, or a clan without a place, stays out.
     #[test]
-    fn the_fifth_death_puts_a_character_out_for_five_hours() {
+    fn only_the_first_clan_of_each_nation_enters() {
+        let config = FiveClanConfig {
+            nation_places: NonZeroU8::new(1).unwrap(),
+            ..config()
+        };
+        let mut five = FiveClan::begin(
+            config,
+            Duration::from_secs(300),
+            Duration::from_secs(3_600),
+            at(0),
+        );
+        assert_eq!(five.enter(ALI, clan(WOLVES, 1), false, at(1)), Ok(1));
+        assert_eq!(five.enter(KAAN, clan(BEARS, 1), false, at(1)), Ok(2));
+        assert_eq!(
+            five.enter(someone(HAWKS, 0), clan(HAWKS, 2), false, at(1)),
+            Err(FiveClanRefusal::Rank)
+        );
+        assert_eq!(
+            five.enter(
+                someone(HAWKS, 1),
+                Some(FiveClanEntrant {
+                    id: HAWKS,
+                    place: None
+                }),
+                false,
+                at(1)
+            ),
+            Err(FiveClanRefusal::Rank)
+        );
+        assert_eq!(
+            five.view(None, at(2)).bases,
+            [(1, WOLVES), (2, BEARS)].into()
+        );
+    }
+
+    /// F20957 (edited 27 Mar 2025): there is no death limit; every death is counted and nobody is put out for it.
+    #[test]
+    fn there_is_no_death_limit() {
+        let mut five = three();
+        let ali = someone(WOLVES, 0);
+        for deaths in 1..=20 {
+            assert_eq!(
+                five.died(ali, at(10 + i64::from(deaths))),
+                Some(DeathCount {
+                    deaths,
+                    is_out: false
+                })
+            );
+        }
+        assert!(five.view(None, at(31)).out_characters.is_empty());
+        assert_eq!(five.enter(ali, clan(WOLVES, 1), false, at(31)), Ok(1));
+    }
+
+    #[test]
+    fn the_fifth_death_puts_a_character_out_when_death_rights_are_set() {
         let mut five = fight();
         assert_eq!(five.died(ALI, at(5)), None, "the preparation runs");
-        let mut five = three();
+        let mut five = three_with(with_death_rights());
         let ali = someone(WOLVES, 0);
         for deaths in 1..5 {
             assert_eq!(
@@ -627,7 +764,7 @@ mod tests {
         );
         // Five hours later it comes back with all its rights.
         let mut long = FiveClan::begin(
-            config(),
+            with_death_rights(),
             Duration::from_secs(600),
             Duration::from_secs(36_000),
             at(0),
@@ -707,6 +844,79 @@ mod tests {
         five.boss_health(10, at(20));
         five.boss_died(Some(WOLVES), at(21));
         assert_eq!(five.end(), Some(FiveClanEnd::Decided(None)));
+    }
+
+    /// F20957: the boss appears, and the doors open, between 5 and 7 minutes after the map opens: the draw ends the
+    /// preparation at a whole second within those bounds, different draws give different moments, and the view says
+    /// the fight runs and the boss is due only from then on.
+    #[test]
+    fn the_boss_appears_between_five_and_seven_minutes_after_the_map_opens() {
+        let mut rng = Xoshiro256PlusPlus::seed_from_u64(7);
+        let mut moments = BTreeSet::new();
+        for _ in 0..50 {
+            let mut five = FiveClan::begin(
+                config(),
+                Duration::from_secs(300),
+                Duration::from_secs(3_600),
+                at(0),
+            );
+            five.draw_boss_delay(&mut rng);
+            let moment = five.next_change().unwrap();
+            assert!(at(5) <= moment && moment <= at(7), "{moment}");
+            moments.insert(moment);
+        }
+        assert!(moments.len() > 1, "a draw, not one fixed moment");
+        let mut five = FiveClan::begin(
+            config(),
+            Duration::from_secs(300),
+            Duration::from_secs(3_600),
+            at(0),
+        );
+        five.enter(ALI, clan(WOLVES, 1), false, at(1)).unwrap();
+        five.draw_boss_delay(&mut rng);
+        let moment = five.next_change().unwrap();
+        let before = five.view(None, at(4));
+        assert!(before.is_running && !before.is_fighting && !before.boss_due);
+        five.advance(moment);
+        let after = five.view(None, moment);
+        assert!(after.is_fighting && after.boss_due);
+        // A draw once the fight runs changes nothing.
+        five.draw_boss_delay(&mut rng);
+        assert_eq!(five.next_change(), Some(at(60)));
+    }
+
+    /// PN 10.0.4 (K409 (8)): a slain boss comes back 72 hours after its death: a fight within them has no boss due; one
+    /// after them has.
+    #[test]
+    fn a_slain_boss_comes_back_after_seventy_two_hours() {
+        let mut five = three();
+        assert!(five.view(None, at(11)).boss_due, "vacuum guard: due");
+        assert!(five.boss_died(Some(BEARS), at(20)));
+        let slain = five.boss_slain_at();
+        assert_eq!(slain, Some(at(20)));
+        let next = |start: i64| {
+            let mut five = FiveClan::begin(
+                config(),
+                Duration::from_secs(300),
+                Duration::from_secs(3_600),
+                at(start),
+            )
+            .after_slain(slain);
+            five.enter(ALI, clan(WOLVES, 1), false, at(start + 1))
+                .unwrap();
+            five.advance(at(start + 5));
+            five
+        };
+        let hours = |hours: i64| hours * 60;
+        let early = next(hours(72) + 20 - 10);
+        assert!(early.view(None, at(hours(72) + 20 - 5)).is_fighting);
+        assert!(!early.view(None, at(hours(72) + 20 - 5)).boss_due);
+        assert!(
+            early.view(None, at(hours(72) + 20)).boss_due,
+            "due at the 72nd hour within the fight"
+        );
+        let late = next(hours(72) + 20);
+        assert!(late.view(None, at(hours(72) + 25)).boss_due);
     }
 
     #[test]

@@ -411,6 +411,12 @@ impl Instance {
                 return;
             }
         }
+        // K412 (3): the Christmas present box has no lots of its own; it gives the Stocking or an item of the New
+        // Year pool of broken items.
+        if chest_item == crate::broken_pool::PRESENT_BOX {
+            self.open_present_box(id, at, wheel);
+            return;
+        }
         let rng = &mut self.rng;
         match chest::opening(&placed.player, chest_item, at, &content, now, || {
             rng.next_u32()
@@ -440,7 +446,7 @@ impl Instance {
 
     /// A refused chest opening of player `id`: for the wheel its `result`, for a right-click the chat line
     /// `text` (module documentation of [`chest`]).
-    fn chest_refused(
+    pub(in crate::instance) fn chest_refused(
         &mut self,
         id: PlayerId,
         chest_item: ItemId,

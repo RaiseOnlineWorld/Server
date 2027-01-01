@@ -147,6 +147,7 @@ fn pays_nothing(character: CharacterId, at: jiff::Timestamp) -> ItemTxnRecord {
         skill_unlock: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
         sign_in: None,
         bingo: None,
         reward: None,

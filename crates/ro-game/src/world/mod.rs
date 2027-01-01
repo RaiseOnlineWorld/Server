@@ -98,7 +98,7 @@ mod zone_moves;
 
 pub use channels::{
     ChannelEntry, ChannelKey, ChannelListUpdate, ChannelNo, ChannelOpen, ChannelRules,
-    channel_name, wire_zone_number,
+    channel_name, room_name, wire_zone_number,
 };
 pub use credential::CredentialKind;
 pub use handle::{WorldDropLimits, WorldHandle, WorldRequest};

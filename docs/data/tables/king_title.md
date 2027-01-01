@@ -9,7 +9,7 @@ Mapping: [`../mapping/king_title.toml`](../mapping/king_title.toml). What each g
 | Table status | guessed |
 | Approval | approved 2026-12-22 (K240 (1); P14 of the Phase 7 plan, changed: decision 1); migration `migrations/content/0361_king_title.sql` |
 | Extractor | none |
-| Rows | 16, without a condition |
+| Rows | 16; Queen women only, Warlord Warriors, Bounty Hunter Rogues, Archmage Mages, Healer Priests (content/1005, official king guide F 18550) |
 
 ## 1. Sources
 
@@ -56,7 +56,7 @@ None.
 | # | Decision | Reason | Source |
 |---|---|---|---|
 | 1 | A table for the title and one for its bonuses; the plan had one, with the conditions on its first line | a title without a bonus needs a row too, and a condition belongs to the title | server: new |
-| 2 | No condition is seeded | no official text names one | K220 (4) |
+| 2 | ~~No condition is seeded~~ The conditions of the official king guide are seeded (content/1005, WP-2.1) | F 18550 (2023-09-26) names them | F 18550; K411 |
 | 3 | A character that no longer meets a condition (a change of job, nation or gender) loses the title | the king could not give it either | server: new (guessed) |
 
 ## 5. Open questions

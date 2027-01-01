@@ -13,7 +13,7 @@ use ro_protocol::rpcs::social_system_component_c as ssc;
 /// The buttons of the panel's editor pages that do not work, by name; the others are [`super::WindowCall`].
 /// Their parameters are not read.
 /// - `Server_ChangeDamageOverrideByClassToClass(bValue)`: what the switch does is only guessed from its name
-///   (P9-465). `Server_UpdateSkillType6` is a page of [`super::WindowCall`] since P9-464.
+///   (P9-465); left out on purpose by K421 (1) (P11-093: the RE retracted its reading). `Server_UpdateSkillType6` is a page of [`super::WindowCall`] since P9-464.
 const EDITOR_PAGES: [&str; 1] = [ssc::ServerChangeDamageOverrideByClassToClassParams::NAME];
 
 /// A call of the GM panel that is answered with a line and does nothing.
@@ -27,10 +27,6 @@ pub enum NotOffered {
     KillList,
     /// `DumpCheckExistsAIKillArr(MonsterId)`: whether a monster is on that list.
     KillListEntry,
-    /// `Server_GmGiveRewardEx(strPlayerName, iRewardType, iRewardCount)`: what the numbers of
-    /// `iRewardType` give is not in the client (RE8-26 (a)), so nothing is given (R-PROTO-1). Items and
-    /// gold have commands of their own.
-    Reward,
     /// `Server_SocialCommand_ReloadMagic(ReloadType)`: decoded here, carried out by the server wiring like
     /// `/ReLoadMagic` (K371: the skill tables are read again, then `ReloadMagicClinet`); `ReloadType` is not read.
     ReloadMagic,
@@ -60,11 +56,10 @@ pub enum NotOffered {
 
 impl NotOffered {
     /// Those with a line of their own; [`Self::EditorPage`] stands for a group.
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 11] = [
         Self::DropTest,
         Self::KillList,
         Self::KillListEntry,
-        Self::Reward,
         Self::ReloadMagic,
         Self::QuestPool,
         Self::RuneRates,
@@ -100,7 +95,6 @@ impl NotOffered {
             Self::DropTest => ssc::ServerDropTestRequestParams::NAME,
             Self::KillList => ssc::DumpAiKillArrParams::NAME,
             Self::KillListEntry => ssc::DumpCheckExistsAiKillArrParams::NAME,
-            Self::Reward => ssc::ServerGmGiveRewardExParams::NAME,
             Self::ReloadMagic => ssc::ServerSocialCommandReloadMagicParams::NAME,
             Self::QuestPool => pawn::TestRandomizeQuestPoolParams::NAME,
             Self::RuneRates => ssc::ServerScanRuneRatesParams::NAME,
@@ -129,9 +123,6 @@ impl NotOffered {
             }
             Self::KillList | Self::KillListEntry => {
                 "Kill list: this server keeps no list of automatically killed monsters."
-            }
-            Self::Reward => {
-                "Reward: not given. What this kind of reward gives is not known yet; use the item page."
             }
             Self::ReloadMagic => {
                 "Reload: not from here. The admin command reload_content loads the content again."
@@ -177,7 +168,6 @@ impl NotOffered {
             Self::KillListEntry => {
                 params::<ssc::DumpCheckExistsAiKillArrParams>(payload).map(|_| ())?
             }
-            Self::Reward => params::<ssc::ServerGmGiveRewardExParams>(payload).map(|_| ())?,
             Self::ReloadMagic => {
                 params::<ssc::ServerSocialCommandReloadMagicParams>(payload).map(|_| ())?;
             }

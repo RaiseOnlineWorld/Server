@@ -126,3 +126,32 @@ The client hands the answer to the page as `"{ID}|{WebShop}|{code}"`. The offici
 | other | "error {code}" | never: a refusal of our own rules (nation, class, gender, level, an owned mount, a bad token) sends no answer |
 
 Every refusal also keeps its chat line, and a delivery refused later (at its start or by the database) has only that line. Our page has the function (`webshop/answer.rs`): a text per code; the orders box is read again by the send itself, 1.5 s later. That the client calls exactly this function (its widget method is `UIShopMessage`) is inferred from the matching form of the text.
+
+## 11. The showroom's calls (Phase 11 BATCH17, BATCH18-D; RE-1.1, RE 1444b32a6, RE 704dec615, RE 9be702e4f, RE 58bec2b50)
+
+The showroom (H > Trade > View, F 31203; the client's `WBP_WingPreview`) calls the shop without our page:
+`GET /<n>/api.php?session_key=<the login's session key>&user_id=<the account>&do=<action>` on the shop's host, no
+body and no own header (`webshop/showroom.rs`). The client's base is `GetURLToBrowserByType(4 = URLWebShop)` plus
+`ShopBaseOverride`, and `<n>` is the game instance's `ServerId` (1 on ours; RE 58bec2b50). The session is checked as the page's (`ShopState::open_for`: the
+account, the character in the game, the request's address, K309 (6), K407 (3)). Three actions:
+
+- **The list** `do=products&limit=200&page=<n>&category_id=<id>` (`ShopFetchPage`): `{type, success, results[],
+  page_count}`, each result `{item_id, item_id_1, id, formatted_price, price_type, category_id, stock}`. `id` is the
+  product number, `item_id` and `item_id_1` the first and the second item it gives (0 for none), `formatted_price`
+  the price as a text in plain digits, `price_type` our currency number, `stock` the pieces left or -1 for
+  unlimited; every field but `formatted_price` is an integer. The client walks the pages up to `page_count`.
+  `category_id` -1 lists every product on sale in the shop's list order, 17 the page "cosmetics"; the client's other
+  values (0 to 5, 100, 105, 110, 112, 221, 222, 252) list nothing, since nothing says which of our pages they name.
+- **The balance** `do=info` (`ShopFetchInfo`): `{type, success, balance}`, the Rise Cash as a text.
+- **The order** `do=order&id=<product id>&quantity=1` (`BuyConfirm`): `id` is the product (listing) id, not an item
+  id; the HP-or-defence choice of a wing or a costume is which product is ordered, and our products already have the
+  two variants apart (`docs/data/tables/cash_shop_product_item.md`). The order is the page's purchase (`buy`): it
+  waits in the orders box. The answer is `{type, message, success, balance}`: `success` the text `"true"` or
+  `"false"`, `balance` the Rise Cash after the call as a text (absent without a live session).
+
+The client's VaRest parse reads `type`, `message`, `success` and `balance` of every answer as JSON strings, and
+`type == "success"` alone decides (RE 58bec2b50); so these keys are sent as strings, and the list's pages count from 1.
+
+What is guessed (the base host, the words of `success`, the category values, `price_type`'s set,
+the form of `formatted_price`) is in `docs/phase-8/guessed-values.md`, section "Web shop showroom"; a recording of
+the official showroom confirms it.

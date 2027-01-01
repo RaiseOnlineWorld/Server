@@ -43,7 +43,7 @@ use ro_game::instance::{
     ActorIdRange, InstanceDef, InstanceHandle, InstanceId, InstanceInput, InstanceLinks,
 };
 use ro_game::item::CsprngSerials;
-use ro_game::item::service::spawn_seal_desk_with_changes;
+use ro_game::item::service::{TotpSource, spawn_seal_desk_with_totp};
 use ro_game::moderation::report::{PgReportStore, spawn_reports};
 use ro_game::movement::{MovementConfig, SpeedCheckConfig};
 use ro_game::persist::{PersistHandle, spawn_writer_with};

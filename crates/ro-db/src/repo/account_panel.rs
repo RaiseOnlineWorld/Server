@@ -1,9 +1,12 @@
 //! The account web panel's database side (Phase 8 Task 12; K193 (2), K203, K223 (2), K233 (3)): what the
-//! owner of an account reads, and the changes of its two passwords.
+//! owner of an account reads, and the changes of its two passwords and of its two-factor authentication
+//! ([`two_factor`], K412 (2)).
 //!
 //! Every change locks the account's row first, is conditional on what the caller judged (the hash it
 //! verified, the state of the reset) and writes its event ([`super::account_event`]) in the same
 //! transaction. A commit whose answer is lost is [`DbError::CommitUnknown`]: the change may stand.
+
+mod two_factor;
 
 use jiff::Timestamp;
 use ro_util::{AccountId, CharacterId};
@@ -16,6 +19,8 @@ use super::seal_reset::{DECIDING, SealReset};
 use super::{timestamp, violated_constraint};
 use crate::DbError;
 use crate::password::PasswordHash;
+
+pub use two_factor::{GmTwoFactorError, GmTwoFactorOff, TwoFactor};
 
 /// Orders on one page of the panel.
 pub const PANEL_ORDERS_PER_PAGE: i64 = 50;
@@ -105,6 +110,10 @@ pub enum PanelError {
     /// The account has no item protection password.
     #[error("the account has no protection password")]
     NoSealPassword,
+    /// The two-factor authentication is not in the state the change needs (K412 (2)): on for a setup or
+    /// an enable, off for switching off, or another pending secret than the verified one.
+    #[error("the two-factor authentication is in another state")]
+    TwoFactorChanged,
     /// The reset does not stand where the change needs it.
     #[error("the reset of the protection password is in another state")]
     Reset(SealReset),

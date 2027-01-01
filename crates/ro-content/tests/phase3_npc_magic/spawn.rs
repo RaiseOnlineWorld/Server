@@ -38,8 +38,10 @@ async fn monster_without_combat_stats_is_not_spawnable() {
 }
 
 #[tokio::test]
-async fn time_bosses_towers_monuments_and_portals_are_not_spawnable() {
-    // D-10 as ruled 2026-12-12.
+async fn time_bosses_are_not_spawnable_but_monuments_portals_and_towers_are() {
+    // D-10 as ruled 2026-12-12; K415 (10): a monument and a portal whose monster has combat values stand with their
+    // level (Death Valley's 65001 and 65014 to 65016, content 1032); Phase 11 BATCH21-M: so does a guard tower
+    // (content 1040), with its nation and area from its parameters.
     let db = empty().await;
     let pool = db.pool();
     group(pool, LEVEL_GROUP, true, true).await;
@@ -57,11 +59,13 @@ async fn time_bosses_towers_monuments_and_portals_are_not_spawnable() {
     ];
     // A wave spawner carries its times, as every one of the level export (Phase 7 Task 11a).
     const WAVE_TIMES: &str = r#"'{"wave_interval_seconds": 30, "wave_break_every_seconds": 300, "wave_break_seconds": 60, "door_open_after_seconds": 10}'"#;
+    // A tower carries its nation and area, as every one of the level export.
+    const TOWER: &str = r#"'{"tower_nation": "ELMORAD", "target_area_radius": 2980.5322265625}'"#;
     for (name, class) in classes {
-        let extra: &[(&str, &str)] = if name == "Wave" {
-            &[("parameters", WAVE_TIMES)]
-        } else {
-            &[]
+        let extra: &[(&str, &str)] = match name {
+            "Wave" => &[("parameters", WAVE_TIMES)],
+            "Tower" => &[("parameters", TOWER)],
+            _ => &[],
         };
         point(pool, name, LEVEL_GROUP, class, extra).await;
         entry(pool, name, 0, 21001, Some((20.0, 0.0, 60.0))).await;
@@ -73,7 +77,37 @@ async fn time_bosses_towers_monuments_and_portals_are_not_spawnable() {
     assert_eq!(c.spawns.for_level(DORION).len(), classes.len() + 1);
     let report = c.spawns.spawnable(&c.npc_stats);
     let level = report.level(DORION).unwrap();
-    assert!(level.spawnable.is_empty(), "{:#?}", level.spawnable);
+    let standing: Vec<&str> = level
+        .spawnable
+        .iter()
+        .map(|p| p.id.slot_object_name.as_str())
+        .collect();
+    assert_eq!(
+        standing,
+        ["Monument", "Portal", "Tower"],
+        "{:#?}",
+        level.spawnable
+    );
+    let tower = level
+        .spawnable
+        .iter()
+        .find(|p| p.class == SpawnerClass::Tower)
+        .unwrap();
+    assert_eq!(
+        c.spawns.guard_tower_of(&tower.id),
+        Some(ro_content::GuardTower {
+            nation: ro_content::Nation::Elmorad,
+            target_area_radius_cm: 2980.5322,
+        })
+    );
+    // No other point is a guard tower.
+    assert!(
+        level
+            .spawnable
+            .iter()
+            .filter(|p| p.class != SpawnerClass::Tower)
+            .all(|p| c.spawns.guard_tower_of(&p.id).is_none())
+    );
     let verdict = |class: SpawnerClass| {
         level.lines.iter().find_map(|l| match l {
             SpawnReportLine::Class {
@@ -86,15 +120,19 @@ async fn time_bosses_towers_monuments_and_portals_are_not_spawnable() {
             _ => None,
         })
     };
+    assert_eq!(
+        verdict(SpawnerClass::BossHourWindow),
+        Some((1, 0, ClassVerdict::EventPhase7))
+    );
+    // They keep their event verdict and stand with their level.
     for class in [
-        SpawnerClass::BossHourWindow,
         SpawnerClass::Monument,
         SpawnerClass::Portal,
         SpawnerClass::Tower,
     ] {
         assert_eq!(
             verdict(class),
-            Some((1, 0, ClassVerdict::EventPhase7)),
+            Some((1, 1, ClassVerdict::EventPhase7)),
             "{class}"
         );
     }
@@ -278,4 +316,50 @@ async fn spawn_entry_delay_bounds_are_one_sided() {
     assert_eq!(entries[1].corpse_ms, 5_000);
     assert_eq!(entries[2].corpse_ms, 10_000);
     assert!(entries[0].is_fixed_delay() && !entries[2].is_fixed_delay());
+}
+
+/// What an event-room actor is worth loads from its parameters (`KillPoint` and `Nation` of `EvennRoomActorSpawner_C`,
+/// Phase 11 WP-A): a crystal of a nation has that owner, a crystal of nobody none, and a point of 0 is worth nothing.
+#[tokio::test]
+async fn event_room_actors_load_what_they_are_worth() {
+    let db = empty().await;
+    let pool = db.pool();
+    group(pool, EVENT_GROUP, true, false).await;
+    let actors = [
+        ("Balance", r#"'{"kill_point": 5, "nation": "NONE"}'"#),
+        ("Order", r#"'{"kill_point": 15, "nation": "KARUS"}'"#),
+        ("Chaos", r#"'{"kill_point": 15, "nation": "ELMORAD"}'"#),
+        ("Wall", r#"'{"kill_point": 0, "nation": "KARUS"}'"#),
+    ];
+    for (name, parameters) in actors {
+        let extra = [("parameters", parameters)];
+        point(pool, name, EVENT_GROUP, "EvennRoomActorSpawner_C", &extra).await;
+    }
+    // Another class with the same key is no event-room actor (a tower of no nation: since BATCH21-M every placed tower
+    // names its `tower_nation`, as the level export does).
+    let tower = [(
+        "parameters",
+        r#"'{"kill_point": 50, "tower_nation": "NONE"}'"#,
+    )];
+    point(
+        pool,
+        "Tower",
+        EVENT_GROUP,
+        "AICharacter_ChildKule_C",
+        &tower,
+    )
+    .await;
+    let c = load_content(pool).await.unwrap();
+    let worth = |name: &str| {
+        c.spawns.objective_of(&ro_content::SpawnPointId {
+            level_path: DORION.to_owned(),
+            slot_object_name: name.to_owned(),
+        })
+    };
+    let of = |kill_point, owner| Some(ro_content::RoomObjective { kill_point, owner });
+    assert_eq!(worth("Balance"), of(5, None));
+    assert_eq!(worth("Order"), of(15, Some(ro_content::Nation::Karus)));
+    assert_eq!(worth("Chaos"), of(15, Some(ro_content::Nation::Elmorad)));
+    assert_eq!(worth("Wall"), None);
+    assert_eq!(worth("Tower"), None);
 }

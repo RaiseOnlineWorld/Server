@@ -161,15 +161,15 @@ fn every_violation(metrics: &PrometheusHandle) -> f64 {
         .sum()
 }
 
-/// Phase 8 Task 15 (K363, P8-MGATE-2): every client sends `ServerSetSpectatorLocation` once at its login,
-/// while its controller has no pawn yet, and the official server answers nothing
-/// (`docs/phase-8/refusals.md`). It is an `expected` refusal: counted once per call, no violation of any
-/// kind, no answer, nothing changes, whatever its body is, and the log gets one `debug` line, no warning
-/// (K385 section F: the recordings hold it once per session at load). Two logins: one with the body the
-/// client sends, one with a body that does not decode.
+/// Every client sends `ServerSetSpectatorLocation` once at its login, while its controller has no pawn yet;
+/// the official server answers nothing (Phase 8 Task 15, K363). The recordings of 2026-12-25 and 2026-12-26
+/// hold it once at three zone joins, so the row reopened (K398 (1)) and the call is served: its body is read
+/// and checked, and it is taken without an answer and without a change, neither a refusal nor a violation, and
+/// without a warning in the log (a Rise player never spectates). A body that does not decode is a
+/// `malformed_packet` violation and changes nothing either. Two logins, one with each body.
 // covers: rpc:MMOPlayerController_C.ServerSetSpectatorLocation
 #[tokio::test]
-async fn the_spectator_location_of_every_login_is_expected_and_counted() {
+async fn the_spectator_location_of_every_login_is_taken_without_an_answer() {
     let class = udp::CLASSES
         .iter()
         .find(|c| c.name == pc::ServerSetSpectatorLocationParams::CLASS)
@@ -190,12 +190,13 @@ async fn the_spectator_location_of_every_login_is_expected_and_counted() {
         }),
         new_rot: Some(ro_protocol::ue::Rotator::from_degrees(0.0, 90.0, 0.0)),
     };
+    // The set bit says a location follows, and none does.
     let bodies = [
-        ("the client's body", ue_client::call(&at_login, class)),
-        ("one bit, no vector", field(class, index, 1)),
+        ("the client's body", ue_client::call(&at_login, class), 0.0),
+        ("one bit, no vector", field(class, index, 1), 1.0),
     ];
     let mut logins = 0u32;
-    for (what, body) in bodies {
+    for (what, body, malformed) in bodies {
         let (mut h, metrics) = beside_an_npc().await;
         let before = state(&h);
         let at = h.viewer_at();
@@ -203,33 +204,27 @@ async fn the_spectator_location_of_every_login_is_expected_and_counted() {
         let mark = h.client.delivered.len();
         let (channel, object) = target(&h, class);
         let bunch = h.client.object_calls(channel, &object, &[body]);
-        // K385 section F: every client sends it at load, so it makes no noise in the log either.
         let log = crate::nft::Captured::default();
         let guard = log.install();
         h.send(&[bunch]);
         h.update();
         drop(guard);
         let text = log.text();
+        // The client's own call makes no noise in the log (K385 section F: every client sends it at load).
+        let quiet = !text
+            .lines()
+            .any(|line| line.contains("WARN") || line.contains("ERROR"));
         assert!(
-            !text.lines().any(|line| {
-                (line.contains("WARN") || line.contains("ERROR"))
-                    && (line.contains("refused") || line.contains("Spectator"))
-            }),
+            quiet || malformed > 0.0,
             "{what}: no warning at load: {text}"
         );
-        assert_eq!(
-            text.lines()
-                .filter(|line| line.contains("DEBUG") && line.contains("client request refused"))
-                .count(),
-            1,
-            "{what}: one debug line, the vacuum guard of the capture: {text}"
+        assert!(
+            !text
+                .lines()
+                .any(|line| line.contains("client request refused")),
+            "{what}: no refusal: {text}"
         );
-        assert_eq!(
-            sample(&metrics, "ro_refused_calls_total", "level=\"expected\""),
-            1.0,
-            "{what}: counted once as expected"
-        );
-        for level in ["low", "medium", "high"] {
+        for level in ["expected", "low", "medium", "high"] {
             let label = format!("level=\"{level}\"");
             assert_eq!(
                 sample(&metrics, "ro_refused_calls_total", &label),
@@ -237,18 +232,22 @@ async fn the_spectator_location_of_every_login_is_expected_and_counted() {
                 "{what}: {level}"
             );
         }
-        assert_eq!(violations(&metrics), 0.0, "{what}: no refused_call");
+        assert_eq!(
+            sample(&metrics, "ro_violations_total", "kind=\"malformed_packet\""),
+            malformed,
+            "{what}: malformed"
+        );
         assert_eq!(
             every_violation(&metrics),
-            violations_before,
-            "{what}: no violation of any kind"
+            violations_before + malformed,
+            "{what}: no other violation"
         );
         assert_eq!(h.client.delivered.len(), mark, "{what}: no answer");
         assert!(h.tcp.drain().await.is_empty(), "{what}: no TCP answer");
         assert_eq!(state(&h), before, "{what}");
         assert_eq!(h.viewer_at(), at, "{what}");
         assert!(
-            h.instance.udp_session(h.viewer).is_some(),
+            h.instance.udp_session(h.viewer).is_some() || malformed > 0.0,
             "{what}: the link stays"
         );
         logins += 1;

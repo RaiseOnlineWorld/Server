@@ -19,6 +19,13 @@ use crate::player::{ItemSlot, Player, PlayerError, wire_slot};
 use crate::progression::PawnTarget;
 use crate::server_zone::ServerZone;
 
+/// The official line after a deal in the marketplace (server half of `NotifyAuctionHouseUser`; recorded
+/// 2026-12-10 and 2026-12-25).
+pub const DEAL_DONE_TEXT: &str = "Buying item operation completed successfully.";
+
+/// The official line when the buyer's gold does not cover a purchase in the marketplace (recorded 2026-12-25).
+pub const BALANCE_SHORT_TEXT: &str = "Insufficient Balance.";
+
 /// A stall record on a pawn.
 #[derive(Debug, Clone, PartialEq)]
 pub enum StallCall {
@@ -276,15 +283,29 @@ impl Player {
         ))))
     }
 
-    /// The line after a purchase or a gift in the marketplace, as the official server half of
-    /// `NotifyAuctionHouseUser` writes it.
+    /// The line after a purchase or a gift in the marketplace. The text and the first three values are those of
+    /// the official server half of `NotifyAuctionHouseUser`; the window group is the recorded one: every
+    /// official purchase of 2026-12-10 and 2026-12-25 carried group `Item` (2), not the body's 0
+    /// (`docs/phase-11/sweep-a-recorded-flows.md`).
     pub fn deal_done_line(&self) -> tcp::WriteLogFromServer {
         tcp::WriteLogFromServer {
             message_type: EPlayerStateMessageType::ErrorMsg,
-            log_text: "Buying item operation completed successfully.".into(),
+            log_text: DEAL_DONE_TEXT.into(),
             system_message_type: u8::from(ENativeSystemMessageType::Status),
             reset_pvp: false,
-            log_window_type_group: u8::from(ELogWindowTypeGroup::None),
+            log_window_type_group: u8::from(ELogWindowTypeGroup::Item),
+        }
+    }
+
+    /// The official answer to a purchase in the marketplace that the buyer's gold does not cover: this line
+    /// alone, no `ClinetPazarSatinAlNativeFailed` and no refresh (recorded 2026-12-25).
+    pub fn balance_short_line(&self) -> tcp::WriteLogFromServer {
+        tcp::WriteLogFromServer {
+            message_type: EPlayerStateMessageType::ErrorMsg,
+            log_text: BALANCE_SHORT_TEXT.into(),
+            system_message_type: u8::from(ENativeSystemMessageType::Error),
+            reset_pvp: false,
+            log_window_type_group: u8::from(ELogWindowTypeGroup::Item),
         }
     }
 }

@@ -128,6 +128,14 @@ impl Flaky {
 }
 
 impl CharacterRepo for Flaky {
+    fn add_points(
+        &self,
+        character: CharacterId,
+        points: &ro_db::PointDelta,
+    ) -> impl Future<Output = Result<(), DbError>> + Send {
+        self.inner.add_points(character, points)
+    }
+
     fn list(
         &self,
         account: AccountId,
@@ -695,6 +703,7 @@ async fn potion_stacks(repo: &Flaky, id: CharacterId, base: i64) {
             reward: None,
             quest: None,
             recovery: None,
+            broken_pool: None,
         })
         .await
         .unwrap();
@@ -915,6 +924,7 @@ fn try_enqueue_on_full_queue_returns_full_without_waiting() {
             PersistJob::Trade(_) => panic!("the final save came back as a trade"),
             PersistJob::Social(_) => panic!("the final save came back as a payment"),
             PersistJob::Quest(_) => panic!("the final save came back as a quest job"),
+            PersistJob::DetachedPoints { .. } => panic!("no detached stay"),
         }
     });
     let rendered = metrics.render();
@@ -1384,6 +1394,7 @@ fn item_job(
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     };
     (
         PersistJob::ItemTxn(ro_game::persist::ItemTxnJob { record, done }),

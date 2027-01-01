@@ -22,7 +22,7 @@ Registration/entry → `InitClientRoom` + `CR_EchoEventInfo`; during the event t
 |---|---|---|---|
 | `event_register` | c2s | `event_id:i32`, `event_name:str` (u16 len + UTF-8), `accept_unbalanced_party:bool8` | `ClientRegisterIntoEvent` |
 | `event_unregister` | c2s | `event_id:i32` | `ClientUnRegisterIntoEvent` |
-| `event_notify` | s2c | `event_id:i32`, `finish_minutes:i32` (minutes to end/start), `event_name:str` | `OnClientEventNotify` |
+| `event_notify` | s2c | `event_id:i32`, `finish_minutes:i32` (**seconds** to the start despite the client's name `FinisMinutes`; -1 closes the join window — live read 2026-12-31, `docs/phase-11/re-event-notify-unit.md`), `event_name:str` | `OnClientEventNotify` |
 | `event_score_update` | s2c | `event_id:i32`, `team_a_score:i32`, `team_b_score:i32` | `OnClientEventCounterUpdate` (the two-team scoreboard) |
 
 So **entry = c2s `event_register(event_id, event_name, accept_unbalanced_party)`**; the server answers `event_notify` (countdown) and streams `event_score_update` (team A/B counts). This is the registration/entry/score record the foundational pass flagged.

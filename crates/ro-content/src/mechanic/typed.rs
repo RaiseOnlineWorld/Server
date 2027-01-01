@@ -440,6 +440,8 @@ pub enum PercentKey {
     MarketTaxPercent,
     /// [`MechanicKey::MarketMerchantTaxPercent`].
     MarketMerchantTaxPercent,
+    /// [`MechanicKey::MarketRoomMerchantTaxPercent`].
+    MarketRoomMerchantTaxPercent,
 }
 
 impl From<PercentKey> for MechanicKey {
@@ -463,6 +465,7 @@ impl From<PercentKey> for MechanicKey {
             PercentKey::ClanRefundPercent => Self::ClanRefundPercent,
             PercentKey::MarketTaxPercent => Self::MarketTaxPercent,
             PercentKey::MarketMerchantTaxPercent => Self::MarketMerchantTaxPercent,
+            PercentKey::MarketRoomMerchantTaxPercent => Self::MarketRoomMerchantTaxPercent,
         }
     }
 }

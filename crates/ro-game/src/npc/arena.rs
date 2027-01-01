@@ -106,6 +106,33 @@ pub struct Npc {
     /// Task 22c, [`crate::gm::target`]): they lie over the stat row until the body dies, cleared at the
     /// respawn; never saved.
     pub gm_values: crate::gm::target::GmValues,
+    /// The guard tower this body is (its point's `ro_content::GuardTower`, Phase 11 BATCH21-M), set by the spawn's
+    /// apply with its faction; `None` for every other body. Its AI is [`crate::ai::tower`].
+    pub guard: Option<ro_content::GuardTower>,
+    /// The `InitNpcClinet` this body's actor gets after its open (a guard tower: its `NpcType` is what the client's
+    /// `isGuardTower()` reads, RE 924a958e6; Phase 11 BATCH21-M), set by the spawn's apply; `None` for every other body,
+    /// which gets none.
+    pub init: Option<NpcInit>,
+}
+
+/// The values of a spawned body's `InitNpcClinet` (`MMOPlayerController_C.InitNpcClinet(NPC, NpcName, NpcType,
+/// SellingGrup, NpcLevel, NpcTitle, BoxDropType)`, the parameter order RE 924a958e6 read from the live vtable: the impl
+/// writes `NpcType` to the NPC's `+0xF14`, `SellingGrup` to `+0xF18`, `BoxDropType` to `+0xF1C`, `NpcTitle` to
+/// `+0xF2C` and `NpcLevel` to `+0x1061`), from its stat row at the spawn.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NpcInit {
+    /// `NpcName`: the stat row's name, else the template's.
+    pub name: String,
+    /// `NpcType` (`npc_stat.npc_type`): 62 or 63 makes the client's `isGuardTower()` true.
+    pub npc_type: u8,
+    /// `SellingGrup` (`npc_stat.selling_group`; none: 0, no shop).
+    pub selling_group: i32,
+    /// `NpcLevel` (`npc_stat.level`).
+    pub level: i32,
+    /// `NpcTitle` (`npc_stat.title`, else the template's).
+    pub title: i32,
+    /// `BoxDropType`: the body's own, rolled at its spawn.
+    pub box_drop_type: u8,
 }
 
 impl Npc {
@@ -157,6 +184,9 @@ impl Npc {
             montage_stream: crate::random_stream::FRandomStream::default(),
             listed_boss: None,
             gm_values: crate::gm::target::GmValues::default(),
+            // Set by the spawn's apply for a guard tower.
+            guard: None,
+            init: None,
         }
     }
 

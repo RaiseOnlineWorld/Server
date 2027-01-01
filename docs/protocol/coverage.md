@@ -8,17 +8,17 @@ Counts of the catalog by status. *Records* uses the status of the base record; *
 
 | Kind | Records | Verified | Observed | Guessed | With build layer | Layer verified | Layer observed | Layer guessed | Effective verified | Effective observed | Effective guessed | Codec | No codec |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| constant | 106 | 39 | 31 | 36 | 63 | 0 | 0 | 63 | 38 | 0 | 68 | 0 | 0 |
-| enum | 2699 | 2689 | 0 | 10 | 0 | 0 | 0 | 0 | 2689 | 0 | 10 | 0 | 0 |
-| fact | 516 | 269 | 131 | 116 | 36 | 0 | 0 | 36 | 269 | 131 | 116 | 0 | 0 |
-| http\_object | 22 | 18 | 0 | 4 | 0 | 0 | 0 | 0 | 18 | 0 | 4 | 0 | 0 |
+| constant | 107 | 39 | 31 | 37 | 64 | 0 | 0 | 64 | 38 | 0 | 69 | 0 | 0 |
+| enum | 2701 | 2691 | 0 | 10 | 0 | 0 | 0 | 0 | 2691 | 0 | 10 | 0 | 0 |
+| fact | 542 | 284 | 133 | 125 | 36 | 0 | 0 | 36 | 284 | 133 | 125 | 0 | 0 |
+| http\_object | 24 | 20 | 0 | 4 | 0 | 0 | 0 | 0 | 20 | 0 | 4 | 0 | 0 |
 | nmt | 21 | 7 | 0 | 14 | 0 | 0 | 0 | 0 | 7 | 0 | 14 | 20 | 1 |
 | packet | 4 | 4 | 0 | 0 | 0 | 0 | 0 | 0 | 4 | 0 | 0 | 4 | 0 |
-| rpc | 870 | 870 | 0 | 0 | 860 | 859 | 0 | 1 | 869 | 0 | 1 | 862 | 8 |
+| rpc | 871 | 870 | 1 | 0 | 861 | 859 | 0 | 2 | 869 | 0 | 2 | 863 | 8 |
 | struct | 99 | 99 | 0 | 0 | 0 | 0 | 0 | 0 | 99 | 0 | 0 | 99 | 0 |
 | tcp\_message | 151 | 65 | 3 | 83 | 0 | 0 | 0 | 0 | 65 | 3 | 83 | 151 | 0 |
 | tcp\_opcode | 45 | 33 | 1 | 11 | 0 | 0 | 0 | 0 | 33 | 1 | 11 | 0 | 0 |
-| udp\_class | 24 | 22 | 2 | 0 | 24 | 0 | 0 | 24 | 0 | 0 | 24 | 24 | 0 |
+| udp\_class | 29 | 22 | 7 | 0 | 29 | 0 | 0 | 29 | 0 | 0 | 29 | 29 | 0 |
 
 ## Fields
 
@@ -26,14 +26,14 @@ Counts of the catalog by status. *Records* uses the status of the base record; *
 | --- | --- | --- | --- | --- |
 | nmt | 32 | 14 | 0 | 18 |
 | packet | 40 | 38 | 0 | 2 |
-| rpc | 1743 | 1351 | 68 | 324 |
+| rpc | 1743 | 1352 | 69 | 322 |
 | struct | 1009 | 879 | 13 | 117 |
 | tcp\_message | 1300 | 954 | 16 | 330 |
 | udp\_class | 631 | 0 | 0 | 631 |
 
 ## Phase 1 gate
 
-Records needed for phase 1: 120. Complete: 83. Lifted by a user decision: 6. With guessed values (each needs a row in `docs/phase-1/guessed-values.md`, R-PROTO-10): 29. Observed only: 3. Open: 0.
+Records needed for phase 1: 122. Complete: 85. Lifted by a user decision: 6. With guessed values (each needs a row in `docs/phase-1/guessed-values.md`, R-PROTO-10): 29. Observed only: 3. Open: 0.
 
 ### Lifted by a user decision
 
@@ -265,6 +265,8 @@ Records needed for phase 1: 120. Complete: 83. Lifted by a user decision: 6. Wit
 - http_object `PreLoginRequest`: complete
 - http_object `PreLoginResponse`: complete
 - http_object `PreLoginTicketClaims`: complete
+- http_object `SecurityRequest`: complete
+- http_object `SecurityResponse`: complete
 - http_object `SelectCharacterRequest`: complete
 - http_object `SelectCharacterResponse`: complete
 - http_object `ServerListEntry`: complete

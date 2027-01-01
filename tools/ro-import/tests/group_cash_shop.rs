@@ -39,6 +39,9 @@ const TABLES: [(&str, i64); 5] = [
 ];
 /// Products no page of the shop lists: Scroll of Valor (Rise Cash) and Watcher.
 const IN_NO_PAGE: [i32; 2] = [331, 548];
+/// The products content/1015 (WP-4.5, K411 (17); official guide F 16524) takes off the gift list: the premiums, Magic
+/// Puppet, Power Up and Redemption Scroll.
+const NOT_GIFTABLE_1015: [i32; 9] = [265, 285, 304, 305, 306, 307, 321, 329, 334];
 /// The 370 of the data file and the Watcher of content/0292 (G-P8-71).
 const ON_SALE: usize = 371;
 /// The products K200 put on sale although a row of them stays `guessed` (content/0055).
@@ -246,8 +249,9 @@ fn expected() -> [Expected; 5] {
                     p.required_level,
                     p.is_on_sale,
                     p.sort_order,
-                    // The shop's own words: "this item cannot be given as a gift" (K212).
+                    // The shop's own words: "this item cannot be given as a gift" (K212), and content/1015.
                     !p.description.contains("hediye edilemez")
+                        && !NOT_GIFTABLE_1015.contains(&p.cash_shop_product_id)
                 ])]
             }),
         },
@@ -320,6 +324,13 @@ fn sorted(mut rows: Vec<Value>, keys: usize) -> Vec<Value> {
 }
 
 async fn the_rows_are_the_data_file(group: &ImportedGroup) {
+    const GIFT_BAN: &str = include_str!("../../../migrations/content/1015_shop_gift_ban_list.sql");
+    for id in NOT_GIFTABLE_1015 {
+        assert!(
+            GIFT_BAN.contains(&format!("    {id}")),
+            "content/1015 names {id}"
+        );
+    }
     for ((table, rows), expected) in TABLES.into_iter().zip(expected()) {
         assert_eq!(table, expected.table);
         let stored: Vec<Value> = texts(

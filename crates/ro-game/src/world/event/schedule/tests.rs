@@ -335,3 +335,45 @@ fn a_late_window_still_closes_at_its_hour() {
     );
     assert_eq!(late_run(&open, TUESDAY, Some(HOUR), TUESDAY + HOUR), None);
 }
+
+/// K409 (6), content 0980: the castle war every two weeks from Saturday 9 Jan 2027 21:30 (UTC+3): the guide's next war
+/// on 23 Jan 2027, and none on the Saturday between.
+#[test]
+fn the_castle_war_comes_every_second_saturday_from_the_guides_week() {
+    const FIRST: i64 = 1_799_519_400;
+    const TWO_WEEKS: i64 = 14 * DAY;
+    let war = schedule(ScheduleKind::Interval {
+        anchor_seconds: FIRST,
+        interval_minutes: 20_160,
+        interval_maximum_minutes: 20_160,
+    });
+    assert_eq!(next_occurrence(&war, FIRST - 1, turkey()), Some(FIRST));
+    assert_eq!(
+        next_occurrence(&war, FIRST, turkey()),
+        Some(FIRST + TWO_WEEKS)
+    );
+    assert_eq!(FIRST + TWO_WEEKS, 1_800_729_000, "23 Jan 2027 21:30 UTC+3");
+    assert_eq!(
+        next_occurrence(&war, FIRST + 7 * DAY, turkey()),
+        Some(FIRST + TWO_WEEKS),
+        "not the Saturday between"
+    );
+}
+
+/// K409 (7): the castle tax is assigned once a week; the week of the event zone starts on Monday 00:00 (guessed).
+#[test]
+fn the_event_week_starts_on_monday_at_midnight_in_turkey() {
+    let monday = TUESDAY - DAY;
+    assert_eq!(week_start(monday, turkey()), Some(monday));
+    assert_eq!(week_start(TUESDAY + 14 * HOUR, turkey()), Some(monday));
+    assert_eq!(
+        week_start(monday + 7 * DAY - 1, turkey()),
+        Some(monday),
+        "Sunday 23:59:59"
+    );
+    assert_eq!(
+        week_start(monday + 7 * DAY, turkey()),
+        Some(monday + 7 * DAY)
+    );
+    assert_eq!(week_start(monday - 1, turkey()), Some(monday - 7 * DAY));
+}

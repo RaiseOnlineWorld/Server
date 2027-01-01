@@ -34,6 +34,22 @@
 //! with the door's class ([`GATE_ACTOR_CLASS`]), so no second body stands beside it. The class is AICharacter_C's
 //! chain and the gate's open state `DoorStatus`; its RPCs are `NPC_C`'s records with the door's cache size
 //! ([`GATE_RPC_NET_CACHE_CLASS`]).
+//!
+//! **A portal gate** (BATCH21-L, RE e29279901 and 4e1741f58) is a spawned NPC whose actor is of the class its spawn
+//! point names ([`BodyClass`], `ro_content::SpawnTable::actor_class_of`): the official `PortalTimeSpawner_C` spawns the
+//! class of its `PortalClass` (`BP_PortalGate_Void_C` for the Void Portal 65016), a replicated NPC under
+//! `BP_PortalGate_C` and `boss_NPC_Base_Child_C` that is both the target and the portal the player sees. A plain
+//! `BP_NPC_Base_C` with the monster's row shows a placeholder mesh only: the portal was targetable and invisible. The
+//! gate classes own no net field beyond `BP_NPC_Base_C`'s but `BP_PortalGate_C`'s `MeteorLocation`, which is not coded
+//! (its value is not resolved, R-PROTO-1) and stays at its default, so `BP_NPC_Base_C`'s rep struct writes their state;
+//! the open names the gate's archetype, and its RPCs are `NPC_C`'s records with the gate's cache size
+//! ([`PORTAL_GATE_RPC_NET_CACHE_CLASS`]). The gate's FX are hidden in its class default object and come up only through
+//! its own reliable multicast `SpawnInit` (RE c3ed68fb5), which the server calls on each connection's channel after the
+//! open and again when the gate comes back ([`PORTAL_GATE_OWN_RPC_CLASS`], `zone::udp_join::portal`).
+//!
+//! **The Monument of Fate** (the Nation Crystal 65001, RE c3ed68fb5 and 1f25af5a5) is opened as `RocoMoniment_Base_C`,
+//! the class the official `monomentSpawner_C` spawns and its template names (`actor_class_path`). It owns no net field,
+//! so its cache, RepLayout and checksum are `BP_NPC_Base_C`'s and its RPCs a spawned NPC's ([`RPC_NET_CACHE_CLASS`]).
 
 use ro_net_ue::netguid::{NetGuidError, NetworkChecksum, ObjectPath};
 use ro_net_ue::{NetGuid, NetGuidCache};
@@ -72,6 +88,119 @@ pub const GATE_RPC_NET_CACHE_CLASS: &ClassInfo = &ClassInfo {
     ..udp::NPC_C
 };
 
+/// The class net cache whose RPC records a portal gate's channel carries (BATCH21-L): `NPC_C`'s records with the gate's
+/// own cache size, which bounds the index on the wire. The gate's cache begins with `BP_NPC_Base_C`'s whole cache
+/// (through `boss_NPC_Base_Child_C`, which owns no net field), so every RPC a spawned NPC's channel carries has the
+/// same index on a gate's; the three element classes own no net field, so they share one size.
+pub const PORTAL_GATE_RPC_NET_CACHE_CLASS: &ClassInfo = &ClassInfo {
+    net_field_count: udp::BP_PORTAL_GATE_VOID_C.net_field_count,
+    ..udp::NPC_C
+};
+
+/// The class whose records a portal gate's own RPCs (`SpawnInit`) are written with: `BP_PortalGate_C`, which declares
+/// them. Its cache size is the element classes' (they own no net field), so the index and its bound are those of the
+/// gate's channel.
+pub const PORTAL_GATE_OWN_RPC_CLASS: &ClassInfo = &udp::BP_PORTAL_GATE_C;
+
+const fn same_count(a: Option<u16>, b: Option<u16>) -> bool {
+    match (a, b) {
+        (Some(a), Some(b)) => a == b,
+        (None, None) => true,
+        _ => false,
+    }
+}
+
+const _: () = assert!(
+    same_count(
+        udp::BP_PORTAL_GATE_TOXIC_C.net_field_count,
+        udp::BP_PORTAL_GATE_VOID_C.net_field_count
+    ) && same_count(
+        udp::BP_PORTAL_GATE_LAVA01_C.net_field_count,
+        udp::BP_PORTAL_GATE_VOID_C.net_field_count
+    ) && same_count(
+        udp::BP_PORTAL_GATE_C.net_field_count,
+        udp::BP_PORTAL_GATE_VOID_C.net_field_count
+    ),
+    "the portal gates own no net field: one cache size for all three"
+);
+
+/// The class of a spawned body's actor and the class whose RPC records its channel carries (G-P3-36): a spawned NPC's
+/// (`BP_NPC_Base_C`), or the class its spawn point names ([`named_body_class`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BodyClass {
+    /// The actor's class: its archetype opens the channel and its checksum is exported.
+    pub actor: &'static ClassInfo,
+    /// `NPC_C`'s records with the actor's cache size.
+    pub rpc: &'static ClassInfo,
+    /// A portal gate: its FX come up only through `SpawnInit` ([`PORTAL_GATE_OWN_RPC_CLASS`]).
+    pub portal_gate: bool,
+}
+
+impl BodyClass {
+    /// A spawned NPC's: `BP_NPC_Base_C`.
+    pub const SPAWNED_NPC: Self = Self {
+        actor: NPC_ACTOR_CLASS,
+        rpc: RPC_NET_CACHE_CLASS,
+        portal_gate: false,
+    };
+}
+
+impl Default for BodyClass {
+    fn default() -> Self {
+        Self::SPAWNED_NPC
+    }
+}
+
+const _: () = assert!(
+    same_count(
+        udp::ROCO_MONIMENT_BASE_C.net_field_count,
+        udp::BP_NPC_BASE_C.net_field_count
+    ),
+    "RocoMoniment_Base_C owns no net field: BP_NPC_Base_C's cache, so NPC_C's records with its size"
+);
+
+/// The classes a spawn point or a template may name for a body's actor (BATCH21-L), the classes whose net layout the
+/// catalog holds: the portal gates of Death Valley (a point's `PortalClass`) and the Monument of Fate (a template's
+/// `actor_class_path`). Each writes its state with `BP_NPC_Base_C`'s rep struct (see the module documentation).
+pub const NAMED_BODY_CLASSES: [BodyClass; 4] = [
+    BodyClass {
+        actor: &udp::BP_PORTAL_GATE_TOXIC_C,
+        rpc: PORTAL_GATE_RPC_NET_CACHE_CLASS,
+        portal_gate: true,
+    },
+    BodyClass {
+        actor: &udp::BP_PORTAL_GATE_LAVA01_C,
+        rpc: PORTAL_GATE_RPC_NET_CACHE_CLASS,
+        portal_gate: true,
+    },
+    BodyClass {
+        actor: &udp::BP_PORTAL_GATE_VOID_C,
+        rpc: PORTAL_GATE_RPC_NET_CACHE_CLASS,
+        portal_gate: true,
+    },
+    BodyClass {
+        actor: &udp::ROCO_MONIMENT_BASE_C,
+        rpc: RPC_NET_CACHE_CLASS,
+        portal_gate: false,
+    },
+];
+
+/// The body class of the actor class `name` a spawn point or a template names
+/// (`ro_content::SpawnTable::actor_class_of`, [`class_name_of_path`]); `None` for a class whose net layout the catalog
+/// does not hold (the Ice and Dark portals of other levels: not read yet), and for `BP_NPC_Base_C` itself.
+pub fn named_body_class(name: &str) -> Option<BodyClass> {
+    NAMED_BODY_CLASSES
+        .iter()
+        .find(|class| class.actor.name == name)
+        .copied()
+}
+
+/// The class name of a class path (`/Game/…/RocoMoniment_Base.RocoMoniment_Base_C` → `RocoMoniment_Base_C`), as a
+/// template's `actor_class_path` gives it; the text itself when it has no `.`.
+pub fn class_name_of_path(path: &str) -> &str {
+    path.rsplit_once('.').map_or(path, |(_, name)| name)
+}
+
 /// The state of a castle gate whose body replicates on its placed actor (CW-DOOR): open (`DoorStatus` true) or closed,
 /// closed at its spawn (the four placed doors read false at the war's start).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -102,6 +231,8 @@ pub struct NpcNet {
     /// A castle gate: the body replicates on its placed actor (`net_guid` is the actor's static NetGUID) with the
     /// door's class; `None` for every other body.
     pub gate: Option<Gate>,
+    /// The class of a spawned body's actor: `BP_NPC_Base_C`, or the class its spawn point names (a portal gate).
+    pub class: BodyClass,
 }
 
 impl NpcNet {
@@ -128,6 +259,7 @@ impl NpcNet {
             behavior,
             moves: MoveBroadcast::default(),
             gate: None,
+            class: BodyClass::SPAWNED_NPC,
         })
     }
 
@@ -149,6 +281,7 @@ impl NpcNet {
             behavior: NetGuid::NULL,
             moves: MoveBroadcast::default(),
             gate: Some(Gate::default()),
+            class: BodyClass::SPAWNED_NPC,
         })
     }
 
@@ -227,6 +360,95 @@ const _: () = assert!(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// BATCH21-L: the three portal classes a Death Valley spawn point names are opened as themselves, with their
+    /// package paths, the checksum of `BP_PortalGate_C` and its cache size; a plain monster keeps `BP_NPC_Base_C`.
+    #[test]
+    fn a_portal_point_names_its_gate_class_and_a_plain_monster_keeps_bp_npc_base_c() {
+        let cases = [
+            (
+                "BP_PortalGate_Toxic_C",
+                "/Game/MMO/MMOObje/Portal/ToxicPortal/BP_PortalGate_Toxic.BP_PortalGate_Toxic_C",
+            ),
+            (
+                "BP_PortalGate_Lava01_C",
+                "/Game/MMO/MMOObje/Portal/LavaPortal/BP_PortalGate_Lava01.BP_PortalGate_Lava01_C",
+            ),
+            (
+                "BP_PortalGate_Void_C",
+                "/Game/MMO/MMOObje/Portal/VoidPortal/BP_PortalGate_Void.BP_PortalGate_Void_C",
+            ),
+        ];
+        let gates = NAMED_BODY_CLASSES.iter().filter(|class| class.portal_gate);
+        assert_eq!(cases.len(), gates.count());
+        // BP_PortalGate_C's own net fields after BP_NPC_Base_C's cache: MeteorLocation, ServerDebug, SpawnInit.
+        let own_net_fields = 3;
+        let gate_count = udp::BP_NPC_BASE_C
+            .net_field_count
+            .and_then(|n| n.checked_add(own_net_fields));
+        for (name, path) in cases {
+            let class = named_body_class(name).expect("a portal class the catalog holds");
+            assert_eq!((class.actor.name, class.actor.path), (name, path));
+            // BP_NPC_Base_C's 0x3d06ca97 folded with MeteorLocation FVector (tools/build-layer/class_checksum.py).
+            assert_eq!(class.actor.checksum, Some(0x9f94_4caa), "{name}");
+            assert_eq!(class.actor.net_field_count, gate_count, "{name}");
+            assert_ne!(class.actor.checksum, NPC_ACTOR_CLASS.checksum, "{name}");
+            // Its RPCs: NPC_C's records with the gate's cache size.
+            assert_eq!(class.rpc.name, udp::NPC_C.name);
+            assert_eq!(class.rpc.fields, udp::NPC_C.fields);
+            assert_eq!(class.rpc.net_field_count, class.actor.net_field_count);
+            // The gate state is BP_NPC_Base_C's rep struct: the gate classes add no field the server codes.
+            assert!(class.actor.fields.is_empty(), "{name}");
+            // Its FX need SpawnInit, whose records are BP_PortalGate_C's with the gate's cache size.
+            assert!(class.portal_gate, "{name}");
+            assert_eq!(
+                PORTAL_GATE_OWN_RPC_CLASS.net_field_count,
+                class.actor.net_field_count
+            );
+            assert_eq!(
+                PORTAL_GATE_OWN_RPC_CLASS.checksum, class.actor.checksum,
+                "{name}"
+            );
+        }
+        // SpawnInit: the last of BP_PortalGate_C's three own fields (MeteorLocation, ServerDebug, SpawnInit).
+        let spawn_init =
+            <ro_protocol::rpcs::bp_portal_gate_c::SpawnInitParams as ro_protocol::rep::Rpc>::INFO;
+        assert_eq!(spawn_init.class, PORTAL_GATE_OWN_RPC_CLASS.name);
+        assert_eq!(spawn_init.reliable, Some(true));
+        assert_eq!(spawn_init.index, gate_count.and_then(|n| n.checked_sub(1)));
+        const { assert!(!BodyClass::SPAWNED_NPC.portal_gate) };
+        // A plain monster: BP_NPC_Base_C, named by no point.
+        assert_eq!(BodyClass::default(), BodyClass::SPAWNED_NPC);
+        assert_eq!(BodyClass::SPAWNED_NPC.actor, &udp::BP_NPC_BASE_C);
+        assert_eq!(BodyClass::SPAWNED_NPC.rpc, RPC_NET_CACHE_CLASS);
+        assert_eq!(named_body_class(udp::BP_NPC_BASE_C.name), None);
+        // A portal class of another level whose layout is not read: not opened as itself.
+        assert_eq!(named_body_class("BP_PortalGate_Ice_C"), None);
+        assert_eq!(named_body_class("BP_PortalGate_Dark_C"), None);
+    }
+
+    /// RE 1f25af5a5: the Monument of Fate (65001) is `RocoMoniment_Base_C`, named by its template's class path; it owns
+    /// no net field, so it keeps BP_NPC_Base_C's checksum, cache size and RPC records, and needs no SpawnInit.
+    #[test]
+    fn the_monument_template_names_roco_moniment_base_c() {
+        let path =
+            "/Game/MMO/AI/AIBehaviorToolkit/Blueprints/RocoMoniment_Base.RocoMoniment_Base_C";
+        assert_eq!(class_name_of_path(path), "RocoMoniment_Base_C");
+        let class = named_body_class(class_name_of_path(path)).expect("the monument's class");
+        assert_eq!(
+            (class.actor.name, class.actor.path),
+            ("RocoMoniment_Base_C", path)
+        );
+        assert_eq!(class.actor.checksum, NPC_ACTOR_CLASS.checksum);
+        assert_eq!(class.actor.net_field_count, NPC_ACTOR_CLASS.net_field_count);
+        assert!(class.actor.fields.is_empty());
+        assert_eq!(class.rpc, RPC_NET_CACHE_CLASS);
+        assert!(!class.portal_gate);
+        // A plain monster's template path names BP_NPC_Base_C: no named class.
+        let plain = "/Game/MMO/AI/AIBehaviorToolkit/Blueprints/BP_NPC_Base.BP_NPC_Base_C";
+        assert_eq!(named_body_class(class_name_of_path(plain)), None);
+        assert_eq!(class_name_of_path("Kukla_C"), "Kukla_C");
+    }
 
     #[test]
     fn the_monster_class_and_npc_c_share_one_net_cache() {

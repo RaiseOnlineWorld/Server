@@ -228,7 +228,9 @@ impl RunSetup {
             overrides: Overrides {
                 priority: definition.priority,
                 zone_rules: definition.rule_override.clone(),
-                death: has_rooms.then(|| DeathCost::in_room_of(definition.module)),
+                // Death Valley's Deathmatch mode (F 20151) costs what a death match room costs, though it has none.
+                death: (has_rooms || is_open_zone(&definition.config))
+                    .then(|| DeathCost::in_room_of(definition.module)),
             },
             team_names: Default::default(),
             stages: content.events.stages(event).to_vec(),
@@ -280,6 +282,24 @@ pub struct Member {
     pub points: u32,
     /// Since when it has no connection; `None` = it is inside.
     pub away_since: Option<Instant>,
+    /// Its battle points at its first arrival and when the instance last looked; `None` = not looked at yet.
+    pub battle_points: Option<BattlePoints>,
+}
+
+/// The battle points of a member during a run (`loyalty`): Blood Valley pays a share of the best gain (F 13020).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BattlePoints {
+    /// At its first arrival.
+    pub at_entry: i64,
+    /// When the instance last looked.
+    pub now: i64,
+}
+
+impl BattlePoints {
+    /// What it gained in the run; a loss is no gain.
+    pub fn gained(self) -> u64 {
+        u64::try_from(self.now.saturating_sub(self.at_entry)).unwrap_or(0)
+    }
 }
 
 /// What the clock of a run brought.
@@ -481,6 +501,7 @@ impl EventRun {
                         player,
                         points: 0,
                         away_since: None,
+                        battle_points: None,
                     },
                 );
                 false
@@ -507,6 +528,23 @@ impl EventRun {
             return None;
         }
         self.members.remove(&character).map(|member| member.player)
+    }
+
+    /// The battle points of a member are `points` now; the first look is its entry. A character that is no member
+    /// changes nothing.
+    pub fn note_battle_points(&mut self, character: CharacterId, points: i64) {
+        if let Some(member) = self.members.get_mut(&character) {
+            member.battle_points = Some(match member.battle_points {
+                Some(known) => BattlePoints {
+                    now: points,
+                    ..known
+                },
+                None => BattlePoints {
+                    at_entry: points,
+                    now: points,
+                },
+            });
+        }
     }
 
     // ------------------------------------------------------------------ the clock
@@ -937,6 +975,11 @@ fn gate_wait(config: &EventConfig) -> Option<Duration> {
             .map(|seconds| Duration::from_secs(u64::from(seconds.get()))),
         _ => None,
     }
+}
+
+/// Whether `config` is the death match as the mode of an open zone (Death Valley, official guide F 20151).
+pub fn is_open_zone(config: &EventConfig) -> bool {
+    matches!(config, EventConfig::Deathmatch(death_match) if death_match.open_zone)
 }
 
 #[cfg(test)]

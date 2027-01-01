@@ -2,6 +2,7 @@
 //! share of the tax ([`tax`]), both without the instances, its owner as the game states show it ([`owner`]), and the
 //! rules of its gates ([`gates`], CW-DOOR).
 
+pub mod combat;
 pub mod gates;
 pub mod owner;
 pub mod tax;

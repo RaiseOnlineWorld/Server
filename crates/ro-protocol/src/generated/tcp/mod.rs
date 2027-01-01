@@ -702,6 +702,9 @@ impl TcpMessage {
             Self::MagicTriggerUpdateCharge(_) => {
                 Some(crate::constants::TCP_FRAME_TYPE_MAGIC_TRIGGER_UPDATE_CHARGE)
             }
+            Self::MagicTriggerExecute(_) => {
+                Some(crate::constants::TCP_FRAME_TYPE_MAGIC_TRIGGER_EXECUTE)
+            }
             Self::PlayerHelperStartResult(_) => {
                 Some(crate::constants::TCP_FRAME_TYPE_PLAYER_HELPER_START_RESULT)
             }

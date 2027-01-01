@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.account SET totp_secret_encrypted = NULL, totp_enabled_at = NULL\n         WHERE account_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bcd9fd8945d7cf2c4cf739823c393dc46f7abc473e39604597f6b80ec5492871"
+}

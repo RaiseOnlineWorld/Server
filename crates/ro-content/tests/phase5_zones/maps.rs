@@ -133,8 +133,64 @@ async fn the_landing_takes_the_points_of_the_landing_number_only() {
     );
 }
 
-/// The level of each package: ground, the spawns that stand there today (field slots with complete rows; Phase 7's
-/// towers and monument stay off; the seasonal Santa Claus has no row), and the placed NPCs.
+/// RE A7 (live and level export, build 2026-12-23; `docs/phase-11/re-p11-a7-sevenfold-slots-live.md` on phase-4-item):
+/// Sevenfold's monster slots are its 47 `BP_SpawnerSlot_C`, each one body of one monster (`Count` 1), respawning after
+/// a fixed `RegTime` and staying `DisappearTime` dead, in a slot of 200 uu (`Radius` = the `SlotRadius` sphere, the
+/// area the contested-slot rule counts, WP-5.7). The seven monsters 84001-84007 stand on 46 slots (35 s, 6 s;
+/// Lightwarden 84007 60 s dead); the 47th holds DarKhan 84008 (10800 s).
+#[tokio::test]
+async fn sevenfolds_slots_are_the_seven_monsters_of_re_a7_in_spheres_of_200() {
+    let (_db, c) = content().await;
+    let slots: Vec<_> = c
+        .spawns
+        .for_level(SEVENFOLD_LEVEL)
+        .iter()
+        .filter(|p| p.class == SpawnerClass::FieldSlot)
+        .collect();
+    // vacuum guard (R-TEST-3)
+    assert_eq!(slots.len(), 47);
+    let mut per_monster = std::collections::BTreeMap::new();
+    for slot in &slots {
+        assert_eq!(slot.radius_cm.to_bits(), 200.0_f32.to_bits(), "{}", slot.id);
+        assert!(slot.is_enabled && slot.is_map_npc, "{}", slot.id);
+        let [entry] = slot.entries.as_slice() else {
+            panic!("{}: {:?}", slot.id, slot.entries);
+        };
+        assert_eq!(entry.count, 1, "{}", slot.id);
+        let (respawn_ms, corpse_ms) = match entry.npc.0 {
+            84_001..=84_006 => (35_000, 6_000),
+            84_007 => (35_000, 60_000),
+            84_008 => (10_800_000, 6_000),
+            other => panic!("{}: monster {other}", slot.id),
+        };
+        assert_eq!(
+            entry.delay_bounds_ms(),
+            (respawn_ms, respawn_ms),
+            "{}",
+            slot.id
+        );
+        assert_eq!(entry.corpse_ms, corpse_ms, "{}", slot.id);
+        *per_monster.entry(entry.npc.0).or_insert(0_u32) += 1;
+    }
+    assert_eq!(
+        per_monster.into_iter().collect::<Vec<_>>(),
+        [
+            (84_001, 6),
+            (84_002, 7),
+            (84_003, 7),
+            (84_004, 10),
+            (84_005, 5),
+            (84_006, 5),
+            (84_007, 6),
+            (84_008, 1),
+        ]
+    );
+}
+
+/// The level of each package: ground, the spawns that stand there today (field slots with complete rows, and Arden
+/// Valley's monument since K415 (10) gave Nation Crystal 65001 its row, content 1032; the guard towers since Phase 11
+/// BATCH21-M gave NPC 100000 its row, content 1040: 26 in Arden Valley, 37 in Sevenfold; the seasonal Santa Claus has
+/// no row), and the placed NPCs.
 #[tokio::test]
 async fn every_package_level_boots_with_ground_and_its_spawns() {
     let (_db, c) = content().await;
@@ -143,16 +199,19 @@ async fn every_package_level_boots_with_ground_and_its_spawns() {
     // level, spawnable field slots, their bodies, placed NPCs
     for (level, slots, bodies, npcs) in [
         (NARUNGARD_LEVEL, 0, 0, 10),
-        (ARDEN_VALLEY_LEVEL, 7, 33, 6),
+        (ARDEN_VALLEY_LEVEL, 7 + 1 + 26, 33 + 1 + 26, 6),
         (EXILE_ISLAND_LEVEL, 0, 0, 2),
-        (SEVENFOLD_LEVEL, 47, 47, 11),
+        (SEVENFOLD_LEVEL, 47 + 37, 47 + 37, 11),
     ] {
         assert!(grids.level(level).is_some(), "{level}: ground");
         let spawnable = report
             .level(level)
             .map_or(&[][..], |r| r.spawnable.as_slice());
         assert_eq!(spawnable.len(), slots, "{level}");
-        assert!(spawnable.iter().all(|p| p.class == SpawnerClass::FieldSlot));
+        assert!(spawnable.iter().all(|p| matches!(
+            p.class,
+            SpawnerClass::FieldSlot | SpawnerClass::Monument | SpawnerClass::Tower
+        )));
         let count: u32 = spawnable
             .iter()
             .flat_map(|p| p.entries.iter().map(|e| u32::from(e.count)))
@@ -166,7 +225,7 @@ async fn every_package_level_boots_with_ground_and_its_spawns() {
             .count();
         assert_eq!(placed, npcs, "{level}");
     }
-    // the classes that stay off are there: Arden Valley's 26 towers and monument, Sevenfold's 37 towers, Narungard's
+    // the classes are there: Arden Valley's 26 towers and monument, Sevenfold's 37 towers (both standing since BATCH21-M), Narungard's
     // seasonal boss
     let of = |level: &str, class| {
         c.spawns

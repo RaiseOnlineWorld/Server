@@ -24,6 +24,7 @@ mod bonus;
 pub mod dismantle;
 pub mod exchange;
 pub mod fishing;
+pub mod grandmaster;
 pub mod wire;
 
 use jiff::Timestamp;

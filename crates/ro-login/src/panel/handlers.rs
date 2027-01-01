@@ -485,9 +485,15 @@ pub(super) async fn security(State(state): Shared, headers: HeaderMap) -> Result
         .account(visit.session.account)
         .await
         .map_err(|failure| visit.failed(&state, failure))?;
+    let two_factor = super::two_factor::shown(&state, &visit).await?;
     visit
         .show(&state, |frame| {
-            pages::security(frame, account.has_seal_password, account.has_email)
+            pages::security(
+                frame,
+                account.has_seal_password,
+                account.has_email,
+                &two_factor,
+            )
         })
         .await
 }

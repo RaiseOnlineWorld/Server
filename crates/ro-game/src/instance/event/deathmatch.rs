@@ -8,14 +8,15 @@
 //! every connection that sees its pawn with the multicast `sendPlayerDeathMatchInitPacket(JobID, gender)`: the
 //! client seats the character from its own `DeathMatchCharacterData` row (`guessed`: the init record carries only
 //! the choice; what else the official server sends with it is recording-gated). A job the room does not offer and a
-//! choice outside a death match are violations; a choice the match does not allow now (a fighter that lives, or a
-//! dead one that picks the class it died with, PN 10.0.0) is only logged.
+//! choice outside a death match are violations; a choice the match does not allow now (a fighter that lives) is only
+//! logged; one of another class than the room's (PN 11.0.0: one class for everyone) tells the player the room's class.
 //!
 //! **The board** (`Update_DM_LeaderBoard`): after a change of the score at most once a second, and once more when
 //! the match is over, to every member of the room ([`crate::event::free_for_all::death_match::Match::board_due`]).
 
 use std::time::Instant;
 
+use ro_content::CharacterClass;
 use ro_content::event::config::EventConfig;
 use ro_protocol::FString;
 use ro_protocol::structs::LeaderBoard;
@@ -25,7 +26,7 @@ use super::Running;
 use crate::event::free_for_all::character_swap::{CharacterChoice, Offer, RoomMode};
 use crate::event::free_for_all::death_match::{BoardLine, ChoiceRefusal};
 use crate::event::notice::EventCall;
-use crate::event::run::RunKey;
+use crate::event::run::{RunKey, is_open_zone};
 use crate::item::ItemCall;
 use crate::progression::PawnTarget;
 use crate::unit::{PlayerId, UnitRef};
@@ -33,6 +34,19 @@ use crate::violation::{Severity, ViolationKind};
 
 /// `LeaderBoard.ClanID` of a player without a clan.
 const NO_CLAN: i32 = 0;
+
+/// What a player reads that picks a character of another class than its room's (PN 11.0.0). Our own texts
+/// (`guessed`): how the official client learns the room's class is not known.
+fn room_class_text(class: CharacterClass) -> &'static str {
+    match class {
+        CharacterClass::Warrior => "This round is played by warriors only.",
+        CharacterClass::Rogue => "This round is played by rogues only.",
+        CharacterClass::Mage => "This round is played by mages only.",
+        CharacterClass::Priest => "This round is played by priests only.",
+        // No room draws it.
+        CharacterClass::CharacterClassMax => "This round is played by one class only.",
+    }
+}
 
 /// A count as the board holds it; one beyond it is the largest.
 fn wire_count(count: u32) -> i32 {
@@ -49,6 +63,10 @@ impl Instance {
                 (RunKey::Room(_), EventConfig::Deathmatch(config)) => {
                     Some(RoomMode::of(config, setup.schedule))
                 }
+                // Death Valley's Deathmatch mode announces the death match to whoever enters the zone (F 20151).
+                (RunKey::Occurrence(_), EventConfig::Deathmatch(config)) if config.open_zone => {
+                    Some(RoomMode::of(config, setup.schedule))
+                }
                 _ => None,
             }
         })
@@ -63,7 +81,8 @@ impl Instance {
         let character = placed.character();
         let is_dead = placed.death.is_some();
         let place = self.events.runs.iter().position(|running| {
-            matches!(running.run.setup().key, RunKey::Room(_))
+            let setup = running.run.setup();
+            (matches!(setup.key, RunKey::Room(_)) || is_open_zone(&setup.config))
                 && running.run.member(character).is_some()
         });
         let Some((place, running)) =
@@ -78,6 +97,7 @@ impl Instance {
             return;
         };
         let setup = running.run.setup();
+        let open_zone = is_open_zone(&setup.config);
         let offer = match &setup.config {
             EventConfig::Deathmatch(config) => Offer::of(config, setup.schedule),
             _ => None,
@@ -112,6 +132,9 @@ impl Instance {
             });
         if let Err(refusal) = allowed {
             tracing::debug!(character_id = character.0, %refusal, "character choice refused");
+            if let ChoiceRefusal::OtherClass(room) = refusal {
+                self.tell(character, EventCall::text(None, room_class_text(room)));
+            }
             return;
         }
         if let Err(error) = self.play_prepared(id, prepared, choice.sex) {
@@ -122,6 +145,10 @@ impl Instance {
                 "prepared character not given"
             );
             return;
+        }
+        if open_zone && let Some(placed) = self.players.get_mut(id) {
+            // F 20151: premium effects are off in Death Valley's Deathmatch mode; nothing of the stay is written.
+            placed.player.premiums = crate::premium::Premiums::default();
         }
         if let Some(module) = self
             .events

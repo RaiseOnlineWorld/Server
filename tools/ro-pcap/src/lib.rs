@@ -76,6 +76,7 @@ mod http;
 mod input;
 mod loot;
 mod mask;
+mod npc_updates;
 mod opens;
 mod output;
 mod player_helper;
@@ -104,6 +105,10 @@ pub use gate_text::{
 pub use guard::{check_capture, check_input_path};
 pub use http::{HttpConvertOptions, HttpConvertSummary, MIN_SAMPLES_HTTP, convert_http};
 pub use loot::{LootConvertOptions, LootConvertSummary, MIN_SAMPLES_LOOT, convert_loot};
+pub use npc_updates::{
+    MIN_SAMPLES_NPC_UPDATES, NpcUpdatesConvertOptions, NpcUpdatesConvertSummary,
+    convert_npc_updates,
+};
 pub use opens::{MIN_SAMPLES_OPENS, OpensConvertOptions, OpensConvertSummary, convert_opens};
 pub use player_helper::{
     MIN_SAMPLES_PLAYER_HELPER, PlayerHelperConvertOptions, PlayerHelperConvertSummary,

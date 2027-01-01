@@ -3,7 +3,8 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use ro_util::CharacterId;
+use ro_content::Nation;
+use ro_util::{CharacterId, Gold};
 use tokio::sync::mpsc;
 
 use super::RankingPeriodId;
@@ -24,6 +25,10 @@ pub enum RankingInput {
     NewSeason(Arc<SeasonReset>),
     /// Who holds the titles of the kings, for the game state (Task 26). An instance starts with nobody.
     Kings(Arc<super::service::KingHolders>),
+    /// The tax and the running events of the two kingdoms (WP-2.2). An instance starts with none.
+    Kingdoms(Arc<super::kingdom::KingdomBoard>),
+    /// Gold of a treasury waits in the box of this character, who plays here: the market reads the box again.
+    GiftWaits(CharacterId),
 }
 
 /// The end of a season for the players in the game.
@@ -48,6 +53,14 @@ pub enum RankingReport {
         instance: InstanceId,
         /// The instance does not know its titles yet.
         is_new: bool,
+    },
+    /// The kingdom's tax of a committed purchase from an NPC (WP-2.2, K412 (7)): it goes into the treasury of the
+    /// buyer's king.
+    KingdomTax {
+        /// The buyer's nation.
+        nation: Nation,
+        /// The tax, above 0.
+        tax: Gold,
     },
     /// The player left the instance.
     Left {

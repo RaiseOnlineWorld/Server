@@ -26,13 +26,11 @@ value = 8443
 source = "0x35 of the same 4 sessions"
 status = "observed"
 
-# The salt of the auction socket's registration hash (pazarItems.hash): a constant compiled identically into every
-# client (K47: a protocol constant, not a secret).
-[[fact]]
-key = "socketio.auction.registration_hash_salt"
-value = "<RO_CHAT_SALT (in .env, K417)>"
-source = "FText SourceString of the Text.Format in MMOPlayerController_C 'Socket Connected Auction_contller' (build 2026-12-23; docs/phase-9/re-p9-592-chat-socket-identity-token.md, peer 34e599ac0)"
-status = "verified"
+# The salt of the auction socket's registration hash (pazarItems.hash, P9-592): a constant compiled identically into
+# every client (FText SourceString of the Text.Format in MMOPlayerController_C 'Socket Connected Auction_contller', build
+# 2026-12-23; docs/phase-9/re-p9-592-chat-socket-identity-token.md, peer 34e599ac0, verified). K417: it is a secret of
+# the deployment, like RO_PRELOGIN_SALT, so it is no fact here: its value is <RO_CHAT_SALT (in .env, K417)>, read at
+# start (ro_server::config::ChatConfig::salt, ro_social::ChatSalt). It stands in no catalog, code, document or test.
 
 [[fact]]
 key = "socketio.clan.port"
@@ -88,6 +86,26 @@ value = 0
 source = "captured handshake_login (prototype docs/auxiliary-sockets.md 6.2: 0); Node social-model.js:212 ('not in store -> default 0'); the real client accepted 0 in the Socket.IO spike; meaning unresolved, sent as captured by user decision (Task 27 review I-4)"
 status = "guessed"
 
+# The values of a clan's join rule (`application_type` of create-clan, update-clan and the clan's own answers): the
+# selected index of the create-clan window's combo box, sent as text (RE-2.2). Read by ro_game::social::clan.
+[[fact]]
+key = "socketio.clan.application_type.decline"
+value = 2
+source = "RE-2.2 (phase-4/re e04f8ab25, 2026-12-29): the create-clan window sends the selected index of its combo box as text; index 2 is Decline: the clan takes no applications (official guide F 16730)"
+status = "verified"
+
+[[fact]]
+key = "socketio.clan.application_type.join"
+value = 0
+source = "RE-2.2 (phase-4/re e04f8ab25, 2026-12-29): the create-clan window sends the selected index of its combo box as text; index 0 is Join: an applicant who meets the level and the battle points joins at once, without approval (official guide F 16730)"
+status = "verified"
+
+[[fact]]
+key = "socketio.clan.application_type.request"
+value = 1
+source = "RE-2.2 (phase-4/re e04f8ab25, 2026-12-29): the create-clan window sends the selected index of its combo box as text; index 1 is Request, the window's default: the leader accepts or refuses the applicants who meet the level and the battle points (official guide F 16730)"
+status = "verified"
+
 # The `guild_boss` key of the dungeon window's get-clan answer (catalog socketio_event clan_dungeon_reply,
 # param clan). 0 makes the leader's window ask the store for the price of an entry, which is not known; 1 says
 # the clan has its entry (P9-502, docs/phase-8/guessed-values.md).
@@ -106,13 +124,13 @@ source = "official forum guide of the clan nation change (read for K391 (3)): a 
 status = "observed"
 
 # The `price` of the clan nation change window's price answer (catalog socketio_event nation_change_price): the
-# clan's donated Rise Cash the change needs. The official forum names no number and the client data holds none
-# (K384.2); ours is ten Faction Change Scrolls of a character (2,400 Rise Cash each), guessed (K384 (5)).
+# clan's donated Rise Cash the change needs: 38,000, the cost the official window picture shows (F 18278, F 18414;
+# K411). It replaces the guess of ten Faction Change Scrolls (24,000, K384 (5)).
 [[fact]]
 key = "socketio.clan.nation_change.price"
-value = 24000
-source = "no source: the official forum says only \"a sufficient amount of Rise Cash as a Clan Donation\" (docs/phase-9/re-k384-2-clan-nation-name-change.md); ten character Faction Change Scrolls (2,400 Rise Cash each, official forum), guessed (K384 (5))"
-status = "guessed"
+value = 38000
+source = "official forum F 18278 (2024-09-05) and F 18414: the window picture of the clan faction change shows Cost: 38,000 of the clan's donated Rise Cash (read 2026-12-29, docs/research/guide/forum-2026-12-29.md N6); K411"
+status = "observed"
 
 # ---------------------------------------------------------------------------------------------
 # Side services (G-P1-10, Phase 1 Task 5). Sources: peer research (Ghidra static, binary strings)

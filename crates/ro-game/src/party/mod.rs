@@ -21,7 +21,7 @@ pub mod meter;
 pub mod share;
 pub mod wire;
 
-pub use book::PartyBook;
+pub use book::{PartyBook, RoomTeam};
 
 use crate::instance::InputIndex;
 use crate::player::Player;
@@ -191,12 +191,21 @@ pub enum PartyCommand {
     Vitals(PartyVitals),
     /// Send the sender's instance the sender's state ([`PartyInput::State`]).
     Resync,
+    /// The sender entered a room whose event forms the parties itself (Crystal Fortress War, RE E3): it joins the
+    /// party of its `team` in that room ([`PartyBook::join_room_party`]). The instance sends it, never the client.
+    JoinRoomParty {
+        /// The sender's team in the room (1 or 2).
+        team: u8,
+    },
 }
 
 impl PartyCommand {
     /// Whether the player itself asked for it, so that a refusal is told to it.
     pub const fn is_request(&self) -> bool {
-        !matches!(self, Self::Refresh | Self::Vitals(_) | Self::Resync)
+        !matches!(
+            self,
+            Self::Refresh | Self::Vitals(_) | Self::Resync | Self::JoinRoomParty { .. }
+        )
     }
 }
 

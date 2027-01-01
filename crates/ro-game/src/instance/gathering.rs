@@ -12,7 +12,7 @@ use std::time::Instant;
 use glam::Vec3;
 use ro_content::Content;
 use ro_content::gathering::GatheringNode;
-use ro_protocol::enums::{EObjectErrorMessageType, MmoObjeStatus, PlayerResHpType};
+use ro_protocol::enums::{ECaptchaType, EObjectErrorMessageType, MmoObjeStatus, PlayerResHpType};
 use ro_protocol::ue::ObjectRef;
 use ro_util::ItemSerial;
 
@@ -201,7 +201,12 @@ impl Instance {
             .and_then(|name| self.gathering_node(&content, &name))
             .ok_or(GatherStop::UnknownNode)?;
         let placed = self.players.get(id).ok_or(GatherStop::Busy)?;
-        if placed.transfer_pending() || placed.is_leaving() {
+        // While the gathering captcha waits for its answer nothing is gathered (F 17072). The client's window locks
+        // the input meanwhile (RE A11, `ForceLock`), so only a changed client asks; the code is `guessed`.
+        if placed.transfer_pending()
+            || placed.is_leaving()
+            || self.open_captcha(id) == Some(ECaptchaType::PossesNativeObjects)
+        {
             return Err(GatherStop::Busy);
         }
         let player = &placed.player;
@@ -365,6 +370,23 @@ impl Instance {
         self.gathering.gatherers = kept;
     }
 
+    /// Ends the gathering of the player `id`, if it gathers, as an ordinary end (code 1): the gathering
+    /// captcha was asked.
+    fn stop_gathering_of(&mut self, id: PlayerId) {
+        let Some(index) = self
+            .gathering
+            .gatherers
+            .iter()
+            .position(|gatherer| gatherer.player == id)
+        else {
+            return;
+        };
+        let gatherer = self.gathering.gatherers.remove(index);
+        let content = Arc::clone(&self.session.content);
+        self.stand_from_node(&gatherer, &content);
+        self.tell_gather_stop(id, GatherStop::Ended);
+    }
+
     /// Ends the stance of `gatherer`, if it still has it: the client offers the node again only to a
     /// standing player.
     fn stand_from_node(&mut self, gatherer: &Gatherer, content: &Content) {
@@ -508,6 +530,10 @@ impl Instance {
             item: notice.item,
             count: notice.count,
         });
+        // The gathering captcha after so many materials (F 17072): asked, it ends the gathering.
+        if self.gathered_for_captcha(id) {
+            self.stop_gathering_of(id);
+        }
     }
 
     /// The Exchange of a turn was refused: nothing was given and the tool is not worn, so the node has its

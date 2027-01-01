@@ -324,6 +324,7 @@ impl Instance {
                 TxnNotice::Bought {
                     cost: Gold(p.price),
                     cap,
+                    kingdom_tax: None,
                 }
             }
             _ => TxnNotice::Changed,

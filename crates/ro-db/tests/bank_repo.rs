@@ -31,6 +31,8 @@ mod seal;
 mod shop_box;
 #[path = "bank_repo/trade.rs"]
 mod trade;
+#[path = "bank_repo/two_factor.rs"]
+mod two_factor;
 
 use std::num::NonZeroI64;
 use std::sync::Arc;
@@ -234,6 +236,7 @@ fn txn(character: CharacterId, ops: Vec<ItemOpRecord>) -> ItemTxnRecord {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     }
 }
 

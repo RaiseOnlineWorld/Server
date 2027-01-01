@@ -120,6 +120,16 @@ impl Instance {
                 if self.resets_too_fast(id, stats) {
                     return;
                 }
+                // A prepared character resets nothing (Death Valley's Deathmatch mode, F 20151; the client's reset
+                // body answers "switched off" in a death match itself): a request is only logged.
+                if self
+                    .players
+                    .get(id)
+                    .is_some_and(|placed| placed.player.is_detached())
+                {
+                    tracing::debug!(stats, "point reset of a detached stay refused");
+                    return;
+                }
                 // A player's refusal is told to its client by the reset itself.
                 let _done = if stats {
                     self.reset_stats(id, ResetPayment::Paid)
@@ -164,7 +174,8 @@ impl Instance {
         if let Some(change) = changed {
             self.push_progression_stats(id, change);
         }
-        self.tell_points(id, PointsShown::Stats);
+        // No `SendMyInfo` after a single point (P11-059: none of the 97 answered points of the official
+        // recording of 2026-12-22 was followed by one).
     }
 
     /// `SkillPointChangeServer`: one skill point, answered with `SkillPointChangeClinet(succes,
@@ -215,9 +226,8 @@ impl Instance {
         if success && let Some(change) = self.refresh_player_stats(id) {
             self.push_progression_stats(id, change);
         }
-        if success {
-            self.tell_points(id, PointsShown::Skills);
-        }
+        // No `SendSkillPoint` after a single point (P11-042: none of the 91 requests of the official
+        // recording of 2026-12-22, 20 of them spent, was followed by one).
     }
 
     /// `AllStatPointPreset`: the five stats of a preset that only adds points, answered with
@@ -297,10 +307,12 @@ impl Instance {
         }
     }
 
-    /// K403 (2): after a change of the stats or the skill points, the player's own values as the client's
-    /// `SendMyInfo` (stats, experience, free stat points) or `SendSkillPoint` (the skill point columns and
-    /// the class) carry them (matrix-86 #54, #55). No recording shows when the official server sends them,
-    /// so the moment is `guessed`: after the answer of the change.
+    /// K403 (2): after a preset or a reset of the stats or the skill points, the player's own values as the
+    /// client's `SendMyInfo` (stats, experience, free stat points) or `SendSkillPoint` (the skill point
+    /// columns and the class) carry them (matrix-86 #54, #55). A single spent point and a level-up do not
+    /// send them (measured, P11-042/P11-059: the official recordings of 2026-12-12, -22, -25 and -26 hold
+    /// 97 stat points, 91 skill point requests and 41 level-ups and neither record); for a preset or a reset
+    /// no recording shows them, so that moment stays `guessed`: after the answer of the change.
     pub(super) fn tell_points(&mut self, id: PlayerId, shown: PointsShown) {
         let content = std::sync::Arc::clone(&self.session.content);
         let cap = content.mechanics.count(CountKey::LevelCap);

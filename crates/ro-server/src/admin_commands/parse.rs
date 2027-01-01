@@ -5,6 +5,7 @@
 use crate::game_server_admin::{
     LAN_PUBLIC_IP_COMMAND, LISTENER_COMMAND, NAME_COMMAND, STATE_COMMAND, ZONE_ENDPOINT_COMMAND,
 };
+use crate::moderation::event_ban::EVENT_BAN_COMMAND;
 use crate::moderation::{PARDON_COMMAND, PUNISH_COMMAND};
 use glam::Vec3;
 use ro_content::PremiumKind;
@@ -64,6 +65,8 @@ pub(super) fn reads_number(route: &str, index: usize) -> bool {
         // `punish <gm login> <account or character> <id> <kind> <minutes>`, `pardon <gm login> <id>`.
         PUNISH_COMMAND => (2..5).contains(&index),
         PARDON_COMMAND => index == 1,
+        // `event_ban <gm login> <character id> <events> <reason...>` (K413 (3)).
+        EVENT_BAN_COMMAND => (1..3).contains(&index),
         // `authority <login> <value>`: the login is text, the value a number.
         "authority" => index == 1,
         // The game-server commands: the server or listener id, and the endpoint id; the values are in

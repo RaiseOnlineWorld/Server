@@ -325,6 +325,12 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
                     repo.run_quest_job(&record).await?;
                     Written::Nothing
                 }
+                Work::Points { character, points } => {
+                    repo.add_points(character, &points)
+                        .await
+                        .map_err(JobError::Db)?;
+                    Written::Nothing
+                }
                 Work::Social { record, .. } => Written::Social(social.commit(record).await?),
                 // Never the next job (`Queues::next`); nothing to write.
                 Work::Follow { .. } => Written::Nothing,

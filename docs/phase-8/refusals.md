@@ -138,6 +138,11 @@ it becomes an `expected` refusal if the official server answers nothing. It does
   recording and in the six official captures of `docs/phase-9/re-p9-240-k347-engine-rpc-absence.md`.
 - The RE of the client's handler (P9-069, `docs/phase-9/re-p9-static-batch9.md`) finds no reply either; the RE
   peer confirmed on 2026-12-26 that the captures hold no s2c reply.
+- **Reopened (2026-12-29, K398 (1)):** the official recordings of 2026-12-25 18:12:31, 19:04:32 and 2026-12-26
+  02:17:36 hold the call once at a zone join each, still unanswered (`compare_catalog.py` section F). The refusal mark
+  came off and the call is served: read, checked, taken without an answer and without a change, neither a refusal
+  nor a violation (P11 follow-ups; test `ro-game::refusals`
+  `the_spectator_location_of_every_login_is_taken_without_an_answer`).
 - Limit: the 2026-12-04 capture is the only official one whose calls are decoded by name around the join; the
   later recordings are known by their tallies only.
 

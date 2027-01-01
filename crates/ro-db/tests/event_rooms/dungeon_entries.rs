@@ -423,6 +423,7 @@ fn key_txn(character: CharacterId, run: EventRoomRunId) -> ItemTxnRecord {
         sign_in: None,
         bingo: None,
         recovery: None,
+        broken_pool: None,
     }
 }
 

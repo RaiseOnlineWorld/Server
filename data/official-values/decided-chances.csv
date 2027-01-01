@@ -1,4 +1,7 @@
 drop_table_id,slot_number,item_id,drop_group_id,chance_10000,status,recorded_on,source
+21005,3,,56000,5000,guessed,,"K410 (14): Titan's Arena boss Balrog, its list of the 22 jewellery, drops at 50 % without Farm Premium and 100 % with it (official forum thread 20957, edited 27 Mar 2025, read 2026-12-29); each list alike; guessed until a recording"
+21005,4,,501,5000,guessed,,"K410 (14): Titan's Arena boss Balrog, its list of 7 weapons (+1), drops at 50 % without Farm Premium and 100 % with it (official forum thread 20957, edited 27 Mar 2025, read 2026-12-29); each list alike; guessed until a recording"
+21005,5,,56002,5000,guessed,,"K410 (14): Titan's Arena boss Balrog, its list of 11 weapons (+1), drops at 50 % without Farm Premium and 100 % with it (official forum thread 20957, edited 27 Mar 2025, read 2026-12-29); each list alike; guessed until a recording"
 30001,1,610900000,,5000,placeholder,,quest item Larva: needed by ObtainLarva; K172 value until a recording measures it
 30001,4,379101000,,5000,placeholder,,quest item Narun Dust: needed by ObtainingNarunDust; K172 value until a recording measures it
 30003,4,,9002,5000,placeholder,,"quest items Narun Dust, Narun Stone: needed by ObtainingNarunDust, ObtainingNarunStone; K172 value until a recording measures it"
@@ -164,6 +167,7 @@ drop_table_id,slot_number,item_id,drop_group_id,chance_10000,status,recorded_on,
 60019,3,607400000,,5000,placeholder,,quest item Purple sash: needed by MythicSash; K172 value until a recording measures it
 60020,4,608000000,,5000,placeholder,,quest item Soothsayers Red sash: needed by TrueMythicSash; K172 value until a recording measures it
 62001,1,385155000,,5000,guessed,,"Santa Claus with the list of Ayaz Ata, the same slots in the client: guessed; Present; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv"
+62001,2,,300,0,guessed,,"K411 (WP-6.1): the publisher's list of Ayaz Ata names every drop and no scroll, forum topic 31190 (2026-12-14); the client's window shows the slot; docs/research/guide/forum-2026-12-29.md; Santa Claus with the list of Ayaz Ata: guessed"
 62001,3,,304,1500,guessed,,"Santa Claus with the list of Ayaz Ata, the same slots in the client: guessed; Xmas Costume Body Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv"
 62001,4,,303,1500,guessed,,"Santa Claus with the list of Ayaz Ata, the same slots in the client: guessed; Xmas Cloak Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv"
 62001,5,,301,1500,guessed,,"Santa Claus with the list of Ayaz Ata, the same slots in the client: guessed; Xmas Costume Helmet Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv"
@@ -181,12 +185,14 @@ drop_table_id,slot_number,item_id,drop_group_id,chance_10000,status,recorded_on,
 62012,1,389044000,,1500,verified,,"K236: official patch notes 9.0.4, 15 %"
 62013,1,389044000,,1500,verified,,"K236: official patch notes 9.0.4, 15 %"
 62018,1,385155000,,5000,verified,,Present; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62018,2,,300,0,guessed,,"K411 (WP-6.1): the publisher's list of Ayaz Ata names every drop and no scroll, forum topic 31190 (2026-12-14); the client's window shows the slot; docs/research/guide/forum-2026-12-29.md"
 62018,3,,304,1500,verified,,Xmas Costume Body Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
 62018,4,,303,1500,verified,,Xmas Cloak Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
 62018,5,,301,1500,verified,,Xmas Costume Helmet Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
 62018,6,,302,2000,verified,,Xmas Wing Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
 62018,7,,305,1250,verified,,Candy Cane; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
 62020,1,385155000,,5000,verified,,Present; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
+62020,2,,300,0,guessed,,"K411 (WP-6.1): the publisher's list of Ayaz Ata names every drop and no scroll, forum topic 31190 (2026-12-14); the client's window shows the slot; docs/research/guide/forum-2026-12-29.md"
 62020,3,,304,1500,verified,,Xmas Costume Body Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
 62020,4,,303,1500,verified,,Xmas Cloak Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv
 62020,5,,301,1500,verified,,Xmas Costume Helmet Box; publisher: forum topic 31190 (without Farm Premium); docs/research/web/tables/12-new-year-2027-drops.csv

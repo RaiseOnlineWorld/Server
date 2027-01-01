@@ -93,7 +93,7 @@ async fn by_address(server: &Running) -> SioClient {
 }
 
 fn session(character: i64, key: &str) -> Value {
-    let hash = ro_social::registration_hash(character, key);
+    let hash = ro_social::registration_hash(&support::chat_salt(), character, key);
     json!({"character_id": character.to_string(), "session_key": key, "hash": hash})
 }
 
@@ -184,6 +184,25 @@ async fn a_claim_with_a_wrong_hash_binds_nothing() {
     window
         .emit("pazarItems", session(KNOWN_CHARACTER, KNOWN_SESSION))
         .await;
+    assert_eq!(reply(&mut window).await, (json!(3), vec![78]));
+}
+
+/// K417: without the operator's `RO_CHAT_SALT` the hash is not looked at, as the secret of `/pre-login` without
+/// its salt: the session key alone decides, so a claim without a session still binds nothing.
+#[tokio::test]
+async fn without_a_salt_the_session_key_alone_decides() {
+    let mut cfg = test_config();
+    cfg.chat_salt = None;
+    let server = start_with(cfg).await;
+    let mut window = a_window(&server).await;
+    window.emit("pazarMessage", list(3)).await;
+    let mut no_session = session(KNOWN_CHARACTER, "NoSession");
+    no_session["hash"] = json!("0123456789abcdef0123456789abcdef");
+    window.emit("pazarItems", no_session).await;
+    window.expect_quiet().await;
+    let mut wrong = session(KNOWN_CHARACTER, KNOWN_SESSION);
+    wrong["hash"] = json!("0123456789abcdef0123456789abcdef");
+    window.emit("pazarItems", wrong).await;
     assert_eq!(reply(&mut window).await, (json!(3), vec![78]));
 }
 

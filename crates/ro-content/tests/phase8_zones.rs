@@ -31,6 +31,7 @@ use ro_util::{ClientBuild, ZoneId};
 
 const BUILD: &str = "2026-12-23";
 const DEATH_VALLEY: &str = "/Game/Maps/DeathValley/L_IsleOfConquest_Revize";
+const BLOOD_VALLEY: &str = "/Game/Maps/BloodValley/L_BloodValley";
 const JAIL_ISLAND: &str = "/Game/Maps/JailIsland/L_JailIsland";
 /// The user's decisions (K numbers), read to check that each decision a closed zone cites is there.
 const DECISION_LOG: &str = "docs/brainstorm/2026-12-06-decision-log.md";
@@ -128,10 +129,10 @@ const REFUSED: [(&str, &str, &str, Nation, Refusal); 0] = [];
 /// The zones whose default level holds a gate: eight open zones with `GateActor_*` actors (Death Valley also with
 /// two floor gates of 17.0.1, content 0914, P9-539), Narun Tower with its 20 floor gates only (`AbysActor_C`,
 /// content 0280), and two closed zones (2500, 7500: their gates lead out). Zone -4 has no level since K399 (1)
-/// (content 0921: the castle war's level is an event level of 5000). Blood Valley's two floor gates wait for the Five
-/// Clan event (K397 (7)).
-const GATED_ZONES: [i32; 11] = [
-    1000, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000, 7500, 19_000,
+/// (content 0921: the castle war's level is an event level of 5000). Blood Valley (-1) holds its two floor gates
+/// (`AbysActor_C`, RE E2/A4, content 1030), which lead to points of its own level.
+const GATED_ZONES: [i32; 12] = [
+    -1, 1000, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 7000, 7500, 19_000,
 ];
 
 fn repository_root() -> PathBuf {
@@ -453,17 +454,18 @@ async fn every_gate_leads_to_an_open_zone_or_is_refused() {
     }
     assert_eq!(refused, REFUSED);
     assert_eq!(gated, BTreeSet::from(GATED_ZONES));
-    // vacuum guard: 39 gate actors and 22 floor gates (Narun Tower's 20, content 0280; Death Valley's two, content
-    // 0914); 109 destinations per nation of the gate actors, 80 of the floor gates (two of them to Dorion's landing;
-    // Death Valley's 4 to points of its own level)
-    assert_eq!(gates, 61);
-    assert_eq!((to_zone, in_level, to_floor), (68, 43, 80));
-    assert_eq!(led, 191);
+    // vacuum guard: 39 gate actors and 24 floor gates (Narun Tower's 20, content 0280; Death Valley's two, content
+    // 0914; Blood Valley's two, content 1030); 109 destinations per nation of the gate actors, 92 of the floor gates
+    // (two of them to Dorion's landing; Death Valley's 4 and Blood Valley's 12 to points of their own level)
+    assert_eq!(gates, 63);
+    assert_eq!((to_zone, in_level, to_floor), (68, 43, 92));
+    assert_eq!(led, 203);
 }
 
 /// P9-539 (K387, K397 (7)): the floor gates (`AbysActor_C`) to which client 17.0.1 gives a `GateGUID` for the first
-/// time and that content 0914 seeds from the level export v9 of build 2026-12-23: Death Valley's two (Blood Valley's two
-/// wait for the Five Clan event). (level, actor, GUID, location of its root, the start points of its menu in order).
+/// time and that content 0914 (Death Valley's two) and content 1030 (Blood Valley's two, RE E2/A4, PN 11.0.3: near the
+/// left, central or right monument) seed from the level export v9 of build 2026-12-23. (level, actor, GUID, location of
+/// its root, the start points of its menu in order).
 type FloorGateRow = (
     &'static str,
     &'static str,
@@ -471,7 +473,7 @@ type FloorGateRow = (
     [f32; 3],
     &'static [&'static str],
 );
-const FLOOR_GATES_OF_17_0_1: [FloorGateRow; 2] = [
+const FLOOR_GATES_OF_17_0_1: [FloorGateRow; 4] = [
     (
         DEATH_VALLEY,
         "Gate3_0",
@@ -485,6 +487,20 @@ const FLOOR_GATES_OF_17_0_1: [FloorGateRow; 2] = [
         "BA399ABD-46FEB891-CA40D9B4-66DB772E",
         [107_840.0, 126_350.0, -14_721.539],
         &["TarronCamp_1"],
+    ),
+    (
+        BLOOD_VALLEY,
+        "Gate1_0",
+        "42F47A26-4C9264AC-DB0BB7BB-804012F5",
+        [-345_152.3, -434_688.16, -46_117.957],
+        &["CzHumanGate_6", "CzHumanGate_7", "CzHumanGate_8"],
+    ),
+    (
+        BLOOD_VALLEY,
+        "Gate1_1",
+        "CF7961EA-44942059-352A9F94-78644579",
+        [-375_379.28, -402_102.6, -46_237.957],
+        &["CzHumanGate_0", "CzHumanGate_1", "CzHumanGate_2"],
     ),
 ];
 
@@ -549,18 +565,13 @@ async fn the_floor_gates_17_0_1_named_resolve_on_the_served_build() {
         !c.gates.has_floors(DEATH_VALLEY),
         "no floor rules in Death Valley"
     );
-    assert!(c.gates.has_floors("/Game/Maps/NarunTower/L_NarunTower"));
     assert!(
-        c.gates
-            .gate(
-                "/Game/Maps/BloodValley/L_BloodValley",
-                "42F47A26-4C9264AC-DB0BB7BB-804012F5"
-            )
-            .is_none(),
-        "Blood Valley's gates wait for the Five Clan event"
+        !c.gates.has_floors(BLOOD_VALLEY),
+        "no floor rules in Blood Valley"
     );
-    // Vacuum guard (R-TEST-3): one menu entry each.
-    assert_eq!(destinations, 2);
+    assert!(c.gates.has_floors("/Game/Maps/NarunTower/L_NarunTower"));
+    // Vacuum guard (R-TEST-3): one menu entry each in Death Valley, three each in Blood Valley.
+    assert_eq!(destinations, 8);
 }
 
 /// The 20 gates whose `GateGUID` client 17.0.1 changed (`docs/research/web/2026-12-23-patch-17.0.1-check.md`, row

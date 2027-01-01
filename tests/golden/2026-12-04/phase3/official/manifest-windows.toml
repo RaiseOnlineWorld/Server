@@ -1,0 +1,45 @@
+# Frame manifest of `ro-pcap convert-combat` for the byte windows of the official session of
+# 2026-12-12 (P11-102, G-P3-33, R-PROTO-8; docs/phase-3/official-session-mining.md): records that are
+# no kill and whose writers or readers rested on a walker decode and constructed round trips. One
+# window per record type; a range names every record of the type between its two frames (both
+# included) and `first` the most records the window takes, in capture order. A range over the whole
+# session (frames 806 to 216775, docs/phase-3/official-session-mining.md section 0) takes the records
+# of the first zone stream that holds the type. Frames are Wireshark frame numbers of the capture
+# below; the manifest holds no value of any record.
+#
+# Left out: c2s 0x18/0x03 (the stand-up): this session holds none (section 7: "no stand-up record
+# was sent"); the 0x30 pair and c2s 0x18/0x02 have their goldens already (manifest-items.toml,
+# manifest-sit.toml).
+build = "2026-12-04"
+capture = "phase3-official-20261212-173003_00001_20261212173003.pcapng"
+tag = "windows"
+
+# c2s 0x18/0x00: the client selects a target (ChangeIdleType 0).
+[[window]]
+id = "W1"
+records = ["c2s 806..216775 0x18/0x00"]
+first = 2
+
+# c2s 0x22: the buff cancels of stream S4 (section 5: 8 frames at 125125 to 145509, each cancel sent
+# twice).
+[[window]]
+id = "W2"
+records = ["c2s 125125..145509 0x22"]
+
+# s2c 0x21: another player's arrows in stream S1 (section 13: frames 10607 to 18807).
+[[window]]
+id = "W3"
+records = ["s2c 10607..18807 0x21"]
+first = 4
+
+# s2c 0x25/0x01: a monster's over-time effect on the player (section 3: Curse I, 46 applications).
+[[window]]
+id = "W4"
+records = ["s2c 806..216775 0x25/0x01"]
+first = 3
+
+# s2c 0x26: a monster's basic swing montage (section 6; docs/phase-3/task-g-p3-70-montage.md).
+[[window]]
+id = "W5"
+records = ["s2c 806..216775 0x26"]
+first = 3

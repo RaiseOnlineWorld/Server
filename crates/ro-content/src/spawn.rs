@@ -17,6 +17,7 @@ use std::fmt;
 use glam::Vec3;
 use ro_util::NpcId;
 
+use crate::Nation;
 use crate::npc::Placement;
 use crate::npc_stat::NpcStatTable;
 use crate::spawn_report::{SpawnableReport, level_report};
@@ -59,7 +60,8 @@ pub enum SpawnerClass {
     WaveEvent,
     /// `EvennRoomActorSpawner_C`: an event-room actor.
     EventRoomActor,
-    /// `AICharacter_ChildKule_C`: a placed tower (Phase 7).
+    /// `AICharacter_ChildKule_C`: a placed guard tower of a nation ([`GuardTower`]); it stands with its level
+    /// ([`SpawnerClass::stands_with_its_level`], Phase 11 BATCH21-M).
     Tower,
     /// `BP_CastleDefenseWarCrystal_C`: the Hearth of the Castle, an attackable pawn placed in the castle war's level
     /// (K390 (3), `docs/phase-9/re-g5e-q1-castlewar-actors.md` on phase-4-item).
@@ -122,6 +124,24 @@ impl SpawnerClass {
                 | Self::SevenfoldMonument
                 | Self::FiveClanCrystal
         )
+    }
+
+    /// Whether a point of this class stands with its level from the start and comes back after its entry's times, like a
+    /// field slot of one body (K415 (10), user 2026-12-30): the Monument of Fate (`monomentSpawner_C`, Nation Crystal
+    /// 65001 of Death Valley and Arden Valley) and the portals (`PortalTimeSpawner_C`, Death Valley's Acid 65014, Lava
+    /// 65015 and Void 65016), on their `bossPoint_C`. A point stands only where its NPC can fight (content 1032 gives
+    /// the four their rows). `guessed`: RE A8 says the monument is present from the level's load and re-registered on
+    /// its RegTime; the portals' time window comes from the official server at run time and is not known, so they keep
+    /// their RegTime..MaxRegTime cycle only (Void every 7 to 8 hours, as the forum says). Their own rules (the boss by
+    /// the last hit's nation, the portal waves) are not built.
+    ///
+    /// The guard towers (`AICharacter_ChildKule_C`, Phase 11 BATCH21-M, user report 2026-12-31) stand the same way:
+    /// the official server sends them as monster entries of their nation (the 26 `Tower` entries of the Death Valley
+    /// recording D6A-V, `docs/phase-3/observation-offline.md` section 3; RE 4f415f05c: an ordinary NPC body, no class
+    /// of its own); their times are the character's `RespawnTime` and `OnDeathDisappearTime` (`guessed`, as a placed
+    /// pawn's, K390 (3)). Their AI is `ro_game::ai::tower`.
+    pub const fn stands_with_its_level(self) -> bool {
+        matches!(self, Self::Monument | Self::Portal | Self::Tower)
     }
 
     /// What Phase 3 does with a point of this class in a level group (D-10 as ruled).
@@ -255,6 +275,30 @@ pub struct NamedSlot {
     pub location_cm: Vec3,
 }
 
+/// What destroying an event-room actor is worth (`EvennRoomActorSpawner_C`: `KillPoint` and `Nation`, verified;
+/// `content.spawn_point.parameters.kill_point` and `.nation`): the crystals of Crystal Fortress War and the monuments
+/// of Blood Valley.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RoomObjective {
+    /// The points its destroyer's team makes; above 0.
+    pub kill_point: u32,
+    /// The nation it belongs to, whose team makes nothing by it (Crystal Fortress War: the Crystal of Order of team A,
+    /// the Crystal of Chaos of team B); `None` = nobody's (`NONE`, `ALL`).
+    pub owner: Option<Nation>,
+}
+
+/// A guard tower of a nation (`AICharacter_ChildKule_C`; `content.spawn_point.parameters.tower_nation` and
+/// `.target_area_radius`, the level's `KuleNation` and `TargetAlan`): it protects the players of its nation and
+/// attacks the players of the other nation that come inside its area (RE 4f415f05c; `ro_game::ai::tower`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct GuardTower {
+    /// `KuleNation`: the nation it belongs to, `KARUS` or `ELMORAD` (verified, level export).
+    pub nation: Nation,
+    /// `TargetAlan`, cm: the radius inside which it takes a target (`guessed` from the name, Turkish `alan` = area;
+    /// `spawn_point.md` 2b), above 0.
+    pub target_area_radius_cm: f32,
+}
+
 /// Every spawn point by level.
 #[derive(Debug, Clone, Default)]
 pub struct SpawnTable {
@@ -265,6 +309,13 @@ pub struct SpawnTable {
     /// The base each Five Clan crystal belongs to: its point and the base's `PlayerTown_C` actor
     /// (`content.spawn_point.parameters.base_actor`, level export v10).
     bases: BTreeMap<SpawnPointId, String>,
+    /// The class of the actor a point spawns where the point names its own (a portal's `PortalClass`,
+    /// `content.spawn_point.parameters.portal_class`, BATCH21-L): its point and the class name.
+    actor_classes: BTreeMap<SpawnPointId, String>,
+    /// The event-room actors that are worth points.
+    objectives: BTreeMap<SpawnPointId, RoomObjective>,
+    /// The guard towers, by their point.
+    guards: BTreeMap<SpawnPointId, GuardTower>,
 }
 
 impl SpawnTable {
@@ -282,7 +333,40 @@ impl SpawnTable {
             rules: None,
             named: BTreeMap::new(),
             bases: BTreeMap::new(),
+            actor_classes: BTreeMap::new(),
+            objectives: BTreeMap::new(),
+            guards: BTreeMap::new(),
         }
+    }
+
+    /// The table with its guard towers, each by its point.
+    #[must_use]
+    pub fn with_guard_towers(
+        mut self,
+        guards: impl IntoIterator<Item = (SpawnPointId, GuardTower)>,
+    ) -> Self {
+        self.guards.extend(guards);
+        self
+    }
+
+    /// The guard tower of the point `id`; `None` for a point that is no guard tower.
+    pub fn guard_tower_of(&self, id: &SpawnPointId) -> Option<GuardTower> {
+        self.guards.get(id).copied()
+    }
+
+    /// The table with what its event-room actors are worth, each by its point.
+    #[must_use]
+    pub fn with_objectives(
+        mut self,
+        objectives: impl IntoIterator<Item = (SpawnPointId, RoomObjective)>,
+    ) -> Self {
+        self.objectives.extend(objectives);
+        self
+    }
+
+    /// What destroying the actor of the point `id` is worth; `None` for a point that is worth nothing.
+    pub fn objective_of(&self, id: &SpawnPointId) -> Option<RoomObjective> {
+        self.objectives.get(id).copied()
     }
 
     /// The table with the bases of its Five Clan crystals: each point and the `PlayerTown_C` actor of its base.
@@ -299,6 +383,22 @@ impl SpawnTable {
     /// point.
     pub fn base_actor_of(&self, id: &SpawnPointId) -> Option<&str> {
         self.bases.get(id).map(String::as_str)
+    }
+
+    /// The table with the actor classes its points name: each point and the class of the actor it spawns.
+    #[must_use]
+    pub fn with_actor_classes(
+        mut self,
+        classes: impl IntoIterator<Item = (SpawnPointId, String)>,
+    ) -> Self {
+        self.actor_classes.extend(classes);
+        self
+    }
+
+    /// The class of the actor the point `id` spawns when the point names one (a portal: `BP_PortalGate_Void_C`);
+    /// `None` for a point whose body is a plain spawned NPC (`BP_NPC_Base_C`).
+    pub fn actor_class_of(&self, id: &SpawnPointId) -> Option<&str> {
+        self.actor_classes.get(id).map(String::as_str)
     }
 
     /// The table with the names of its field slots, each with its level.
@@ -423,6 +523,52 @@ mod tests {
             Some("PlayerTown_C_9")
         );
         assert_eq!(table.base_actor_of(&id("BossRazorclaw_0")), None);
+    }
+
+    /// BATCH21-L: a portal's point names the class of its actor (`PortalClass`); another point names none.
+    #[test]
+    fn a_portal_point_names_its_actor_class() {
+        let id = |name: &str| SpawnPointId {
+            level_path: "/Game/Maps/DeathValley/L_IsleOfConquest_Revize".to_owned(),
+            slot_object_name: name.to_owned(),
+        };
+        let table = SpawnTable::new([]).with_actor_classes([
+            (
+                id("PortalTimeSpawner_C_2"),
+                "BP_PortalGate_Void_C".to_owned(),
+            ),
+            (
+                id("PortalTimeSpawner_C_3"),
+                "BP_PortalGate_Toxic_C".to_owned(),
+            ),
+        ]);
+        assert_eq!(
+            table.actor_class_of(&id("PortalTimeSpawner_C_2")),
+            Some("BP_PortalGate_Void_C")
+        );
+        assert_eq!(
+            table.actor_class_of(&id("PortalTimeSpawner_C_3")),
+            Some("BP_PortalGate_Toxic_C")
+        );
+        assert_eq!(table.actor_class_of(&id("monomentSpawner_C_0")), None);
+    }
+
+    /// K415 (10): only the monuments and the portals stand with their level beside the field slots, bosses and pawns.
+    #[test]
+    fn the_monuments_portals_and_towers_stand_with_their_level() {
+        // K415 (10) the monuments and portals; Phase 11 BATCH21-M the guard towers.
+        for (class, _) in SpawnerClass::NAMES {
+            assert_eq!(
+                class.stands_with_its_level(),
+                matches!(
+                    class,
+                    SpawnerClass::Monument | SpawnerClass::Portal | SpawnerClass::Tower
+                ),
+                "{class}"
+            );
+        }
+        // vacuum guard
+        assert!(SpawnerClass::NAMES.len() > 2);
     }
 
     #[test]

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.event_broken_item\n                     (event_run_id, character_id, broken_item_id, pool_item_id, broken_at)\n                 VALUES ($1, $2, $3, $4, TIMESTAMPTZ 'epoch' + $5::int8 * INTERVAL '1 microsecond')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int4",
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "679004b7be1227aebbda9e821d6aa30bb2ba7a400b74ad690a262f8298c3213d"
+}

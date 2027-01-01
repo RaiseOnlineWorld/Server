@@ -15,6 +15,11 @@ use crate::event::run::{RunKey, RunRules, RunSetup, RunStep};
 
 const FIGHT: Duration = Duration::from_secs(600);
 
+/// The draws of a test: always the same.
+fn rng() -> rand::rngs::StdRng {
+    rand::SeedableRng::seed_from_u64(7)
+}
+
 fn setup(module: EventModuleKind, config: EventConfig) -> RunSetup {
     RunSetup {
         key: RunKey::Room(EventRoomRunId(1)),
@@ -67,7 +72,7 @@ fn fight(setup: RunSetup, members: &[RunPlayer]) -> (EventRun, Box<dyn EventModu
         run.entered(*member);
     }
     assert_eq!(run.tick(start), [RunStep::Started]);
-    let mut module = module_of(&run, start);
+    let mut module = module_of(&run, start, &mut rng());
     for member in members {
         module.on_player_enter(&run, member, start);
     }
@@ -225,6 +230,9 @@ fn a_dead_time_boss_ends_the_run_in_its_instance() {
             npc: NpcId(21_001),
             is_boss: true,
             group: group.to_owned(),
+            kill_point: 0,
+            owner_team: None,
+            point: String::new(),
         };
         module.on_unit_killed(&run, &Fallen::Unit(unit), None, now)
     };
@@ -243,6 +251,8 @@ fn a_deathmatch_places_its_players_by_kills() {
         snow_war: false,
         expelled_after_leaves: None,
         pool_minimum_kills: None,
+        one_class: false,
+        open_zone: false,
     };
     let members = [player(1, None), player(2, None)];
     let (run, mut module, now) = fight(
@@ -254,6 +264,10 @@ fn a_deathmatch_places_its_players_by_kills() {
         Some(EventSide::Peace),
         "it has chosen no character"
     );
+    // A death counts only for a player that plays a prepared character (F 20151).
+    for who in &members {
+        module.chose(who.character, CharacterClass::Warrior);
+    }
     module.on_unit_killed(
         &run,
         &Fallen::Player(CharacterId(1)),
@@ -308,12 +322,18 @@ fn only_a_deathmatch_player_with_the_kills_draws_from_the_pool() {
         snow_war: false,
         expelled_after_leaves: None,
         pool_minimum_kills: std::num::NonZeroU32::new(2),
+        one_class: false,
+        open_zone: false,
     };
     let members = [player(1, None), player(2, None), player(3, None)];
     let (run, mut module, now) = fight(
         setup(EventModuleKind::Deathmatch, EventConfig::Deathmatch(config)),
         &members,
     );
+    // A death counts only for a player that plays a prepared character (F 20151).
+    for who in &members {
+        module.chose(who.character, CharacterClass::Warrior);
+    }
     let kill = |module: &mut Box<dyn EventModule>, victim: i64, killer: i64| {
         module.on_unit_killed(
             &run,
@@ -343,6 +363,100 @@ fn only_a_deathmatch_player_with_the_kills_draws_from_the_pool() {
             (3, ResultKey::Placement(2), Some(2)),
             (1, ResultKey::Placement(3), Some(3)),
         ]
+    );
+}
+
+/// PN 11.0.0: a death match room of prepared characters plays one class family for everyone, drawn at its start
+/// (`one_class`); a room whose players keep their own characters, the Snowball War and an event without the rule
+/// have none.
+#[test]
+fn a_death_match_room_of_prepared_characters_draws_one_class() {
+    let config = |character_level: Option<u8>, snow_war: bool, one_class: bool| DeathmatchConfig {
+        level_path: String::new(),
+        completion_reward_count: None,
+        maximum_players: None,
+        character_level: character_level.and_then(NonZeroU8::new),
+        schedule_levels: Vec::new(),
+        snow_war,
+        expelled_after_leaves: None,
+        pool_minimum_kills: None,
+        one_class,
+        open_zone: false,
+    };
+    let members = [player(1, None)];
+    let mut drawn = std::collections::BTreeSet::new();
+    for seed in 0..40 {
+        let (run, _, now) = fight(
+            setup(
+                EventModuleKind::Deathmatch,
+                EventConfig::Deathmatch(config(Some(85), false, true)),
+            ),
+            &members,
+        );
+        let mut rng: rand::rngs::StdRng = rand::SeedableRng::seed_from_u64(seed);
+        let mut module = module_of(&run, now, &mut rng);
+        module.on_player_enter(&run, &members[0], now);
+        let fits = |class| module.may_choose(CharacterId(1), class, false, now).is_ok();
+        let classes: Vec<CharacterClass> = ROOM_CLASSES.into_iter().filter(|c| fits(*c)).collect();
+        assert_eq!(classes.len(), 1, "seed {seed}: one class, {classes:?}");
+        drawn.extend(classes.into_iter().map(u8::from));
+    }
+    assert_eq!(drawn.len(), 4, "every class is drawn some time: {drawn:?}");
+    // A room of own characters, the Snowball War, and a room whose event keeps the rule off.
+    for (level, snow, one_class) in [
+        (None, false, true),
+        (Some(85), true, true),
+        (Some(85), false, false),
+    ] {
+        let (_, module, now) = fight(
+            setup(
+                EventModuleKind::Deathmatch,
+                EventConfig::Deathmatch(config(level, snow, one_class)),
+            ),
+            &members,
+        );
+        for class in ROOM_CLASSES {
+            assert_eq!(
+                module.may_choose(CharacterId(1), class, false, now),
+                Ok(()),
+                "{level:?} {snow} {one_class}"
+            );
+        }
+    }
+}
+
+/// Death Valley's Deathmatch mode (F 20151): who plays no prepared character yet casts nothing and is nobody's target;
+/// who plays one fights by the zone's rules (no side of the event).
+#[test]
+fn in_death_valley_only_a_prepared_character_fights() {
+    let config = DeathmatchConfig {
+        level_path: String::new(),
+        completion_reward_count: None,
+        maximum_players: None,
+        character_level: NonZeroU8::new(85),
+        schedule_levels: Vec::new(),
+        snow_war: false,
+        expelled_after_leaves: None,
+        pool_minimum_kills: None,
+        one_class: false,
+        open_zone: true,
+    };
+    let members = [player(1, None)];
+    let (run, mut module, now) = fight(
+        setup(EventModuleKind::Deathmatch, EventConfig::Deathmatch(config)),
+        &members,
+    );
+    assert_eq!(module.side_of(&run, &members[0], now), Some(EventSide::Out));
+    assert_eq!(
+        module.may_choose(CharacterId(1), CharacterClass::Mage, true, now),
+        Ok(()),
+        "any class"
+    );
+    module.chose(CharacterId(1), CharacterClass::Mage);
+    assert_eq!(
+        module.side_of(&run, &members[0], now),
+        None,
+        "the zone's rules"
     );
 }
 
@@ -435,6 +549,48 @@ fn a_finish_sooner_than_the_own_mount_allows_is_a_violation_and_no_place() {
     );
 }
 
+/// PN 3.2.2: nobody casts at the gate before it opens; PN 11.0.4: on the way every rider may hit every other one,
+/// whatever the nation; PN 5.0.3: a rider through the finish casts nothing and is nobody's target. After the end
+/// nobody fights.
+#[test]
+fn riders_are_out_at_the_gate_and_through_the_finish_and_free_on_the_way() {
+    let members = [player(1, None), player(2, None)];
+    let mut gate = mount_race(true);
+    gate.preparation = Duration::from_secs(30);
+    let start = Instant::now();
+    let mut waiting = EventRun::new(Arc::new(gate), start);
+    for member in &members {
+        waiting.entered(*member);
+    }
+    assert_eq!(waiting.tick(start), [RunStep::Preparing]);
+    let module = module_of(&waiting, start, &mut rng());
+    assert_eq!(
+        module.side_of(&waiting, &members[0], start),
+        Some(EventSide::Out),
+        "at the gate"
+    );
+
+    let (mut run, mut module, start) = fight(mount_race(true), &members);
+    module.on_start(&run, start);
+    let side = |module: &dyn EventModule, run: &EventRun, member: &RunPlayer| {
+        module.side_of(run, member, start)
+    };
+    assert_eq!(side(&*module, &run, &members[0]), Some(EventSide::Free));
+    module.on_player_step(&run, CharacterId(1), &ride(start, 0.0, 101.0, 0, 12));
+    assert_eq!(
+        side(&*module, &run, &members[0]),
+        Some(EventSide::Out),
+        "through the finish"
+    );
+    assert_eq!(
+        side(&*module, &run, &members[1]),
+        Some(EventSide::Free),
+        "still on its way"
+    );
+    run.finish(Winner::Player(CharacterId(1)));
+    assert_eq!(side(&*module, &run, &members[1]), Some(EventSide::Peace));
+}
+
 #[test]
 fn a_race_without_a_course_does_not_take_place() {
     let (run, mut module, start) = fight(mount_race(false), &[player(1, None)]);
@@ -506,5 +662,134 @@ fn a_check_point_gives_each_rider_one_gift() {
         module.on_player_step(&run, two, &ride(start, 0.0, 40.0, 0, 4)),
         [gift(two, 0)],
         "every rider takes its own"
+    );
+}
+
+/// A crystal or a monument (`kill_point`, Phase 11 WP-A): its destroyer's team makes what its point is worth, and
+/// nothing by its own crystal; Crystal Fortress War Balance 5 and Order 15 (F 12820).
+#[test]
+fn a_destroyed_crystal_scores_its_kill_point_for_the_other_team() {
+    let members = [player(1, Some(1)), player(2, Some(2))];
+    let (run, mut module, now) = fight(team_war(TeamWarConfig::default()), &members);
+    let mut destroyed = |kill_point: u32, owner_team: Option<u8>, killer: Option<i64>| {
+        let unit = ScriptUnit {
+            npc: NpcId(4_312),
+            is_boss: false,
+            group: "L_CrystalFortress/level".to_owned(),
+            kill_point,
+            owner_team,
+            point: String::new(),
+        };
+        module.on_unit_killed(&run, &Fallen::Unit(unit), killer.map(CharacterId), now)
+    };
+    let score = |team: u8, by: i64, points: i32| {
+        [EventAction::Score {
+            team,
+            by: Some(CharacterId(by)),
+            points,
+        }]
+    };
+    // The Crystal of Order of team A.
+    assert_eq!(destroyed(15, Some(1), Some(2)), score(2, 2, 15));
+    assert_eq!(destroyed(15, Some(1), Some(1)), [], "the own crystal");
+    // The Crystal of Balance belongs to nobody.
+    assert_eq!(destroyed(5, None, Some(1)), score(1, 1, 5));
+    assert_eq!(destroyed(5, None, None), [], "no player destroyed it");
+    assert_eq!(destroyed(5, None, Some(9)), [], "nobody of the run");
+    assert_eq!(destroyed(0, None, Some(1)), [], "a monster worth nothing");
+}
+
+/// PN 3.3.1: when every member of one team has left the fight, the team that stays wins; a lost connection keeps its
+/// place until its time is up.
+#[test]
+fn the_team_that_stays_wins_when_every_opponent_left() {
+    let members = [player(1, Some(1)), player(2, Some(2)), player(3, Some(2))];
+    let (mut run, mut module, now) = fight(team_war(TeamWarConfig::default()), &members);
+    assert_eq!(module.on_tick(&run, now), []);
+    run.left(CharacterId(2), false, now);
+    run.left(CharacterId(3), true, now);
+    assert_eq!(
+        module.on_tick(&run, now),
+        [],
+        "the second one may come back"
+    );
+    run.left(CharacterId(3), false, now);
+    assert_eq!(
+        module.on_tick(&run, now),
+        [EventAction::Finish(Winner::Team(1))]
+    );
+}
+
+/// PN 5.0.0: who leaves the game more than twice during the fight is put out once it is inside again, and paid nothing.
+#[test]
+fn more_than_two_logouts_put_a_player_out() {
+    let config = TeamWarConfig {
+        expelled_after_logouts: NonZeroU8::new(3),
+        ..TeamWarConfig::default()
+    };
+    let members = [player(1, Some(1)), player(2, Some(2))];
+    let (run, mut module, now) = fight(team_war(config), &members);
+    let leaver = members[1];
+    for _ in 0..2 {
+        module.on_player_exit(&run, &leaver, now);
+        module.on_player_enter(&run, &leaver, now);
+    }
+    assert_eq!(module.on_tick(&run, now), [], "two logouts are allowed");
+    assert_eq!(paid(&*module, &run, Winner::Draw).len(), 2);
+    module.on_player_exit(&run, &leaver, now);
+    module.on_player_enter(&run, &leaver, now);
+    assert_eq!(
+        module.on_tick(&run, now),
+        [EventAction::PutOut(CharacterId(2))]
+    );
+    assert_eq!(module.on_tick(&run, now), [], "put out once");
+    assert_eq!(paid(&*module, &run, Winner::Draw), [(1, MatchResult::Draw)]);
+    // Without the rule nobody is put out (vacuum guard).
+    let (run, mut module, now) = fight(team_war(TeamWarConfig::default()), &members);
+    for _ in 0..5 {
+        module.on_player_exit(&run, &leaver, now);
+        module.on_player_enter(&run, &leaver, now);
+    }
+    assert_eq!(module.on_tick(&run, now), []);
+}
+
+/// Blood Valley (F 13020): the share of the reward is measured by the battle points a member gained in the room, not
+/// by its event points.
+#[test]
+fn the_share_can_be_measured_by_the_battle_points_gained() {
+    let config = TeamWarConfig {
+        reward_minimum_share_percent: NonZeroU8::new(5),
+        share_by_battle_points: true,
+        ..TeamWarConfig::default()
+    };
+    let members = [player(1, Some(1)), player(2, Some(2)), player(3, Some(1))];
+    let (mut run, module, _) = fight(team_war(config), &members);
+    for character in [1, 2, 3] {
+        run.note_battle_points(CharacterId(character), 1_000);
+    }
+    run.note_battle_points(CharacterId(1), 1_100);
+    run.note_battle_points(CharacterId(3), 1_004);
+    // Event points do not count here.
+    run.credit(CharacterId(3), 500);
+    assert_eq!(
+        paid(&*module, &run, Winner::Team(1)),
+        [(1, MatchResult::Win), (2, MatchResult::Lose)],
+        "4 of a best gain of 100 is below 5 %"
+    );
+    run.note_battle_points(CharacterId(3), 1_005);
+    assert_eq!(paid(&*module, &run, Winner::Team(1)).len(), 3);
+    // A loss is no gain, and the first look stays the entry.
+    run.note_battle_points(CharacterId(1), 900);
+    assert_eq!(
+        run.member(CharacterId(1)).and_then(|m| m.battle_points),
+        Some(crate::event::run::BattlePoints {
+            at_entry: 1_000,
+            now: 900
+        })
+    );
+    assert_eq!(
+        paid(&*module, &run, Winner::Team(1)),
+        [(2, MatchResult::Lose), (3, MatchResult::Win)],
+        "the best gain is 5 now, and the first one has none"
     );
 }

@@ -72,6 +72,10 @@ pub struct RecoveryEntry {
     pub price: i64,
     /// Whether it was bought back already (`is_claimed`).
     pub claimed: bool,
+    /// Where it comes from, the stored source code (`game.recoverable_item.source`: 1 sold, 2 lost in an upgrade,
+    /// 3 thrown away), sent as the entry's `type` (P11-091; the window reads it as a string, its values are ours,
+    /// guessed).
+    pub kind: i16,
 }
 
 /// Why the server refused a buy (the instance's refusal of the claim, `ro_game::item_recovery::ClaimRefusal`).
@@ -80,18 +84,20 @@ pub struct RecoveryEntry {
 pub enum BuyRefusal {
     /// The player may not act now: dead, stunned, busy, on its way to another zone or leaving.
     Busy,
-    /// The database refused the transaction: the row was claimed meanwhile, or the inventory or the gold
-    /// changed.
+    /// The database refused the transaction: the row was claimed meanwhile, the Auction House box had no free
+    /// slot, or the gold changed.
     NotCommitted,
     /// No such row is kept for the character and still served.
     NotKept,
     /// The row was claimed already.
     Claimed,
-    /// The row is too old to be claimed.
+    /// The row was kept before the month served began (official forum F 31073: the list starts again on the
+    /// first day of each month).
     TooOld,
     /// The gold does not cover the price.
     NotEnoughGold,
-    /// The bag has no room or the weight would pass the maximum.
+    /// No room for the item. A claim's item goes into the Auction House box (F 31073), so no claim is refused
+    /// with it any more; kept for its label.
     NoRoom,
     /// The kept item cannot be given.
     Unusable,
@@ -211,7 +217,7 @@ pub(crate) fn claim_notice(claim: RecoveryClaim) -> Option<&'static str> {
             "Eşya geri almak için oyunda olmalısınız. / You must be in the game to buy an item back."
         }
         RecoveryClaim::Unknown => {
-            "Geri alma sonucu belli değil, lütfen envanterinizi kontrol edin. / The outcome of the buy-back is not certain, please check your inventory."
+            "Geri alma sonucu belli değil, lütfen Pazar kutunuzu (Siparişlerim) kontrol edin. / The outcome of the buy-back is not certain, please check your Auction House box (My Orders)."
         }
     };
     Some(text)
@@ -349,19 +355,22 @@ pub(crate) fn check_buy(rows: &[RecoveryEntry], id: i64, index: i64) -> Result<(
     }
 }
 
-/// The `results` of `item-recovery`: `buy_index` is the position in this list (from 0); `buy_index` and `buy_id`
-/// are strings, the form the client sends back (guessed types, catalog `item_recovery_list`).
+/// The `results` of `item-recovery` with the keys and types `Item-recovery_C` reads (P11-091, RE d0cdcb49c,
+/// `docs/phase-11/re-p11-static-grind.md` batch 6): `itemId` a number, `amount` a string, `buy_price` a number
+/// (the cost the window shows), `type` a string, `buy_index` a number (the position in this list, from 0),
+/// `buy_id` a string and `is_claimed` a number (1 claimed, 0 not).
 pub(crate) fn recovery_results(rows: &[RecoveryEntry]) -> Vec<Value> {
     rows.iter()
         .enumerate()
         .map(|(index, row)| {
             json!({
-                "buy_index": index.to_string(),
-                "buy_id": row.id.to_string(),
-                "buy_price": row.price,
-                "amount": row.amount,
                 "itemId": row.item_id,
-                "is_claimed": row.claimed,
+                "amount": row.amount.to_string(),
+                "buy_price": row.price,
+                "type": row.kind.to_string(),
+                "buy_index": index,
+                "buy_id": row.id.to_string(),
+                "is_claimed": u8::from(row.claimed),
             })
         })
         .collect()
@@ -618,6 +627,7 @@ mod tests {
             amount: 2,
             price: 300,
             claimed,
+            kind: 1,
         }
     }
 
@@ -732,10 +742,10 @@ mod tests {
         assert_eq!(
             recovery_results(&rows),
             [
-                json!({"buy_index": "0", "buy_id": "9", "buy_price": 300, "amount": 2,
-                       "itemId": 120_010_041, "is_claimed": false}),
-                json!({"buy_index": "1", "buy_id": "5", "buy_price": 300, "amount": 2,
-                       "itemId": 120_010_041, "is_claimed": true}),
+                json!({"itemId": 120_010_041, "amount": "2", "buy_price": 300, "type": "1",
+                       "buy_index": 0, "buy_id": "9", "is_claimed": 0}),
+                json!({"itemId": 120_010_041, "amount": "2", "buy_price": 300, "type": "1",
+                       "buy_index": 1, "buy_id": "5", "is_claimed": 1}),
             ]
         );
         assert_eq!(
@@ -833,7 +843,7 @@ mod tests {
             ),
             (
                 RecoveryClaim::Unknown,
-                "Geri alma sonucu belli değil, lütfen envanterinizi kontrol edin. / The outcome of the buy-back is not certain, please check your inventory.",
+                "Geri alma sonucu belli değil, lütfen Pazar kutunuzu (Siparişlerim) kontrol edin. / The outcome of the buy-back is not certain, please check your Auction House box (My Orders).",
             ),
         ];
         assert_eq!(

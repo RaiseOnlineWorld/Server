@@ -15,9 +15,14 @@
 //! under way at the last second is counted or refused, never lost. It is stored once, on the condition that
 //! the election is still open.
 //!
-//! **The king's money and bonuses.** The official text names a treasury of up to 1,000,000,000 gold a reign
-//! *from taxes* and bonus events, but neither the tax rule nor a price is known (gap G-P7-11): nothing here
-//! gives gold or a bonus. [`KING_SIGILS`] is the one gift with a number.
+//! **The king's money and bonuses** are the kingdom's ([`super::kingdom`], WP-2.2: the tax of 0 to 3 %, the treasury
+//! of 2,000,000,000 at the start of every reign, the events of at most 3 hours); the prices of the events are not
+//! known (RE-2.4). [`KING_SIGILS`] is the one gift of the election itself.
+//!
+//! **Who may stand and vote** ([`ElectionRules::default`], WP-2.3): a clan of grade 5 names its candidate (official
+//! king guide F 18550); 72 hours after a nation change nobody votes or stands and the clan names nobody (F 19669
+//! note 3, from 2025-10-14; the times of a change are not stored yet, see the notes of p11-fw2); the voters of K279
+//! (2) (K411 (10)). A king who changes the nation loses the throne at the next entry (`check_titles`, K299 (4)).
 //!
 //! **A candidate's note** (K258 (1)): the leader writes it with the nomination, the candidate changes it until the
 //! count. It is kept with the candidate's row, at most [`LONGEST_NOTE_CHARS`] characters; a muted player writes
@@ -225,8 +230,15 @@ impl Default for PersonRules {
     }
 }
 
+/// The grade a clan needs to name a candidate: 5 (official king guide F 18550, 2023-09-26; WP-2.3).
+pub const NOMINATING_CLAN_GRADE: u8 = 5;
+
+/// How long after a nation (race) change a player may neither vote nor stand, and a clan name no candidate: 72 hours
+/// (official, F 19669 note 3, from 2025-10-14; WP-2.3).
+pub const AFTER_NATION_CHANGE: SignedDuration = SignedDuration::from_hours(72);
+
 /// The conditions of an election.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ElectionRules {
     /// A candidate's (guessed: those of a voter).
     pub candidate: PersonRules,
@@ -236,6 +248,29 @@ pub struct ElectionRules {
     pub ranked_clans: Option<u32>,
     /// The least grade of the clan.
     pub minimum_clan_grade: u8,
+    /// How long after a nation change nobody votes or stands, and the clan names nobody.
+    pub after_nation_change: SignedDuration,
+}
+
+impl Default for ElectionRules {
+    /// The official conditions: grade 5 for the nominating clan and 72 hours after a nation change (WP-2.3); the
+    /// voter's of [`PersonRules::default`] (K279 (2), K411 (10)); every clan of the ranking.
+    fn default() -> Self {
+        Self {
+            candidate: PersonRules::default(),
+            voter: PersonRules::default(),
+            ranked_clans: None,
+            minimum_clan_grade: NOMINATING_CLAN_GRADE,
+            after_nation_change: AFTER_NATION_CHANGE,
+        }
+    }
+}
+
+/// Whether a nation change at `changed_at` still keeps its player or clan out at `now`.
+fn is_too_soon(changed_at: Option<Timestamp>, wait: SignedDuration, now: Timestamp) -> bool {
+    changed_at
+        .and_then(|at| at.checked_add(wait).ok())
+        .is_some_and(|until| now < until)
 }
 
 /// A player as the conditions see them.
@@ -255,6 +290,8 @@ pub struct Person {
     pub battle_points: i64,
     /// Season points.
     pub season_points: i64,
+    /// When the nation of its account last changed; `None` = never, or not known.
+    pub nation_changed_at: Option<Timestamp>,
 }
 
 /// The clan that names a candidate, and who asks for it.
@@ -268,6 +305,8 @@ pub struct NominatingClan {
     pub grade: u8,
     /// Its place in the clan ranking of its nation, 1 = first.
     pub place: Option<u32>,
+    /// When the clan last moved to the other nation; `None` = never, or not known.
+    pub nation_changed_at: Option<Timestamp>,
 }
 
 /// Why a person may not stand or vote.
@@ -283,6 +322,8 @@ pub enum Unfit {
     BattlePoints,
     /// Too few season points.
     SeasonPoints,
+    /// The nation of its account changed less than 72 hours ago (official, F 19669).
+    NationChanged,
 }
 
 impl PersonRules {
@@ -314,6 +355,8 @@ pub enum NominationRefusal {
     ClanPlace,
     /// The grade of the clan is too low.
     ClanGrade,
+    /// The clan moved to the other nation less than 72 hours ago (official, F 19669).
+    ClanNationChanged,
     /// The candidate is not in the clan.
     OtherClan,
     /// The candidate does not meet the conditions.
@@ -472,6 +515,9 @@ impl Election {
         if clan.grade < self.rules.minimum_clan_grade {
             return Err(NominationRefusal::ClanGrade);
         }
+        if is_too_soon(clan.nation_changed_at, self.rules.after_nation_change, now) {
+            return Err(NominationRefusal::ClanNationChanged);
+        }
         if person.clan != Some(clan.clan) {
             return Err(NominationRefusal::OtherClan);
         }
@@ -479,6 +525,13 @@ impl Election {
             .candidate
             .check(person, self.nation)
             .map_err(NominationRefusal::Candidate)?;
+        if is_too_soon(
+            person.nation_changed_at,
+            self.rules.after_nation_change,
+            now,
+        ) {
+            return Err(NominationRefusal::Candidate(Unfit::NationChanged));
+        }
         // Somebody who changed the clan after a nomination may be named by the old one already.
         if self
             .candidates
@@ -558,6 +611,13 @@ impl Election {
             .voter
             .check(person, self.nation)
             .map_err(VoteRefusal::Voter)?;
+        if is_too_soon(
+            person.nation_changed_at,
+            self.rules.after_nation_change,
+            now,
+        ) {
+            return Err(VoteRefusal::Voter(Unfit::NationChanged));
+        }
         if !self.candidates.iter().any(|c| c.character == candidate) {
             return Err(VoteRefusal::NoCandidate);
         }

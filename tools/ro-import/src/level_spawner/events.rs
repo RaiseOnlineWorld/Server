@@ -60,6 +60,12 @@ pub(super) const MISSED_SKIP: &str = "skip";
 /// The boss checks the hour every 10 s during the whole hour H, so it still spawns at H:59
 /// (`event_schedule.md`, missed_start).
 const TIME_BOSS_GRACE_MINUTES: i32 = 59;
+/// K411 (21): Thunderbreath, the boss of every time-boss event, spawns only in the hour of 23:00 (official guide
+/// F 16931, 2023-02-21; the user chose the forum over the level's other hours). A level's spawner at another hour
+/// keeps its row, switched off.
+const OFFICIAL_TIME_BOSS_HOUR: i16 = 23;
+/// K411 (21): at any minute of that hour: a random delay of 1 s up to the whole hour.
+const OFFICIAL_TIME_BOSS_DELAY_MINUTES: i32 = 60;
 pub(super) const ACTION_ADD: &str = "add";
 /// No override order chosen (`event_definition.priority`).
 pub(super) const DEFAULT_PRIORITY: i16 = 0;
@@ -202,23 +208,43 @@ pub fn time_boss_events(
         let mut number = FIRST_SCHEDULE;
         let mut linked = BTreeSet::new();
         for boss in &bosses {
+            let level = format!(
+                "{}: RegTime {} -> daily at {:02}:00, MaxRegTime {} -> random delay; level values the official server may replace (IsLoadDB class default true)",
+                boss.actor, boss.regtime, boss.hour, boss.maximum_regtime
+            );
+            let is_official = boss.hour == OFFICIAL_TIME_BOSS_HOUR;
+            let (random_delay, provenance) = if is_official {
+                (
+                    OFFICIAL_TIME_BOSS_DELAY_MINUTES,
+                    Provenance::new(
+                        RowStatus::Verified,
+                        format!(
+                            "{level}; K411 (21): official guide F 16931 (2023-02-21), Thunderbreath spawns at a random minute between 23:00 and 00:00"
+                        ),
+                    ),
+                )
+            } else {
+                (
+                    boss.random_delay_maximum_minutes,
+                    Provenance::new(
+                        RowStatus::Guessed,
+                        format!(
+                            "{level}; switched off by K411 (21): Thunderbreath spawns only at 23:00 (official guide F 16931)"
+                        ),
+                    ),
+                )
+            };
             seed.schedules.push(EventSchedule {
                 event_id: boss.event_id,
                 schedule_number: number,
                 kind: KIND_DAILY.to_owned(),
                 start_minute_of_day: Some(boss.hour.saturating_mul(MINUTES_PER_HOUR)),
-                random_delay_maximum_minutes: Some(boss.random_delay_maximum_minutes),
+                random_delay_maximum_minutes: Some(random_delay),
                 channel_scope: CHANNEL_SCOPE_MAIN.to_owned(),
                 missed_start: MISSED_RUN_IF_WITHIN.to_owned(),
                 missed_grace_minutes: Some(TIME_BOSS_GRACE_MINUTES),
-                is_enabled: true,
-                ..empty_schedule(Provenance::new(
-                    RowStatus::Guessed,
-                    format!(
-                        "{}: RegTime {} -> daily at {:02}:00, MaxRegTime {} -> random delay; level values the official server may replace (IsLoadDB class default true)",
-                        boss.actor, boss.regtime, boss.hour, boss.maximum_regtime
-                    ),
-                ))
+                is_enabled: is_official,
+                ..empty_schedule(provenance)
             });
             number = number.saturating_add(1);
             if linked.insert(boss.group_code.clone()) {
@@ -316,6 +342,7 @@ pub(super) fn empty_schedule(provenance: Provenance) -> EventSchedule {
         start_minute_of_day: None,
         end_minute_of_day: None,
         start_at_seconds: None,
+        valid_from_seconds: None,
         interval_minutes: None,
         interval_maximum_minutes: None,
         random_delay_maximum_minutes: None,

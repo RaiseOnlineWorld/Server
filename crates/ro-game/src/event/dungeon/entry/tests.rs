@@ -49,7 +49,7 @@ fn with_key(item_id: Option<i32>) -> DungeonConfig {
     DungeonConfig {
         entry: DungeonEntryRule::Key {
             item_id,
-            price_gold: NonZeroU64::new(10_000_000).unwrap(),
+            price_gold: NonZeroU64::new(10_000_000),
         },
         minimum_players: NonZeroU8::MIN,
     }
@@ -157,6 +157,56 @@ fn a_member_that_cannot_enter_is_named() {
             })
         );
     }
+}
+
+/// WP-2.7: the clan boss takes only characters whose account has a premium (official: one entry a day with a premium,
+/// F 17971 edited 2025-10-09); a group dungeon does not ask for one.
+#[test]
+fn the_clan_boss_needs_a_premium() {
+    let content = ContentBuilder::new(ClientBuild::new("2026-12-04").unwrap())
+        .dungeons(DungeonRows {
+            dungeons: vec![DungeonRow {
+                zone: KALEB,
+                title: "A clan dungeon".to_owned(),
+                maximum_players: [0, 8, 50, 0],
+            }],
+            difficulties: vec![DungeonDifficultyRow {
+                zone: KALEB,
+                difficulty: 0,
+                level_range: "80-85".to_owned(),
+            }],
+            features: Vec::new(),
+            monsters: Vec::new(),
+            waves: Vec::new(),
+        })
+        .build()
+        .unwrap();
+    let dungeon = content.dungeons.dungeon(KALEB);
+    let mut without = member(1);
+    without.has_premium = false;
+    // The first entry of an account would need no premium elsewhere (`no_premium_keeps_the_old_count`).
+    without.entries = EntryCount(None);
+    let mut clan = facts(once_a_day(1), std::slice::from_ref(&without));
+    clan.kind = EDungeonType::Clan;
+    assert_eq!(
+        check_entry(dungeon, 0, &clan),
+        Err(DungeonRefusal::Member {
+            character: CharacterId(1),
+            why: EntryRefusal::NoPremium
+        })
+    );
+    let with = member(1);
+    let mut paid = facts(once_a_day(1), std::slice::from_ref(&with));
+    paid.kind = EDungeonType::Clan;
+    assert_eq!(
+        check_entry(dungeon, 0, &paid),
+        Ok(EntryCost::DailyEntry { limit: 1 })
+    );
+    let group = facts(once_a_day(1), std::slice::from_ref(&without));
+    assert_eq!(
+        check_entry(dungeon, 0, &group),
+        Ok(EntryCost::DailyEntry { limit: 1 })
+    );
 }
 
 #[test]

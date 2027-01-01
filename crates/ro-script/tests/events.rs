@@ -115,8 +115,8 @@ fn the_event_scripts_of_the_server_load() {
         .filter_map(|name| name.strip_suffix(".luau").map(str::to_owned))
         .collect();
     // 23 events of the seed, the 5 bonus events, the 7 of New Year, the weekly hunting race (content 0544), the first
-    // Collection Race Plus (0910) and Titan's Arena (0912)
-    assert_eq!(codes.len(), 38);
+    // Collection Race Plus (0910), Titan's Arena (0912) and Death Valley's Deathmatch mode (0971)
+    assert_eq!(codes.len(), 39);
     let sources = ScriptSources::read(&folder).unwrap();
     let set = EventSet::compile(
         &sources,
@@ -125,7 +125,7 @@ fn the_event_scripts_of_the_server_load() {
         Arc::new(ManualClock::new(0)),
     )
     .unwrap();
-    assert_eq!((set.files(), set.events()), (38, 38));
+    assert_eq!((set.files(), set.events()), (39, 39));
 }
 
 #[test]
@@ -238,6 +238,9 @@ ev:win_player(what)",
             npc: NpcId(1200),
             is_boss: true,
             group: "guards".to_owned(),
+            kill_point: 0,
+            owner_team: None,
+            point: String::new(),
         },
         killer: None,
     };

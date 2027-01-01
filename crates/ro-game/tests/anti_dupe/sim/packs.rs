@@ -121,7 +121,7 @@ pub(super) fn note(stats: &mut Stats, record: &ItemTxnRecord, before: &[Characte
     stats.coupons += usize::from(matches!(service, Some(ServiceChange::Premium(_))));
     stats.nations += usize::from(matches!(
         service,
-        Some(ServiceChange::Identity {
+        Some(ServiceChange::Nation {
             change: IdentityChange::Nation { .. },
             ..
         })

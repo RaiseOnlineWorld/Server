@@ -70,6 +70,35 @@ async fn orders_are_made_at_once_and_stand_in_the_world() {
     b.is_whole(ALL_GOLD - 4 - 6 - 15, 41).await;
 }
 
+/// Sweep A (P11-029, P11 follow-ups): the seller's `UnixTime` on the auction socket is the time of its last sale:
+/// the official one moved to the second of a purchase (recording of 2026-12-10, 463 s old before; ours was the
+/// oldest order). Without a sale it is the newest order (`guessed`); a new order later than the sale moves it too.
+#[tokio::test(start_paused = true)]
+async fn a_sellers_time_is_its_last_sale() {
+    let stack = potions(1, 40);
+    let mut b = Bazaar::new([&[stack, sword(7)], &[], &[]], [true; 3]).await;
+    let made = b.does(SELLER, sells(&[(stack, 30, 10)], 8)).await;
+    let Ok(MarketAnswer::Listed(listing)) = made else {
+        panic!("not listed: {made:?}");
+    };
+    let key = MerchantKey {
+        owner: b.who[SELLER],
+        kind: MerchantKind::Orders,
+    };
+    let since = |b: &Bazaar| b.merchants.borrow()[&key].since.as_second();
+    let listed = since(&b);
+    assert_eq!(listed, at().as_second());
+    b.clock.advance(Duration::from_secs(463));
+    b.does(BUYER, buy(listing, 1, 10)).await.unwrap();
+    assert_eq!(since(&b) - listed, 463, "the second of the purchase");
+    // A second order after the sale is newer still.
+    b.clock.advance(Duration::from_secs(60));
+    b.does(SELLER, sells(&[(sword(7), 1, 500)], 8))
+        .await
+        .unwrap();
+    assert_eq!(since(&b) - listed, 463 + 60, "the newest order");
+}
+
 #[tokio::test(start_paused = true)]
 async fn buy_orders_pay_from_their_deposit_and_return_the_rest() {
     let stack = potions(1, 40);

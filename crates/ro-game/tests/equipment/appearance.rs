@@ -421,6 +421,115 @@ async fn the_capes_bonus_source_is_kept_without_a_mirror() {
     assert!(helmet.is_empty() && costume.is_empty() && wings.is_empty());
 }
 
+/// G-P4-90: the cape's bonus source changes no stat. The selector is `MMOInstance_C.SelectedSkinType` (0 item, 1 skin,
+/// 2 king; RE `docs/phase-11/re-p11-gp490-skinusedbonustype-reader.md` on phase-4-item), but the official recalc
+/// counts the worn cape's own bonuses in its item sums whatever the source (`0x1457BF640` has no condition on it) and
+/// reads the clan cape skin's row without writing a combat field (`0x145778220`,
+/// `docs/phase-3/formulas-attack-defence.md` section 1.1 step 5); every bonus of `DT_CloakSkinBonusTable` is 0 (87
+/// rows, builds 2026-12-04 and 2026-12-23) and no table holds a king's cape bonus. So each choice leaves the stats as
+/// they are.
+#[tokio::test]
+async fn the_capes_bonus_source_changes_no_stat() {
+    let mut w = wire().await;
+    let content = Arc::clone(&w.content);
+    let viewer = w.h.viewer;
+    let bare = w.player().derived;
+    // The kind of the worn item does not matter here: the ring stands for the cape.
+    let cape = equip_at(u16::from(u8::from(ro_game::appearance::CAPE_SLOT)));
+    w.set_items(&[(cape, ItemInstance::plain(ItemSerial(1), RING, 1, 1))]);
+    let player = w.h.instance.player_mut(viewer).unwrap();
+    player.king_title = Some(ro_content::KingTitleId::KING);
+    player.refresh_stats(&content, 0).unwrap();
+    let worn = player.derived;
+    assert_ne!(worn, bare, "vacuum guard: the cape's own bonus counts");
+    for kind in [
+        SkinUsedBonusType::UseKingBonus,
+        SkinUsedBonusType::UseItemBonus,
+        SkinUsedBonusType::UseKingBonus,
+    ] {
+        pawn_rpc(
+            &mut w.h,
+            &pawn::ChangeCapeSkinBonusTypeParams {
+                new_used_type: Some(kind),
+            },
+        );
+        w.h.ack();
+        assert_eq!(display(&w).cape_bonus, Some(kind), "{kind:?} is kept");
+        let player = w.h.instance.player_mut(viewer).unwrap();
+        player.refresh_stats(&content, 0).unwrap();
+        assert_eq!(player.derived, worn, "{kind:?}");
+    }
+}
+
+/// The s2c 0x29/0x02 records of the cape slot among `msgs`.
+fn cape_visuals(msgs: &[TcpMessage]) -> Vec<ro_protocol::tcp::EquipItemVisualMulticast> {
+    msgs.iter()
+        .filter_map(|m| match m {
+            TcpMessage::EquipItemVisualMulticast(v)
+                if v.equip_slot_type == ro_game::appearance::CAPE_SLOT =>
+            {
+                Some(v.clone())
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+// P11-037 (G-P2-29): the official server answers every `ChangeCapeSkinBonusType` with an s2c 0x29/0x02 of
+// the cape slot 22 (the worn cape, its durability, the clan cape skin), 30 to 115 ms after the call: 24 calls,
+// 24 answers in the six zone entries of the official recording of 2026-12-26
+// (`docs/phase-11/p11-037-cape-slot-answer.md`). Ours goes out at the pace of the mirrors.
+// covers: rpc:ModularPlayerCharacter_C.ChangeCapeSkinBonusType tcp:0x29:equip_item_visual_multicast
+#[tokio::test]
+async fn the_capes_bonus_source_is_answered_with_the_cape_slot() {
+    let mut w = wire().await;
+    w.h.tcp.drain().await;
+    let own = w.player().actor_id.get();
+    // A refused source (the king's, not the king) is answered with nothing.
+    pawn_rpc(
+        &mut w.h,
+        &pawn::ChangeCapeSkinBonusTypeParams {
+            new_used_type: Some(SkinUsedBonusType::UseKingBonus),
+        },
+    );
+    w.h.ack();
+    let refused = cape_visuals(&w.h.tcp.drain().await);
+    assert!(refused.is_empty(), "{refused:?}");
+    // The item's bonus (0, sent absent): answered once, on the own actor, with the empty cape slot.
+    pawn_rpc(
+        &mut w.h,
+        &pawn::ChangeCapeSkinBonusTypeParams {
+            new_used_type: None,
+        },
+    );
+    w.h.ack();
+    let answered = cape_visuals(&w.h.tcp.drain().await);
+    assert_eq!(answered.len(), 1, "{answered:?}");
+    assert_eq!(
+        (
+            answered[0].actor_id,
+            answered[0].item_id,
+            answered[0].duration,
+            answered[0].cape_skin_id
+        ),
+        (own, 0, 0, 0),
+        "a clanless player without a cape: the official own answer"
+    );
+    // A second call within the interval waits for it; then it goes out once.
+    pawn_rpc(
+        &mut w.h,
+        &pawn::ChangeCapeSkinBonusTypeParams {
+            new_used_type: None,
+        },
+    );
+    w.h.ack();
+    let early = cape_visuals(&w.h.tcp.drain().await);
+    assert!(early.is_empty(), "{early:?}");
+    next_mirror(&mut w);
+    let later = cape_visuals(&w.h.tcp.drain().await);
+    assert_eq!(later.len(), 1, "{later:?}");
+}
+
 // covers: rpc:ModularPlayerCharacter_C.MultiCastHideWing rpc:ModularPlayerCharacter_C.MultiCastHideArmor
 // covers: rpc:ModularPlayerCharacter_C.HelmetHidingEquip_Multicast
 #[tokio::test]

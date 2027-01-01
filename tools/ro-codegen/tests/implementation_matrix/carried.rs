@@ -422,11 +422,47 @@ fn a_k363_record_back_in_phase_eight_or_never_sent_is_found() {
     );
 }
 
-/// What is wrong with the K408 move: a phase 11 row or unnamed message without the [`K408_NOTE`], a record
-/// with the note in another phase, and a row in phase 10 (the Linux port, which owns no record).
+/// The records Phase 11 added itself, by the work that added each: new records of the protocol, never moved, so
+/// they carry neither the [`K408_NOTE`] nor the [`K398_REOPEN_NOTE`]. A later addition is listed here by name.
+const ADDED_IN_PHASE_ELEVEN: [&str; 16] = [
+    // forum-character (6cb7f6e0d, F 20690, RE-3.1): the four answers of the skill bar profiles on the clan
+    // socket's character-shortcuts, whose request is a K408 row.
+    "socketio:clan.s2c.character_shortcuts_error",
+    "socketio:clan.s2c.character_shortcuts_profiles",
+    "socketio:clan.s2c.character_shortcuts_removed",
+    "socketio:clan.s2c.character_shortcuts_saved",
+    // BATCH17-B (K415 (3), RE A3 and af8fe7df3): the three answers of the stat presets on the same event.
+    "socketio:clan.s2c.character_shortcuts_preset_removed",
+    "socketio:clan.s2c.character_shortcuts_preset_saved",
+    "socketio:clan.s2c.character_shortcuts_presets",
+    // The login 2FA package (K414 (4), the A2 correction 7ea0a8f37): the game login's second step, `/security`.
+    "http:security",
+    // BATCH18-G: the Sevenfold gate window's requests on the clan socket (`event-action`: get_info, travel_request)
+    // and the answer to get_info (RE 9ec40555f).
+    "socketio:clan.c2s.event_action",
+    "socketio:clan.s2c.sevenfold_gate_info",
+    // BATCH19-H (P11-034): the Clan Bank log window's request and its two answers on the clan socket.
+    "socketio:clan.c2s.clan_bank",
+    "socketio:clan.s2c.clan_bank_info_reply",
+    "socketio:clan.s2c.clan_bank_log_reply",
+    // BATCH20-J (P11-104, RE ed81c7d1b): the castle tax window's request and its answer on the clan socket (`cdw`).
+    "socketio:clan.c2s.castle_tax_window",
+    "socketio:clan.s2c.castle_tax_window_reply",
+    // BATCH21-L (RE c3ed68fb5): the portal gate's SpawnInit, which turns its FX on.
+    "rpc:BP_PortalGate_C.SpawnInit",
+];
+
+/// What is wrong with the K408 move: a phase 11 row or unnamed message without the [`K408_NOTE`] (or, for a
+/// record a recording reopened after the close of Phase 9, the [`K398_REOPEN_NOTE`]; or a record Phase 11
+/// added, [`ADDED_IN_PHASE_ELEVEN`]), a record with the K408 note in another phase, and a row in phase 10
+/// (the Linux port, which owns no record).
 fn k408_offenders(c: &Catalog, matrix: &Matrix) -> Vec<String> {
     let noted: BTreeSet<String> = sources(c)
         .filter(|(_, s)| s.contains(K408_NOTE))
+        .map(|(id, _)| id)
+        .collect();
+    let reopened: BTreeSet<String> = sources(c)
+        .filter(|(_, s)| s.contains(K398_REOPEN_NOTE))
         .map(|(id, _)| id)
         .collect();
     let mut out = Vec::new();
@@ -434,7 +470,13 @@ fn k408_offenders(c: &Catalog, matrix: &Matrix) -> Vec<String> {
         let id = &row.record.id;
         match row.record.phase {
             Some(10) => out.push(format!("{id}: in phase 10")),
-            Some(11) if !noted.contains(id) => out.push(format!("{id}: phase 11 without the note")),
+            Some(11)
+                if !noted.contains(id)
+                    && !reopened.contains(id)
+                    && !ADDED_IN_PHASE_ELEVEN.contains(&id.as_str()) =>
+            {
+                out.push(format!("{id}: phase 11 without the note"));
+            }
             Some(11) => {}
             phase if noted.contains(id) => out.push(format!("{id}: the note in phase {phase:?}")),
             _ => {}
@@ -456,6 +498,35 @@ fn the_k408_records_are_the_open_phase_nine_rows_in_phase_eleven() {
     let (c, matrix) = committed();
     assert_eq!(c.matrix.as_ref().map(|s| s.closed_phase), Some(9));
     assert_eq!(k408_offenders(&c, &matrix), [] as [&str; 0]);
+    // K398 (1) after the close of Phase 9: a record of a closed phase that a recording reopened stands in phase
+    // 11 with the reopen note. Vacuum guard: the spectator location call the recordings of 2026-12-25 and
+    // 2026-12-26 hold (P11 follow-ups) is one of them.
+    let reopened: Vec<String> = sources(&c)
+        .filter(|(_, s)| s.contains(K398_REOPEN_NOTE))
+        .map(|(id, _)| id)
+        .collect();
+    assert!(
+        reopened
+            .iter()
+            .any(|id| id == "rpc:MMOPlayerController_C.ServerSetSpectatorLocation"),
+        "{reopened:?}"
+    );
+    for id in &reopened {
+        assert_eq!(
+            phase_of(&matrix, id),
+            Some(RECORDING_LEFTOVERS_PHASE),
+            "{id}"
+        );
+    }
+    // Vacuum guard: every record Phase 11 added is a phase 11 row without the K408 or the reopen note.
+    for id in ADDED_IN_PHASE_ELEVEN {
+        assert_eq!(phase_of(&matrix, id), Some(11), "{id}");
+        assert!(
+            source_of(&c, id)
+                .is_some_and(|s| !s.contains(K408_NOTE) && !s.contains(K398_REOPEN_NOTE)),
+            "{id}: added, not moved or reopened"
+        );
+    }
     let moved: BTreeSet<String> = sources(&c)
         .filter(|(_, s)| s.contains(K408_NOTE))
         .map(|(id, _)| id)
@@ -519,7 +590,7 @@ fn the_k408_records_are_the_open_phase_nine_rows_in_phase_eleven() {
 }
 
 /// The red cases of the K408 move: a moved row put back in phase 9, a phase 11 row without the note and a row
-/// in phase 10 are found; a moved row back in phase 9 no longer counts as a K408 row.
+/// in phase 10 (also a reopened one) are found; a moved row back in phase 9 no longer counts as a K408 row.
 #[test]
 fn a_k408_row_out_of_phase_eleven_or_without_its_note_is_found() {
     let (mut c, _) = committed();
@@ -528,10 +599,18 @@ fn a_k408_row_out_of_phase_eleven_or_without_its_note_is_found() {
     assert_eq!(before_k408(who, Some(9)), Some(9));
     pawn_rpc(&mut c, "ClientSpyMod").unwrap().phase = Some(11);
     pawn_rpc(&mut c, "ClientZblock").unwrap().phase = Some(10);
+    // A reopened record in phase 10, where `compare_catalog.py --reopen` put it before it knew K408.
+    let spectator = "ServerSetSpectatorLocation";
+    c.rpcs
+        .iter_mut()
+        .find(|r| r.class == "MMOPlayerController_C" && r.name == spectator)
+        .unwrap()
+        .phase = Some(10);
     let matrix = Matrix::new(&c, &TestEvidence::default());
     assert_eq!(
         k408_offenders(&c, &matrix),
         [
+            "rpc:MMOPlayerController_C.ServerSetSpectatorLocation: in phase 10",
             "rpc:ModularPlayerCharacter_C.ChatWhoResponse: the note in phase Some(9)",
             "rpc:ModularPlayerCharacter_C.ClientSpyMod: phase 11 without the note",
             "rpc:ModularPlayerCharacter_C.ClientZblock: in phase 10",

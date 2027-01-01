@@ -60,6 +60,7 @@ fn applicant(id: i64, class: CharacterClass) -> Applicant {
         is_barred: false,
         occupied: None,
         has_mount: false,
+        is_attack_restricted: false,
     }
 }
 
@@ -151,6 +152,39 @@ fn party_without_a_priest_is_refused() {
     assert_eq!(party(&[Priest, Mage, Rogue, Rogue, Rogue]), refused);
 }
 
+/// F 18698 (Inferno Temple): the server makes the parties by level, so the party rule refuses no registration there:
+/// a warrior registers alone.
+#[test]
+fn where_the_server_makes_the_parties_a_player_registers_alone() {
+    let mut team = settings();
+    team.party = Some(PartyRule {
+        maximum_per_class: NonZeroU8::new(2).unwrap(),
+        minimum_priests: 1,
+        minimum_mages: 1,
+    });
+    let alone = [applicant(1, CharacterClass::Warrior)];
+    assert_eq!(
+        check_registration(&event(), Some(&team), true, &alone),
+        Err(RegistrationRefusal::Classes),
+        "vacuum guard: the rule refuses a lone warrior"
+    );
+    team.parties_by_level = true;
+    assert_eq!(
+        check_registration(&event(), Some(&team), true, &alone),
+        Ok(())
+    );
+    // The other conditions still hold.
+    let mut weak = applicant(2, CharacterClass::Warrior);
+    weak.gear_score = 2_999;
+    assert_eq!(
+        check_registration(&event(), Some(&team), true, &[weak]),
+        Err(RegistrationRefusal::Member {
+            character: CharacterId(2),
+            why: MemberRefusal::GearScore
+        })
+    );
+}
+
 #[test]
 fn a_character_is_registered_at_one_place_on_the_server() {
     let ids = [CharacterId(1), CharacterId(2)];
@@ -225,4 +259,93 @@ fn the_mount_race_wants_a_mount() {
     };
     assert_eq!(check_registration(&race, None, true, &[mounted]), Ok(()));
     assert_eq!(check(&[rider]), Ok(()), "a team war asks for no mount");
+}
+
+/// PN 2.0.9: a player whose punishment forbids attacks may not register for Crystal Fortress War or Blood Valley;
+/// an event without the rule takes it.
+#[test]
+fn an_attack_restricted_player_is_refused_where_the_event_says_so() {
+    let restricted = Applicant {
+        is_attack_restricted: true,
+        ..applicant(2, CharacterClass::Mage)
+    };
+    let applicants = [applicant(1, CharacterClass::Rogue), restricted];
+    let refusing = TeamWarConfig {
+        refuses_attack_restricted: true,
+        ..settings()
+    };
+    assert_eq!(
+        check_registration(&event(), Some(&refusing), true, &applicants),
+        Err(RegistrationRefusal::Member {
+            character: CharacterId(2),
+            why: MemberRefusal::AttackRestricted
+        })
+    );
+    // Vacuum guard: the same two register where the event has no such rule.
+    assert_eq!(check(&applicants), Ok(()));
+}
+
+/// The notice of an event goes only to who may enter it (user 2026-12-31): the lasting rules of a registration
+/// decide, what keeps a player busy now and the database's bars do not.
+#[test]
+fn the_lasting_rules_decide_who_hears_of_an_event() {
+    let event = EventDefinition {
+        config: EventConfig::TeamWar(settings()),
+        ..event()
+    };
+    let admits = |change: fn(&mut Applicant)| {
+        let mut who = applicant(1, CharacterClass::Rogue);
+        change(&mut who);
+        super::admits(&event, &who)
+    };
+    assert!(
+        admits(|_| {}),
+        "vacuum guard: who meets every rule is admitted"
+    );
+    assert!(admits(|who| who.level = 85));
+    // The level-80 character of the report: the temple wants 84 (here 79..=85, so 78 and 86).
+    assert!(!admits(|who| who.level = 78));
+    assert!(!admits(|who| who.level = 86));
+    assert!(!admits(|who| who.battle_points = 9_999));
+    assert!(!admits(|who| who.gear_score = 2_999));
+    assert!(!admits(|who| who.premiums.clear()));
+    assert!(admits(|who| who.occupied = Some(Occupied::Trade)));
+    assert!(admits(|who| who.is_barred = true));
+}
+
+/// A player waiting for a dungeon group counts as registered elsewhere; its facts carry over as they are.
+#[test]
+fn an_applicant_is_made_of_its_instances_facts() {
+    let facts = PlayerFacts {
+        class: CharacterClass::Priest,
+        level: 80,
+        nation: ro_content::Nation::Karus,
+        race: ro_content::Race::try_from(12_u8).unwrap(),
+        battle_points: 7,
+        gear_score: 3_100,
+        premiums: vec![u8::from(EPremiumType::BattlePremium)],
+        is_alive: true,
+        occupied: None,
+        is_in_pool: true,
+        has_given_up: false,
+        has_mount: true,
+        season_battle_points: 0,
+        is_attack_restricted: true,
+    };
+    let who = Applicant::of(CharacterId(4), &facts, true);
+    assert_eq!(
+        who,
+        Applicant {
+            character: CharacterId(4),
+            class: CharacterClass::Priest,
+            level: 80,
+            battle_points: 7,
+            gear_score: 3_100,
+            premiums: vec![u8::from(EPremiumType::BattlePremium)],
+            is_barred: true,
+            occupied: Some(Occupied::Registered),
+            has_mount: true,
+            is_attack_restricted: true,
+        }
+    );
 }

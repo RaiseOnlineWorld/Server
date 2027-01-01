@@ -34,6 +34,7 @@ mod zone_join;
 
 mod checks;
 mod dungeon;
+mod kill_coin;
 mod loss;
 mod monster;
 mod never_sent;
@@ -52,6 +53,7 @@ use glam::Vec3;
 use ro_content::test_support::ContentBuilder;
 use ro_game::effect::Effect;
 use ro_game::instance::ActorIdRange;
+use ro_game::item::CountingSerials;
 use ro_game::npc::{NpcConfig, NpcKey};
 use ro_game::persist::{PersistHandle, PersistJob};
 use ro_game::player::AbnormalType;
@@ -133,6 +135,8 @@ pub async fn harness_with(
         move |deps| {
             deps.session.content = content;
             deps.persist = persist;
+            // A new item (the Kill Coin of a kill) draws its serial here, as on the server.
+            deps.items.serials = Some(Box::new(CountingSerials::starting_at(5_000)));
         },
         health,
     )

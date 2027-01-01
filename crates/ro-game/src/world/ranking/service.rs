@@ -28,7 +28,7 @@ use jiff::Timestamp;
 use ro_content::{Content, KingTitleId, Nation, PlayerClass, Race};
 use ro_db::{CharacterRow, DbError, KingTitleHolder, SeasonPlace, SeasonPrize, StoredSeason};
 use ro_util::{CharacterId, Clock};
-use tokio::sync::{mpsc, oneshot};
+use tokio::sync::{mpsc, oneshot, watch};
 use tokio::time::MissedTickBehavior;
 
 use super::RankingPeriodId;
@@ -47,9 +47,11 @@ use crate::world::WorldHandle;
 use crate::world::room_moves::wall_time as wall;
 
 mod king;
+mod kingdom;
 
 use king::Elections;
 pub use king::{CandidateView, ElectionView, KingAnswer, KingAsk, KingHolders, Reigns, TitleView};
+pub use kingdom::{KingEventView, TreasuryView};
 
 /// How often the service looks at the clock and the instances.
 const TICK: Duration = Duration::from_secs(1);
@@ -266,7 +268,11 @@ pub struct RankingService {
     told_holders: BTreeMap<InstanceId, Arc<KingHolders>>,
     /// The place of the clan of each member of a clan with a title.
     clan_places: BTreeMap<CharacterId, usize>,
+    /// Where the book of the king's titles is published for the market (K412 (8)); `None` = nobody reads it.
+    published: Option<watch::Sender<Arc<KingTitles>>>,
     elections: Elections,
+    /// The kingdoms of the reigns (WP-2.2).
+    kingdoms: kingdom::Kingdoms,
     ranks_at: Option<Instant>,
     /// A failed end of the season is tried again then.
     retry_at: Option<Instant>,
@@ -340,12 +346,15 @@ impl RankingService {
             holders: Arc::default(),
             told_holders: BTreeMap::new(),
             clan_places: BTreeMap::new(),
+            published: None,
             elections: Elections::default(),
+            kingdoms: kingdom::Kingdoms::default(),
             ranks_at: None,
             retry_at: None,
         };
         service.load_kings().await?;
         service.load_elections().await?;
+        service.load_kingdoms().await?;
         if service.is_over(now) {
             service.end_season(now).await?;
         }
@@ -412,6 +421,7 @@ impl RankingService {
                     self.entered.insert(score.character);
                 }
             }
+            RankingReport::KingdomTax { nation, tax } => self.kingdoms.collect(*nation, *tax),
             // The report of the instance it left may come after that of the one it entered.
             RankingReport::Left {
                 character,
@@ -438,6 +448,8 @@ impl RankingService {
             }
         }
         let Some(instances) = self.deps.halls.instances().await else {
+            // The server stops: the collected taxes are written first.
+            self.keep_kingdoms(&[], true).await;
             return false;
         };
         self.count_votes().await;
@@ -452,6 +464,7 @@ impl RankingService {
         let entered: Vec<CharacterId> = who.iter().copied().collect();
         self.check_titles(&entered).await;
         self.tell_holders(&instances).await;
+        self.keep_kingdoms(&instances, false).await;
         if self.ranks_at.is_none_or(|next| at >= next) {
             self.ranks_at = at.checked_add(RANK_INTERVAL);
             who.extend(self.online.keys().copied());
@@ -498,8 +511,32 @@ impl RankingService {
         self.clan_places = places;
     }
 
-    /// Tells each instance the holders of the king's titles, when they are not those it knows.
+    /// The service that publishes the book of the king's titles to `to`: now, and after every change at its next pass,
+    /// a second later at most. The market reads it when it judges a sale (K412 (8): the Trader pays no tax), so it
+    /// never waits for this service.
+    #[must_use]
+    pub fn publishing_titles(mut self, to: watch::Sender<Arc<KingTitles>>) -> Self {
+        to.send_replace(Arc::new(self.kings.clone()));
+        self.published = Some(to);
+        self
+    }
+
+    /// Publishes the book when it is not the one published last.
+    fn publish_titles(&self) {
+        if let Some(to) = &self.published {
+            to.send_if_modified(|seen| {
+                let is_new = **seen != self.kings;
+                if is_new {
+                    *seen = Arc::new(self.kings.clone());
+                }
+                is_new
+            });
+        }
+    }
+
+    /// Tells each instance the holders of the king's titles, when they are not those it knows; publishes the book.
     async fn tell_holders(&mut self, instances: &[InstanceHandle]) {
+        self.publish_titles();
         let holders = self.holders();
         if holders != self.holders {
             self.holders = holders;
@@ -574,7 +611,26 @@ impl RankingService {
             })
             .collect();
         let content = &self.deps.content;
-        let prizes = super::prize::season_prizes(&content.rank_rewards, &content.items, &places);
+        // WP-2.6 (K412 (5)): who changed the nation in the season's last days wins nothing.
+        let mut changed = BTreeMap::new();
+        for place in &places {
+            if let Some(row) = self.deps.ledger.character(place.character).await?
+                && let Some(at) = self
+                    .deps
+                    .ledger
+                    .account_nation_changed_at(row.account)
+                    .await?
+            {
+                changed.insert(place.character, at);
+            }
+        }
+        let paid = super::prize::with_prize(
+            &places,
+            now,
+            super::prize::NATION_CHANGE_WITHOUT_PRIZE,
+            |character| changed.get(&character).copied(),
+        );
+        let prizes = super::prize::season_prizes(&content.rank_rewards, &content.items, &paid);
         let next_end = next_end(self.deps.rule.as_ref(), now);
         let ledger = &self.deps.ledger;
         let next: StoredSeason = match ledger

@@ -117,6 +117,7 @@ fn war(w: &mut Wire, holder: Option<ClanId>) {
         owner_clan_name: String::new(),
         zone: Some(ZoneId(common::DORION)),
         level_path: Some(common::DORION_LEVEL.to_owned()),
+        holder_alliance: None,
     };
     w.h.input(InstanceInput::Event(EventInput::CastleWar(Some(view))));
 }
@@ -284,12 +285,13 @@ async fn a_room_on_an_event_level_spawns_the_pawns_of_its_level() {
 }
 
 /// K394, level export v10: a Five Clan crystal's point (`ATeam_Kristal_C`) spawns its body like the castle war's crystal,
-/// a spawned actor (its class net cache is not read yet). Vacuum guard: a point of a class with rules of its own (a
-/// portal spawner) spawns nothing.
+/// a spawned actor (its class net cache is not read yet). Vacuum guard: a point of a class with rules of its own (an
+/// hour-window boss, Phase 7; since K415 (10) a portal and since BATCH21-M a guard tower stand with their level and are
+/// no longer such) spawns nothing.
 #[tokio::test]
 async fn a_five_clan_crystal_point_spawns_its_body() {
     for (class, spawned) in [
-        (SpawnerClass::Portal, 0),
+        (SpawnerClass::BossHourWindow, 0),
         (SpawnerClass::FiveClanCrystal, 1),
     ] {
         let w = Wire::new_from(

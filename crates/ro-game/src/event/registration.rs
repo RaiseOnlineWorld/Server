@@ -98,6 +98,10 @@ pub struct PlayerFacts {
     pub has_given_up: bool,
     /// It owns a mount it may ride now (the mount race asks for one: official guide F 16917).
     pub has_mount: bool,
+    /// Its battle points of the season (`loyalty_monthly`): its rank where an event admits by the ranking.
+    pub season_battle_points: i64,
+    /// A punishment forbids it to attack now (`AttackAndSkillPunishment` or one that contains it, PN 2.0.9).
+    pub is_attack_restricted: bool,
 }
 
 /// Why a request is not taken.
@@ -105,8 +109,6 @@ pub struct PlayerFacts {
 pub enum RegistrationLine {
     /// No registration of this event is open.
     Closed,
-    /// The request was too soon after the last one, or that one is still looked at.
-    TooSoon,
     /// A party is registered by its leader.
     NotLeader,
     /// The squad of the packet is not the party.
@@ -162,6 +164,9 @@ pub enum RegistrationNotice {
         starts_in: u64,
         /// It came by a squad request.
         is_squad: bool,
+        /// The event closes the market to its registrants until they enter the room (`locks_market`, K410 (8):
+        /// Inferno Temple, F 18698).
+        locks_market: bool,
     },
     /// Its request is not taken; whatever it is registered for stays.
     Refused(RegistrationLine),
@@ -237,7 +242,6 @@ impl RegistrationLine {
         };
         match self {
             Self::Closed => "The registration for this event is not open.".to_owned(),
-            Self::TooSoon => "Please wait: your last request is being processed.".to_owned(),
             Self::NotLeader => "Only the party leader can register the party.".to_owned(),
             Self::NotTheParty => "Your squad does not match your party.".to_owned(),
             Self::TooLarge => "Your party has too many players for this event.".to_owned(),
@@ -294,6 +298,12 @@ impl RegistrationLine {
                     "You need a mount for this event.",
                     "has no mount for this event.",
                 ),
+                // `guessed`: the official server's text is not known.
+                MemberRefusal::AttackRestricted => about(
+                    character,
+                    "You are punished and may not attack: you cannot join this event.",
+                    "is punished and may not attack.",
+                ),
             },
         }
     }
@@ -319,6 +329,7 @@ mod tests {
             event: "Blood Valley".to_owned(),
             starts_in: 61,
             is_squad: false,
+            locks_market: false,
         };
         assert_eq!(registered.is_registered(), Some(true));
         assert_eq!(
@@ -358,5 +369,22 @@ mod tests {
         let text = |me| line.text(CharacterId(me)).unwrap_or_default().0;
         assert_eq!(text(2), "You do not have the level for this event.");
         assert!(text(1).starts_with("A member of your party "));
+    }
+
+    #[test]
+    fn an_attack_restricted_member_reads_why() {
+        let line = RegistrationNotice::Refused(RegistrationLine::Member {
+            character: CharacterId(2),
+            why: MemberRefusal::AttackRestricted,
+        });
+        let text = |me| line.text(CharacterId(me)).unwrap_or_default().0;
+        assert_eq!(
+            text(2),
+            "You are punished and may not attack: you cannot join this event."
+        );
+        assert_eq!(
+            text(1),
+            "A member of your party is punished and may not attack."
+        );
     }
 }

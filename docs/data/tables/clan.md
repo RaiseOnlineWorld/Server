@@ -92,7 +92,7 @@ A guessed column is ours: the client defines nothing for it.
 ## 5. Open questions
 
 - What happens to the balances of a disbanded clan was question U10 of the plan; K273 (4) answered it: a clan whose treasury holds gold (or whose Clan Bank holds coins or items) cannot be disbanded, so no gold is lost. Its other balances (battle points, cash, action points) the repository still loses, with a diary row each.
-- The meaning of the values of `application_type` (the client's combo box) belongs to question R2.
+- The values of `application_type` are the selected index of the client's combo box: 0 Join (an applicant who meets the level and battle points joins at once), 1 Request (the leader accepts; the default), 2 Decline (no applications) (RE-2.2, phase-4/re e04f8ab25, 2026-12-29; catalog facts `socketio.clan.application_type`; built by WP-2.4). This answers the `application_type` half of question R2.
 - Answered: the wire's `Flag` is an `EClanTypeFlag`, a plain byte of 8 bits with no enum attached (`docs/phase-4/re-live-batch2-20261223.md` P6-R6b; P9-298, G-P6-03 closed); the recorded clan has 1.
 - The grade of a clan without a Main Hall is in no source; the caller gives it.
 
@@ -136,3 +136,7 @@ scroll, and shows 15 to 20 minutes after the purchase. The two columns keep the 
   (`game.account.login_paused_until`, [`account.md`](account.md)); diary `NationChanged` with its Rise Cash row. While
   Clan Premium runs, the first change is free (PN 17.0.0, observed; G10N-Q1) and sets `is_premium_nation_change_used`;
   the diary row then has no amount.
+
+## Column `nation_changed_at` (K412 (5), game 1005, 2026-12-30)
+
+The last nation change of the clan (timestamptz, NULL = none known), written by the clan's nation change; a clan that moved names no candidate for king for 72 hours (official F 19669 note 3).

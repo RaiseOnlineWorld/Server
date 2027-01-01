@@ -21,7 +21,7 @@
 //! | | success | failure |
 //! |---|---|---|
 //! | anvil | the result item, its table duration | the item is destroyed |
-//! | accessory | the result item, its table duration | the item is destroyed (guessed) |
+//! | accessory | the result item, its table duration; a degrade two of them (official, F 21292) | the item is destroyed (official, F 17975) |
 //! | relic, Nyra | the success item, the duration kept | the fail item, the duration kept |
 //!
 //! The scroll, the shards, the boosters, the second accessory and the gold are taken in both cases. The
@@ -50,8 +50,10 @@ use crate::item::{
 use crate::player::Player;
 
 pub mod accessory;
+pub mod action_points;
 pub mod announce;
 pub mod anvil;
+pub mod arcstone;
 pub mod chance;
 mod refusal;
 pub mod required;
@@ -172,6 +174,9 @@ pub struct Attempt {
     pub gold: Gold,
     /// The paid chance's price in battle points or experience, taken in both cases (P9-481); `None` = none.
     pub points: Option<ro_db::PricePoints>,
+    /// A success gives two pieces of the result: an accessory degrade (official: F 21292 / F 21293,
+    /// 2025-06-05, "it splits into two of the lower level").
+    pub splits: bool,
 }
 
 /// What a valid request leads to.
@@ -184,7 +189,8 @@ pub enum Planned {
 }
 
 impl Attempt {
-    /// The Exchange of the attempt with the outcome of `succeeded`.
+    /// The Exchange of the attempt with the outcome of `succeeded`; `new_year` is the occurrence of the New Year
+    /// event that runs on the server, if any ([`crate::broken_pool`]).
     ///
     /// # Errors
     /// [`TxnError`]: the item core refused it; nothing changed.
@@ -193,8 +199,21 @@ impl Attempt {
         player: &Player,
         content: &Content,
         succeeded: bool,
+        new_year: Option<ro_db::EventRunId>,
     ) -> Result<ItemTxn, TxnError> {
         let outcome = self.outcome(succeeded);
+        // K412 (3): during the New Year an item that breaks on its way to +7 or higher goes into the pool as +1.
+        let broken = match (outcome, self.success, new_year) {
+            (
+                UpgradeOutcome::Destroyed,
+                UpgradeOutcome::Becomes { item: target, .. },
+                Some(run),
+            ) => player
+                .inventory
+                .get(self.at)
+                .and_then(|held| crate::broken_pool::pooled(content, held.item, target, run)),
+            _ => None,
+        };
         // K319: the item a failure destroys is kept for the Gift of Reclamation.
         let lost = (outcome == UpgradeOutcome::Destroyed)
             .then(|| player.inventory.get(self.at))
@@ -216,6 +235,7 @@ impl Attempt {
                     outcome,
                     take: self.take.clone(),
                     gold: self.gold,
+                    second_piece: succeeded && self.splits,
                 }),
             },
         )?;
@@ -223,8 +243,12 @@ impl Attempt {
             Some(price) => txn.with_reward(ro_db::RewardWrite::Points { price, spin: None }),
             None => txn,
         };
-        Ok(match lost {
+        let txn = match lost {
             Some(kept) => txn.with_recovery(ro_db::RecoveryWrite::Keep(vec![kept])),
+            None => txn,
+        };
+        Ok(match broken {
+            Some(item) => txn.with_broken_pool(ro_db::BrokenPoolWrite::Pool(item)),
             None => txn,
         })
     }
@@ -240,12 +264,14 @@ impl Attempt {
 }
 
 /// The player may use the upgrade windows: alive, not busy, not on its way to another zone (the busy
-/// and dead tests of `0x1457BA9D0`).
+/// and dead tests of `0x1457BA9D0`), and not registered for an event (WP-5.9; maintenance notes F 21019,
+/// 2025-01-03: after Join for Inferno Temple the item upgrade cannot be used; that every event's registration
+/// counts is ours, guessed).
 fn check_ready(who: &InstancePlayer) -> Result<(), UpgradeRefusal> {
     if who.player.is_dead() {
         return Err(UpgradeRefusal::Dead);
     }
-    if who.player.is_busy() || who.transfer_pending() {
+    if who.player.is_busy() || who.transfer_pending() || who.is_registered() {
         return Err(UpgradeRefusal::Busy);
     }
     Ok(())

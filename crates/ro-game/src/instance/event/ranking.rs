@@ -38,6 +38,8 @@ pub(super) struct Rankings {
     left: Vec<CharacterId>,
     next_report: Option<Instant>,
     asked: BTreeMap<CharacterId, Instant>,
+    /// The tax and the events of the kingdoms (WP-2.2); none until the service tells them.
+    kingdoms: std::sync::Arc<crate::world::ranking::kingdom::KingdomBoard>,
 }
 
 impl Rankings {
@@ -50,6 +52,23 @@ impl Rankings {
 }
 
 impl Instance {
+    /// The tax and the events of the kingdoms as the ranking service last told them (WP-2.2).
+    pub(in crate::instance) fn kingdom_board(
+        &self,
+    ) -> &crate::world::ranking::kingdom::KingdomBoard {
+        &self.events.rankings.kingdoms
+    }
+
+    /// Reports the kingdom's tax of a committed purchase from an NPC (WP-2.2); without a service it is lost (gold may
+    /// go missing, never appear).
+    pub(in crate::instance) fn report_kingdom_tax(&self, nation: Nation, tax: ro_util::Gold) {
+        if tax.0 > 0
+            && let Some(service) = &self.events.rankings.service
+        {
+            service.send(RankingReport::KingdomTax { nation, tax });
+        }
+    }
+
     /// Now, for the day of the ranking.
     fn ranking_time(&self) -> Timestamp {
         Timestamp::from_second(self.unix_s()).unwrap_or(Timestamp::UNIX_EPOCH)
@@ -143,6 +162,14 @@ impl Instance {
                 if let Some(zone) = &mut self.zone {
                     zone.set_kings(&holders);
                 }
+                return;
+            }
+            RankingInput::Kingdoms(board) => {
+                self.events.rankings.kingdoms = board;
+                return;
+            }
+            RankingInput::GiftWaits(character) => {
+                self.gift_waits(character);
                 return;
             }
             RankingInput::NewSeason(reset) => {

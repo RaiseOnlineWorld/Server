@@ -18,9 +18,9 @@ use ro_db::{
     AccountPremium, AccountPremiumSave, AccountRepo, Appearance, CharacterIdentity,
     CharacterProgress, CharacterRepo, CharacterRow, CharacterSnapshot, EconomyLogEntry, GoldChange,
     IdentityChange, IdentityError, ItemRepo, ItemRepoError, ItemTxnRecord, MORPH_ARRAY_LEN,
-    NewCharacter, PasswordHash, PgAccountRepo, PgCharacterRepo, PgItemRepo, PointDelta,
-    PointPeriod, RaceMapping, ReasonCode, ResetPoints, ServiceChange, SkillTreeMapping, StartGrant,
-    StoredIdentity,
+    NationMapExit, NewCharacter, PasswordHash, PgAccountRepo, PgCharacterRepo, PgItemRepo,
+    PointDelta, PointPeriod, RaceMapping, ReasonCode, ResetPoints, ServiceChange, SkillTreeMapping,
+    StartGrant, StoredIdentity,
 };
 use ro_util::AccountId;
 
@@ -332,6 +332,7 @@ async fn a_service_is_written_with_its_payment_or_not_at_all() {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     };
     let refill = || async {
         sqlx::query("UPDATE game.character SET gold = 100")
@@ -510,6 +511,7 @@ async fn a_nation_change_waits_for_the_quests_of_the_other_characters() {
         skill_unlock: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
         reward: None,
         sign_in: None,
         bingo: None,
@@ -550,6 +552,134 @@ async fn a_nation_change_waits_for_the_quests_of_the_other_characters() {
     assert_eq!(identity_of(&repo, &mage).await, (KARUS, 16, 110));
 }
 
+/// K411 (12): a paid nation change puts every living character of the account that stands on a map of the nation it
+/// leaves at the exit, in its transaction; its other characters, a deleted one and another account's stay. A nation
+/// change that carries another change is refused and moves nobody.
+#[tokio::test]
+async fn a_nation_change_moves_the_account_off_the_old_nations_maps() {
+    let (db, accounts, repo, account_id) = account("maps").await;
+    let warrior = karus(&repo, account_id, "Dabrin", 8, 106).await;
+    let mage = karus(&repo, account_id, "Mirel", 16, 110).await;
+    let traveller = karus(&repo, account_id, "Tarik", 8, 106).await;
+    let gone = karus(&repo, account_id, "Gone", 16, 110).await;
+    let hash =
+        PasswordHash::new("$argon2id$v=19$m=19456,t=2,p=1$c2FsdHNhbHRzYWx0$Zml4dHVyZWZpeHR1cmU")
+            .unwrap();
+    let stranger = accounts.create("stranger", &hash).await.unwrap().id;
+    let stranger = karus(&repo, stranger, "Stranger", 8, 106).await;
+    let place = |row: &CharacterRow, zone: i32| {
+        let pool = db.pool().clone();
+        let id = row.id.0;
+        async move {
+            sqlx::query(
+                "UPDATE game.character SET zone_id = $2, channel = 3 WHERE character_id = $1",
+            )
+            .bind(id)
+            .bind(zone)
+            .execute(&pool)
+            .await
+            .unwrap();
+        }
+    };
+    // The warrior in the kingdom, the mage in the castle, the traveller in Death Valley.
+    for (row, zone) in [
+        (&warrior, 2000),
+        (&mage, 3000),
+        (&traveller, 6000),
+        (&gone, 2000),
+        (&stranger, 2000),
+    ] {
+        place(row, zone).await;
+    }
+    sqlx::query("UPDATE game.character SET deleted_at = now() WHERE character_id = $1")
+        .bind(gone.id.0)
+        .execute(db.pool())
+        .await
+        .unwrap();
+    let exit = NationMapExit {
+        zones: vec![2000, 3000],
+        zone: ZONE,
+        position: [10, -20, 30],
+    };
+    let items = PgItemRepo::new(db.pool().clone());
+    let record = |change| ItemTxnRecord {
+        helper: None,
+        bank_gold: None,
+        seal_password: None,
+        service: Some(Box::new(ServiceChange::Nation {
+            from: StoredIdentity {
+                nation: KARUS,
+                race: 8,
+                class: 106,
+            },
+            change,
+            exit: exit.clone(),
+        })),
+        awake: None,
+        animal: None,
+        carried: Vec::new(),
+        character: warrior.id,
+        ops: Vec::new(),
+        gold: None,
+        log: Vec::new(),
+        counterpart: None,
+        occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
+        shop_order: None,
+        skill_unlock: None,
+        quest: None,
+        recovery: None,
+        broken_pool: None,
+        reward: None,
+        sign_in: None,
+        bingo: None,
+    };
+    let stored = |row: &CharacterRow| {
+        let id = row.id;
+        let pool = db.pool().clone();
+        async move {
+            let row = sqlx::query_as::<_, (i32, Option<i16>, i32, i32, i32)>(
+                "SELECT zone_id, channel, position_x, position_y, position_z FROM game.character \
+                 WHERE character_id = $1",
+            )
+            .bind(id.0)
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+            (row.0, row.1, [row.2, row.3, row.4])
+        }
+    };
+    let before = (2000, Some(3), [1, 2, 3]);
+    assert_eq!(stored(&warrior).await, before, "vacuum guard");
+
+    let other_change = IdentityChange::Character {
+        character: warrior.id,
+        race: 15,
+        class: 106,
+        points: None,
+    };
+    let refused = items.apply_txn(&record(other_change)).await;
+    assert!(
+        matches!(refused, Err(ItemRepoError::Conflict(_))),
+        "{refused:?}"
+    );
+    assert_eq!(stored(&warrior).await, before, "nobody moves");
+
+    let to_elmorad = IdentityChange::Nation {
+        account: account_id,
+        nation: ELMORAD,
+        races: to_elmorad(),
+        trees: Vec::new(),
+    };
+    items.apply_txn(&record(to_elmorad)).await.unwrap();
+    let moved = (ZONE, None, [10, -20, 30]);
+    assert_eq!(stored(&warrior).await, moved);
+    assert_eq!(stored(&mage).await, moved);
+    assert_eq!(stored(&traveller).await, (6000, Some(3), [1, 2, 3]));
+    assert_eq!(stored(&gone).await, before, "a deleted character stays");
+    assert_eq!(stored(&stranger).await, before, "another account's stays");
+    assert_eq!(identity_of(&repo, &mage).await, (ELMORAD, 5, 210));
+}
+
 /// K220 (1): battle points and their gold are written together, only for a character that has none. A
 /// purchase written twice pays once, and a save without points leaves them.
 #[tokio::test]
@@ -586,6 +716,7 @@ async fn battle_points_are_written_with_their_gold_or_not_at_all() {
         occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
         shop_order: None,
         recovery: None,
+        broken_pool: None,
         sign_in: None,
         bingo: None,
         reward: None,
@@ -667,6 +798,7 @@ async fn a_coupons_premium_is_written_with_its_payment_or_not_at_all() {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     };
     let stored = || async { repo.load_entry(warrior.id).await.unwrap().unwrap().premiums };
     assert!(items.apply_txn(&paid(-1)).await.is_err(), "no gold to pay");
@@ -777,6 +909,7 @@ async fn a_save_built_before_a_job_change_leaves_its_points() {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     };
     PgItemRepo::new(db.pool().clone())
         .apply_txn(&change)

@@ -48,7 +48,7 @@ const TABLE_COMMENTS: [(&str, &str); 8] = [
 /// derived value), the columns of COEFFICIENT whose comment has the spelling of the SDK struct and not
 /// that of the client schema, the map key and value of `m_savedMagicMapDb`, and the login pause of game 0920
 /// (K392), whose comment says what the column means after `server: new`.
-const EXPLICIT_COMMENTS: [(&str, &str, &str); 30] = [
+const EXPLICIT_COMMENTS: [(&str, &str, &str); 33] = [
     ("content.class_coefficient", "club", "Rise: club"),
     ("content.class_coefficient", "spear", "Rise: spear"),
     ("content.class_coefficient", "bow", "Rise: bow"),
@@ -131,6 +131,21 @@ const EXPLICIT_COMMENTS: [(&str, &str, &str); 30] = [
         "login_paused_until",
         "server: new; no login of the account before this time (the 10 minutes of a clan nation change, K391 (2), K392); NULL or a past time: no pause",
     ),
+    (
+        "game.account",
+        "totp_secret_encrypted",
+        "server: new; the TOTP secret of the account's two-factor authentication, encrypted with the server's key (K412 (2)); NULL: none",
+    ),
+    (
+        "game.account",
+        "totp_enabled_at",
+        "server: new; when the two-factor authentication was switched on (K412 (2)); NULL: off, or a setup that waits for its first code",
+    ),
+    (
+        "game.account",
+        "nation_changed_at",
+        "server: new; the last nation change of the account (K412 (5)); NULL: none known",
+    ),
 ];
 const DERIVED: &str = "server: new; derived, class_start.md 1c";
 
@@ -195,13 +210,14 @@ async fn every_table_and_column_carries_its_rise_name() {
             columns += 1;
         }
     }
-    // vacuum guard: 2 + 16 + 20 + 14 + 64 + 9 + 4 + 3 columns (account and character with the
+    // vacuum guard: 2 + 16 + 20 + 14 + 64 + 9 + 4 + 3 + 2 + 1 columns (account and character with the
     // K123 columns of game 0017, the item protection password of game 0047, the K127 channel of
     // game 0019 and the resurrection point of game 0092 (K242 (4), commit d1f7f8ef0), the Rise
     // Cash of game 0051, the equipment setting of game 0454, the action points' reset day of game 0235, Phase 6
-    // Task 3, the season of the loyalty points of game 0541, Phase 7 Task 25, and the login pause of
-    // game 0920, K392)
-    assert_eq!(columns, 132);
+    // Task 3, the season of the loyalty points of game 0541, Phase 7 Task 25, the login pause of
+    // game 0920, K392, the two 2FA columns of game 1003, K412 (2), and the nation change time of game 1005,
+    // K412 (5))
+    assert_eq!(columns, 135);
 }
 
 #[tokio::test]
@@ -239,9 +255,10 @@ async fn the_tables_have_the_designed_columns_and_the_game_tables_no_rows() {
         };
         assert_eq!(mapping.kind, expected_kind, "{table}");
     }
-    // the same 132 columns (the vacuum guard above; Phase 6 Task 3 added `action_points_reset_day`, Phase 7
-    // Task 25 `loyalty_period_id`, game 0454 `hides_equipment_info`, game 0920 `login_paused_until`)
-    assert_eq!(compared, 132);
+    // the same 135 columns (the vacuum guard above; Phase 6 Task 3 added `action_points_reset_day`, Phase 7
+    // Task 25 `loyalty_period_id`, game 0454 `hides_equipment_info`, game 0920 `login_paused_until`, game 1003
+    // `totp_secret_encrypted` and `totp_enabled_at`, game 1005 `nation_changed_at`)
+    assert_eq!(compared, 135);
     for table in GAME {
         assert_eq!(count(db.pool(), table).await, 0, "{table}");
     }
@@ -394,6 +411,8 @@ async fn game_constraints_and_indexes_are_as_designed() {
             "account_seal_password_hash_check c not-deferrable CHECK ((seal_password_hash ~~ '$argon2id$%'::text))",
             "account_status_check c not-deferrable CHECK ((status = ANY (ARRAY['active'::text, 'closed'::text])))",
             "account_sub_key u not-deferrable",
+            // game 1003 (K412 (2)): 2FA on only with a secret
+            "account_totp_check c not-deferrable CHECK (((totp_enabled_at IS NULL) OR (totp_secret_encrypted IS NOT NULL)))",
         ]
     );
     let mut expected = vec![

@@ -38,6 +38,8 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }
+# Wipes the readable 2FA key and codes the panel shows and checks (K412 (2), R-SEC-1); already in the tree.
+zeroize = { workspace = true }
 # The web shop's host dispatch on the login listener sends a request to the shop's router (Task 28).
 tower = { workspace = true }
 # The panel's mails by SMTP over rustls (K309 (3)).

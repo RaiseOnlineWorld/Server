@@ -43,6 +43,8 @@ use ro_util::{Gold, ItemId};
 struct Seen<T> {
     /// The service knows that the player is in.
     is_asked: bool,
+    /// The service has answered at least once in this stay.
+    has_answered: bool,
     version: u64,
     state: T,
 }
@@ -51,6 +53,7 @@ impl<T: Default> Default for Seen<T> {
     fn default() -> Self {
         Self {
             is_asked: false,
+            has_answered: false,
             version: 0,
             state: T::default(),
         }
@@ -60,6 +63,7 @@ impl<T: Default> Default for Seen<T> {
 impl<T> Seen<T> {
     /// Takes `state` unless a newer one is known.
     fn take(&mut self, version: u64, state: T) {
+        self.has_answered = true;
         if version >= self.version {
             self.version = version;
             self.state = state;
@@ -86,6 +90,11 @@ impl PlayerSocial {
     /// The player's clan; `None` without one, and until the clans' owner has answered the entry.
     pub fn clan(&self) -> Option<&ClanTag> {
         self.clan.state.as_deref()
+    }
+
+    /// Whether the clans' owner has answered the entry: [`Self::clan`] is the player's clan, `None` meaning none.
+    pub(super) fn knows_clan(&self) -> bool {
+        self.clan.has_answered
     }
 
     /// What the player has in the market; empty until the market's owner has answered the entry.
@@ -256,6 +265,8 @@ impl Instance {
                 });
                 if let Some(clan) = known {
                     self.set_clan(id, clan);
+                    // With its clan known, a player in the Sevenfold zone asks for its place (P11-098).
+                    self.enter_sevenfold(id);
                 }
             }
             SocialInput::Refused(reason) => self.service_line(id, reason.text(), false),

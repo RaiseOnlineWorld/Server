@@ -43,6 +43,14 @@ impl Dice {
         self.next.lock().unwrap().push(seed);
     }
 
+    /// The next Christmas present box draws the roll `roll` (1 to 100, K412 (3)).
+    pub fn set_box(&self, roll: i32) {
+        let seed = (0..u32::MAX)
+            .find(|seed| ro_game::broken_pool::roll(&mut FRandomStream::with_seed(*seed)) == roll)
+            .unwrap();
+        self.next.lock().unwrap().push(seed);
+    }
+
     /// Forgets the seeds not drawn yet.
     pub fn clear(&self) {
         self.next.lock().unwrap().clear();
@@ -114,16 +122,31 @@ pub async fn smith() -> Smith {
 }
 
 pub async fn smith_with(content: Content) -> Smith {
-    smith_built(content, None).await
+    smith_built(content, None, None).await
 }
 
 /// [`smith`] whose instance draws the serials of new items from `first` on (K319: a claim of a kept item
-/// creates one; no upgrade does, so the other tests run without a serial source).
+/// creates one, and so does an accessory degrade with its second piece; the other upgrades do not, so their
+/// tests run without a serial source).
 pub async fn smith_drawing_serials(first: i64) -> Smith {
-    smith_built(content(), Some(first)).await
+    smith_built(content(), Some(first), None).await
 }
 
-async fn smith_built(content: Content, first_serial: Option<i64>) -> Smith {
+/// [`smith_with`] that draws the serials of new items from `first` on and whose New Year pool reads go to the
+/// test (K412 (3)): the test answers each [`PoolQuery`](ro_game::broken_pool::desk::PoolQuery) itself.
+pub async fn smith_with_pool(
+    content: Content,
+    first: i64,
+) -> (Smith, mpsc::Receiver<ro_game::broken_pool::desk::PoolQuery>) {
+    let (desk, queries) = mpsc::channel(4);
+    (smith_built(content, Some(first), Some(desk)).await, queries)
+}
+
+async fn smith_built(
+    content: Content,
+    first_serial: Option<i64>,
+    pool: Option<ro_game::broken_pool::desk::PoolDesk>,
+) -> Smith {
     let recorder = PrometheusBuilder::new().build_recorder();
     let metrics = recorder.handle();
     let (persist, jobs) = PersistHandle::unattached(NonZeroUsize::new(64).unwrap());
@@ -145,6 +168,7 @@ async fn smith_built(content: Content, first_serial: Option<i64>) -> Smith {
             if let Some(first) = first_serial {
                 deps.items.serials = Some(Box::new(CountingSerials::starting_at(first)));
             }
+            deps.items.broken_pool = pool;
             deps.rng = Box::new(rng);
         },
     )
@@ -338,11 +362,11 @@ impl Smith {
         self.h.send(&[bunch]);
     }
 
-    /// The client calls `rpc` on its controller's `SocialSystemComponent`, once the entry is authorised.
-    pub fn send_social<R: Rpc>(&mut self, rpc: &R) {
-        let channel = self.h.pc_channel();
+    /// The client authorises its entry once (`AuthorizeEnterGame`, one tick), before its first social call.
+    pub fn authorize(&mut self) {
         if !self.authorized {
             self.authorized = true;
+            let channel = self.h.pc_channel();
             let enter = call(
                 &pc::AuthorizeEnterGameParams {},
                 &udp::MMO_PLAYER_CONTROLLER_C,
@@ -350,6 +374,12 @@ impl Smith {
             let bunch = self.h.client.actor_calls(channel, true, &[enter]);
             self.h.send(&[bunch]);
         }
+    }
+
+    /// The client calls `rpc` on its controller's `SocialSystemComponent`, once the entry is authorised.
+    pub fn send_social<R: Rpc>(&mut self, rpc: &R) {
+        self.authorize();
+        let channel = self.h.pc_channel();
         let controller = self.h.session().actor_ids().unwrap().controller;
         let target = ContentObject::ClientSubObject(by_path(
             ObjectRef::new(controller.0),

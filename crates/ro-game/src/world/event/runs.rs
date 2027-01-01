@@ -7,11 +7,11 @@ use std::pin::Pin;
 
 use jiff::Timestamp;
 use ro_db::{
-    BonusPlace, BonusRateRepo, CastleState, DbError, EndReason, EventBanRepo, EventRunId,
-    EventRunRepo, EventStateKey, EventStateRepo, LatestStart, LeaveChange, LeavesOf, NewEventRun,
-    OpenEventRun, OpenRunError, OwnerChange, PgPool, RunMemory, TaxDeposit,
+    BonusPlace, BonusRateRepo, CastleState, CastleTaxEntry, DbError, EndReason, EventBanRepo,
+    EventRunId, EventRunRepo, EventStateKey, EventStateRepo, LatestStart, LeaveChange, LeavesOf,
+    NewEventRun, OpenEventRun, OpenRunError, OwnerChange, PgPool, RunMemory, TaxDeposit,
 };
-use ro_util::{CharacterId, EventId, Gold, ZoneId};
+use ro_util::{CharacterId, ClanId, EventId, Gold, ZoneId};
 
 /// The answer of a [`RunLedger`].
 pub type RunFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
@@ -84,6 +84,13 @@ pub trait RunLedger: Send + Sync {
         event: EventId,
     ) -> RunFuture<'a, Result<Vec<LeavesOf>, DbError>>;
 
+    /// Those of `characters` a GM's event ban counted in events still bars, with the events left
+    /// ([`EventBanRepo::banned_by_count`], K413 (3)).
+    fn banned_by_count<'a>(
+        &'a self,
+        characters: &'a [CharacterId],
+    ) -> RunFuture<'a, Result<Vec<(CharacterId, u8)>, DbError>>;
+
     /// Counts a leave out of a running event ([`EventBanRepo::count_leave`]).
     fn count_leave<'a>(
         &'a self,
@@ -109,15 +116,46 @@ pub trait RunLedger: Send + Sync {
         at: Timestamp,
     ) -> RunFuture<'a, Result<bool, DbError>>;
 
-    /// Adds the owner's share of the tax to the castle's balance, up to its cap; the new balance, `None` = the
-    /// castle has another owner or no row (Phase 7 Task 23b, P9-491; [`EventStateRepo::collect_tax`]). Never
-    /// called again with the same deposit: with [`DbError::CommitUnknown`] the gold may be in the balance.
+    /// Adds the owner's share of the tax to the castle's share not yet assigned, up to its cap; the new share,
+    /// `None` = the castle has another owner or no row (Phase 7 Task 23b, P9-491, K409 (7);
+    /// [`EventStateRepo::collect_tax`]). Never called again with the same deposit: with [`DbError::CommitUnknown`] the
+    /// gold may be in the share.
     fn collect_tax<'a>(
         &'a self,
         key: EventStateKey,
         deposit: &'a TaxDeposit,
         at: Timestamp,
     ) -> RunFuture<'a, Result<Option<Gold>, DbError>>;
+
+    /// The weekly assignment of the share to the balance for the week that starts at `week_start` (K409 (7),
+    /// [`EventStateRepo::assign_tax`]); the new balance, `None` = that week is assigned already or no row.
+    fn assign_tax(
+        &self,
+        key: EventStateKey,
+        week_start: i64,
+        cap: Option<Gold>,
+        at: Timestamp,
+    ) -> RunFuture<'_, Result<Option<Gold>, DbError>>;
+
+    /// The castle tax window's withdrawal (P11-104): `gold` of the balance for the clan `owner` into the My Orders box of
+    /// `to`, both or neither; the balance after it, `None` = the clan does not own the castle or the balance is smaller
+    /// ([`EventStateRepo::withdraw_tax_to_box`]). Never called again with [`DbError::CommitUnknown`].
+    fn withdraw_tax(
+        &self,
+        key: EventStateKey,
+        owner: ClanId,
+        to: CharacterId,
+        gold: Gold,
+        at: Timestamp,
+    ) -> RunFuture<'_, Result<Option<Gold>, DbError>>;
+
+    /// The castle's tax history, the newest first, at most `limit` entries (K418 (1), P11-116;
+    /// [`EventStateRepo::tax_history`]).
+    fn tax_history(
+        &self,
+        key: EventStateKey,
+        limit: i64,
+    ) -> RunFuture<'_, Result<Vec<CastleTaxEntry>, DbError>>;
 }
 
 /// The records in Postgres.
@@ -217,6 +255,13 @@ impl RunLedger for PgRunLedger {
         Box::pin(self.bans.leaves_of(characters, zone, event))
     }
 
+    fn banned_by_count<'a>(
+        &'a self,
+        characters: &'a [CharacterId],
+    ) -> RunFuture<'a, Result<Vec<(CharacterId, u8)>, DbError>> {
+        Box::pin(self.bans.banned_by_count(characters))
+    }
+
     fn count_leave<'a>(
         &'a self,
         character: CharacterId,
@@ -255,5 +300,34 @@ impl RunLedger for PgRunLedger {
         at: Timestamp,
     ) -> RunFuture<'a, Result<Option<Gold>, DbError>> {
         Box::pin(self.states.collect_tax(key, deposit, at))
+    }
+
+    fn assign_tax(
+        &self,
+        key: EventStateKey,
+        week_start: i64,
+        cap: Option<Gold>,
+        at: Timestamp,
+    ) -> RunFuture<'_, Result<Option<Gold>, DbError>> {
+        Box::pin(self.states.assign_tax(key, week_start, cap, at))
+    }
+
+    fn withdraw_tax(
+        &self,
+        key: EventStateKey,
+        owner: ClanId,
+        to: CharacterId,
+        gold: Gold,
+        at: Timestamp,
+    ) -> RunFuture<'_, Result<Option<Gold>, DbError>> {
+        Box::pin(self.states.withdraw_tax_to_box(key, owner, to, gold, at))
+    }
+
+    fn tax_history(
+        &self,
+        key: EventStateKey,
+        limit: i64,
+    ) -> RunFuture<'_, Result<Vec<CastleTaxEntry>, DbError>> {
+        Box::pin(self.states.tax_history(key, limit))
     }
 }

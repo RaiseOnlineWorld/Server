@@ -35,6 +35,8 @@ pub(super) struct LoginParts<'a> {
     pub(super) panel: Option<(PanelListener, PanelOrigin)>,
     pub(super) editor: Option<(PanelListener, PanelOrigin)>,
     pub(super) seal: SealDeskEnds,
+    /// The key of the 2FA secrets (K412 (2)); `None`: the panel offers no 2FA.
+    pub(super) totp: Option<ro_db::totp::TotpKey>,
     pub(super) content_desk: ContentDesk,
     pub(super) kick_review: KickReview,
     pub(super) stop_rx: watch::Receiver<bool>,
@@ -66,6 +68,7 @@ pub(super) fn start_login(parts: LoginParts<'_>) -> Result<WatchedTask, BootErro
         panel,
         editor,
         seal,
+        totp,
         content_desk,
         kick_review,
         stop_rx,
@@ -126,7 +129,12 @@ pub(super) fn start_login(parts: LoginParts<'_>) -> Result<WatchedTask, BootErro
             rng: login_rng,
         },
     )
-    .map_err(login_error)?;
+    .map_err(login_error)?
+    // K414 (4): the login asks the 2FA code of the accounts that have it on, judged by the game's desk.
+    .with_two_factor(Arc::new(crate::account_panel::LoginTwoFactorBridge::new(
+        pool,
+        seal.0.clone(),
+    )));
     // Phase 8 Task 12. The warnings run without the panel too: a reset may have been asked for before
     // the panel was switched off.
     let warnings = ResetWarnings::new(
@@ -149,6 +157,7 @@ pub(super) fn start_login(parts: LoginParts<'_>) -> Result<WatchedTask, BootErro
             origin,
             registration,
             mail,
+            totp,
         });
         // Not a task the game needs: without it the players play on.
         tokio::spawn(listener.serve(Arc::new(panel), stopped(stop_rx.clone())));
@@ -162,7 +171,12 @@ pub(super) fn start_login(parts: LoginParts<'_>) -> Result<WatchedTask, BootErro
             origin,
         })
         .with_tickets(support_tickets)
-        .with_kicks(Arc::new(PgAccountEvents::new(pool.clone())), kick_review);
+        .with_kicks(Arc::new(PgAccountEvents::new(pool.clone())), kick_review)
+        // K414 (3): a full GM switches a player's 2FA off after a lost phone.
+        .with_two_factor(Arc::new(crate::account_panel::GmTwoFactorBridge::new(
+            pool,
+            world.clone(),
+        )));
         // As the panel: the players play on without it.
         tokio::spawn(listener.serve_editor(Arc::new(editor), stopped(stop_rx.clone())));
     }

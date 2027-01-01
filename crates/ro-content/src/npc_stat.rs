@@ -114,6 +114,9 @@ pub struct NpcWeaponResistances {
 pub struct NpcStat {
     /// `npc_id` (`m_sSid`).
     pub npc_id: NpcId,
+    /// `name` (`m_strName`): the name as the server sends it; where set, a monster's entry sends it instead of the
+    /// template's (K420: the guard tower 100000 is `Tower`, the client's template `Oracle`).
+    pub name: Option<Stat<String>>,
     /// `npc_type` (`m_tNpcType`): the NPC function type.
     pub npc_type: Option<Stat<u8>>,
     /// `family_type` (`m_byFamilyType`): the monster kind code; 180, 181 and 252 never drop a box
@@ -185,6 +188,7 @@ impl NpcStat {
     pub fn empty(npc_id: NpcId) -> Self {
         Self {
             npc_id,
+            name: None,
             npc_type: None,
             family_type: None,
             rank: None,

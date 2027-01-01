@@ -1,23 +1,25 @@
 //! The clans of the server (Phase 6 Tasks 10 to 12): their owner in `ro-game`, the clan sockets of
 //! `ro-social`, and what of World and of the characters stands between them ([`ClanDesk`]).
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 use futures::future::BoxFuture;
+use jiff::Timestamp;
 use ro_db::clan::{
     Balances, ClanAuthority, ClanCurrency, ClanLogEvent, ClanLogRow, ClanMemberRow, ClanRepo,
     ClanState, Recruitment,
 };
 use ro_db::{CharacterRepo, CharacterRow};
 use ro_game::moderation::punishment::Forbidden;
+use ro_game::social::clan::premium::has_premium;
 use ro_game::social::clan::{ClanDraft, ClanNews, ClanQuery, MemberRef, Newcomer, NewsKind};
 use ro_game::social::{ClanAnswer, ClanCommand, ClanHandle, SocialInput, SocialRefusal};
 use ro_game::world::WorldHandle;
 use ro_protocol::enums::EExternalBonusTypes;
 use ro_social::{
-    ApplicationView, CapeShelf, ClanAct, ClanAmounts, ClanMemberView, ClanMoney, ClanRole,
-    ClanSearch, ClanService, ClanSockets, ClanView, ClanYard,
+    ApplicationView, BankLog, BankLogRow, BankMove, CapeShelf, ClanAct, ClanAmounts,
+    ClanMemberView, ClanMoney, ClanRole, ClanSearch, ClanService, ClanSockets, ClanView, ClanYard,
 };
 use ro_util::{CharacterId, ClanId, ItemId};
 use tokio::sync::broadcast;
@@ -29,6 +31,10 @@ use crate::moderation::is_refused;
 
 /// How many entries of its diary a clan sees (ours).
 const DIARY_ROWS: i64 = 100;
+/// How many moves the Clan Bank log window is sent (ours; the window's own limit is not read).
+const BANK_LOG_ROWS: usize = 100;
+/// How many pages of the diary are read for them at the most (ours): the diary holds every event of the clan.
+const BANK_LOG_PAGES: usize = 10;
 
 /// The clans as the clan sockets need them.
 #[derive(Debug)]
@@ -139,6 +145,69 @@ impl<R: CharacterRepo + 'static, C: ClanRepo + 'static> ClanDesk<R, C> {
         }
     }
 
+    /// The Clan Bank log window's view of the clan of `by` (P11-034): the coins, the Clan Premium and the newest
+    /// moves of `filter`, read from the diary (`ItemDeposited`, `ItemWithdrawn`, `CoinsDeposited`,
+    /// `CoinsWithdrawn`). Every member sees it (`guessed`: who may open the window is not read).
+    async fn read_bank_log(&self, by: CharacterId, filter: Option<BankMove>) -> Option<BankLog> {
+        let state = self.state(by, ClanCommand::Own).await?;
+        let mut moves = Vec::new();
+        let mut before = None;
+        for _ in 0..BANK_LOG_PAGES {
+            let page = match self.diaries.log(state.clan.id, before, DIARY_ROWS).await {
+                Ok(page) => page,
+                Err(error) => {
+                    tracing::warn!(target: subsystem::SOCIAL, %error, "clan bank log not read");
+                    break;
+                }
+            };
+            let is_last = usize::try_from(DIARY_ROWS).is_ok_and(|full| page.len() < full);
+            before = page.last().map(|row| row.id);
+            let room = BANK_LOG_ROWS.saturating_sub(moves.len());
+            moves.extend(bank_moves(page, filter, room));
+            if is_last || moves.len() >= BANK_LOG_ROWS {
+                break;
+            }
+        }
+        let mut names: HashMap<CharacterId, String> = state
+            .members
+            .iter()
+            .map(|member| (member.character, member.name.clone()))
+            .collect();
+        let mut who = Vec::with_capacity(moves.len());
+        for row in &moves {
+            let name = match row.character {
+                Some(id) => match names.get(&id) {
+                    Some(name) => name.clone(),
+                    // A former member: its name is read once.
+                    None => {
+                        let name = self.character(id).await.map(|r| r.name).unwrap_or_default();
+                        names.insert(id, name.clone());
+                        name
+                    }
+                },
+                None => String::new(),
+            };
+            who.push(name);
+        }
+        let content = self.look.content.snapshot();
+        let item_name = |item: i32| {
+            let def = content.items.get(ItemId(item));
+            def.map(|def| def.item.name.clone()).unwrap_or_default()
+        };
+        let rows = moves
+            .iter()
+            .zip(who)
+            .filter_map(|(row, name)| bank_row(row, name, item_name))
+            .collect();
+        let at = Timestamp::from_millisecond(self.look.clock.unix_millis())
+            .unwrap_or(Timestamp::UNIX_EPOCH);
+        Some(BankLog {
+            coins: state.clan.balances.bank_gold,
+            is_premium: has_premium(&state, at),
+            rows,
+        })
+    }
+
     /// The command `act` comes to. What the client does not say truthfully, an applicant's level for one, is
     /// read from the character.
     async fn command(&self, by: CharacterId, act: ClanAct) -> Result<ClanCommand, SocialRefusal> {
@@ -226,6 +295,7 @@ impl<R: CharacterRepo + 'static, C: ClanRepo + 'static> ClanDesk<R, C> {
                 item: ItemId(number(item)?),
                 count: u32::try_from(count).map_err(|_| SocialRefusal::Invalid)?,
             },
+            ClanAct::DestroyMaterial(item) => ClanCommand::DestroyMaterial(ItemId(number(item)?)),
             ClanAct::Upgrade(building) => ClanCommand::Upgrade(number(building)?),
             ClanAct::Repair(building) => ClanCommand::Repair(number(building)?),
             ClanAct::SpeedUp { building, item } => ClanCommand::UseSpeedUp {
@@ -405,6 +475,15 @@ impl<R: CharacterRepo + 'static, C: ClanRepo + 'static> ClanService for ClanDesk
         Box::pin(async move { desk.read_diary(CharacterId(character)).await })
     }
 
+    fn bank_log(
+        &self,
+        character: i64,
+        filter: Option<BankMove>,
+    ) -> BoxFuture<'static, Option<BankLog>> {
+        let desk = self.clone();
+        Box::pin(async move { desk.read_bank_log(CharacterId(character), filter).await })
+    }
+
     fn act(&self, character: i64, act: ClanAct) -> BoxFuture<'static, bool> {
         let desk = self.clone();
         Box::pin(async move { desk.carry_out(CharacterId(character), act).await })
@@ -436,6 +515,48 @@ fn query(search: ClanSearch) -> ClanQuery {
         ClanSearch::Ranking => ClanQuery::Ranking,
         ClanSearch::Ally => ClanQuery::Ally,
     }
+}
+
+/// Whether `event` is a move of the Clan Bank, and which.
+const fn bank_move(event: ClanLogEvent) -> Option<BankMove> {
+    match event {
+        ClanLogEvent::ItemDeposited | ClanLogEvent::CoinsDeposited => Some(BankMove::Put),
+        ClanLogEvent::ItemWithdrawn | ClanLogEvent::CoinsWithdrawn => Some(BankMove::Take),
+        _ => None,
+    }
+}
+
+/// The moves of the Clan Bank among `rows` that `filter` keeps (every move when `None`), `room` at the most, in
+/// their order.
+fn bank_moves(rows: Vec<ClanLogRow>, filter: Option<BankMove>, room: usize) -> Vec<ClanLogRow> {
+    let kept = |row: &ClanLogRow| {
+        bank_move(row.event).is_some_and(|kind| filter.is_none_or(|wanted| wanted == kind))
+    };
+    rows.into_iter().filter(kept).take(room).collect()
+}
+
+/// The diary entry `row` of `character_name` as a row of the Clan Bank log; `None` for another entry. An item's
+/// entry names the item (`item_name` of its number) and its pieces, a coins' entry the coins.
+fn bank_row(
+    row: &ClanLogRow,
+    character_name: String,
+    item_name: impl Fn(i32) -> String,
+) -> Option<BankLogRow> {
+    let kind = bank_move(row.event)?;
+    let moved = row.delta.unwrap_or(0).unsigned_abs();
+    let moved = i64::try_from(moved).unwrap_or(i64::MAX);
+    let (item_name, pieces, coins) = match row.item_id {
+        Some(item) => (item_name(item), moved, 0),
+        None => (String::new(), 0, moved),
+    };
+    Some(BankLogRow {
+        kind,
+        character_name,
+        item_name,
+        pieces,
+        coins,
+        at: row.happened_at.to_string(),
+    })
 }
 
 /// An entry of the diary in words (ours: no recorded message has one).
@@ -473,6 +594,7 @@ fn diary_line(row: &ClanLogRow, state: &ClanState) -> String {
         ClanLogEvent::CoinsWithdrawn => "took coins out of the Clan Bank",
         ClanLogEvent::NationChanged => "moved the clan to the other nation",
         ClanLogEvent::NameShown => "shows its new name",
+        ClanLogEvent::MaterialDestroyed => "destroyed material",
     };
     let of = match row.currency {
         Some(ClanCurrency::Gold | ClanCurrency::BankGold) => " coins",
@@ -594,5 +716,85 @@ pub async fn tell_sockets(
             }
             Err(RecvError::Closed) => break,
         }
+    }
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used, clippy::indexing_slicing, reason = "test code")]
+mod tests {
+    use super::*;
+
+    fn entry(id: i64, event: ClanLogEvent, item_id: Option<i32>, delta: i64) -> ClanLogRow {
+        ClanLogRow {
+            id,
+            character: Some(CharacterId(7)),
+            event,
+            currency: item_id.is_none().then_some(ClanCurrency::BankGold),
+            item_id,
+            delta: Some(delta),
+            balance_after: Some(0),
+            happened_at: Timestamp::from_second(1_798_000_000).unwrap(),
+        }
+    }
+
+    fn diary() -> Vec<ClanLogRow> {
+        vec![
+            entry(6, ClanLogEvent::CoinsWithdrawn, None, -700),
+            entry(5, ClanLogEvent::Joined, None, 0),
+            entry(4, ClanLogEvent::ItemDeposited, Some(41), 3),
+            entry(3, ClanLogEvent::Donated, None, 50),
+            entry(2, ClanLogEvent::ItemWithdrawn, Some(41), -1),
+            entry(1, ClanLogEvent::CoinsDeposited, None, 900),
+        ]
+    }
+
+    fn ids(rows: &[ClanLogRow]) -> Vec<i64> {
+        rows.iter().map(|row| row.id).collect()
+    }
+
+    #[test]
+    fn the_bank_log_keeps_the_moves_of_the_filter() {
+        assert_eq!(ids(&bank_moves(diary(), None, 10)), [6, 4, 2, 1]);
+        assert_eq!(ids(&bank_moves(diary(), Some(BankMove::Put), 10)), [4, 1]);
+        assert_eq!(ids(&bank_moves(diary(), Some(BankMove::Take), 10)), [6, 2]);
+        assert_eq!(ids(&bank_moves(diary(), None, 2)), [6, 4]);
+        assert!(bank_moves(diary(), None, 0).is_empty());
+    }
+
+    #[test]
+    fn a_bank_row_names_an_item_with_its_pieces_and_coins_alone() {
+        let name = |item: i32| format!("item {item}");
+        let rows: Vec<_> = diary()
+            .iter()
+            .filter_map(|row| bank_row(row, "Bea".to_owned(), name))
+            .collect();
+        assert_eq!(rows.len(), 4, "vacuum guard");
+        let at = Timestamp::from_second(1_798_000_000).unwrap().to_string();
+        assert_eq!(
+            rows[0],
+            BankLogRow {
+                kind: BankMove::Take,
+                character_name: "Bea".to_owned(),
+                item_name: String::new(),
+                pieces: 0,
+                coins: 700,
+                at: at.clone(),
+            }
+        );
+        assert_eq!(
+            rows[1],
+            BankLogRow {
+                kind: BankMove::Put,
+                character_name: "Bea".to_owned(),
+                item_name: "item 41".to_owned(),
+                pieces: 3,
+                coins: 0,
+                at,
+            }
+        );
+        assert_eq!((rows[2].kind, rows[2].pieces), (BankMove::Take, 1));
+        assert_eq!((rows[3].kind, rows[3].coins), (BankMove::Put, 900));
+        let other = entry(9, ClanLogEvent::Joined, None, 0);
+        assert!(bank_row(&other, String::new(), name).is_none());
     }
 }

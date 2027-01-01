@@ -17,6 +17,8 @@
 mod common;
 #[path = "../common/item_rows.rs"]
 mod item_rows;
+#[path = "../common/log_lines.rs"]
+mod log_lines;
 #[path = "../common/remote.rs"]
 mod remote;
 #[path = "../common/ue_client.rs"]
@@ -29,6 +31,7 @@ mod content_change;
 mod drains;
 mod flow;
 mod gates;
+mod hit_log;
 mod hp;
 mod load;
 mod ports;

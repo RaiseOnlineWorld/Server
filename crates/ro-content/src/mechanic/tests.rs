@@ -174,6 +174,12 @@ fn seeded() -> Vec<MechanicRow> {
         row("ClanBankSlots", "160", Some("count"), "observed"),
         row("MarketTaxPercent", "3", Some("percent"), "observed"),
         row("MarketMerchantTaxPercent", "2", Some("percent"), "observed"),
+        row(
+            "MarketRoomMerchantTaxPercent",
+            "3",
+            Some("percent"),
+            "observed",
+        ),
         row("MarketTotalMax", "2100000000", Some("gold"), "observed"),
         row("MarketSellerLevelMin", "40", Some("count"), "observed"),
         row("MarketOrderHours", "24", Some("count"), "observed"),

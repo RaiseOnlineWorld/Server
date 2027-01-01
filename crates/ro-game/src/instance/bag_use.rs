@@ -80,7 +80,8 @@ impl Instance {
             );
             return;
         }
-        if content.chests.lots(item).is_some() {
+        // K412 (3): the Christmas present box has no lots and no wheel rows; its right-click opens it like a chest.
+        if item == crate::broken_pool::PRESENT_BOX || content.chests.lots(item).is_some() {
             let Ok(slot) = u8::try_from(at.index()) else {
                 return;
             };

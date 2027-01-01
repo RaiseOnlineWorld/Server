@@ -169,7 +169,7 @@ fn before_k383(id: &str, phase: Option<u8>) -> Option<u8> {
     moved.get(id).copied().or(phase)
 }
 
-/// The matrix id of every TCP, RPC, NMT and Socket.IO record with its `source`.
+/// The matrix id of every TCP, RPC, NMT, Socket.IO and HTTP record with its `source`.
 fn sources(c: &Catalog) -> impl Iterator<Item = (String, &str)> {
     let tcp = c.tcp.iter().flat_map(|o| {
         o.sub_opcodes.iter().map(move |m| {
@@ -193,7 +193,12 @@ fn sources(c: &Catalog) -> impl Iterator<Item = (String, &str)> {
         let key = format!("{}.{}.{}", e.service.as_str(), e.direction.as_str(), e.name);
         (format!("socketio:{key}"), e.meta.source.as_str())
     });
-    tcp.chain(rpcs).chain(nmt).chain(sio)
+    // An HTTP endpoint carries none of the move notes; it is here for the records Phase 11 added (`http:security`).
+    let http = c
+        .endpoints
+        .iter()
+        .map(|e| (format!("http:{}", e.name), e.meta.source.as_str()));
+    tcp.chain(rpcs).chain(nmt).chain(sio).chain(http)
 }
 
 /// The `source` of the record with the matrix id `id`.
@@ -228,11 +233,23 @@ const K371_NOTE: &str = "Owning phase 9 (K371: ";
 const K385_REOPEN_NOTE: &str =
     "K385 section F (2026-12-27, docs/phase-9/re-k385-section-f-reopens.md)";
 
-/// The phase that a triage line moving `id` to `to` stands for now: a phase 8 row that K363 carried
-/// on (the [`K366_NOTE`] in its `source`), that K368 left there (the [`K368_GONE_NOTE`]) or that K371
-/// moved (the [`K371_NOTE`]) is a phase 9 row; every other move stands as written.
+/// The note `tools/capture-inventory/compare_catalog.py --reopen` appends to the `source` of a never_sent or
+/// refused record that a recording holds (K398 (1)). After the close of Phase 9 such a record of a closed phase
+/// stands in phase 11, the phase of the recording leftovers (K408; phase 10 is the Linux port and owns no
+/// record). It follows the legacy cut point " Owning phase ", so `hand-edits.txt` needs no entry.
+const K398_REOPEN_NOTE: &str = "Reopened by compare_catalog.py --reopen (K398 (1))";
+
+/// The phase of the recording leftovers (K408), where a record a recording reopened stands.
+const RECORDING_LEFTOVERS_PHASE: u8 = 11;
+
+/// The phase that a triage line moving `id` to `to` stands for now: a record a recording reopened (the
+/// [`K398_REOPEN_NOTE`]) is a phase 11 row; a phase 8 row that K363 carried on (the [`K366_NOTE`] in its
+/// `source`), that K368 left there (the [`K368_GONE_NOTE`]) or that K371 moved (the [`K371_NOTE`]) is a
+/// phase 9 row; every other move stands as written.
 fn carried_phase(c: &Catalog, id: &str, to: u8) -> u8 {
-    if to == 8
+    if source_of(c, id).is_some_and(|s| s.contains(K398_REOPEN_NOTE)) {
+        RECORDING_LEFTOVERS_PHASE
+    } else if to == 8
         && source_of(c, id).is_some_and(|s| {
             s.contains(K366_NOTE)
                 || s.contains(K368_GONE_NOTE)

@@ -123,6 +123,9 @@ pub(crate) async fn start_game(
         .map_err(|e| BootError::Config(e.to_string()))?;
     // The market tells the tax of its sales to the event service: the castle owner's share (P9-491).
     let (taxes, taxes_heard) = tokio::sync::mpsc::unbounded_channel();
+    // The ranking service publishes the book of the king's titles to the market (K412 (8)); nobody holds a title
+    // until the service is booted below.
+    let (kings, kings_read) = tokio::sync::watch::channel(Arc::default());
     let mut services = social_services::start(social_services::Parts {
         repositories: social_repositories,
         world: &world,
@@ -135,6 +138,7 @@ pub(crate) async fn start_game(
         server_zone,
         clan_rename_delay: cfg.social.clan_rename_delay(),
         taxes,
+        kings: kings_read,
     })
     .await?;
 
@@ -157,13 +161,13 @@ pub(crate) async fn start_game(
         world.clone(),
         Arc::clone(&characters),
     ));
-    let identity_key = cfg.chat.identity_key();
-    if identity_key.is_some() {
-        tracing::info!(target: subsystem::SOCIAL, "chat sockets are bound by the client's identity token");
-    } else {
-        tracing::info!(target: subsystem::SOCIAL, "no RO_CHAT_IDENTITY_KEY: chat sockets are bound by address, and two players of one address, zone and clan cannot chat (K128)");
+    // K418 (2), RE 93b1b391c: the chat handshake's GUID, RND and TKN are per-connect values that prove nothing, so no
+    // identity token is ever checked: a set RO_CHAT_IDENTITY_KEY is ignored (it would bind nobody).
+    if cfg.chat.identity_key().is_some() {
+        tracing::warn!(target: subsystem::SOCIAL, "RO_CHAT_IDENTITY_KEY is ignored: the chat handshake carries no identity token (K418 (2)); leave it empty");
     }
-    let chat = PeerChatDirectory::new(world.clone(), identity_key);
+    tracing::info!(target: subsystem::SOCIAL, "chat sockets are bound by address; a clan-verified chat socket keeps its character while it is connected (K128, K418 (2))");
+    let chat = PeerChatDirectory::new(world.clone(), None);
     let chat = Arc::new(chat.with_groups(services.groups.clone()));
     let social = SocialServer::bind_with_wire(
         &network.social,
@@ -175,12 +179,17 @@ pub(crate) async fn start_game(
     .await
     .map_err(social_error)?;
     // The item windows of the clan socket (K319): read when a window asks, a buy goes to the buyer's instance;
-    // a lost item is reclaimed by the same buy on its recovery row's terms (K341 (3)).
+    // a lost item is reclaimed by the same buy on its recovery row's terms (K341 (3)). The list is of the month
+    // of now (F 31073), counted with the daily reset minute and the zone of the settings.
     social.open_recovery(Arc::new(crate::item_recovery::RecoveryDesk::new(
         Arc::new(world.clone()),
         Arc::new(PgItemRepo::new(pool.clone())),
         content.clone(),
         Arc::clone(&clock),
+        ro_game::item_recovery::RecoveryCalendar {
+            reset_minute_utc: cfg.daily_reset_minute_utc,
+            zone: server_zone,
+        },
     )));
     // The in-game ticket window of the clan socket (K301 (3), P9-224): the support tickets of the web window,
     // read and written when the window asks (K171); the GMs answer them in the content editor.
@@ -189,6 +198,18 @@ pub(crate) async fn start_game(
     social.open_tickets(Arc::new(crate::ticket_desk::SupportTicketDesk::new(
         ticket_store,
         Arc::clone(&clock),
+    )));
+    // The skill bar profiles of the H menu's Save/Load window (F 20690, RE-3.1): written when the window asks (K171);
+    // a load comes once in 10 minutes per character.
+    social.open_skill_bars(Arc::new(crate::skill_bar_desk::SkillBarProfiles::new(
+        Arc::new(ro_db::skillbar_profile::PgSkillBarProfiles::new(
+            pool.clone(),
+        )),
+        Arc::clone(&clock),
+    )));
+    // The stat presets of the same window (K415 (3)): written when the window asks (K171), no load limit known.
+    social.open_stat_presets(Arc::new(crate::stat_preset_desk::StatPresets::new(
+        Arc::new(ro_db::stat_preset::PgStatPresets::new(pool.clone())),
     )));
     for service in Service::ALL {
         for addr in social.local_addrs(service) {
@@ -334,11 +355,28 @@ pub(crate) async fn start_game(
     );
     let jail_desk = crate::jail::spawn_jail_desk(gm.clone(), jail);
     // One desk for every channel: the count of wrong protection passwords is the account's (Phase 4
-    // Task 11c). Its own two permits keep a flood of them away from the logins' hashing.
+    // Task 11c). Its own two permits keep a flood of them away from the logins' hashing. It reads the
+    // accounts' 2FA itself (K412 (2)); without RO_TOTP_KEY an account that has it on cannot lock or unlock.
+    let totp_key = cfg
+        .totp_key()
+        .map_err(|e| BootError::Config(format!("{e:#}")))?;
+    if totp_key.is_none() {
+        tracing::info!(
+            target: subsystem::BOOT,
+            "the account web panel offers no 2fa for the item lock: RO_TOTP_KEY is not set"
+        );
+    }
+    let totp = TotpSource {
+        lookup: Arc::new(PgAccountPanel::new(pool.clone())),
+        key: totp_key.clone(),
+    };
     let (seal_desk, seal_changes) =
-        spawn_seal_desk_with_changes(PasswordHasher::new(SEAL_PERMITS), Arc::clone(&clock));
+        spawn_seal_desk_with_totp(PasswordHasher::new(SEAL_PERMITS), Arc::clone(&clock), totp);
     // Reads what waits for the players, off the ticks (Phase 7 Task 7).
     let rewards = spawn_reward_desk(Arc::new(ro_db::PgPendingRewardRepo::new(pool.clone())));
+    // Reads the New Year pool of broken items for the present boxes, off the ticks (K412 (3)).
+    let broken_pool =
+        ro_game::broken_pool::desk::spawn_pool_desk(Arc::new(PgItemRepo::new(pool.clone())));
     let mut instances: Vec<InstanceHandle> = Vec::new();
     let mut violation_policy =
         crate::violation_config::policy(cfg.violation.as_ref(), cfg.violation_rule.as_deref())
@@ -383,6 +421,7 @@ pub(crate) async fn start_game(
         seal_desk: seal_desk.clone(),
         shop_key: shop_key.clone(),
         rewards,
+        broken_pool,
         interest: cfg.interest.clone(),
         gm_forward,
         gm_notices: gm_notices.clone(),
@@ -518,10 +557,13 @@ pub(crate) async fn start_game(
         event_scripts,
         closed,
         event_inbox,
+        events: event_commands.clone(),
         ranking_inbox,
         instances: &instances,
         server_zone,
         taxes: taxes_heard,
+        boxes: services.boxes(),
+        kings,
     })
     .await?;
     step(steps, BootStep::Instances);
@@ -572,6 +614,7 @@ pub(crate) async fn start_game(
         panel,
         editor,
         seal: (seal_desk, seal_changes),
+        totp: totp_key,
         content_desk,
         kick_review,
         stop_rx,

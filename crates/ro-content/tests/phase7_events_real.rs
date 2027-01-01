@@ -1,6 +1,7 @@
 //! The events, their rewards and the dungeons of the real snapshot of build 2026-12-04 (Phase 7
 //! Task 3): the template clone (K130) holds the import of the item, calendar and dungeon tables and the
-//! seed of the event tables (`ro-import level-spawner`). The counts are those of the table documents.
+//! seed of the event tables (`ro-import level-spawner`). The counts are those of the table documents. Module
+//! `dungeon_monsters`: every monster of every dungeon can fight (P11, content 0927).
 //! `RO_TEST_DB_URL` is mandatory (heavy category, never skipped).
 #![allow(
     clippy::unwrap_used,
@@ -8,6 +9,9 @@
     clippy::panic,
     reason = "test code"
 )]
+
+#[path = "phase7_events_real/dungeon_monsters.rs"]
+mod dungeon_monsters;
 
 use std::collections::BTreeSet;
 use std::fs;
@@ -115,9 +119,11 @@ async fn every_event_and_dungeon_of_the_build_is_loaded() {
     let (_db, c) = content().await;
     let n = c.counts();
     // 23 of the seed, the 5 bonus events of migration content/0360, the 7 of New Year (0542), the hunting race
-    // (0544), the first Collection Race Plus scenario (0910) and the Five Clan crystal (0912, K394); the schedules: 29
-    // of the seed, the two bosses of New Year, the two races and the Five Clan crystal's Sunday (switched off)
-    assert_eq!((n.events, n.event_schedules), (38, 34));
+    // (0544), the first Collection Race Plus scenario (0910), the Five Clan crystal (0912, K394) and Death Valley's
+    // Deathmatch mode (0971, K410 (16), no schedule); the schedules: 29 of the seed, the two bosses of New Year, the
+    // two races, the Five Clan crystal's Sunday (switched off), the death match's level 85 round (0970, K409 (5)) and
+    // the castle war every two weeks (0980, K409 (6))
+    assert_eq!((n.events, n.event_schedules), (39, 36));
     // 121 of the client's rooms and the three prizes of the race (the 25 researched ones left with K220 (4))
     assert_eq!((n.event_rewards, n.event_calendar_rewards), (124, 51));
     assert_eq!(n.dungeons, 9);
@@ -137,7 +143,9 @@ async fn every_event_and_dungeon_of_the_build_is_loaded() {
         .collect();
     assert!(unused.is_empty(), "{unused:?}");
     // nothing starts by itself but the three time bosses (K64, decision 6), the lucky draw (K247 (1)), the
-    // hunting race (K233 (1)) and the first Collection Race Plus scenario (K391 (1))
+    // hunting race (K233 (1)), the first Collection Race Plus scenario (K391 (1)), the team wars (K409 (4), content
+    // 0960), Inferno Temple (K409 (4), content 0966), the Mount Race and the death match (K409 (4), content 0970) and
+    // the castle war every two weeks (K409 (6), content 0980)
     let running: BTreeSet<EventId> = c
         .events
         .schedules()
@@ -145,7 +153,12 @@ async fn every_event_and_dungeon_of_the_build_is_loaded() {
         .filter(|s| s.is_enabled)
         .map(|s| s.event)
         .collect();
-    assert_eq!(running, [-104, -36, -7, -3, -2, -1].map(EventId).into());
+    assert_eq!(
+        running,
+        [-104, -36, -23, -10, -9, -8, -7, -6, -5, -3, -2, -1]
+            .map(EventId)
+            .into()
+    );
     assert_eq!(c.events.rewards().last_paid_place(EventId(-36)), 3);
     let window = c
         .events
@@ -255,6 +268,21 @@ async fn deathmatch_and_snowball_share_a_zone_and_not_a_level() {
     assert_eq!(schedule.kind, ScheduleKind::Daily { start_minute: 1020 });
     assert_eq!(round.character_level.get(), 65);
     assert!(!config.snow_war);
+    // K409 (5): the level 85 round at 18:00 beside it; PN 11.0.0: one class per room (content 0970)
+    let late = c
+        .events
+        .schedules()
+        .iter()
+        .find(|s| s.event == deathmatch.id && s.number == 4)
+        .unwrap();
+    assert_eq!(late.kind, ScheduleKind::Daily { start_minute: 1080 });
+    assert_eq!(
+        config
+            .character_level_of(Some(4))
+            .map(std::num::NonZeroU8::get),
+        Some(85)
+    );
+    assert!(config.one_class);
     // the Snowball War offers the snowball set (content 0923, C8 sweep)
     let EventConfig::Deathmatch(snow) = &c.events.by_code("snowball_war").unwrap().config else {
         panic!("no snowball war")
@@ -472,8 +500,12 @@ async fn entry_rules_match_the_table() {
             DungeonEntryRule::Daily(count) => format!("{count} a day"),
             DungeonEntryRule::Key {
                 item_id: None,
-                price_gold,
+                price_gold: Some(price_gold),
             } => format!("key for {price_gold}"),
+            DungeonEntryRule::Key {
+                item_id: Some(item_id),
+                price_gold: None,
+            } => format!("key {item_id}"),
             DungeonEntryRule::Key { item_id, .. } => panic!("a key number: {item_id:?}"),
         };
         rules.push(format!(
@@ -487,8 +519,10 @@ async fn entry_rules_match_the_table() {
         rules,
         [
             "8500 svaland_dungeon: 1 a day, 1",
-            "15000 solo_dungeon: 1 a day, 1",
-            "9000 kaleb_dungeon: 1 a day, 8",
+            // K411 (19): two a day (F 16724, F 16764).
+            "15000 solo_dungeon: 2 a day, 1",
+            // Kaleb's Dungeon Pass (Group), from the quest Kaleb's Trial (F 18270, F 3398).
+            "9000 kaleb_dungeon: key 509110002, 8",
             "15500 clan_dungeon: 1 a day, 8",
             "8000 clan_boss: 1 a day, 8",
             "17000 swamp_dungeon: 1 a day, 1",
@@ -763,4 +797,23 @@ async fn the_mount_race_has_its_rules_and_its_nine_skills() {
     let skills = c.events.default_skills("L_MountRace");
     assert_eq!(skills.len(), 9, "{skills:?}");
     assert_eq!(skills[0], ro_content::MagicId(29_960_744), "Blink");
+}
+
+/// P11-055, content 0926: the castle's tax balance stops at the 4,000,000,000 gold the official castle window shows
+/// (`MaxTaxGoldBalanceValue` of every recorded session, 2026-12-10 to 2026-12-26); the share stays K229 (3)'s.
+#[tokio::test]
+async fn the_castle_tax_balance_has_the_official_cap() {
+    let (_db, c) = content().await;
+    let war = c.events.by_code("castle_defence_war").unwrap();
+    let EventConfig::CastleWar(config) = &war.config else {
+        panic!("not a castle war")
+    };
+    assert_eq!(
+        config.tax_share_percent, 3,
+        "vacuum guard: the war's settings"
+    );
+    assert_eq!(
+        config.maximum_tax_balance.map(std::num::NonZeroU64::get),
+        Some(4_000_000_000)
+    );
 }

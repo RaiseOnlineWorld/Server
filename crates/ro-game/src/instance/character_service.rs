@@ -4,10 +4,13 @@
 use std::sync::Arc;
 use std::time::Instant;
 
+use glam::{IVec3, Vec3};
+use ro_content::creation::default_appearance;
 use ro_content::{Content, MagicId, Nation, PlayerClass, Race};
 use ro_protocol::ue::ObjectRef;
-use ro_util::ItemId;
+use ro_util::{ItemId, ZoneId};
 
+use super::input::LeaveReason;
 use super::{Instance, InstancePlayer};
 use crate::buff::BuffEnd;
 use crate::character_service::codes::{
@@ -15,15 +18,45 @@ use crate::character_service::codes::{
 };
 use crate::character_service::plan::{self, Planned};
 use crate::character_service::records::{COUPON_REFUSED, ServiceCall};
-use crate::character_service::{CharacterRequest, CharacterService, job};
+use crate::character_service::{
+    CharacterRequest, CharacterService, NATION_CHANGE_SESSION_END, job,
+};
 use crate::death::DeathCall;
 use crate::gm::character::Identity;
 use crate::gm::is_full_gm;
 use crate::item::service::admitted;
 use crate::item::{ItemCall, TxnNotice};
 use crate::magic::type9::StealthEnd;
+use crate::player::Player;
 use crate::unit::{PlayerId, UnitRef};
 use crate::violation::{Severity, ViolationKind};
+use crate::world::ChannelNo;
+
+/// A paid nation change whose player is to leave (K411 (13)): the nation it left and when its session ends.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(super) struct NationLeft {
+    /// The nation before the change.
+    pub(super) from: Nation,
+    /// When the session ends ([`NATION_CHANGE_SESSION_END`] after the result).
+    pub(super) ends_at: Instant,
+}
+
+/// Puts the place a save writes of `player` at `zone`, `position` (K411 (12)): its own, or inside a room the place
+/// it came from, which a save writes instead. The channel is the zone's first, or none for a room's return.
+fn move_saved_place(player: &mut Player, zone: ZoneId, position: Vec3) {
+    match player.room.as_mut() {
+        Some(seat) => {
+            seat.home.zone = zone;
+            seat.home.channel = None;
+            seat.home.place.position = position;
+        }
+        None => {
+            player.zone = zone;
+            player.channel = ChannelNo::FIRST.get();
+            player.unit.position = position;
+        }
+    }
+}
 
 /// The job change to `to` (`None`: no class), or the result that refuses it.
 fn plan_job(
@@ -220,7 +253,14 @@ impl Instance {
                     );
                 }
             }
-            CharacterService::Nation { to, .. } | CharacterService::Race { to, .. } => {
+            CharacterService::Nation { to, .. } => {
+                let from = self.players.get(id).map(|placed| placed.player.nation);
+                self.apply_identity(id, *to);
+                self.end_session_later(id, from);
+            }
+            CharacterService::Race { to, .. } => {
+                // K411 (14): the look is the default one, before the resync shows the new race.
+                self.reset_appearance(id, to.race);
                 self.apply_identity(id, *to);
             }
             CharacterService::Job { to } => self.job_changed(id, *to),
@@ -282,6 +322,70 @@ impl Instance {
             self.clan_member_changed(id);
         }
         self.queue_item_call(id, ItemCall::CharacterService(Box::new(result)));
+    }
+
+    /// K411 (13): the session of player `id`, which left the nation `from`, ends [`NATION_CHANGE_SESSION_END`] from
+    /// now. A second change meanwhile keeps the first end and the first nation.
+    fn end_session_later(&mut self, id: PlayerId, from: Option<Nation>) {
+        let now = self.tick_at;
+        let ends_at = now.checked_add(NATION_CHANGE_SESSION_END).unwrap_or(now);
+        if let (Some(from), Some(placed)) = (from, self.players.get_mut(id))
+            && placed.nation_left.is_none()
+        {
+            placed.nation_left = Some(NationLeft { from, ends_at });
+        }
+    }
+
+    /// After apply: the sessions whose nation change was [`NATION_CHANGE_SESSION_END`] ago end (K411 (13), F 31136).
+    /// A player whose exchange still waits for its commit leaves once it is answered.
+    pub(super) fn end_sessions_after_nation_change(&mut self, now: Instant) {
+        let due: Vec<(PlayerId, Nation)> = self
+            .players
+            .iter()
+            .filter_map(|(id, placed)| {
+                let left = placed.nation_left?;
+                let is_due = left.ends_at <= now && !placed.player.has_pending_txn();
+                is_due.then_some((id, left.from))
+            })
+            .collect();
+        for (id, from) in due {
+            self.end_session_after_nation_change(id, from);
+        }
+    }
+
+    /// Ends the session of player `id`, which left the nation `from`: standing on a map of `from`, it is saved in
+    /// Dorion as the database put the account's other characters there (K411 (12)); then it leaves as a kick, so World
+    /// ends its login session and the client returns to the login screen (K411 (13)).
+    fn end_session_after_nation_change(&mut self, id: PlayerId, from: Nation) {
+        let content = Arc::clone(&self.session.content);
+        let Some(placed) = self.players.get_mut(id) else {
+            return;
+        };
+        let player = &mut placed.player;
+        let stands = player
+            .room
+            .as_ref()
+            .map_or(player.zone, |seat| seat.home.zone);
+        let exit = plan::nation_map_exit(&content, from, player.nation);
+        if let Some(exit) = exit.filter(|exit| exit.zones.contains(&stands.0)) {
+            let position = IVec3::from_array(exit.position).as_vec3();
+            move_saved_place(player, ZoneId(exit.zone), position);
+        }
+        tracing::info!(
+            character_id = player.character.0,
+            from = u8::from(from),
+            "the session ends after a nation change"
+        );
+        self.remove_player(id, LeaveReason::Kicked);
+    }
+
+    /// K411 (14): player `id`'s look becomes the default one of `race`; the next save writes it.
+    fn reset_appearance(&mut self, id: PlayerId, race: Race) {
+        let content = Arc::clone(&self.session.content);
+        if let Some(placed) = self.players.get_mut(id) {
+            let player = &mut placed.player;
+            player.appearance = default_appearance(race, &content.appearance, &player.appearance);
+        }
     }
 
     /// The new class with what goes with the old one ([`Self::apply_identity`]); the wait to the next job

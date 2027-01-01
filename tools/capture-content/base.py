@@ -19,6 +19,9 @@ POOL_MAXIMUM = 100_000_000  # up to this a display list value names a group (see
 
 FILL_RULE = re.compile(r"\brule r[245]\b")  # npc_stat.md section 7: HP and attack from the level, defence from the level
 FITTED = "own fit"  # content 0111: a value fitted to recorded hits, written under its rule's name; no rule value
+# K414 (6), content 0927: a harder Land of Despair monster's value derived from its measured EASY twin; like a value
+# fitted to recorded hits it is no target of the K400 calibration.
+DERIVED = "K414 (6)"
 TOKEN = re.compile(r"'(?:[^']|'')*'|--[^\n]*|[(),;\[\]]|[^\s(),;\[\]']+")
 
 
@@ -108,6 +111,33 @@ def updated_npcs(words):
     return None
 
 
+# The columns of content.npc_stat no value of this reader comes from: an UPDATE of a monster row that sets only these
+# changes nothing it reads (content 1041: `npc_type`, the client's InitNpcClinet NpcType of the guard tower).
+NOT_READ = {"npc_type"}
+
+
+def set_columns(words):
+    """The columns an `UPDATE … SET a = …, b = … WHERE …` sets, or None for another form (`FROM`, `AS`)."""
+    at = after(words, "SET")
+    end = after(words, "WHERE")
+    if at is None or end is None or after(words, "FROM") is not None:
+        return None
+    columns, depth = [], 0
+    for i in range(at, end - 1):
+        word = words[i]
+        depth += word == "("
+        depth -= word == ")"
+        if depth == 0 and i + 1 < end - 1 and words[i + 1] == "=" and (i == at or words[i - 1] == ","):
+            columns.append(word)
+    return columns
+
+
+def passes_over(words):
+    """An UPDATE that sets only columns no value of this reader comes from ([`NOT_READ`])."""
+    columns = set_columns(words)
+    return bool(columns) and set(columns) <= NOT_READ
+
+
 def monster_stats(migrations, ruled=None, fitted=None):
     """{npc: {column: (value, status)}} of the monsters: the rows that have a `damage` column.
 
@@ -124,6 +154,8 @@ def monster_stats(migrations, ruled=None, fitted=None):
         all_statements = statements(tokens(text))
         for words in all_statements:
             if after(words, "UPDATE", "content.npc_stat") and not writes_monsters(words):
+                if passes_over(words):
+                    continue
                 npcs = updated_npcs(words)
                 if npcs is None or any(npc in values for npc in npcs):
                     raise InputError("%s: an UPDATE of content.npc_stat this reader does not know" % path.name)
@@ -209,7 +241,7 @@ def read_status(words, at, status, ruled, name, fitted=None):
                 status[row[0], column] = meaning[code][0]
                 if FILL_RULE.search(meaning[code][1]) and FITTED not in meaning[code][1]:
                     ruled.add((row[0], column))
-                if fitted is not None and FITTED in meaning[code][1]:
+                if fitted is not None and (FITTED in meaning[code][1] or DERIVED in meaning[code][1]):
                     fitted.add((row[0], column))
         return
     at = after(words, "SELECT", "npc_id", ",")

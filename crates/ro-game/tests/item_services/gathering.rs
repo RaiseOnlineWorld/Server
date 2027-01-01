@@ -602,6 +602,45 @@ async fn a_node_with_one_item_gives_it_every_turn() {
     assert_eq!(herb.flag, ItemFlag::ItemFlagNotTrademerchant);
 }
 
+/// Official guide F 17072: the gathering captcha after so many gathered materials (50; here the setting's 2), 60 s
+/// to answer. Asked, it ends the gathering, and nothing is gathered while it waits.
+// covers: rpc:MMOPlayerController_C.Client_ForceCaptchaReason
+#[tokio::test]
+async fn the_gathered_materials_bring_the_gathering_captcha() {
+    use ro_protocol::enums::ECaptchaType;
+    use ro_protocol::rpcs::mmo_player_controller_c as pc;
+    let mut s = at_the_quarry().await;
+    s.h.instance.set_gathering_captcha_every(2);
+    let mark = s.mark();
+    s.social_rpc(&ask(MINT));
+    wait(&mut s, TURN_S + 1);
+    s.next_item_job().done.send(Ok(())).unwrap();
+    s.h.tick();
+    s.h.tick();
+    assert!(
+        s.controller_calls::<pc::ClientForceCaptchaReasonParams>(mark)
+            .is_empty(),
+        "vacuum guard: not after one material"
+    );
+    assert_eq!(posture(&s), PlayerResHpType::PlayerUserIsFarm2);
+    wait(&mut s, TURN_S + 1);
+    s.next_item_job().done.send(Ok(())).unwrap();
+    s.h.tick();
+    s.h.tick();
+    let asked = s.controller_calls::<pc::ClientForceCaptchaReasonParams>(mark);
+    assert_eq!(asked.len(), 1);
+    assert_eq!(asked[0].data_type, Some(ECaptchaType::PossesNativeObjects));
+    assert_eq!(
+        posture(&s),
+        PlayerResHpType::PlayerUserStanding,
+        "the gathering ended"
+    );
+    let again = s.mark();
+    s.social_rpc(&ask(MINT));
+    assert_eq!(codes(&s, again), [Code::BusyOrDead]);
+    s.no_item_job();
+}
+
 /// What is tried, the node, the worn pickaxe, a change of the player, and the answer.
 type RefusalCase = (
     &'static str,

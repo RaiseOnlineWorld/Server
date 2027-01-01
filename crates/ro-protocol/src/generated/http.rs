@@ -37,6 +37,9 @@ pub enum Endpoint {
     /// `POST /pre-login`. Request: [`PreLoginRequest`]. Response: [`PreLoginResponse`]. Refusal: [`ErrorEnvelope`]. Source: prototype logs/server_fullproxy2.log:125,128 and server_fullproxy3.log:125,128 (request and official response); 15 logged requests of the same shape (observed).
     /// The secret is not verified in Phase 1 (K91 item 12).
     PreLogin,
+    /// `POST /security`. Request: [`SecurityRequest`]. Response: [`SecurityResponse`]. Refusal: [`ErrorEnvelope`]. Source: MMOPlayerState_C kismet of build 2026-12-23: Create Get Security builds <login host> + "security", POST, SetStringField("code", <otp>) and SetHeader("Authorization", <token of /login>); On Response Security reads type and message (docs/phase-11/re-p11-a2-followup-CORRECTION-login-2fa.md Q3, Q4). No exchange was recorded (verified).
+    /// K414 (4): the second step of a login whose answer had redirect `security`; the Authorization header is the /login token (raw JWT) as on every later request. A refusal is the shared envelope (type `error`, our message), which the client shows.
+    Security,
     /// `POST /select-character`. Request: [`SelectCharacterRequest`]. Response: [`SelectCharacterResponse`]. Refusal: [`ErrorEnvelope`]. Source: prototype logs/server_fullproxy2.log:191,193 and server_fullproxy3.log:191,193 (request and official response); 10 logged requests (observed).
     SelectCharacter,
     /// `GET|POST /servers`. Request: [`ServersRequest`]. Response: [`ServersResponse`]. Refusal: [`ErrorEnvelope`]. Source: prototype logs/server_fullproxy2.log:152,160 and server_fullproxy3.log:152,160 (POST with body {} and the official response); login-http-api.js:397-398,760-761 (GET answered too) (observed).
@@ -52,6 +55,7 @@ impl Endpoint {
         Self::Login,
         Self::Logout,
         Self::PreLogin,
+        Self::Security,
         Self::SelectCharacter,
         Self::Servers,
     ];
@@ -64,6 +68,7 @@ impl Endpoint {
             Self::Login => "/login",
             Self::Logout => "/logout",
             Self::PreLogin => "/pre-login",
+            Self::Security => "/security",
             Self::SelectCharacter => "/select-character",
             Self::Servers => "/servers",
         }
@@ -77,6 +82,7 @@ impl Endpoint {
             Self::Login => &[Method::Post],
             Self::Logout => &[Method::Post],
             Self::PreLogin => &[Method::Post],
+            Self::Security => &[Method::Post],
             Self::SelectCharacter => &[Method::Post],
             Self::Servers => &[Method::Get, Method::Post],
         }
@@ -90,6 +96,7 @@ impl Endpoint {
             "/login" => Some(Self::Login),
             "/logout" => Some(Self::Logout),
             "/pre-login" => Some(Self::PreLogin),
+            "/security" => Some(Self::Security),
             "/select-character" => Some(Self::SelectCharacter),
             "/servers" => Some(Self::Servers),
             _ => None,
@@ -105,6 +112,7 @@ pub const ENDPOINTS: &[(Method, &str)] = &[
     (Method::Post, "/login"),
     (Method::Post, "/logout"),
     (Method::Post, "/pre-login"),
+    (Method::Post, "/security"),
     (Method::Post, "/select-character"),
     (Method::Get, "/servers"),
     (Method::Post, "/servers"),
@@ -741,8 +749,8 @@ pub struct LoginResponse {
     /// Range: success
     #[serde(rename = "type")]
     pub outcome: String,
-    /// `redirect` (string): where the login leads; `authorized` after a successful login. The client reads it without branching on it (docs/mmoinstance-and-playerstate-login-flow.md section 4, 0x2C706)
-    /// Range: authorized
+    /// `redirect` (string): where the login leads: `authorized` after a successful login; `security` opens the client's two-factor step (On Response Login_0 compares redirect == "security" and calls SecurritySystemLogin; docs/phase-11/re-p11-a2-followup-CORRECTION-login-2fa.md Q1, K414 (4)): the client keeps this answer's token and sessionkey and sends the code to /security
+    /// Range: authorized, security
     #[serde(rename = "redirect")]
     pub redirect: String,
     /// `message` (string): Turkish text for the player
@@ -918,6 +926,36 @@ impl ::std::fmt::Debug for PreLoginTicketClaims {
             .field("iat", &self.iat)
             .finish()
     }
+}
+/// `SecurityRequest` (c2s). Source: MMOPlayerState_C kismet of build 2026-12-23: Create Get Security sets exactly one body key, SetStringField("code", <otp>) (docs/phase-11/re-p11-a2-followup-CORRECTION-login-2fa.md Q3) (verified).
+#[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+pub struct SecurityRequest {
+    /// `code` (string): the code the player typed into the client's 6-digit field (WBP_GenericInputOTP): the current TOTP code of the account (K412 (2), K414 (4))
+    /// Secret: never logged, Debug prints it redacted.
+    /// Range: 6 digits
+    /// At most 64 bytes.
+    #[serde(rename = "code")]
+    #[serde(deserialize_with = "de_string_max_64")]
+    pub code: String,
+}
+impl ::std::fmt::Debug for SecurityRequest {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.debug_struct("SecurityRequest")
+            .field("code", &"<redacted>")
+            .finish()
+    }
+}
+/// `SecurityResponse` (s2c). Source: MMOPlayerState_C kismet of build 2026-12-23: On Response Security reads type (compared case-insensitively with "success") and message, no other key, no new token (docs/phase-11/re-p11-a2-followup-CORRECTION-login-2fa.md Q4); key order ours (no official answer recorded) (verified).
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SecurityResponse {
+    /// `type` (string): outcome; `success`: the code is right and the client goes on with the /login token and sessionkey
+    /// Range: success
+    #[serde(rename = "type")]
+    pub outcome: String,
+    /// `message` (string): text for the player
+    #[serde(rename = "message")]
+    pub message: String,
 }
 /// `SelectCharacterRequest` (c2s). Source: prototype logs/server_fullproxy2.log:191 and 9 further logged requests: always exactly this key; Task 24 (G-P1-01), user ruling: every key name, its position and its JSON type compared with the official traffic (logs/server_fullproxy2.log:191 and server_fullproxy3.log:191 (golden /select-character c2s, 7 requests)) (verified).
 #[derive(Clone, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -1143,6 +1181,10 @@ pub enum HttpBody {
     PreLoginRequest(PreLoginRequest),
     /// [`PreLoginResponse`].
     PreLoginResponse(PreLoginResponse),
+    /// [`SecurityRequest`].
+    SecurityRequest(SecurityRequest),
+    /// [`SecurityResponse`].
+    SecurityResponse(SecurityResponse),
     /// [`SelectCharacterRequest`].
     SelectCharacterRequest(SelectCharacterRequest),
     /// [`SelectCharacterResponse`].
@@ -1231,6 +1273,16 @@ pub fn decode_http_body(
         }
         (Endpoint::PreLogin, crate::Dir::S2C) => decode(body, "PreLoginResponse")
             .map(HttpBody::PreLoginResponse)
+            .or_else(|first| {
+                decode(body, "ErrorEnvelope")
+                    .map(HttpBody::ErrorEnvelope)
+                    .map_err(|_| first)
+            }),
+        (Endpoint::Security, crate::Dir::C2S) => {
+            decode(body, "SecurityRequest").map(HttpBody::SecurityRequest)
+        }
+        (Endpoint::Security, crate::Dir::S2C) => decode(body, "SecurityResponse")
+            .map(HttpBody::SecurityResponse)
             .or_else(|first| {
                 decode(body, "ErrorEnvelope")
                     .map(HttpBody::ErrorEnvelope)

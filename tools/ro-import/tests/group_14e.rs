@@ -230,7 +230,8 @@ async fn the_group_imports_from_the_real_snapshot_with_parity(group: &ImportedGr
         .chain(OPERATOR.iter())
         .chain(LATER.iter())
     {
-        let rows = if *table == UPGRADE_RATE { 888 } else { 0 };
+        // content 0045 seeds 888 start values; content 1000 drops the six accessory degrades the guide excludes
+        let rows = if *table == UPGRADE_RATE { 882 } else { 0 };
         assert_eq!(count(group.db.pool(), table).await, rows, "{table}");
     }
 }

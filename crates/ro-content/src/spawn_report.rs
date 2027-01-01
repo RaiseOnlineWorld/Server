@@ -188,7 +188,11 @@ pub(crate) fn level_report<'a>(
             counts.1 += 1;
         }
         // The placed pawns of the world events keep their event verdict but stand with their level (K390 (3)).
-        if verdict != ClassVerdict::Spawned && !point.class.is_event_pawn() {
+        // So do the monuments and portals (K415 (10)).
+        if verdict != ClassVerdict::Spawned
+            && !point.class.is_event_pawn()
+            && !point.class.stands_with_its_level()
+        {
             continue;
         }
         let mut kept = point.clone();

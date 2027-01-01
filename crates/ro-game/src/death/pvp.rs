@@ -6,9 +6,10 @@
 //! 0x14BEEB754 (`SameVictimKillLimit`, 50, K151) is not 0 and the count exceeds it, the attacker gets
 //! the text "You didn't get any kill rewards, you just reached the limit of killing the same enemy
 //! periodically." and no reward. The record that carries that text to the client is not known
-//! (R-PROTO-1): the refusal is logged, nothing is sent (gap G-P3-93). The attacker's party members
-//! (60 m of the victim, 100 m in a dungeon room) are Phase 6; the four kill counters the body raises
-//! have no reflected name and are not built.
+//! (R-PROTO-1): the refusal is logged, nothing is sent (gap G-P3-93). The attacker's whole party shares the
+//! kill, whatever the distance ([`party_share`], WP-5.5; the user's decision K413 (6), over the 100 m of F 22130
+//! and the body's 60 m of the victim); the four kill counters the body raises have no reflected name and are not
+//! built.
 //!
 //! **The reward** (the body is stripped): the zone's PvP columns of Rise's data
 //! (`content.zone_definition`, verified meanings): the killer gains `loyalty_source`, the victim's
@@ -74,6 +75,24 @@ impl PvpLoyalty {
     }
 }
 
+/// The places of a full party (official: 8).
+const FULL_PARTY: i64 = 8;
+
+/// What each of the `members` that share a kill gains of `zone_points` (the zone's `loyalty_source`): three kills'
+/// worth spread over a full party, plus 2 for every empty place, less 1; never below 0. The share of KO 2369's
+/// `GetLoyaltyDivideSource` (HDKO `LoyaltySystem::DivideSource`): no Rise source names the formula (guessed, K40).
+pub fn party_share(zone_points: i64, members: usize) -> i64 {
+    if zone_points <= 0 {
+        return zone_points;
+    }
+    let members = i64::try_from(members).unwrap_or(FULL_PARTY).min(FULL_PARTY);
+    let mut share = zone_points.saturating_mul(3).saturating_sub(2) / FULL_PARTY;
+    if share > 0 {
+        share = share.saturating_add(FULL_PARTY.saturating_sub(members).saturating_mul(2));
+    }
+    share.saturating_sub(1).max(0)
+}
+
 /// `value` changed by `delta`, never below 0 (saturating; a loyalty is a non-negative `bigint`,
 /// `character.md` checks).
 pub fn changed(value: i64, delta: i64) -> i64 {
@@ -101,5 +120,31 @@ impl Player {
             newi_loyalty_monthly: Some(i32::try_from(self.loyalty_monthly).unwrap_or(i32::MAX)),
             new_clan_loyalty_amount: Some(0),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// KO's division: a kill worth 50 gives each of a full party 17 (148 / 8 - 1), of two 29, and nothing changes
+    /// for a kill worth nothing or a loss.
+    #[test]
+    fn a_party_shares_a_kill_with_more_for_a_small_party() {
+        assert_eq!(party_share(50, 8), 17);
+        assert_eq!(party_share(50, 2), 29);
+        assert_eq!(
+            party_share(50, 20),
+            17,
+            "never more places than a full party"
+        );
+        assert_eq!(
+            party_share(1, 8),
+            0,
+            "three points less two spread over eight: nothing"
+        );
+        assert_eq!(party_share(0, 3), 0);
+        assert_eq!(party_share(-50, 3), -50);
+        assert_eq!(party_share(i64::MAX, 2), i64::MAX / FULL_PARTY + 11);
     }
 }

@@ -11,13 +11,19 @@
 //! test shop works on a costume of the test shop only, and a protected, sealed or locked item takes no
 //! part. The strictest binding of the two is the costume's afterwards (K197 (2), [`crate::item::binding`]).
 //!
+//! **An NFT costume** changes its feature once a minute at most (F 14752, staff answer of 2022-09-22). The client
+//! has no timer for it (RE-1.2, `docs/phase-11/re-p11-re33-re12-genderchange-nft-serverside.md` on phase-4-item),
+//! so the server keeps the wait. Ours (`guessed`): the wait is the character's for its stay in the zone, as the
+//! services' own pace ([`super::INTERVAL`]), since a changed costume is a new object and the wait cannot follow
+//! it; it starts when the change is asked and accepted.
+//!
 //! **The answer** is `ClinetKostumRuneItem()`, done or refused: it empties the window and gives its
 //! buttons back. A chat line says how it ended.
 
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use ro_content::{Content, CostumeRune};
-use ro_protocol::enums::{EGiveItemType, EGoldLossType, EItemDeleteOperationType};
+use ro_protocol::enums::{EGiveItemType, EGoldLossType, EItemDeleteOperationType, ItemFlag};
 use ro_protocol::rpcs::mmo_player_controller_c as pc;
 use ro_util::Gold;
 
@@ -37,6 +43,9 @@ pub const REASON: EconomyReason = EconomyReason::ItemService {
     fee: Some(EGoldLossType::RuneCost),
 };
 
+/// The least time between two feature changes of an NFT costume (F 14752; module documentation).
+pub const NFT_FEATURE_INTERVAL: Duration = Duration::from_secs(60);
+
 /// The chat line of a carried-out request (our own text, as [`refusal_text`]).
 pub const DONE_TEXT: &str = "The bonus was added to the costume.";
 
@@ -51,6 +60,8 @@ pub enum CostumeRuneRefusal {
     Protected,
     /// The gold does not cover the price.
     NotEnoughGold,
+    /// The costume is an NFT one that changed its feature less than [`NFT_FEATURE_INTERVAL`] ago.
+    NftTooSoon,
     /// The planner refused it.
     Failed,
 }
@@ -62,6 +73,7 @@ pub fn refusal_text(refusal: CostumeRuneRefusal) -> &'static str {
         CostumeRuneRefusal::WrongItems => "You are trying an incorrect item.",
         CostumeRuneRefusal::Protected => "A protected item cannot be used here.",
         CostumeRuneRefusal::NotEnoughGold => "You don't have enough gold.",
+        CostumeRuneRefusal::NftTooSoon => "An NFT costume can change its feature once a minute.",
         CostumeRuneRefusal::Failed => "The bonus could not be added.",
     }
 }
@@ -81,6 +93,23 @@ fn enhanced(item: &ItemInstance, bonus: &CostumeRune) -> Option<[RuneSlot; 4]> {
     Some(runes)
 }
 
+/// A change [`plan`] accepted.
+#[derive(Debug)]
+pub struct Planned {
+    /// The change of the costume and the coupon.
+    pub txn: ItemTxn,
+    /// Its price.
+    pub cost: Gold,
+    /// The costume is an NFT one: its next feature change waits [`NFT_FEATURE_INTERVAL`].
+    pub is_nft: bool,
+}
+
+/// Whether an NFT costume of `who` changed its feature less than [`NFT_FEATURE_INTERVAL`] before `now`.
+fn nft_waits(who: &InstancePlayer, now: Instant) -> bool {
+    who.last_nft_feature_at()
+        .is_some_and(|at| now.saturating_duration_since(at) < NFT_FEATURE_INTERVAL)
+}
+
 /// The change `params` ask for and its price (read-only; module documentation).
 ///
 /// # Errors
@@ -90,7 +119,7 @@ pub fn plan(
     params: &pc::ServerKostumRuneItemParams,
     content: &Content,
     now: Instant,
-) -> Result<(ItemTxn, Gold), CostumeRuneRefusal> {
+) -> Result<Planned, CostumeRuneRefusal> {
     use CostumeRuneRefusal as Refusal;
     admitted(who, now).map_err(|_| Refusal::NotNow)?;
     let player = &who.player;
@@ -117,6 +146,11 @@ pub fn plan(
     if !may_be_used_up(costume.flag) || !may_be_used_up(coupon.flag) {
         return Err(Refusal::WrongItems);
     }
+    // A protected costume was refused above, so the flag is the plain one.
+    let is_nft = costume.flag == ItemFlag::ItemFlagNft;
+    if is_nft && nft_waits(who, now) {
+        return Err(Refusal::NftTooSoon);
+    }
     let runes = enhanced(&costume, bonus).ok_or(Refusal::Failed)?;
     let replacement = Replacement {
         at,
@@ -131,7 +165,11 @@ pub fn plan(
         }),
     };
     planned(player, content, TxnAction::Replace(replacement))
-        .map(|txn| (txn, bonus.price))
+        .map(|txn| Planned {
+            txn,
+            cost: bonus.price,
+            is_nft,
+        })
         .map_err(|error| match error {
             TxnError::NotEnoughGold => Refusal::NotEnoughGold,
             TxnError::SlotLocked(_) => Refusal::NotNow,

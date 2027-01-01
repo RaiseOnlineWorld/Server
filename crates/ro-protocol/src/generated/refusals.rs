@@ -238,17 +238,6 @@ pub const RPCS: &[(&str, &str, crate::refusal::Refusal)] = &[
     ),
     (
         "MMOPlayerController_C",
-        "ServerSetSpectatorLocation",
-        crate::refusal::Refusal {
-            record: "rpc:MMOPlayerController_C.ServerSetSpectatorLocation",
-            level: crate::refusal::RefusalLevel::Expected,
-            answer: crate::refusal::Answer::None,
-            decision: "K363",
-            reason: "the engine sends it by itself while the controller has no pawn yet, once at every join; the official server answers nothing, and a Rise player never spectates",
-        },
-    ),
-    (
-        "MMOPlayerController_C",
         "ServerSetSpectatorWaiting",
         crate::refusal::Refusal {
             record: "rpc:MMOPlayerController_C.ServerSetSpectatorWaiting",

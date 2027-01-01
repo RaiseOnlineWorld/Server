@@ -679,6 +679,19 @@ pub trait CharacterRepo: Send + Sync {
         snapshot: &CharacterSnapshot,
     ) -> impl Future<Output = Result<SaveReport, DbError>> + Send;
 
+    /// Adds `points` to the living character `character` in one transaction, as a save adds its
+    /// [`CharacterSnapshot::points`], and writes nothing else: what a stay detached from the stored character
+    /// keeps (the points of a death match room: official guide F 20151, PN 11.0.4). An empty difference
+    /// writes nothing. A repository that keeps no points refuses every one.
+    fn add_points(
+        &self,
+        character: CharacterId,
+        points: &super::points::PointDelta,
+    ) -> impl Future<Output = Result<(), DbError>> + Send {
+        let _ = (character, points);
+        std::future::ready(Err(DbError::NoSuchRow("character")))
+    }
+
     /// Runs a quest job in one transaction ([`super::quest`]); the same job may run twice. A repository
     /// that keeps no quests refuses every one.
     fn run_quest_job(
@@ -1634,6 +1647,21 @@ impl CharacterRepo for PgCharacterRepo {
         job: &QuestJobRecord,
     ) -> impl Future<Output = Result<(), QuestJobError>> + Send {
         super::quest::run_job(self.pool.clone(), job.clone())
+    }
+
+    fn add_points(
+        &self,
+        character: CharacterId,
+        points: &super::points::PointDelta,
+    ) -> impl Future<Output = Result<(), DbError>> + Send {
+        let pool = self.pool.clone();
+        let points = *points;
+        async move {
+            let mut tx = pool.begin().await?;
+            super::points::save(&mut tx, character, &points).await?;
+            tx.commit().await.map_err(DbError::commit)?;
+            Ok(())
+        }
     }
 
     fn save_snapshot(

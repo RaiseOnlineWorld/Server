@@ -6,7 +6,7 @@
 pub struct EventNotify {
     /// OnClientEventNotify.EventId Value source: server event id.
     pub event_id: i32,
-    /// OnClientEventNotify.FinisMinutes (minutes until the event ends/starts) Value source: server event timer.
+    /// OnClientEventNotify.FinisMinutes: SECONDS until the event starts, despite the client's name; -1 closes the event's join window Value source: server event timer (seconds).
     pub finish_minutes: i32,
     /// OnClientEventNotify.EventName (u16 length + UTF-8) Value source: server event display name.
     pub event_name: crate::text::Utf8String,

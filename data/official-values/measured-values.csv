@@ -442,3 +442,66 @@ npc_id,column_name,value,low,high,confidence,observations,capture_dates,builds,b
 70037,maximum_health,45000,45000,45000,good,10,2026-12-26,2026-12-17,read from the server's spawn entry
 70037,maximum_mana,5492,5492,5492,good,10,2026-12-26,2026-12-17,read from the server's spawn entry
 70037,poison_resistance,0,0,400,only seen,2,2026-12-26,2026-12-17,solved together with the defence from the weapon's elemental damage
+91001,attack_delay,3068,2900,3560,rough,9,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+91001,damage,279,260,325,only seen,4,2026-12-26,2026-12-17,"Land of Despair EASY (K357 (9)): solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+91001,defense,244,210,248,rough,15,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+91001,level,44,44,44,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91001,maximum_health,7011,7011,7011,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91001,maximum_mana,5492,5492,5492,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91001,poison_resistance,12,0,400,rough,15,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved together with the defence from the weapon's elemental damage
+91005,attack_delay,2137,2000,2410,rough,7,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+91005,damage,359,353,396,rough,11,2026-12-26,2026-12-17,"Land of Despair EASY (K357 (9)): solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+91005,defense,274,234,274,rough,20,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+91005,level,48,48,48,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91005,maximum_health,8999,8999,8999,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91005,maximum_mana,5492,5492,5492,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91005,poison_resistance,0,0,400,rough,20,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved together with the defence from the weapon's elemental damage
+91009,attack_delay,1550,1130,1940,rough,11,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+91009,damage,407,406,418,good,16,2026-12-26,2026-12-17,"Land of Despair EASY (K357 (9)): solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+91009,defense,304,289,304,rough,28,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+91009,level,49,49,49,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91009,maximum_health,9304,9304,9304,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91009,maximum_mana,5492,5492,5492,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91009,poison_resistance,16,14,78,rough,28,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved together with the defence from the weapon's elemental damage
+91013,attack_delay,2244,2040,2560,rough,10,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+91013,damage,429,423,449,rough,9,2026-12-26,2026-12-17,"Land of Despair EASY (K357 (9)): solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 2 hits do not fit"
+91013,defense,324,307,325,rough,29,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+91013,level,50,50,50,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91013,maximum_health,10416,10416,10416,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91013,maximum_mana,5492,5492,5492,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91013,poison_resistance,16,14,100,rough,29,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved together with the defence from the weapon's elemental damage
+91017,attack_delay,1995,1800,2320,rough,11,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+91017,damage,1050,996,1215,rough,9,2026-12-26,2026-12-17,"Land of Despair EASY (K357 (9)): solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 4 hits do not fit"
+91017,defense,335,333,335,rough,28,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+91017,level,52,52,52,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91017,maximum_health,10732,10732,10732,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91017,maximum_mana,5492,5492,5492,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91017,poison_resistance,56,54,59,good,28,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved together with the defence from the weapon's elemental damage
+91021,attack_delay,2272,1090,3680,rough,9,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+91021,damage,464,459,484,rough,14,2026-12-26,2026-12-17,"Land of Despair EASY (K357 (9)): solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+91021,defense,353,353,358,rough,29,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+91021,level,54,54,54,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91021,maximum_health,10990,10990,10990,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91021,maximum_mana,5492,5492,5492,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91021,poison_resistance,54,38,59,rough,29,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved together with the defence from the weapon's elemental damage
+91025,attack_delay,2123,1780,3260,rough,18,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+91025,damage,535,529,546,good,22,2026-12-26,2026-12-17,"Land of Despair EASY (K357 (9)): solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+91025,defense,390,349,392,rough,33,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+91025,level,58,58,58,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91025,maximum_health,14084,14084,14084,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91025,maximum_mana,5492,5492,5492,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91025,poison_resistance,16,10,394,rough,33,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved together with the defence from the weapon's elemental damage
+91029,attack_delay,1936,1710,2220,rough,25,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+91029,damage,676,674,687,good,27,2026-12-26,2026-12-17,"Land of Despair EASY (K357 (9)): solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+91029,defense,394,393,394,rough,36,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+91029,level,60,60,60,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91029,maximum_health,18718,18718,18718,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91029,maximum_mana,5492,5492,5492,good,5,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91029,poison_resistance,62,60,65,good,36,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved together with the defence from the weapon's elemental damage
+91033,attack_delay,2020,1600,3880,rough,9,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): mean milliseconds between two swings of one fight; low and high are the 10 % and 90 % points; the official interval depends on the swing's animation
+91033,damage,724,719,779,rough,9,2026-12-26,2026-12-17,"Land of Despair EASY (K357 (9)): solved backwards from its hits on the recording character (attack x 200 / (defence + 240), 0.85 to 1.15, great success x 1.5); 0 hits do not fit"
+91033,defense,506,505,507,rough,28,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved backwards from the character's hits on it with the client's damage formula; 0 hits do not fit
+91033,level,64,64,64,good,1,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91033,maximum_health,46085,46085,46085,good,1,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91033,maximum_mana,5492,5492,5492,good,1,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): read from the server's spawn entry
+91033,poison_resistance,82,79,85,good,28,2026-12-26,2026-12-17,Land of Despair EASY (K357 (9)): solved together with the defence from the weapon's elemental damage

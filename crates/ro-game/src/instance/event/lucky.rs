@@ -6,6 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use ro_content::Content;
+use ro_content::lucky_draw::EntryChoice;
 use ro_db::{LuckyTicket, RewardWrite};
 use ro_protocol::enums::{EExternalBonusTypes, ItemFlag, LuckyDrawResultType};
 use ro_protocol::rpcs::social_system_component_c as social;
@@ -107,11 +108,17 @@ fn plan_tickets(
     gold_carry_cap: Gold,
 ) -> Result<ItemTxn, LuckyDrawResultType> {
     let hold = &payment.hold;
-    if player.gold.0 < hold.price.gold {
+    // Exactly the entry option the join named (K410 (5), RE E8), checked by the service against the draw; the ticket
+    // keeps what was really taken, so a refund gives back exactly that.
+    let paid = hold
+        .price
+        .option(payment.option)
+        .ok_or(LuckyDrawResultType::InvalidItem)?;
+    if player.gold.0 < paid.gold {
         return Err(LuckyDrawResultType::NotEnoughCoins);
     }
     let mut give = Vec::new();
-    for (item, pieces) in &hold.price.items {
+    for (item, pieces) in &paid.items {
         give.extend(
             slots_of(player, *item, *pieces).ok_or(LuckyDrawResultType::InvalidItemAmount)?,
         );
@@ -122,7 +129,7 @@ fn plan_tickets(
         action: TxnAction::Exchange(Exchange {
             receive: Vec::new(),
             give,
-            gold_delta: hold.price.gold.saturating_neg(),
+            gold_delta: paid.gold.saturating_neg(),
             reason: EconomyReason::LuckyTicket,
             counterpart: Counterpart::None,
         }),
@@ -145,8 +152,8 @@ fn plan_tickets(
         run: payment.run,
         tickets,
         limit,
-        gold: hold.price.gold,
-        items: hold.price.items.clone(),
+        gold: paid.gold,
+        items: paid.items,
     })))
 }
 
@@ -158,8 +165,9 @@ fn is_under_way(placed: &InstancePlayer, payment: &LuckyPayment) -> bool {
 }
 
 impl Instance {
-    /// Apply phase: a player asks for a ticket.
-    pub(super) fn lucky_request(&mut self, id: PlayerId) {
+    /// Apply phase: a player asks for a ticket, naming the entry option it pays with (the clan socket's join, RE E8)
+    /// or none (the zone's `Server_RegisterLuckyDrawEvent`).
+    pub(super) fn lucky_request(&mut self, id: PlayerId, choice: Option<EntryChoice>) {
         let Some(placed) = self.players.get(id) else {
             return;
         };
@@ -188,6 +196,7 @@ impl Instance {
             Some(service) => service.send(EventReport::LuckyJoin {
                 by,
                 has_free_ticket,
+                choice,
             }),
             None => self.tell_lucky(by, Some(LuckyDrawResultType::EventNotActive), None),
         }
@@ -224,16 +233,16 @@ impl Instance {
     }
 
     /// Apply phase: a player asks for a ticket over the clan socket.
-    fn lucky_asked(&mut self, character: CharacterId) {
+    fn lucky_asked(&mut self, character: CharacterId, choice: Option<EntryChoice>) {
         if let Some(id) = self.player_id(character) {
-            self.lucky_request(id);
+            self.lucky_request(id, choice);
         }
     }
 
     /// Apply phase: the event service speaks.
     pub(super) fn lucky_input(&mut self, input: LuckyInput) {
         match input {
-            LuckyInput::Ask(character) => self.lucky_asked(character),
+            LuckyInput::Ask { character, choice } => self.lucky_asked(character, choice),
             LuckyInput::Pay(payment) => self.pay_lucky(*payment),
             LuckyInput::Result {
                 character,

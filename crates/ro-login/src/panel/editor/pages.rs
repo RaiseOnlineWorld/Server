@@ -37,11 +37,12 @@ fn document(title: &str, header: &str, main: &str) -> Response {
 
 pub(super) fn page(frame: &Frame<'_>, title: &str, main: &str) -> Response {
     let nav = format!(
-        r#"<nav><a href="{}">Tables</a><a href="{}">History</a><a href="{}">Tickets</a><a href="{}">Kicks</a><form method="post" action="{}">{}<button class="plain">Log out ({})</button></form></nav>"#,
+        r#"<nav><a href="{}">Tables</a><a href="{}">History</a><a href="{}">Tickets</a><a href="{}">Kicks</a><a href="{}">2FA</a><form method="post" action="{}">{}<button class="plain">Log out ({})</button></form></nav>"#,
         paths::HOME,
         paths::HISTORY,
         paths::TICKETS,
         paths::KICKS,
+        paths::TWO_FACTOR,
         paths::LOGOUT,
         token(frame),
         escape(frame.login_name),

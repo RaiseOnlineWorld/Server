@@ -63,6 +63,7 @@ impl UdpSession {
                 self.write_item_call(call, zone)?;
             }
             self.write_npc_skill_calls(zone)?;
+            self.write_portal_spawn_inits(zone)?;
             let calls = std::mem::take(&mut self.death_calls);
             for call in calls {
                 self.write_death_call(call, zone)?;
@@ -310,7 +311,8 @@ impl UdpSession {
         let spawn = if actor.is_placed {
             None
         } else {
-            let Some(archetype) = zone.dynamic.archetype(actor.kind) else {
+            // The actor's own class: its kind's, or the class a spawned NPC's point names (a portal gate, BATCH21-L).
+            let Some(archetype) = zone.dynamic.class_archetype(actor.class) else {
                 return Ok(());
             };
             let at = |v: glam::Vec3| [f64::from(v.x), f64::from(v.y), f64::from(v.z)];
@@ -327,13 +329,17 @@ impl UdpSession {
         open.sub_objects.clone_from(&actor.sub_objects);
         self.write_open(
             ActorKey::Dynamic(unit),
-            // The class whose fields the state holds: a pet's is its super class's, as `Pet_C` owns no
-            // net field; its archetype above names the class itself.
+            // The class whose fields the state holds: a pet's and a portal gate's is BP_NPC_Base_C's, as `Pet_C` owns
+            // no net field and a gate none the server codes; its archetype above names the class itself.
             actor.rep.as_dyn().class(),
             open,
             None,
             zone,
-        )
+        )?;
+        // BATCH21-L: a portal gate's FX come up only through its SpawnInit, right after the open.
+        self.write_portal_spawn_init(unit, zone)?;
+        // BATCH21-M: a guard tower's NpcType (the client's isGuardTower) comes only through InitNpcClinet.
+        self.write_npc_init(unit, zone)
     }
 
     /// Opens the channel of `key`, an actor of `class`, with its full state (minus `exclude`).

@@ -280,7 +280,8 @@ fn the_new_calls_have_an_index_in_the_new_build_alone() {
         .iter()
         .filter(|r| r.index.is_some() && rpc(&old, &r.class, client_name(r)).index.is_none())
         .collect();
-    assert_eq!(only_new.len(), 17);
+    // The 17 calls of 2026-12-17 and BP_PortalGate_C.SpawnInit (Phase 11 BATCH21-L), whose class came with the new client.
+    assert_eq!(only_new.len(), 17 + 1);
     let controller = "MMOPlayerController_C";
     for (name, index) in [
         ("Client_StatusChangePlayerEquipmentEnabled", 111),
@@ -315,7 +316,8 @@ fn the_new_layer_is_the_class_net_cache_of_the_dump() {
     let indexed = new.rpcs.iter().filter(|r| r.index.is_some()).count();
     // The classes with indexed calls but no cache of their own: ChatAreaMaradon_C has its parent's one call;
     // MerchantProxy_C is derived from BP_NPC_Base_C's cache with its own MultiCastPazarPreview (K272 (2),
-    // tools/build-layer/derive_rpcs.py), because the dump holds no object of it.
+    // tools/build-layer/derive_rpcs.py), because the dump holds no object of it; so is BP_PortalGate_C with its own
+    // SpawnInit (BATCH21-L, read live in client build 2026-12-23).
     let classes = cache["classes"].as_object().unwrap();
     let mut uncached: BTreeMap<&str, usize> = BTreeMap::new();
     for r in new.rpcs.iter().filter(|r| r.index.is_some()) {
@@ -325,7 +327,11 @@ fn the_new_layer_is_the_class_net_cache_of_the_dump() {
     }
     assert_eq!(
         uncached,
-        BTreeMap::from([("ChatAreaMaradon_C", 1), ("MerchantProxy_C", 1)])
+        BTreeMap::from([
+            ("BP_PortalGate_C", 1),
+            ("ChatAreaMaradon_C", 1),
+            ("MerchantProxy_C", 1)
+        ])
     );
     assert_eq!(compared + uncached.values().sum::<usize>(), indexed);
     assert!(compared > 850, "vacuum guard: {compared}");

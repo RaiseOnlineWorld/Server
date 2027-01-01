@@ -101,8 +101,9 @@ async fn the_gate_leads_to_the_tower() {
 async fn the_floor_gates_chain_the_twenty_floors() {
     let (_db, c) = content().await;
     assert_eq!(c.gates.gates_of_level(TOWER_LEVEL).count(), 20);
-    // Every level: the tower's 20 and Death Valley's two of client 17.0.1 (content 0914, P9-539).
-    assert_eq!(c.gates.floor_gate_count(), 22);
+    // Every level: the tower's 20, Death Valley's two of client 17.0.1 (content 0914, P9-539) and Blood Valley's two
+    // (content 1030, RE E2/A4).
+    assert_eq!(c.gates.floor_gate_count(), 24);
     let starts = starts(&c);
     let names: BTreeSet<&str> = starts.iter().map(|p| p.actor_name.as_str()).collect();
     assert_eq!(names.len(), 20, "twenty different floors: {names:?}");

@@ -128,6 +128,12 @@ impl ContentBuilder {
         self
     }
 
+    /// Adds a teleport-closed area of the level `level_path` (`content.map_region`, `RegionTeleportDisbaled`).
+    pub fn teleport_block(mut self, level_path: &str, block: crate::TeleportBlock) -> Self {
+        self.teleport_blocks.push((level_path.to_owned(), block));
+        self
+    }
+
     /// Adds a quest area of the level `level_path` (`content.map_region`).
     pub fn quest_area(mut self, level_path: &str, area: crate::QuestArea) -> Self {
         self.quest_areas.push((level_path.to_owned(), area));

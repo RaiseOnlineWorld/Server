@@ -7,8 +7,10 @@
 //! **Who asks** is the character of the socket ([`super::seat`]); before anything changes its session is asked again.
 //! The rights are judged behind [`KingDesk`]: what the client believes to be does not count.
 //!
-//! **Not served**, because nobody knows what the official server does with them: the treasury, the tax, the king's
-//! notices and bonus events. They are refused with a line, or shown empty. **The note of a candidate** is kept
+//! **The kingdom** (WP-2.2, K412 (5)): `options` shows the treasury, the tax range and the send-gold limit (A9),
+//! `buffs` the king's events; `manage` sets the tax, sends gold and starts an event. **Not served**, because nobody
+//! knows what the official server does with them: the king's notices (refused with a line) and `logs` (shown empty).
+//! **The note of a candidate** is kept
 //! (K258 (1)): `join` brings the leader's, `applicant_note` the candidate's own; the server judges its length. **The
 //! king's own note** (K325, K331) is written with the same `applicant_note` (guessed) and shown as `lunaskar_note` /
 //! `protean_note` of `current`.
@@ -79,7 +81,30 @@ pub enum KingRequest {
         /// `id`.
         title: i32,
     },
-    /// A list this server has nothing for: `logs`, `buffs`.
+    /// `options`: the treasury and the tax of the own kingdom (WP-2.2).
+    Treasury,
+    /// `buffs`: the king's events on offer and those that run.
+    KingEvents,
+    /// `manage` with `tax`: the king sets the tax.
+    SetTax {
+        /// `value`, percent.
+        percent: u8,
+    },
+    /// `manage` with `send_gold`: the king sends gold of the treasury.
+    SendGold {
+        /// `nick`.
+        name: String,
+        /// `value`.
+        gold: i64,
+    },
+    /// `manage` with `buff_active`: the king starts an event.
+    StartEvent {
+        /// `id`: the event.
+        id: i16,
+        /// `value`: the rate the slider chose.
+        value: i32,
+    },
+    /// A list this server has nothing for: `logs`.
     Nothing,
     /// Something this server does not do.
     NotServed,
@@ -116,8 +141,9 @@ impl KingRequest {
             "applicant" => Self::Applicants,
             "kingdoms" => Self::Past,
             "titles" => Self::Titles,
-            "logs" | "buffs" => Self::Nothing,
-            "options" => Self::NotServed,
+            "logs" => Self::Nothing,
+            "buffs" => Self::KingEvents,
+            "options" => Self::Treasury,
             "applicant_note" => Self::Note {
                 note: note(&request)?,
             },
@@ -139,7 +165,21 @@ impl KingRequest {
                 "remove_title" => Self::TakeTitle {
                     title: number(request.id.as_ref())?,
                 },
-                "buff_active" | "send_gold" | "notice" | "tax" => Self::NotServed,
+                "tax" => Self::SetTax {
+                    percent: number(request.value.as_ref())?,
+                },
+                "send_gold" => Self::SendGold {
+                    name: request
+                        .nick
+                        .clone()
+                        .filter(|name| name.len() <= LONGEST_NAME)?,
+                    gold: number(request.value.as_ref())?,
+                },
+                "buff_active" => Self::StartEvent {
+                    id: number(request.id.as_ref())?,
+                    value: number(request.value.as_ref())?,
+                },
+                "notice" => Self::NotServed,
                 _ => return None,
             },
             _ => return None,
@@ -155,6 +195,9 @@ impl KingRequest {
                 | Self::Vote { .. }
                 | Self::GiveTitle { .. }
                 | Self::TakeTitle { .. }
+                | Self::SetTax { .. }
+                | Self::SendGold { .. }
+                | Self::StartEvent { .. }
         )
     }
 }
@@ -244,9 +287,51 @@ pub struct PastReign {
     pub until: String,
 }
 
+/// The treasury of the own kingdom (`options`; RE 7-29: `gold`, `tax`, `min_tax`, `max_tax`; A9: `send_gold_limit`;
+/// where the window reads them in the answer is `guessed`: in `current`, as the other pages of one object).
+/// `notice_limit` (A9; the most characters of a notice's text, RE 1444b32a6) is not sent while the king's notices are
+/// not served.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct KingTreasury {
+    /// `gold`.
+    pub gold: i64,
+    /// `tax`.
+    pub tax: u8,
+    /// `min_tax`.
+    pub minimum_tax: u8,
+    /// `max_tax`.
+    pub maximum_tax: u8,
+    /// `send_gold_limit`: the most gold the king sends at once; the window bounds its field by it.
+    pub send_gold_limit: i64,
+}
+
+/// A king's event of the `buffs` page (RE 7-29: `id`, `title`, `cost`, `duration`, `value_type`, `min_value`,
+/// `max_value`, and for a running one `active` and `end_at`; the units of `duration` are `guessed`: minutes).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KingEventRow {
+    /// `id`.
+    pub id: i16,
+    /// `title`, also `value_type`.
+    pub title: String,
+    /// `cost`.
+    pub cost: i64,
+    /// `duration`, minutes.
+    pub minutes: i64,
+    /// `min_value`.
+    pub minimum: i32,
+    /// `max_value`.
+    pub maximum: i32,
+    /// The running event: its rate and its end as the window shows times.
+    pub running: Option<(i32, String)>,
+}
+
 /// What a request comes to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum KingReply {
+    /// The treasury.
+    Treasury(KingTreasury),
+    /// The king's events.
+    Events(Vec<KingEventRow>),
     /// Who reigns.
     Current(KingNames),
     /// The open election; `None` = there is none.
@@ -406,6 +491,34 @@ impl KingReply {
                         "description": "",
                         "text": "",
                         "characters": holders,
+                    })
+                });
+                Body::Results(rows.collect())
+            }
+            Self::Treasury(treasury) => Body::Current(Some(json!({
+                "gold": treasury.gold,
+                "tax": treasury.tax,
+                "min_tax": treasury.minimum_tax,
+                "max_tax": treasury.maximum_tax,
+                "send_gold_limit": treasury.send_gold_limit,
+            }))),
+            Self::Events(rows) => {
+                let rows = rows.iter().map(|row| {
+                    let (active, value, end_at) = match &row.running {
+                        Some((value, end)) => (1, *value, end.as_str()),
+                        None => (0, 0, ""),
+                    };
+                    json!({
+                        "id": row.id,
+                        "title": row.title,
+                        "value_type": row.title,
+                        "cost": row.cost,
+                        "duration": row.minutes,
+                        "min_value": row.minimum,
+                        "max_value": row.maximum,
+                        "active": active,
+                        "value": value,
+                        "end_at": end_at,
                     })
                 });
                 Body::Results(rows.collect())
@@ -589,10 +702,35 @@ mod tests {
                 json!({ "action": "manage", "do": "remove_title", "id": "2" }),
                 KingRequest::TakeTitle { title: 2 },
             ),
+            // WP-2.2 (K412 (5)): the kingdom's pages and the king's deeds.
             (
-                json!({ "action": "manage", "do": "send_gold", "value": "9" }),
+                json!({ "action": "options", "self": "options" }),
+                KingRequest::Treasury,
+            ),
+            (
+                json!({ "action": "buffs", "self": "init" }),
+                KingRequest::KingEvents,
+            ),
+            (
+                json!({ "action": "manage", "do": "tax", "value": "3" }),
+                KingRequest::SetTax { percent: 3 },
+            ),
+            (
+                json!({ "action": "manage", "do": "send_gold", "value": "9", "nick": "Bea" }),
+                KingRequest::SendGold {
+                    name: "Bea".to_owned(),
+                    gold: 9,
+                },
+            ),
+            (
+                json!({ "action": "manage", "do": "buff_active", "id": "1", "value": "10" }),
+                KingRequest::StartEvent { id: 1, value: 10 },
+            ),
+            (
+                json!({ "action": "manage", "do": "notice" }),
                 KingRequest::NotServed,
             ),
+            (json!({ "action": "logs" }), KingRequest::Nothing),
         ] {
             assert_eq!(read(payload.clone()), Some(ask), "{payload}");
         }
@@ -604,12 +742,49 @@ mod tests {
             json!({ "action": "vote", "member_id": "-1" }),
             json!({ "action": "manage" }),
             json!({ "action": "manage", "do": "add_title", "id": "2" }),
+            json!({ "action": "manage", "do": "send_gold", "value": "9" }),
+            json!({ "action": "manage", "do": "tax", "value": "-1" }),
+            json!({ "action": "manage", "do": "buff_active", "id": "1" }),
             json!({ "action": "manage", "do": "add_title", "id": "2", "nick": "x".repeat(65) }),
             json!({ "action": "join", "member_id": "17", "note": 5 }),
             json!({ "action": "applicant_note", "note": "x".repeat(LONGEST_NOTE_BYTES + 1) }),
         ] {
             assert_eq!(read(wrong.clone()), None, "{wrong}");
         }
+    }
+
+    /// WP-2.2: the treasury answers in `current` (guessed place) with the four numbers of RE 7-29 and A9's
+    /// `send_gold_limit`; an event row names its offer and, when it runs, its rate and end.
+    #[test]
+    fn the_treasury_and_the_events_are_written_with_the_keys_the_window_reads() {
+        let treasury = KingTreasury {
+            gold: 2_000_000_000,
+            tax: 3,
+            minimum_tax: 0,
+            maximum_tax: 3,
+            send_gold_limit: 2_000_000_000,
+        };
+        assert_eq!(
+            KingReply::Treasury(treasury).to_json("options", "options"),
+            json!({ "action": "options", "self": "options", "current": {
+                "gold": 2_000_000_000_i64, "tax": 3, "min_tax": 0, "max_tax": 3,
+                "send_gold_limit": 2_000_000_000_i64,
+            } })
+        );
+        let row = KingEventRow {
+            id: 1,
+            title: "XP BONUS".to_owned(),
+            cost: 100_000_000,
+            minutes: 180,
+            minimum: 10,
+            maximum: 50,
+            running: Some((20, "2026-12-30T12:00:00+03:00".to_owned())),
+        };
+        let json = KingReply::Events(vec![row]).to_json("buffs", "init");
+        assert_eq!(json["results"][0]["value_type"], "XP BONUS");
+        assert_eq!(json["results"][0]["active"], 1);
+        assert_eq!(json["results"][0]["end_at"], "2026-12-30T12:00:00+03:00");
+        assert_eq!(json["results"][0]["duration"], 180);
     }
 
     #[test]

@@ -47,7 +47,8 @@ use super::social::SocialRepoError;
 use crate::DbError;
 
 pub use refusal::{
-    CANNOT_JOIN, NATION_NO_COUNTERPART, NATION_OTHER_CLAN, NATION_QUESTS, NATION_WORN,
+    CANNOT_JOIN, KICK_UNCOVERED, NATION_NO_COUNTERPART, NATION_OTHER_CLAN, NATION_QUESTS,
+    NATION_WORN,
 };
 
 /// Why a clan record was refused.
@@ -327,6 +328,9 @@ pub(super) mod refusal {
     pub(in crate::repo) const TREASURY: &str = "the clan's treasury holds gold";
     /// Materials the Warehouse does not hold, or a kind it has no place for.
     pub(in crate::repo) const MATERIALS: &str = "the Warehouse lacks the materials or the place";
+    /// A kick of a member that donated more of a currency than the clan holds now (official, F 17977 / F 17971;
+    /// K411 (9), which supersedes K227 (1)).
+    pub const KICK_UNCOVERED: &str = "the clan holds less than the member donated";
     /// A clan nation change: a character of a member account wears an item (official forum guide).
     pub const NATION_WORN: &str = "a character of a member account wears an item";
     /// A clan nation change: a character of a member account is in another clan (official forum guide).

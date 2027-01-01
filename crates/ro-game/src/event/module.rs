@@ -9,9 +9,12 @@
 //! the bonus events, which run in the director alone, and Sevenfold, whose machine the director runs for every channel
 //! (K390 (3)). The rest of the kinds never starts: the director refuses them until their tasks are done.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::num::NonZeroU32;
 use std::time::Instant;
+
+use rand::RngExt;
 
 use ro_content::CharacterClass;
 use ro_content::event::config::{EventConfig, TeamWarConfig};
@@ -19,14 +22,17 @@ use ro_content::event::definition::EventModuleKind;
 use ro_content::event::reward::{MatchResult, ResultKey};
 use ro_util::CharacterId;
 
+use super::free_for_all::character_swap::Offer;
 use super::free_for_all::death_match::{BoardLine, ChoiceRefusal, Match, MatchPhase, MatchRules};
 use super::mount_race::RaceStep;
 use super::mount_race::racing::Racing;
-use super::run::{EventRun, Member, RunPlayer};
+use super::run::{BattlePoints, EventRun, Member, RunPlayer};
 use super::script::{ScriptUnit, Winner};
 use super::side::EventSide;
 use super::state::RoomState;
+use super::temple::Temple;
 use crate::reward::choice::Participant;
+use crate::world::{TEAM_A, TEAM_B};
 
 const PERCENT: u64 = 100;
 
@@ -82,6 +88,16 @@ pub enum EventAction {
         /// The check point.
         gift_box: u16,
     },
+    /// The member is out of the room: World sends it home, and the leave bars it from nothing (a team war: more
+    /// than two logouts, PN 5.0.0).
+    PutOut(CharacterId),
+    /// An iron door of Inferno Temple opened for a team ([`super::temple`]).
+    DoorOpened {
+        /// 1 or 2.
+        team: u8,
+        /// The room it leads out of, 1 = the first.
+        door: u8,
+    },
 }
 
 /// Who died, once for each death.
@@ -110,6 +126,10 @@ pub trait EventModule: Send + fmt::Debug {
 
     /// A player gave its place up.
     fn on_player_leave(&mut self, _run: &EventRun, _player: &RunPlayer, _now: Instant) {}
+
+    /// A member left the game while the run lasts: it logged out or its connection ended. Called before its place
+    /// is kept or given up.
+    fn on_player_exit(&mut self, _run: &EventRun, _player: &RunPlayer, _now: Instant) {}
 
     /// Somebody died; `killer` = the player that did it.
     fn on_unit_killed(
@@ -174,13 +194,32 @@ pub trait EventModule: Send + fmt::Debug {
     fn race_rank_due(&mut self, _run: &EventRun, _now: Instant) -> Option<Vec<CharacterId>> {
         None
     }
+
+    /// Where a dead member comes back to life by the town revive, whole centimetres; `None` = the town points of its
+    /// side (Inferno Temple moves it past the team's clear rooms).
+    fn revive_point(&self, _run: &EventRun, _player: &RunPlayer) -> Option<[i32; 3]> {
+        None
+    }
 }
 
-/// The module of `run`, at the start of the run.
-pub fn module_of(run: &EventRun, now: Instant) -> Box<dyn EventModule> {
+/// The class families a room of prepared characters may draw (PN 11.0.0): every set of the death match holds all
+/// four (`deathmatch_character_data`, sets 1 and 2).
+const ROOM_CLASSES: [CharacterClass; 4] = [
+    CharacterClass::Warrior,
+    CharacterClass::Rogue,
+    CharacterClass::Mage,
+    CharacterClass::Priest,
+];
+
+/// The module of `run`, at the start of the run; `rng` draws what the run leaves to chance (the class of a death
+/// match room, PN 11.0.0).
+pub fn module_of(run: &EventRun, now: Instant, rng: &mut impl rand::Rng) -> Box<dyn EventModule> {
     let setup = run.setup();
     match (&setup.config, setup.module) {
-        (EventConfig::TeamWar(config), _) => Box::new(TeamWar(config.clone())),
+        (EventConfig::TeamWar(config), _) => match &config.temple {
+            Some(rooms) => Box::new(Temple::new(config.clone(), rooms.clone())),
+            None => Box::new(TeamWar::new(config.clone())),
+        },
         (EventConfig::Deathmatch(config), _) => Box::new(Deathmatch(
             Match::new(
                 MatchRules {
@@ -190,10 +229,19 @@ pub fn module_of(run: &EventRun, now: Instant) -> Box<dyn EventModule> {
                     winning_points: setup.winning_score,
                     points_per_kill: u32::try_from(setup.rules.player_kill_points).unwrap_or(1),
                     expelled_after_leaves: config.expelled_after_leaves,
+                    // One class for everyone in a room of prepared death match characters where the event says so
+                    // (PN 11.0.0); the Snowball War's characters hold only snowballs, and a room of own characters
+                    // has no choice.
+                    class: (config.one_class
+                        && !config.snow_war
+                        && Offer::of(config, setup.schedule).is_some())
+                    .then(|| rng.random_range(0..ROOM_CLASSES.len()))
+                    .and_then(|drawn| ROOM_CLASSES.get(drawn).copied()),
                 },
                 now,
             ),
             config.pool_minimum_kills,
+            config.open_zone,
         )),
         (EventConfig::MountRace(config), _) => Box::new(Racing::new(config, setup.duration)),
         (_, EventModuleKind::BossTime) => Box::new(BossTime),
@@ -231,16 +279,37 @@ fn in_the_fight(state: RoomState, side: EventSide) -> EventSide {
 
 // ---------------------------------------------------------------------- team war
 
-/// Two teams: a killed player of the other team is a point, the higher score wins.
+/// Two teams: a killed player of the other team is a point, and so is a destroyed crystal or monument by what its
+/// point is worth (`KillPoint`: Crystal Fortress War Balance 5, Order and Chaos 15; Blood Valley the sides 50, the middle
+/// 100, as the official guides F 12820 and F 13020 say); the higher score wins. A team whose every member left the
+/// fight loses it to the team that stays (PN 3.3.1). Whoever leaves the game too often during the fight is put out
+/// (PN 5.0.0) and paid nothing.
 ///
 /// The result pays each team by its outcome, the same list to every member: the winners `WinGift`, the losers
 /// `LostGift`, both teams `BeraberGift` at a draw (verified for the base room `EventRoom_Bp`, which asks
 /// `GiftVerCpp` once per team; `docs/phase-7/re-partA-events.md` A8). The level groups and the gear score of the
 /// other rooms come on top through the reward rows.
 #[derive(Debug)]
-struct TeamWar(TeamWarConfig);
+pub(super) struct TeamWar {
+    config: TeamWarConfig,
+    /// How often each member left the game during the run.
+    logouts: BTreeMap<CharacterId, u8>,
+    /// The members that left it too often: out for good.
+    expelled: BTreeSet<CharacterId>,
+    /// Those of them that are inside again, to be put out at the next tick.
+    to_put_out: BTreeSet<CharacterId>,
+}
 
 impl TeamWar {
+    pub(super) fn new(config: TeamWarConfig) -> Self {
+        Self {
+            config,
+            logouts: BTreeMap::new(),
+            expelled: BTreeSet::new(),
+            to_put_out: BTreeSet::new(),
+        }
+    }
+
     /// Whether a side with this result is paid at all, by the scores.
     fn pays(&self, result: MatchResult, scores: [u32; 2], own: u32) -> bool {
         let best = scores.into_iter().max().unwrap_or(0);
@@ -248,19 +317,43 @@ impl TeamWar {
         match result {
             MatchResult::Win => true,
             MatchResult::Draw => self
-                .0
+                .config
                 .draw_minimum_score
                 .is_none_or(|needed| lowest >= needed.get()),
             MatchResult::Lose => {
-                self.0
+                self.config
                     .loser_minimum_score
                     .is_none_or(|needed| own >= needed.get())
-                    && self.0.loser_minimum_winner_percent.is_none_or(|percent| {
-                        u64::from(own).saturating_mul(PERCENT)
-                            >= u64::from(best).saturating_mul(u64::from(percent.get()))
-                    })
+                    && self
+                        .config
+                        .loser_minimum_winner_percent
+                        .is_none_or(|percent| {
+                            u64::from(own).saturating_mul(PERCENT)
+                                >= u64::from(best).saturating_mul(u64::from(percent.get()))
+                        })
             }
         }
+    }
+
+    /// What a member reached for the share of the reward: the battle points it gained in the room where the event
+    /// measures them (Blood Valley, F 13020), else its event points.
+    fn reached(&self, member: &Member) -> u64 {
+        if self.config.share_by_battle_points {
+            member.battle_points.map_or(0, BattlePoints::gained)
+        } else {
+            u64::from(member.points)
+        }
+    }
+}
+
+/// The team that stays when every member of the other one has given its place up; `None` while both have members, or
+/// neither. A member whose connection broke keeps its place for its time (K226 (3)).
+fn staying_team(run: &EventRun) -> Option<u8> {
+    let has_members = |team: u8| run.members().any(|member| member.player.team == Some(team));
+    match (has_members(TEAM_A), has_members(TEAM_B)) {
+        (true, false) => Some(TEAM_A),
+        (false, true) => Some(TEAM_B),
+        _ => None,
     }
 }
 
@@ -276,6 +369,46 @@ impl EventModule for TeamWar {
         }
     }
 
+    /// Puts out who came back after too many logouts, and gives the fight to the team that stays when every
+    /// opponent left it (PN 3.3.1).
+    fn on_tick(&mut self, run: &EventRun, _now: Instant) -> Vec<EventAction> {
+        let mut actions: Vec<EventAction> = std::mem::take(&mut self.to_put_out)
+            .into_iter()
+            .map(EventAction::PutOut)
+            .collect();
+        if run.state().is_running()
+            && let Some(team) = staying_team(run)
+        {
+            tracing::info!(event = %run.setup().code, team, "every opponent left: the team that stays wins");
+            actions.push(EventAction::Finish(Winner::Team(team)));
+        }
+        actions
+    }
+
+    fn on_player_enter(&mut self, _run: &EventRun, player: &RunPlayer, _now: Instant) {
+        if self.expelled.contains(&player.character) {
+            self.to_put_out.insert(player.character);
+        }
+    }
+
+    /// PN 5.0.0: whoever leaves the game more than twice during Crystal Fortress War or Blood Valley is out of it. A
+    /// broken connection counts like a logout (`guessed`: the server cannot tell them apart from the client's side).
+    fn on_player_exit(&mut self, run: &EventRun, player: &RunPlayer, _now: Instant) {
+        let Some(limit) = self.config.expelled_after_logouts else {
+            return;
+        };
+        let count = self.logouts.entry(player.character).or_default();
+        *count = count.saturating_add(1);
+        if *count >= limit.get() && self.expelled.insert(player.character) {
+            tracing::info!(
+                event = %run.setup().code,
+                character_id = player.character.0,
+                logouts = *count,
+                "left the game too often: out of the event"
+            );
+        }
+    }
+
     fn on_unit_killed(
         &mut self,
         run: &EventRun,
@@ -283,19 +416,29 @@ impl EventModule for TeamWar {
         killer: Option<CharacterId>,
         _now: Instant,
     ) -> Vec<EventAction> {
-        let Fallen::Player(victim) = fallen else {
-            // What a crystal or a tower is worth stands at its spawn point (Task 15).
+        let team_of = |character: CharacterId| run.member(character).and_then(|m| m.player.team);
+        let Some(team) = killer.and_then(team_of) else {
             return Vec::new();
         };
-        let team_of = |character: CharacterId| run.member(character).and_then(|m| m.player.team);
-        match (killer.and_then(team_of), team_of(*victim)) {
-            (Some(team), Some(other)) if team != other => vec![EventAction::Score {
-                team,
-                by: killer,
-                points: run.setup().rules.player_kill_points,
-            }],
-            _ => Vec::new(),
-        }
+        let points = match fallen {
+            Fallen::Player(victim) => match team_of(*victim) {
+                Some(other) if other != team => run.setup().rules.player_kill_points,
+                _ => return Vec::new(),
+            },
+            // A crystal or a monument: worth its point's `KillPoint`, nothing to the team it belongs to.
+            Fallen::Unit(unit) if unit.kill_point > 0 && unit.owner_team != Some(team) => {
+                let Ok(points) = i32::try_from(unit.kill_point) else {
+                    return Vec::new();
+                };
+                points
+            }
+            Fallen::Unit(_) => return Vec::new(),
+        };
+        vec![EventAction::Score {
+            team,
+            by: killer,
+            points,
+        }]
     }
 
     fn side_of(&self, run: &EventRun, player: &RunPlayer, _now: Instant) -> Option<EventSide> {
@@ -321,26 +464,30 @@ impl EventModule for TeamWar {
         let best_of = |team: u8| {
             run.members()
                 .filter(|member| member.player.team == Some(team))
-                .map(|member| member.points)
+                .map(|member| self.reached(member))
                 .max()
                 .unwrap_or(0)
         };
         run.members()
+            .filter(|member| !self.expelled.contains(&member.player.character))
             .filter_map(|member| {
                 let team = member.player.team?;
                 let result = result_of(team)?;
                 let own = usize::from(team)
                     .checked_sub(1)
                     .and_then(|place| run.scores().get(place).copied())?;
-                let has_share = self.0.reward_minimum_share_percent.is_none_or(|percent| {
-                    u64::from(member.points).saturating_mul(PERCENT)
-                        >= u64::from(best_of(team)).saturating_mul(u64::from(percent.get()))
-                });
+                let has_share = self
+                    .config
+                    .reward_minimum_share_percent
+                    .is_none_or(|percent| {
+                        self.reached(member).saturating_mul(PERCENT)
+                            >= best_of(team).saturating_mul(u64::from(percent.get()))
+                    });
                 if !has_share || !self.pays(result, run.scores(), own) {
                     return None;
                 }
                 let group = self
-                    .0
+                    .config
                     .gift_group(level_of(member))
                     .map(std::num::NonZeroU8::get);
                 Some(Participant {
@@ -358,9 +505,10 @@ impl EventModule for TeamWar {
 
 // ---------------------------------------------------------------------- deathmatch
 
-/// Everybody against everybody ([`Match`]), with the kills a player needs for the draw of the pool.
+/// Everybody against everybody ([`Match`]), with the kills a player needs for the draw of the pool, and whether it is
+/// the mode of an open zone (Death Valley, F 20151) rather than a room.
 #[derive(Debug)]
-struct Deathmatch(Match, Option<NonZeroU32>);
+struct Deathmatch(Match, Option<NonZeroU32>, bool);
 
 impl EventModule for Deathmatch {
     fn on_player_enter(&mut self, run: &EventRun, player: &RunPlayer, now: Instant) {
@@ -402,6 +550,11 @@ impl EventModule for Deathmatch {
     fn side_of(&self, run: &EventRun, player: &RunPlayer, now: Instant) -> Option<EventSide> {
         // Whoever may be hurt by a second fighter is one itself.
         let fights = self.0.is_fighter(player.character, now);
+        if self.2 {
+            // Death Valley (F 20151): who plays a prepared character fights by the zone's rules, nation against
+            // nation (`guessed`); who has none yet casts nothing and is nobody's target.
+            return (!fights).then_some(EventSide::Out);
+        }
         let side = if fights {
             EventSide::Free
         } else {

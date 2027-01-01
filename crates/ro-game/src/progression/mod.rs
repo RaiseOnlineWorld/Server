@@ -33,6 +33,7 @@ pub mod level;
 pub mod points;
 pub mod records;
 pub mod repair;
+pub mod skill_bar_profile;
 
 pub use records::{PawnTarget, ProgressionCall};
 

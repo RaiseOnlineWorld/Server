@@ -90,6 +90,33 @@ async fn a_merchant_sells_without_its_owner() {
     b.is_whole(ALL_GOLD - tax, 41).await;
 }
 
+/// K412 (8) (official, F 18550): the Trader pays no tax at its hired merchant, also while it is offline. A title that
+/// spares only the marketplace's tax, or none, leaves the 2 % as before.
+#[tokio::test(start_paused = true)]
+async fn the_trader_pays_no_tax_at_its_merchant() {
+    let (mut b, [potion_line, sword_line]) = with_a_merchant().await;
+    b.stages.remove(SELLER);
+    let tax = |gold| CollectedTax::of_committed_sale(Gold(gold)).unwrap();
+    b.titled(&[(SELLER, AUCTION_ONLY)]);
+    b.does(OTHER, buy(potion_line, 10, 10)).await.unwrap();
+    // 2 % of 100.
+    assert_eq!(b.taxes_told(), [tax(2)], "a title for the marketplace only");
+    b.titled(&[(SELLER, TRADER)]);
+    b.does(OTHER, buy(sword_line, 1, 1_000)).await.unwrap();
+    assert_eq!(
+        b.taxes_told(),
+        [],
+        "the Trader's sale of 1,000 would pay 20"
+    );
+    b.titled(&[]);
+    b.does(OTHER, buy(potion_line, 5, 10)).await.unwrap();
+    // 2 % of 50 rounded up.
+    assert_eq!(b.taxes_told(), [tax(1)], "without a title");
+    // Vacuum guard: the three sales happened, and only the Trader's kept all its gold.
+    assert_eq!(b.seen(SELLER), Some(vec![(15, 10)]));
+    b.is_whole(ALL_GOLD - 3, 41).await;
+}
+
 #[tokio::test(start_paused = true)]
 async fn a_merchant_that_is_sent_away_returns_every_line() {
     let (mut b, [potion_line, sword_line]) = with_a_merchant().await;

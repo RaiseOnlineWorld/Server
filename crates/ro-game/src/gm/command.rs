@@ -153,6 +153,14 @@ pub enum GmCommand {
         /// The pieces (at least 1).
         count: u32,
     },
+    /// P11-024: the panel's `Server_GmGiveRewardEx` of experience, battle points or action points to
+    /// `character` ([`super::reward`]); its gold is [`Self::GiveGold`]. An offline character is refused.
+    GiveReward {
+        /// The character.
+        character: CharacterId,
+        /// What it gets.
+        reward: super::Reward,
+    },
     /// Phase 3: `amount` gold for `character` (negative: taken), an Exchange of its instance's item
     /// core; an offline character is refused.
     GiveGold {
@@ -284,6 +292,7 @@ impl GmCommand {
             Self::ResetStatSkill { .. } => "reset_stat_skill",
             Self::GiveItem { .. } => "give_item",
             Self::GiveGold { .. } => "gold",
+            Self::GiveReward { .. } => "reward",
             Self::ForceDamage { .. } => "force_damage",
             Self::AddAttackDamage { .. } => "add_attack_damage",
             Self::CheatMove { .. } => "cheat_move",
@@ -349,6 +358,9 @@ impl GmCommand {
             }
             Self::CheatMove { character, mode } => {
                 change(character, CharacterChange::CheatMove(mode))
+            }
+            Self::GiveReward { character, reward } => {
+                change(character, CharacterChange::Reward(reward))
             }
             Self::Captcha { character, kind } => change(character, CharacterChange::Captcha(kind)),
             Self::DebugCall {
@@ -441,6 +453,7 @@ impl GmCommand {
             }
             .check(),
             Self::GiveGold { amount, .. } => Grant::Gold(*amount).check(),
+            Self::GiveReward { reward, .. } => reward.check(),
             Self::DestroyItem { slot, .. } if u16::try_from(*slot).is_err() => {
                 Err(GmError::OutOfRange("slot"))
             }

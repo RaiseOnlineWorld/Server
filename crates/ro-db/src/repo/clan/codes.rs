@@ -187,11 +187,13 @@ pub enum ClanLogEvent {
     NationChanged,
     /// The name bought earlier shows now (K392).
     NameShown,
+    /// The leader or an assistant destroyed a material of the Warehouse; nothing comes back (F 17974, WP-2.9).
+    MaterialDestroyed,
 }
 
 impl ClanLogEvent {
     /// Every event, in the order of its codes from 1.
-    pub const ALL: [Self; 28] = [
+    pub const ALL: [Self; 29] = [
         Self::Founded,
         Self::Joined,
         Self::Left,
@@ -220,6 +222,7 @@ impl ClanLogEvent {
         Self::SpedUp,
         Self::NationChanged,
         Self::NameShown,
+        Self::MaterialDestroyed,
     ];
 
     /// The stored code.
@@ -253,6 +256,7 @@ impl ClanLogEvent {
             Self::SpedUp => 26,
             Self::NationChanged => 27,
             Self::NameShown => 28,
+            Self::MaterialDestroyed => 29,
         }
     }
 
@@ -297,7 +301,16 @@ mod tests {
             crate::market::ClaimReason::Cancelled,
             crate::market::ClaimReason::Expired,
             crate::market::ClaimReason::ClanRefund,
+            crate::market::ClaimReason::LuckyDraw,
+            crate::market::ClaimReason::LuckyDrawRefund,
+            crate::market::ClaimReason::Recovered,
+            crate::market::ClaimReason::KingdomGift,
+            crate::market::ClaimReason::CastleTax,
         ] {
+            assert_eq!(
+                crate::market::ClaimReason::from_code(reason.code()),
+                Some(reason)
+            );
             let name = format!("MarketClaimReason::{reason:?}");
             assert_eq!(reason.code(), catalog(&name));
         }

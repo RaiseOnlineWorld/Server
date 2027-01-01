@@ -152,10 +152,11 @@ impl AntiDupeSim {
         started
     }
 
-    /// `Server_ProtectItem` of `who` for the item in `slot`, with the password 1234. The desk answers at
-    /// once (a hash for the first one, else that it is right) and the next tick takes its answer. Whether
-    /// the desk was asked.
+    /// `Server_ProtectItem` of `who` for the item in `slot`, with the password 1234. The account gets a
+    /// premium first (locking needs one: F 17945, K411). The desk answers at once (a hash for the first one,
+    /// else that it is right) and the next tick takes its answer. Whether the desk was asked.
     pub fn protect(&mut self, who: usize, slot: u16) -> bool {
+        self.give_premium(who);
         let Some((channel, player)) = self.placed(who) else {
             return false;
         };
@@ -173,10 +174,12 @@ impl AntiDupeSim {
         let Ok(check) = channel.checks.try_recv() else {
             return false;
         };
-        let verdict = match check.stored {
-            Some(_) => SealVerdict::Correct,
+        let verdict = match (check.stored, check.purpose) {
+            (Some(_), _) => SealVerdict::Correct,
+            // As the desk: an unlock without a password makes none (K412 (2)).
+            (None, ro_game::item::service::SealPurpose::Unlock) => SealVerdict::NoPassword,
             // A fixture, not a credential.
-            None => SealVerdict::New(
+            (None, _) => SealVerdict::New(
                 ro_db::PasswordHash::new("$argon2id$v=19$m=8,t=1,p=1$c2Vh$bG9j").unwrap(),
             ),
         };

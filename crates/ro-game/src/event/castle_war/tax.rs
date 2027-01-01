@@ -1,5 +1,7 @@
 //! The castle owner's share of the tax (Phase 7 Task 23b; official: the owner receives a share of the tax
-//! that Dorion collects anyway, so nobody pays more because of it; K229 (3): 3 %, a setting, guessed).
+//! that Dorion collects anyway, so nobody pays more because of it). PN 10.0.6 and K409 (7) (superseding K229 (3)'s
+//! share of each sale): the Dorion tax is 5 % ([`window_percent`]) and the castle's share, 3 %, is assigned weekly; the
+//! weekly move into the balance is the director's (`world/event/service/castle_tax.rs`).
 //!
 //! **Once per sale.** A sale's tax is reported after its commit, as a [`CollectedTax`]: a value that is
 //! neither copied nor cloned and is used up by [`TaxLedger::collect`].
@@ -20,8 +22,12 @@
 use std::time::Duration;
 
 use ro_content::event::config::CastleWarConfig;
-use ro_db::{DbError, TaxDeposit};
-use ro_util::{ClanId, Gold};
+use ro_db::{CastleTaxEntry, DbError, TaxDeposit};
+use ro_util::{CharacterId, ClanId, Gold};
+
+/// The most entries of the castle's tax history the window's history page gets (K418 (1)): the newest ones. `guessed`:
+/// the window scrolls a list whose length the RE does not bound (RE 67fa7689b).
+pub const HISTORY_PAGE: i64 = 50;
 
 /// How often the director writes the collected share. It also writes before a withdrawal and at the
 /// server's stop.
@@ -226,11 +232,18 @@ pub fn check_withdrawal(
     Ok((clan, gold))
 }
 
+/// The Dorion tax the castle window shows (`castle_war.tax_percent`, 5 by PN 10.0.6 and K409 (7)); without the setting,
+/// the share.
+pub fn window_percent(config: &CastleWarConfig) -> u8 {
+    config.tax_percent.unwrap_or(config.tax_share_percent)
+}
+
 /// What the castle window shows of the tax (`CDWOptions`, RE 7-05 and 7-18).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct CastleTaxView {
-    /// `MinTaxPercent`, `MaxTaxPercent`, `LunaskarTaxPercent` and `ProteanTaxPercent`: all four the share.
-    /// How the owner would set the rate is not known, so the bounds leave no choice.
+    /// `MinTaxPercent`, `MaxTaxPercent`, `LunaskarTaxPercent` and `ProteanTaxPercent`: all four the Dorion tax
+    /// ([`window_percent`]; the official window showed 5 in all four). How the owner would set the rate is not known,
+    /// so the bounds leave no choice.
     pub percent: u8,
     /// `MaxTaxGoldBalanceValue`. What the client shows without a cap is not known: 0 (guessed).
     pub maximum_balance: i64,
@@ -239,12 +252,88 @@ pub struct CastleTaxView {
 }
 
 impl CastleTaxView {
-    /// The view of `balance` under `share` and `cap`.
-    pub fn new(share: TaxShare, cap: Option<Gold>, balance: Gold) -> Self {
+    /// The view of `balance` with the Dorion tax `percent` ([`window_percent`]) and `cap`.
+    pub fn new(percent: u8, cap: Option<Gold>, balance: Gold) -> Self {
         Self {
-            percent: share.0,
+            percent,
             maximum_balance: cap.map_or(0, |cap| cap.0),
             balance: balance.0,
+        }
+    }
+}
+
+/// What the castle tax window asks (`cdw`, P11-104; RE ed81c7d1b: `CDW_MainTaxMenu`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TaxWindowRequest {
+    /// `stats`: the balance and the owner.
+    Stats,
+    /// `history`: the balance and its history, the newest movements first ([`HISTORY_PAGE`]; K418 (1), RE 67fa7689b).
+    History,
+    /// `manage` with `q` `withdraw`: take this gold of the balance.
+    Withdraw(Gold),
+}
+
+/// A request of the window by `character`, with what the clans say of it (never the client).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct TaxWindowAsk {
+    /// Who asks; a withdrawal waits in its My Orders box.
+    pub character: CharacterId,
+    /// Its clan and whether it leads it.
+    pub who: Withdrawer,
+    /// What it asks.
+    pub request: TaxWindowRequest,
+}
+
+/// Why a request of the window was not carried out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TaxWindowRefusal {
+    /// The withdrawal is refused ([`check_withdrawal`], or the database saw another owner or a smaller balance).
+    Withdrawal(WithdrawalRefusal),
+    /// The database did not answer, or nobody knows whether the withdrawal was written: the window asks again.
+    Unavailable,
+}
+
+impl TaxWindowRefusal {
+    /// The text the window shows (ours, `guessed`: no official text of the window is known).
+    pub const fn text(self) -> &'static str {
+        match self {
+            Self::Withdrawal(WithdrawalRefusal::NotTheOwner) => {
+                "Your clan does not own the castle."
+            }
+            Self::Withdrawal(WithdrawalRefusal::NotTheLeader) => {
+                "Only the clan leader can take the castle tax."
+            }
+            Self::Withdrawal(WithdrawalRefusal::Amount) => "Enter an amount above 0.",
+            Self::Withdrawal(WithdrawalRefusal::Balance) => "The tax balance is not that high.",
+            Self::Unavailable => "The castle tax is not available now. Please try again.",
+        }
+    }
+}
+
+/// What the window shows after a request.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TaxWindowAnswer {
+    /// The clan that owns the castle; `None` = nobody.
+    pub owner: Option<ClanId>,
+    /// The gold the owner may take now (after a withdrawal that was written).
+    pub balance: Gold,
+    /// Why the request was not carried out; `None` = it was.
+    pub refusal: Option<TaxWindowRefusal>,
+    /// The castle's tax history, the newest first: filled for `history` only (`game.castle_tax_history`, K418 (1)).
+    pub history: Vec<CastleTaxEntry>,
+}
+
+impl TaxWindowAnswer {
+    /// What the window shows of a castle that nobody owns, or that no castle war knows: no balance, and a withdrawal
+    /// is refused.
+    pub fn unowned(request: TaxWindowRequest) -> Self {
+        let refusal = matches!(request, TaxWindowRequest::Withdraw(_))
+            .then_some(TaxWindowRefusal::Withdrawal(WithdrawalRefusal::NotTheOwner));
+        Self {
+            owner: None,
+            balance: Gold(0),
+            refusal,
+            history: Vec::new(),
         }
     }
 }

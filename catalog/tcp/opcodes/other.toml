@@ -1856,9 +1856,9 @@ note = "Evidence (captured values removed): 0x14563D116: first u32; lambda 0x145
 [[opcode.sub_opcodes.fields]]
 name = "finish_minutes"
 type = "i32"
-meaning = "OnClientEventNotify.FinisMinutes (minutes until the event ends/starts)"
-value_source = "server event timer"
-note = "Evidence (captured values removed): 0x14563D136: second u32 -> param offset 4."
+meaning = "OnClientEventNotify.FinisMinutes: SECONDS until the event starts, despite the client's name; -1 closes the event's join window"
+value_source = "server event timer (seconds)"
+note = "Evidence (captured values removed): 0x14563D136: second u32 -> param offset 4. Unit (live bytecode read of the 2026-12-23 client, 2026-12-31): MMOPlayerState_C.OnClientEventNotify -> (unless an MMOPlayerController_C check says no) CreateEventWidget(EventId, FinishTime=FinisMinutes, EventName): FinishTime == -1 removes the event's EventJoin_C window; a window already open for the event takes nothing; EventId 0 opens nothing; else ClientEventsStatus{EventId, EventName, EventEndSeconds = float(FinishTime)} (Conv_IntToDouble, no multiplication) goes to a new EventJoin_C (EventRegisterInGame -> EventRegEndSeconds), which counts it down as seconds (FlooadToConvertTime MM:SS). Sent as minutes, the window closed after as many seconds (user reports 2026-12-31: 1 minute shown 1 s, 234 s shown 3 s)."
 
 [[opcode.sub_opcodes.fields]]
 name = "event_name"

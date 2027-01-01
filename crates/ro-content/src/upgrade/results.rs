@@ -13,7 +13,7 @@
 //! Everything is computed once from the loaded items; an operation that finds no item, or still
 //! finds several, has no result.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use ro_util::ItemId;
 
@@ -149,6 +149,10 @@ pub(super) struct Results {
     refined: HashMap<ItemId, Found>,
     restored: HashMap<ItemId, Found>,
     enchanted: HashMap<(ItemId, EnchantStat), Found>,
+    /// The step below every step of a ladder (the inverse of `raised`, every group).
+    previous: HashMap<ItemId, ItemId>,
+    /// The items at grade 1 (no sub grade) that start a ladder.
+    first_grades: HashSet<ItemId>,
 }
 
 /// Family, grade, sub grade, class, kind.
@@ -286,6 +290,10 @@ impl Results {
             }
             let next_id = next.item.item_id;
             self.raised.insert(id, (next_id, next_step.grade));
+            self.previous.insert(next_id, id);
+            if step.grade == 1 && step.sub_grade == 0 {
+                self.first_grades.insert(id);
+            }
             if group == UpgradeGroup::Accessory {
                 self.lowered.insert(next_id, (id, step.grade));
             }
@@ -348,6 +356,28 @@ impl Results {
 
     pub(super) fn enchanted(&self, item: ItemId, stat: EnchantStat) -> Option<Found> {
         self.enchanted.get(&(item, stat)).copied()
+    }
+
+    /// The +1 form of `item` (K412 (3)): down its ladder to grade 1; a refined step goes down its refined steps and
+    /// is restored to its plain form at the first one, then goes on down. `None` when no plain +1 is reached.
+    pub(super) fn first_grade(&self, item: ItemId) -> Option<ItemId> {
+        let mut at = item;
+        // Every step goes one item down or back to the plain class; more steps than there are links is a loop.
+        let most = self
+            .previous
+            .len()
+            .saturating_add(self.restored.len())
+            .saturating_add(1);
+        for _ in 0..most {
+            if self.first_grades.contains(&at) {
+                return Some(at);
+            }
+            at = match self.previous.get(&at) {
+                Some(below) => *below,
+                None => self.restored.get(&at)?.0,
+            };
+        }
+        None
     }
 
     pub(super) fn counts(&self) -> ResultCounts {

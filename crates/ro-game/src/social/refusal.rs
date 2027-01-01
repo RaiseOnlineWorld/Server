@@ -192,6 +192,9 @@ pub enum SocialRefusal {
     /// The bonus was used less than a day ago.
     #[error("the bonus cannot be used again yet")]
     BonusWaits,
+    /// The clan runs as many activated bonuses as may run at once (RE-2.5, K412; the number `guessed`).
+    #[error("the clan runs as many bonuses as it may at once")]
+    ActiveBonusLimit,
     /// The Clan Bank takes items only from a clan of grade 3 with Clan Premium.
     #[error("the Clan Bank is closed")]
     BankClosed,
@@ -258,6 +261,13 @@ pub enum SocialRefusal {
     /// A character of a member account has no counterpart in the other nation.
     #[error("a character of a member account has no counterpart in the other nation")]
     NationNoCounterpart,
+    /// The clan holds less of a currency than the member to be removed donated of it (official, F 17977 / F 17971;
+    /// K411 (9)).
+    #[error("the clan holds less than the member donated")]
+    KickUncovered,
+    /// The clan takes no applications (its join rule is Decline; RE-2.2, WP-2.4).
+    #[error("the clan takes no applications")]
+    ClanClosed,
 }
 
 impl SocialRefusal {
@@ -327,6 +337,10 @@ impl SocialRefusal {
             Self::NotDamaged => "This building needs no repair.",
             Self::NeedsRepair => "Repair the building first.",
             Self::BonusWaits => "This bonus cannot be used again yet.",
+            // Our words (guessed): no official text of this refusal is known.
+            Self::ActiveBonusLimit => {
+                "Your clan cannot have more bonuses active at the same time. Wait until one ends."
+            }
             Self::BankClosed => "The Clan Bank needs clan grade 3 and Clan Premium.",
             Self::BankFull => "The Clan Bank is full.",
             Self::BankNotEmpty => "Empty the Clan Bank first.",
@@ -357,6 +371,11 @@ impl SocialRefusal {
             Self::NationNoCounterpart => {
                 "A character of a member cannot be moved to the other nation."
             }
+            // Our words (guessed): no official text of these refusals is known.
+            Self::KickUncovered => {
+                "Your clan must hold at least as much as this member donated before it can be removed."
+            }
+            Self::ClanClosed => "This clan does not accept applications.",
         }
     }
 
@@ -388,6 +407,9 @@ impl From<&SocialRepoError> for SocialRefusal {
             }
             SocialRepoError::Conflict(what) if *what == ro_db::clan::NATION_NO_COUNTERPART => {
                 Self::NationNoCounterpart
+            }
+            SocialRepoError::Conflict(what) if *what == ro_db::clan::KICK_UNCOVERED => {
+                Self::KickUncovered
             }
             SocialRepoError::Conflict(what) => Self::Conflict(what),
             SocialRepoError::NameTaken => Self::NameTaken,

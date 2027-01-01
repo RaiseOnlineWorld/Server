@@ -17,6 +17,11 @@
 //! | skill recovery | 389046000 | the scroll, a skill of the other nation to move (Phase 5 Task 16, K232 (1)) |
 //! | battle points | gold (K220 (1)) | one of the three packages, for oneself, no battle points held, the gold |
 //!
+//! **After a nation change** (K411 (12), (13); F 31136, 2026-11-18) the account's characters that stand on a map of
+//! the nation they left go to Dorion in the same transaction, and the server ends the player's session
+//! [`NATION_CHANGE_SESSION_END`] after the result. **After a race change** (the client's "gender", K411 (14);
+//! F 31017, F 17293) the look is the default one ([`ro_content::creation::default_appearance`]).
+//!
 //! The codes with a text are the client's; the order of the checks and the codes without a text are ours
 //! (`guessed`, `docs/phase-3/guessed-values.md`, rows "P4 T34"). The client's refusals "quit your clan"
 //! and "cancel quests" wait for those systems (gap list).
@@ -36,7 +41,8 @@ use crate::gm::character::Identity;
 /// What a player reads who uses the Export Character Scroll in the game. Ours. No window of the client is known for
 /// our transfer, so the page of the account is the only way (`docs/phase-8/character-transfer.md`).
 pub const TRANSFER_LINE: &str = "Characters are given to another account on the account page, under Transfer. Keep the scroll in the bag of the character that leaves.";
-use ro_content::PremiumKind;
+use ro_content::{Nation, PremiumKind};
+use ro_util::ZoneId;
 
 /// "Character Name Change": pays for a new name.
 pub const NAME_SCROLL: ItemId = ItemId(810_410_200);
@@ -47,6 +53,31 @@ pub const NATION_SCROLL: ItemId = ItemId(810_410_500);
 pub const SKILL_SCROLL: ItemId = ItemId(389_046_000);
 /// "Gender Change": pays for a new race.
 pub const RACE_SCROLL: ItemId = ItemId(810_411_700);
+
+/// The maps of each nation: its kingdom and its castle (`content.zone_definition`). Lunaskar Kingdom 2000 and Haddar
+/// Lighlands 3000 are Karus's, Protean Kingdom 1000 and Hagard Castle 4000 El Morad's: every gate of every level to
+/// Haddar is Karus's and to Hagard El Morad's (`docs/tools/level-data-17.0.0.md`, the user 2026-12-23). The forum
+/// research reads F 31136 as "Lunaskar Kingdom, Hagard / Protean Kingdom, Haddar"; the gate table wins.
+pub static NATION_MAPS: [(Nation, [ZoneId; 2]); 2] = [
+    (Nation::Karus, [ZoneId(2000), ZoneId(3000)]),
+    (Nation::Elmorad, [ZoneId(1000), ZoneId(4000)]),
+];
+
+/// Where a nation change puts the account's characters that stand on a map of the nation they leave: Dorion
+/// (`content.zone_definition` 7000; K411 (12): the official server refuses the change until they are there, F 31136).
+pub const NATION_CHANGE_EXIT: ZoneId = ZoneId(7000);
+
+/// How long after a nation change's result the server ends the player's session (K411 (13), F 31136: "the game
+/// disconnects the player"). `guessed`: no recording shows the wait; a few seconds let the client show its result.
+pub const NATION_CHANGE_SESSION_END: std::time::Duration = std::time::Duration::from_secs(5);
+
+/// The maps of `nation` ([`NATION_MAPS`]); none for a nation that is no player's.
+pub fn maps_of(nation: Nation) -> &'static [ZoneId] {
+    match NATION_MAPS.iter().find(|(of, _)| *of == nation) {
+        Some((_, maps)) => maps,
+        None => &[],
+    }
+}
 
 /// A request of the character services, decoded where it arrives. An absent enum parameter is its value
 /// 0 (the engine does not send a zero parameter).

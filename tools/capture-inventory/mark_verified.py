@@ -1,7 +1,7 @@
 """Writes which catalog records are proven on the current client version (K254).
 
-    python mark_verified.py [--tally <tally.json> ...] [--exports <classes.jsonl> ...] [--catalog <catalog>]
-        [--matrix <folder>] [--open] [--phase N]
+    python mark_verified.py [--tally <tally.json> ...] [--seen <tally.json> ...] [--exports <classes.jsonl> ...]
+        [--catalog <catalog>] [--matrix <folder>] [--open] [--phase N]
 
 The version is `[current]` of implementation-matrix.toml, the one place a patch changes. The marks go to
 verified-on.toml beside it (never edited by hand; other versions' marks are kept). Sources:
@@ -14,6 +14,12 @@ verified-on.toml beside it (never edited by hand; other versions' marks are kept
              the function changing, so a call with one needs a recording. A call that was verified on the
              previous version gets the mark `unchanged` and stays verified (K256), any other `client_files`:
              its layout is checked and it needs a trial
+  --seen     K398 (3): the output of capture_tally.py for one of the six official sessions of 2026-12-22 to
+             2026-12-26, of the current build or of a later one (the sessions of 2026-12-25 and 2026-12-26 ran client
+             17.0.1 while the matrix stays on 17.0.0, K321). Marked `recording` is every record the tally names in its
+             own direction, whether its layout reads every message or not, and only when it has no recording mark of
+             the version yet; a call needs an index of that build's layer that is not `guessed`. The evidence begins
+             with "K398 (3)". Only for those six sessions: a new recording goes through --tally
   with --exports also the [[layer]] tables of tools/build-layer/<build>.toml: a call the packages no longer
              have is marked removed
 --open lists the rows that need a trial on the current version; without another argument nothing is written.
@@ -61,11 +67,20 @@ class Catalog:
         for path in sorted((root / "socketio").glob("*.toml")):
             for e in read(path).get("socketio_event", []):
                 self.rows["socketio:%s.%s.%s" % (e["service"], e["direction"], e["name"])] = e
-        self.layer = {(r["class"], r["name"]): r for r in read(root / "builds" / build / "udp/rpcs.toml")["rpc"]}
+        self.root, self.layers = root, {}
+        self.layer = self.layer_of(build)
 
-    def index_known(self, key):
-        row = self.layer.get(key, {})
-        return "index" in row and row["status"] != "guessed"
+    def layer_of(self, build):
+        """{(class, name): row} of the build layer of `build`."""
+        if build not in self.layers:
+            path = self.root / "builds" / build / "udp/rpcs.toml"
+            need(path, "the build layer of build %s; name a catalog with it with --catalog" % build)
+            self.layers[build] = {(r["class"], r["name"]): r for r in read(path)["rpc"]}
+        return self.layers[build]
+
+    def index_known(self, key, build=None):
+        row = (self.layer if build is None else self.layer_of(build)).get(key, {})
+        return "index" in row and row.get("status") != "guessed"
 
 
 def from_tally(tally, catalog):
@@ -88,6 +103,29 @@ def from_tally(tally, catalog):
                 and catalog.rpcs[key]["direction"] in (row["direction"], "both"):
             out["rpc:%s.%s" % key] = where % (row["count"], row["first"])
     return {i: e for i, e in out.items() if i in catalog.rows}
+
+
+def seen_in(tally, catalog):
+    """K398 (3): {record id: evidence} of every catalog record a tally names in its own direction, read or not."""
+    out = {}
+    where = "K398 (3): seen in %s (build %s): %%d times, first at %%s" % (tally["recording"], tally["build"])
+
+    def own(record, direction):
+        return record.get("direction", direction) in (direction, "both")
+
+    for row in tally["tcp"]:
+        for name, count in row["records"].items():
+            key = "tcp:0x%02x:%s" % (row["op"], name)
+            if key in catalog.rows and own(catalog.rows[key], row["direction"]):
+                out[key] = where % (count, row["first"])
+    for row in tally["udp_control"]:
+        if row["id"] in catalog.nmt and own(catalog.nmt[row["id"]], row["direction"]):
+            out["nmt:" + catalog.nmt[row["id"]]["name"]] = where % (row["count"], row["first"])
+    for row in tally["udp_calls"]:
+        key = (row["class"], row["name"])
+        if key in catalog.rpcs and catalog.index_known(key, tally["build"]) and own(catalog.rpcs[key], row["direction"]):
+            out["rpc:%s.%s" % key] = where % (row["count"], row["first"])
+    return out
 
 
 def type_of(p):
@@ -211,6 +249,7 @@ def split_by_history(declared, catalog, marks, current):
 def main():
     p = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     p.add_argument("--tally", type=Path, nargs="*", default=[])
+    p.add_argument("--seen", type=Path, nargs="*", default=[], help="K398 (3): a tally of one of the six official sessions")
     p.add_argument("--exports", type=Path, nargs="*", default=[])
     p.add_argument("--catalog", type=Path, default=HERE.parents[1] / "catalog")
     p.add_argument("--matrix", type=Path, help="the folder of implementation-matrix.toml, if not the catalog")
@@ -236,6 +275,12 @@ def main():
         new.setdefault("recording", {m["id"]: m["evidence"] for m in marks
                                      if m["version"] == version and m["how"] == "recording"})
         new["recording"].update(from_tally(tally, catalog))
+    for path in a.seen:
+        tally = json.loads(path.read_text("utf8"))
+        new.setdefault("recording", {m["id"]: m["evidence"] for m in marks
+                                     if m["version"] == version and m["how"] == "recording"})
+        for i, e in seen_in(tally, catalog).items():
+            new["recording"].setdefault(i, e)
     if a.exports:
         spec = read(a.layers / (build + ".toml"))
         cache = a.layers / ("cache-%s.json" % spec["old_build"])

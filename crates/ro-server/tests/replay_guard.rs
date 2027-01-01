@@ -507,9 +507,11 @@ let _ = "include_bytes!(\"x\") in a string is text";
 /// no other path may print one: a `Display` that is not redacted, a `Serialize` (`serde_json` inside a
 /// log line), `#[instrument]` (records every argument) or a `TraceLayer` (records requests). A new type
 /// with a redacting `Debug` must be added here (the first test below finds it).
-const SECRET_TYPES: [&str; 16] = [
+const SECRET_TYPES: [&str; 19] = [
     "AccountRow",
     "AdminConfig",
+    // K417: the client's salt of the chat and auction sockets' hashes
+    "ChatSalt",
     "GuidHash",
     "HardwareClaim",
     "HardwareKey",
@@ -525,6 +527,9 @@ const SECRET_TYPES: [&str; 16] = [
     "ShopKey",
     "TeleportHash",
     "TokenKeys",
+    // K412 (2): the key and the readable secret of the 2FA of the item lock
+    "TotpKey",
+    "TotpSecret",
 ];
 
 /// What turns a whole value into text inside a log line (its fields, the secret ones too).

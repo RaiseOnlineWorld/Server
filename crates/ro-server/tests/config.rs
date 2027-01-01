@@ -37,11 +37,13 @@ fn without_env<R>(f: impl FnOnce() -> R) -> R {
             "RO_GM_NETWORKS",
             "RO_PRELOGIN_SALT",
             "RO_HARDWARE_KEY",
+            "RO_TOTP_KEY",
             "RO_SMTP_HOST",
             "RO_SMTP_USER",
             "RO_SMTP_PASSWORD",
             "RO_MAIL_FROM",
             "RO_CHAT_IDENTITY_KEY",
+            "RO_CHAT_SALT",
         ],
         f,
     )
@@ -313,6 +315,25 @@ fn env_provides_the_chat_identity_key() {
     assert!(set.chat.identity_key().is_some(), "vacuum guard");
     let shown = format!("{set:?} {:?}", set.chat.identity_key());
     assert!(!shown.contains("made-up-key"), "{shown}");
+}
+
+/// K417: the chat and auction salt comes from `RO_CHAT_SALT` alone; unset and empty both leave the auction's
+/// registration hash unchecked, and a set salt is never printed.
+#[test]
+fn env_provides_the_chat_salt() {
+    let load = |value: Option<&str>| {
+        temp_env::with_var("RO_CHAT_SALT", value, || load_str(VALID)).unwrap()
+    };
+    assert_eq!(load(None).chat.salt(), None);
+    assert_eq!(load(Some("")).chat.salt(), None);
+    let set = load(Some("made-up-chat-salt"));
+    assert_eq!(
+        set.chat.salt(),
+        ro_social::ChatSalt::new("made-up-chat-salt")
+    );
+    assert!(set.chat.salt().is_some(), "vacuum guard");
+    let shown = format!("{set:?} {:?}", set.chat.salt());
+    assert!(!shown.contains("made-up-chat-salt"), "{shown}");
 }
 
 #[test]
@@ -620,6 +641,24 @@ fn a_short_hardware_key_is_refused_and_none_is_allowed() {
     assert!(!format!("{config:?}").contains(&long));
     let err = load(Some(&long[1..])).unwrap_err();
     assert!(format!("{err:#}").contains("RO_HARDWARE_KEY"), "{err:#}");
+}
+
+/// K412 (2): the key of the 2FA secrets is one nobody can guess, or none (2FA is then not offered); it never
+/// shows in the configuration's `Debug`.
+#[test]
+fn a_short_totp_key_is_refused_and_none_is_allowed() {
+    let load = |key: Option<&str>| {
+        without_env(|| temp_env::with_var("RO_TOTP_KEY", key, || load_str(VALID)))
+    };
+    for none in [None, Some("")] {
+        assert!(load(none).unwrap().totp_key().unwrap().is_none());
+    }
+    let long = "t".repeat(32);
+    let config = load(Some(&long)).unwrap();
+    assert!(config.totp_key().unwrap().is_some());
+    assert!(!format!("{config:?}").contains(&long));
+    let err = load(Some(&long[1..])).unwrap_err();
+    assert!(format!("{err:#}").contains("RO_TOTP_KEY"), "{err:#}");
 }
 
 /// K234 (4), K305 (1): without named networks a GM logs in from everywhere, the live server too; with them,

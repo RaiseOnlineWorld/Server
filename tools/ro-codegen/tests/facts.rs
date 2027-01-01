@@ -225,6 +225,19 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ("http.outcome.success", Rule::OneOf(&["success"])),
         ("http.outcome.error", Rule::OneOf(&["error"])),
         ("http.login.redirect", Rule::OneOf(&["authorized"])),
+        // K414 (4): the login's two-factor step.
+        ("http.login.redirect_security", Rule::OneOf(&["security"])),
+        ("http.login.message_security", Rule::Name),
+        ("http.security.message", Rule::Name),
+        ("http.refusal.two_factor_wrong", Rule::Name),
+        ("http.refusal.two_factor_wait", Rule::Name),
+        ("http.refusal.two_factor_expired", Rule::Name),
+        ("http.refusal.two_factor_not_asked", Rule::Name),
+        // K414 (4): the one settled literal of the login's 2FA step (RE A2); the route and the other keys are open.
+        (
+            "http.two_factor.send_mail_action",
+            Rule::OneOf(&["send_mail"]),
+        ),
         ("http.login.nation", is(0)),
         ("http.login.message", Rule::Name),
         ("http.pre_login.api_version", is(0.1)),
@@ -532,6 +545,40 @@ fn rules() -> Vec<(&'static str, Rule)> {
             "udp.relevancy.bp_castle_defense_war_interactable_door_c.only_relevant_to_owner",
             is(false),
         ),
+        // The Death Valley portal gates and the monument (Phase 11 BATCH21-L, read live in 17.0.1).
+        (
+            "udp.relevancy.bp_portal_gate_c.net_cull_distance_sq",
+            is(144000000),
+        ),
+        (
+            "udp.relevancy.bp_portal_gate_c.net_update_frequency",
+            is(5.0),
+        ),
+        (
+            "udp.relevancy.bp_portal_gate_c.net_load_on_client",
+            is(false),
+        ),
+        ("udp.relevancy.bp_portal_gate_c.always_relevant", is(false)),
+        (
+            "udp.relevancy.bp_portal_gate_c.only_relevant_to_owner",
+            is(false),
+        ),
+        (
+            "udp.relevancy.roco_moniment_base_c.net_cull_distance_sq",
+            is(64000000),
+        ),
+        (
+            "udp.relevancy.roco_moniment_base_c.net_update_frequency",
+            is(5.0),
+        ),
+        (
+            "udp.relevancy.roco_moniment_base_c.always_relevant",
+            is(false),
+        ),
+        (
+            "udp.relevancy.roco_moniment_base_c.only_relevant_to_owner",
+            is(false),
+        ),
         // The pet (Phase 4 Task 13): its super class's values until a live read.
         ("udp.relevancy.pet_c.net_cull_distance_sq", is(64000000)),
         ("udp.relevancy.pet_c.net_update_frequency", is(5.0)),
@@ -675,6 +722,8 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ("udp.exchange_item.result.busy_or_dead", is(1)),
         ("udp.exchange_item.result.bag_full_or_weight", is(2)),
         ("udp.exchange_item.result.materials_mismatch", is(3)),
+        // P11-053: the official server answers 4 to a run on an item without an exchange group.
+        ("udp.exchange_item.result.not_a_chest", is(4)),
         ("udp.cross_exchange.result.done", is(0)),
         ("udp.cross_exchange.result.too_soon", is(1)),
         ("udp.cross_exchange.result.unsuccessful", is(2)),
@@ -697,6 +746,14 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ("udp.helper.seconds_per_duration", is(3_600)),
         ("udp.helper.magic_puppet_daily_s", is(64_800)),
         ("udp.helper.power_up_daily_s", is(21_600)),
+        // BATCH22-N: the Death Valley centre where the assistant cannot start (K421 (2): the Nation Crystal 65001 and a
+        // guessed 100 m radius) and the GM panel's reward buttons.
+        ("udp.helper.centre_npc", is(65_001)),
+        ("udp.helper.centre_radius_cm", is(10_000)),
+        ("udp.gm.reward_type.experience", is(1)),
+        ("udp.gm.reward_type.gold", is(2)),
+        ("udp.gm.reward_type.battle_points", is(3)),
+        ("udp.gm.reward_type.action_points", is(4)),
         ("udp.helper.reset_local_s", is(79_200)),
         ("udp.helper.server_utc_offset_s", is(10_800)),
         (
@@ -810,9 +867,8 @@ fn rules() -> Vec<(&'static str, Rule)> {
         // Side services decided in Phase 1 Task 5 (G-P1-10, K93, K94 P11).
         ("socketio.subevent.port", is(8435)),
         ("socketio.subevent.host", Rule::Name),
-        // The client's own salt of the auction socket's registration hash (a constant of the client's Blueprint,
-        // P9-592): only its form is checked here, the value stays in the catalog alone.
-        ("socketio.auction.registration_hash_salt", Rule::Name),
+        // K417: the client's salt of the auction socket's registration hash (P9-592) is no fact; it is the
+        // operator's RO_CHAT_SALT.
         ("socketio.subevent.tls", Rule::Bool),
         (
             "socketio.subevent.transport",
@@ -886,6 +942,10 @@ fn rules() -> Vec<(&'static str, Rule)> {
         ("socketio.clan_http.clan_route_prefix", Rule::Name),
         // the dungeon window's entry flag: 0 asks the price of an entry, 1 has it (P9-502)
         ("socketio.clan.dungeon.guild_boss", Rule::Int(0..=1)),
+        // the create-clan window's join rule: the selected index of its combo box (RE-2.2)
+        ("socketio.clan.application_type.join", is(0)),
+        ("socketio.clan.application_type.request", is(1)),
+        ("socketio.clan.application_type.decline", is(2)),
         // guessed prices (K384 (5)): a count of scrolls, an amount of donated Rise Cash
         (
             "socketio.clan.name_change.price",
@@ -992,6 +1052,21 @@ fn every_fact_has_a_rule() {
     assert_eq!(present, ruled);
 }
 
+/// K417: the client's salt of the chat and auction sockets' hashes is a secret of the deployment
+/// (`RO_CHAT_SALT`), so no fact carries it and no generated constant holds it.
+#[test]
+fn the_chat_salt_is_no_fact() {
+    let c = catalog();
+    assert!(
+        c.facts
+            .iter()
+            .all(|f| !f.key.contains("registration_hash_salt")),
+        "the chat/auction salt is RO_CHAT_SALT alone (K417)"
+    );
+    // Vacuum guard: the side services' facts are read.
+    assert!(c.facts.iter().any(|f| f.key.starts_with("socketio.")));
+}
+
 /// The value is only fixed if the key order of the header matters.
 #[test]
 fn header_order_is_recorded_if_jwt_bytes_matter() {
@@ -1027,7 +1102,7 @@ fn every_phase_1_s2c_message_has_a_known_frame_kind() {
     // that later phases own (K112 implementation matrix, Task 39b) keep theirs. A later phase adds
     // the kind of a message it sends: guessed when no capture holds it, observed from a later
     // capture otherwise (ADDED_LATER).
-    const ADDED_LATER: [&str; 41] = [
+    const ADDED_LATER: [&str; 42] = [
         // Phase 2 gate level text: s2c 0x27/0x15 write_log_from_server, captured (observed: cipher).
         "TCP_FRAME_TYPE_WRITE_LOG_FROM_SERVER",
         // Phase 2 Task 25: s2c 0x38 town_teleport_reject, never captured (guessed: cipher).
@@ -1112,6 +1187,8 @@ fn every_phase_1_s2c_message_has_a_known_frame_kind() {
         "TCP_FRAME_TYPE_PARTY_MEMBER_EQUIP_DURATION",
         "TCP_FRAME_TYPE_PARTY_MEMBER_WEAPON_DURATIONS",
         "TCP_FRAME_TYPE_CHARACTER_HELPER_SET_TARGET",
+        // Phase 11 BATCH23-P: s2c 0x81/0x04 magic_trigger_execute (never captured, guessed: cipher).
+        "TCP_FRAME_TYPE_MAGIC_TRIGGER_EXECUTE",
     ];
     // Phase 3 Task 16 renamed two of them with their records (skill_damage_hit,
     // skill_use_actor_flag).

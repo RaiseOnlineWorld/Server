@@ -3,12 +3,13 @@
 use std::collections::BTreeMap;
 
 use ro_content::CharacterClass;
-use ro_content::event::config::{PartyRule, TeamWarConfig};
+use ro_content::event::config::{EventConfig, PartyRule, TeamWarConfig};
 use ro_content::event::definition::{EventDefinition, EventModuleKind};
 use ro_protocol::enums::ESquadPlayerRole;
 use ro_util::{CharacterId, ZoneId};
 
 use super::director::RunTicket;
+use crate::event::registration::PlayerFacts;
 
 /// The most players of a squad request (`squad_game_find_match`, 1 to 4).
 pub const SQUAD_MAXIMUM: usize = 4;
@@ -104,6 +105,29 @@ pub struct Applicant {
     pub occupied: Option<Occupied>,
     /// It owns a mount it may ride now.
     pub has_mount: bool,
+    /// A punishment forbids it to attack now (`AttackAndSkillPunishment`, or one that contains it).
+    pub is_attack_restricted: bool,
+}
+
+impl Applicant {
+    /// `character` as its instance's `facts` describe it; `is_barred` = the database bars it from the event. A
+    /// player waiting for a dungeon group counts as registered elsewhere.
+    pub fn of(character: CharacterId, facts: &PlayerFacts, is_barred: bool) -> Self {
+        Self {
+            character,
+            class: facts.class,
+            level: facts.level,
+            battle_points: facts.battle_points,
+            gear_score: facts.gear_score,
+            premiums: facts.premiums.clone(),
+            is_barred,
+            occupied: facts
+                .occupied
+                .or(facts.is_in_pool.then_some(Occupied::Registered)),
+            has_mount: facts.has_mount,
+            is_attack_restricted: facts.is_attack_restricted,
+        }
+    }
 }
 
 /// Why nobody of a request is registered.
@@ -149,6 +173,9 @@ pub enum MemberRefusal {
     /// The mount race wants a mount of its own (official guide F 16917).
     #[error("no mount")]
     NoMount,
+    /// A punishment forbids it to attack, and the event refuses such a player (PN 2.0.9).
+    #[error("attack restricted")]
+    AttackRestricted,
 }
 
 /// Checks a player or a party for an event. `team` holds the settings of a team war; the other modules
@@ -171,10 +198,28 @@ pub fn check_registration(
             why,
         })?;
     }
-    match team.and_then(|team| team.party.as_ref()) {
+    // Where the server makes the parties (Inferno Temple, F 18698) the party rule is the target of the teams it makes,
+    // and a player registers alone.
+    match team
+        .filter(|team| !team.parties_by_level)
+        .and_then(|team| team.party.as_ref())
+    {
         Some(rule) if !classes_fit(rule, applicants) => Err(RegistrationRefusal::Classes),
         _ => Ok(()),
     }
+}
+
+/// Whether `applicant` meets the rules of `event` that a registration checks of a player alone and that hold for the
+/// whole time the registration is open: the levels, the battle points, the mount, a punishment, the gear score and
+/// the premium (user 2026-12-31: who has no right to enter an event is not told of it). What keeps a player busy now
+/// and the bars of the database are not looked at: they pass, or are the database's to answer at the request. The
+/// nations are no rule of a registration: a nation war takes both.
+pub fn admits(event: &EventDefinition, applicant: &Applicant) -> bool {
+    let team = match &event.config {
+        EventConfig::TeamWar(config) => Some(config),
+        _ => None,
+    };
+    check_rules(event, team, applicant).is_ok()
 }
 
 fn check_member(
@@ -188,6 +233,15 @@ fn check_member(
     if let Some(occupied) = applicant.occupied {
         return Err(MemberRefusal::Occupied(occupied));
     }
+    check_rules(event, team, applicant)
+}
+
+/// The rules of [`admits`], in the order a refusal names them.
+fn check_rules(
+    event: &EventDefinition,
+    team: Option<&TeamWarConfig>,
+    applicant: &Applicant,
+) -> Result<(), MemberRefusal> {
     if event
         .minimum_level
         .is_some_and(|least| applicant.level < least)
@@ -210,6 +264,9 @@ fn check_member(
     let Some(team) = team else {
         return Ok(());
     };
+    if team.refuses_attack_restricted && applicant.is_attack_restricted {
+        return Err(MemberRefusal::AttackRestricted);
+    }
     if team
         .minimum_gear_score
         .is_some_and(|least| applicant.gear_score < least.get())

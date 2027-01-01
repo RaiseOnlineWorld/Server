@@ -77,3 +77,36 @@ values = [
     { name = "EClanBankaLogOpType::TakeGoldDenied", value = 110 },
     { name = "EClanBankaLogOpType::EClanBankaLogOpType_MAX", value = 111 },
 ]
+
+# P11-034 (BATCH23-P): the two server-side clan bank enums, read by the UE enumerator-array method in Ghidra on
+# the unpacked build-17 image of 2026-12-23 (RE 39f6597cc, docs/phase-11/re-p11-034-clanbanka-enum-values.md on
+# phase-4-item). Neither is on the client wire (requests carry EBankaServer, replies EClanBankaPortalResult and
+# EClanBankaCloseReason); they name the server's portal operations and the kinds of its bank log events. The
+# arrays list no _MAX entry, so none is written.
+
+[[enum]]
+name = "EClanBankaPortalOp"
+source = "Ghidra, build-17 image of 2026-12-23: enumerator array 0x149fd1420, name strings 0x149fd17b8.. (RE 39f6597cc)"
+status = "verified"
+values = [
+    { name = "EClanBankaPortalOp::Open", value = 0 },
+    { name = "EClanBankaPortalOp::PutItem", value = 1 },
+    { name = "EClanBankaPortalOp::TakeItem", value = 2 },
+    { name = "EClanBankaPortalOp::MoveItem", value = 3 },
+    { name = "EClanBankaPortalOp::PutGold", value = 4 },
+    { name = "EClanBankaPortalOp::TakeGold", value = 5 },
+    { name = "EClanBankaPortalOp::RollbackItem", value = 6 },
+    { name = "EClanBankaPortalOp::RollbackGold", value = 7 },
+    { name = "EClanBankaPortalOp::Close", value = 8 },
+]
+
+[[enum]]
+name = "EClanBankaEventType"
+source = "Ghidra, build-17 image of 2026-12-23: enumerator array 0x149fc5240, name strings 0x149fc5938.. (RE 39f6597cc)"
+status = "verified"
+values = [
+    { name = "EClanBankaEventType::PutItem", value = 0 },
+    { name = "EClanBankaEventType::TakeItem", value = 1 },
+    { name = "EClanBankaEventType::PutGold", value = 2 },
+    { name = "EClanBankaEventType::TakeGold", value = 3 },
+]

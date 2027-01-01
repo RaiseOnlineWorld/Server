@@ -4,10 +4,10 @@
 //! The first 15 are the client's `EExternalTitleTag`. The last, Foolish, has no tag: the client shows its
 //! holder in that list only and knows no bonus for it.
 //!
-//! **What a title gives** is not in the client and in no official text. The repository seeds the titles
-//! without a bonus and without a condition; an operator's own rows may bring both. The values are bounded
-//! like every external bonus ([`crate::title_bonus`]). Four kinds are no number but a privilege
-//! ([`KingTitle::grants`]).
+//! **What a title gives** is not in the client: the official king guide F 18550 (2023-09-26) names it, and
+//! content/1005 seeds its bonuses and conditions (WP-2.1); an operator's own rows replace them. Foolish's
+//! penalties count on the server only, as its holder has no tag. The values are bounded like every external bonus
+//! ([`crate::title_bonus`]). Four kinds are no number but a privilege ([`KingTitle::grants`]).
 
 use std::collections::BTreeMap;
 

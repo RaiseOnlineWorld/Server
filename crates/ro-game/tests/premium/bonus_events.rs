@@ -202,8 +202,22 @@ fn a_kill_of_a_player_gives_the_event_and_the_title_beside_the_premium() {
         let (mut w, p) = world_50();
         let victim = w.add_player(2, 250.0);
         w.instance.player_mut(victim).unwrap().loyalty = 100;
+        // The event's rate comes from a running bonus event: the apply phase refreshes every player's area rates
+        // first (R-ARCH-2, BATCH18-G), so a rate set by hand would not last until the kill.
+        if event > 0 {
+            run(&mut w, &[(BonusKind::BattlePoints, event, 600)]);
+        }
+        assert_eq!(
+            w.instance
+                .player(p)
+                .unwrap()
+                .player
+                .area_rates
+                .battle_points,
+            event,
+            "vacuum guard: the event's rate"
+        );
         let killer = w.instance.player_mut(p).unwrap();
-        killer.area_rates.battle_points = event;
         killer.external = title(EExternalBonusTypes::BattlePoint, points, false);
         if premium {
             killer.premiums = active(BATTLE, NOW_S);

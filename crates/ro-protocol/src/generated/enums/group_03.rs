@@ -169,6 +169,8 @@ pub enum ClanLogEvent {
     NationChanged = 27,
     /// `ClanLogEvent::NameShown`
     NameShown = 28,
+    /// `ClanLogEvent::MaterialDestroyed`
+    MaterialDestroyed = 29,
 }
 impl TryFrom<u8> for ClanLogEvent {
     type Error = u8;
@@ -202,6 +204,7 @@ impl TryFrom<u8> for ClanLogEvent {
             26 => Ok(Self::SpedUp),
             27 => Ok(Self::NationChanged),
             28 => Ok(Self::NameShown),
+            29 => Ok(Self::MaterialDestroyed),
             other => Err(other),
         }
     }
@@ -237,6 +240,7 @@ impl From<ClanLogEvent> for u8 {
             ClanLogEvent::SpedUp => 26,
             ClanLogEvent::NationChanged => 27,
             ClanLogEvent::NameShown => 28,
+            ClanLogEvent::MaterialDestroyed => 29,
         }
     }
 }

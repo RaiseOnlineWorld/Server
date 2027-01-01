@@ -54,8 +54,12 @@ const FIRST_RUN: [(&str, usize); 9] = [
     ("content.spawn_point_entry", 3647),
     ("content.spawn_point_location", 2390),
     ("content.zone_spawn_group", 31),
-    ("content.event_definition", 23),
-    ("content.event_schedule", 29),
+    // K410 (16): Death Valley's Deathmatch mode, -110 (content 0971)
+    ("content.event_definition", 24),
+    // K409 (5): the death match's level 85 round at 18:00 (content 0970); K409 (6): the castle war every two weeks
+    // (content 0980, room_events.rs CASTLE_WAR_EVERY_TWO_WEEKS). Titan's Arena's schedule (content 0985) is the
+    // one row it had already, moved to 16 Jan 2027.
+    ("content.event_schedule", 31),
     ("content.event_spawn", 8),
     ("content.event_completion_reward", 124),
 ];
@@ -101,9 +105,9 @@ fn beside_the_seed(table: &str) -> i64 {
         "content.event_definition" => 5 + 7 + 1 + 1 + 1,
         "content.event_schedule" => 2 + 1 + 1 + 1,
         "content.event_spawn" => 1 + 1,
-        // the New Year's group (it has no point of its own since K308 (3): Ayaz Ata stands in the level) and
-        // Narungard's 23:00 group (K331)
-        "content.spawn_group" => 1 + 1,
+        // the New Year's group (it has no point of its own since K308 (3): Ayaz Ata stands in the level),
+        // Narungard's 23:00 group (K331) and Titan's Arena's boss group (content 0985)
+        "content.spawn_group" => 1 + 1 + 1,
         _ => 0,
     }
 }
@@ -315,14 +319,15 @@ async fn spawn_samples(pool: &PgPool) {
              WHERE level_path = '/Game/Maps/Narungard/L_Narungard' AND slot_object_name = 'BossBloodspiller_0'",
             &["3 20 101810 20"],
         ),
-        // placed towers: one entry, SSID 100000, no times, no slot name or radius; verified
+        // placed towers: one entry, SSID 100000, RespawnTime 20 s and OnDeathDisappearTime 60 s (Phase 11 BATCH21-M,
+        // guessed as a placed pawn's), no slot name or radius
         (
             "SELECT DISTINCT concat_ws(' ', p.spawner_class, coalesce(p.slot_name, '-'), coalesce(p.radius::text, '-'), \
                  (p.parameters ? 'tower_nation')::text, e.entry_number, e.npc_id, e.count, \
-                 coalesce(e.respawn_time_seconds::text, '-'), e.row_status) \
+                 coalesce(e.respawn_time_seconds::text, '-'), coalesce(e.disappear_time_seconds::text, '-'), e.row_status) \
              FROM content.spawn_point p JOIN content.spawn_point_entry e USING (level_path, slot_object_name) \
              WHERE p.spawner_class = 'AICharacter_ChildKule_C'",
-            &["AICharacter_ChildKule_C - - true 0 100000 1 - verified"],
+            &["AICharacter_ChildKule_C - - true 0 100000 1 20 60 guessed"],
         ),
         // Kaleb arena: the five lists continue the entry numbers, list = difficulty (6 entries each)
         (
@@ -440,11 +445,12 @@ async fn events(pool: &PgPool) {
                  coalesce(missed_grace_minutes::text, '-'), is_enabled::text) \
              FROM content.event_schedule ORDER BY event_id DESC, schedule_number",
             &[
-                "-1 1 daily 540 10 main run_if_within 59 true",
-                "-1 2 daily 1020 12 main run_if_within 59 true",
-                "-1 3 daily 1380 24 main run_if_within 59 true",
-                "-2 1 daily 1380 24 main run_if_within 59 true",
-                "-3 1 daily 1380 24 main run_if_within 59 true",
+                // K411 (21): only 23:00, at any minute of that hour (official guide F 16931)
+                "-1 1 daily 540 10 main run_if_within 59 false",
+                "-1 2 daily 1020 12 main run_if_within 59 false",
+                "-1 3 daily 1380 60 main run_if_within 59 true",
+                "-2 1 daily 1380 60 main run_if_within 59 true",
+                "-3 1 daily 1380 60 main run_if_within 59 true",
                 "-4 1 window - - main skip - false",
             ],
         ),
@@ -495,7 +501,7 @@ async fn events(pool: &PgPool) {
 }
 
 async fn room_events(pool: &PgPool) {
-    let cases: [(&str, &[&str]); 5] = [
+    let cases: [(&str, &[&str]); 8] = [
         // the approved lists (K82, K83): number, code, room type, zone, levels, duration, preparation, score
         // and configuration (the room's pool draws and settings.rs; jsonb orders keys by length)
         (
@@ -505,12 +511,12 @@ async fn room_events(pool: &PgPool) {
                  coalesce(winning_score::text, '-'), configuration::text, row_status) \
              FROM content.event_definition WHERE event_id <= -5 ORDER BY event_id DESC",
             &[
-                r#"-5 crystal_fortress_war team_war instance 4 10000 60 85 30 - 50 {"leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "gift_groups": [{"group": 1, "maximum_level": 69, "minimum_level": 60}, {"group": 2, "maximum_level": 79, "minimum_level": 70}, {"group": 3, "maximum_level": 85, "minimum_level": 80}], "match_groups": [{"maximum_level": 69, "minimum_level": 60}, {"maximum_level": 79, "minimum_level": 70}, {"maximum_level": 85, "minimum_level": 80}], "draw_minimum_score": 25, "is_surrender_allowed": true, "completion_reward_count": 3, "loser_minimum_winner_percent": 50} guessed"#,
-                r#"-6 blood_valley team_war instance 3 -1 70 85 20 - 750 {"leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "match_groups": [{"maximum_level": 69, "minimum_level": 60}, {"maximum_level": 79, "minimum_level": 70}, {"maximum_level": 85, "minimum_level": 80}], "is_nation_war": true, "draw_minimum_score": 375, "loser_minimum_score": 375, "reward_minimum_share_percent": 5} guessed"#,
+                r#"-5 crystal_fortress_war team_war instance 4 10000 60 85 30 - 50 {"leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "gift_groups": [{"group": 1, "maximum_level": 69, "minimum_level": 60}, {"group": 2, "maximum_level": 79, "minimum_level": 70}, {"group": 3, "maximum_level": 85, "minimum_level": 80}], "match_groups": [{"maximum_level": 69, "minimum_level": 60}, {"maximum_level": 79, "minimum_level": 70}, {"maximum_level": 85, "minimum_level": 80}], "admits_by_ranking": true, "draw_minimum_score": 25, "forms_room_parties": true, "loser_minimum_score": 25, "is_surrender_allowed": true, "expelled_after_logouts": 3, "completion_reward_count": 3, "refuses_attack_restricted": true} guessed"#,
+                r#"-6 blood_valley team_war instance 3 -1 70 85 20 - 750 {"leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "team_size": 160, "match_groups": [{"maximum_level": 69, "minimum_level": 60}, {"maximum_level": 79, "minimum_level": 70}, {"maximum_level": 85, "minimum_level": 80}], "is_nation_war": true, "parties_apart": true, "admits_by_ranking": true, "draw_minimum_score": 375, "loser_minimum_score": 375, "expelled_after_logouts": 3, "share_by_battle_points": true, "refuses_attack_restricted": true, "reward_minimum_share_percent": 5} guessed"#,
                 "-7 lucky_draw lucky_draw attach - - 1 85 - - - {} guessed",
-                r#"-8 mount_race mount_race instance 2 11000 60 85 30 - - {"finish": {"center_cm": [42962, -13044, 433], "half_extent_cm": [32, 32, 32]}, "leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "gift_boxes": [{"center_cm": [-19758, -16918, 221], "radius_cm": 247}, {"center_cm": [-19981, -7707, 221], "radius_cm": 247}, {"center_cm": [-19132, 5012, 221], "radius_cm": 247}, {"center_cm": [-11004, 19727, 263], "radius_cm": 247}, {"center_cm": [2731, 16791, 263], "radius_cm": 247}, {"center_cm": [13307, 20893, 263], "radius_cm": 247}, {"center_cm": [19771, 14538, 240], "radius_cm": 247}, {"center_cm": [15958, -4052, 241], "radius_cm": 247}, {"center_cm": [7353, -4052, 241], "radius_cm": 247}, {"center_cm": [43389, -700, 228], "radius_cm": 247}, {"center_cm": [28661, 17451, -1923], "radius_cm": 247}, {"center_cm": [38388, 23272, -1941], "radius_cm": 247}], "gift_items": [660001110, 660001180, 660001130, 660001140, 660001150, 660001120, 660001190, 660001270], "gate_wait_s": 30, "maximum_players": 20, "completion_reward_count": 3} guessed"#,
-                r#"-9 inferno_temple team_war instance 5 12000 79 85 40 - 50 {"party": {"minimum_mages": 1, "minimum_priests": 1, "maximum_per_class": 2}, "leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "gift_groups": [{"group": 1, "maximum_level": 81, "minimum_level": 79}, {"group": 2, "maximum_level": 83, "minimum_level": 82}, {"group": 3, "maximum_level": 85, "minimum_level": 84}], "premium_types": [3, 4, 5, 6], "minimum_gear_score": 3000, "is_surrender_allowed": true, "door_interval_minutes": 10, "completion_reward_count": 3} guessed"#,
-                r#"-10 deathmatch deathmatch instance 6 18000 70 85 15 1 1000 {"level_path": "/Game/Maps/Deathmatch/MAP/L_DeathMatch", "character_level": 85, "maximum_players": 50, "schedule_levels": [{"character_level": 65, "schedule_number": 2}], "pool_minimum_kills": 10, "expelled_after_leaves": 3, "completion_reward_count": 3} guessed"#,
+                r#"-8 mount_race mount_race instance 2 11000 60 85 30 - - {"finish": {"center_cm": [42962, -13044, 433], "half_extent_cm": [32, 32, 32]}, "gift_boxes": [{"center_cm": [-19758, -16918, 221], "radius_cm": 247}, {"center_cm": [-19981, -7707, 221], "radius_cm": 247}, {"center_cm": [-19132, 5012, 221], "radius_cm": 247}, {"center_cm": [-11004, 19727, 263], "radius_cm": 247}, {"center_cm": [2731, 16791, 263], "radius_cm": 247}, {"center_cm": [13307, 20893, 263], "radius_cm": 247}, {"center_cm": [19771, 14538, 240], "radius_cm": 247}, {"center_cm": [15958, -4052, 241], "radius_cm": 247}, {"center_cm": [7353, -4052, 241], "radius_cm": 247}, {"center_cm": [43389, -700, 228], "radius_cm": 247}, {"center_cm": [28661, 17451, -1923], "radius_cm": 247}, {"center_cm": [38388, 23272, -1941], "radius_cm": 247}], "gift_items": [660001110, 660001180, 660001130, 660001140, 660001150, 660001120, 660001190, 660001270], "gate_wait_s": 30, "maximum_players": 20, "completion_reward_count": 3} guessed"#,
+                r#"-9 inferno_temple team_war instance 5 12000 84 85 40 - 50 {"party": {"minimum_mages": 1, "minimum_priests": 1, "maximum_per_class": 2}, "temple": {"rooms": [{"team_a": "LunaskarRoom1", "team_b": "ProteanRoom1"}, {"team_a": "LunaskarRoom2", "team_b": "ProteanRoom2"}, {"team_a": "LunaskarRoom3", "team_b": "ProteanRoom3"}], "boss_point": "BossRoom", "boss_points": 100, "room_monsters": 4, "respawn_points": [{"room": 1, "team": 1, "center_cm": [19630, -51407, 20511]}, {"room": 2, "team": 1, "center_cm": [33026, -43182, 22190]}, {"room": 3, "team": 1, "center_cm": [24650, -29843, 23930]}, {"room": 1, "team": 2, "center_cm": [-12110, -8468, 20511]}, {"room": 2, "team": 2, "center_cm": [-25096, -16780, 22190]}, {"room": 3, "team": 2, "center_cm": [-16623, -29937, 23930]}]}, "leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "gift_groups": [{"group": 1, "maximum_level": 81, "minimum_level": 79}, {"group": 2, "maximum_level": 83, "minimum_level": 82}, {"group": 3, "maximum_level": 85, "minimum_level": 84}], "locks_market": true, "is_nation_war": true, "premium_types": [3, 4, 5, 6], "parties_by_level": true, "minimum_gear_score": 3000, "is_surrender_allowed": true, "door_interval_minutes": 10, "completion_reward_count": 3} guessed"#,
+                r#"-10 deathmatch deathmatch instance 6 18000 84 85 15 1 1000 {"one_class": true, "level_path": "/Game/Maps/Deathmatch/MAP/L_DeathMatch", "character_level": 85, "maximum_players": 50, "schedule_levels": [{"character_level": 65, "schedule_number": 2}], "pool_minimum_kills": 10, "expelled_after_leaves": 3, "completion_reward_count": 3} guessed"#,
                 r#"-11 sevenfold sevenfold attach - 7500 84 85 120 - - {"monument_minutes": 30, "owner_clan_minutes": 5, "owner_nation_minutes": 5, "nation_excess_percent": 20} guessed"#,
                 r#"-12 snowball_war deathmatch instance 7 18501 - - 15 - 1000 {"snow_war": true, "level_path": "/Game/Maps/Deathmatch/MAP/L_SnowBall", "completion_reward_count": 3} guessed"#,
                 r#"-13 abandoners_cave_dungeon dungeon instance 101 17500 - - 30 - - {"entry": {"key": {"price_gold": 10000000}}, "minimum_players": 1} guessed"#,
@@ -519,12 +525,13 @@ async fn room_events(pool: &PgPool) {
                 "-16 party_arena_8v8 team_war instance - 13000 - - 10 - 100 {} guessed",
                 r#"-17 clan_boss dungeon instance 201 8000 - - 30 - - {"entry": {"daily": 1}, "minimum_players": 8} guessed"#,
                 r#"-18 clan_dungeon dungeon instance 105 15500 - - 60 - - {"entry": {"daily": 1}, "minimum_players": 8} guessed"#,
-                r#"-19 kaleb_dungeon dungeon instance 104 9000 80 - 60 - - {"entry": {"daily": 1}, "minimum_players": 8} guessed"#,
-                r#"-20 solo_dungeon dungeon instance 101 15000 55 - 30 - - {"entry": {"daily": 1}, "minimum_players": 1} guessed"#,
+                // content 1020 (WP-5.1): Kaleb's Dungeon Pass (Group); Land of Despair twice a day (K411 (19))
+                r#"-19 kaleb_dungeon dungeon instance 104 9000 80 - 60 - - {"entry": {"key": {"item_id": 509110002}}, "minimum_players": 8} guessed"#,
+                r#"-20 solo_dungeon dungeon instance 101 15000 55 - 30 - - {"entry": {"daily": 2}, "minimum_players": 1} guessed"#,
                 r#"-21 svaland_dungeon dungeon instance 103 8500 80 - 30 - - {"entry": {"daily": 1}, "minimum_players": 1} guessed"#,
                 "-22 mage_tournament team_war instance - -2 - - 30 - 100 {} guessed",
                 // K399 (1), content 0921: in rooms of its own on its event level of zone 5000
-                r#"-23 castle_defence_war castle_war instance 1 5000 - - 60 10 - {"clan_seats": 30, "level_path": "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar", "hold_minutes": 30, "maximum_clans": 15, "maximum_players": 500, "tax_share_percent": 3} guessed"#,
+                r#"-23 castle_defence_war castle_war instance 1 5000 - - 60 10 - {"clan_seats": 30, "level_path": "/Game/Maps/CastleDefenceWar/L_CastleDefenceWar", "tax_percent": 5, "hold_minutes": 30, "maximum_clans": 15, "refused_skills": [30075636], "maximum_players": 500, "tax_share_percent": 3, "maximum_tax_balance": 4000000000, "refused_on_war_objects": [30155870, 30156890, 30156982, 30159965, 30161077, 30321662, 30322646, 30322682, 30325757, 30326741]} guessed"#,
                 // Phase 7: the closed Christmas rows, the bonus events (t24) and the weekly hunting race
                 r#"-24 christmas seasonal attach - 7000 - - - - - {"gathering_nodes": ["Lv_1_XmasTree_C"], "basic_attack_only": [62002, 62006], "basic_attack_damage": 20} guessed"#,
                 "-25 santa_death_valley boss_time attach - 6000 - - - - - {} guessed",
@@ -540,9 +547,13 @@ async fn room_events(pool: &PgPool) {
                 r#"-35 bonus_crafting_experience bonus attach - - - - 60 - - {"bonus_rate": 100, "bonus_type": 5} guessed"#,
                 r#"-36 weekly_hunting_race hunting_race attach - - - - 10070 - - {"levels_below": 10, "minimum_kills": 500, "minimum_level": 60} guessed"#,
                 // Phase 9: the first Collection Race Plus (content 0910, K391 (1)) and the Five Clan crystal (content
-                // 0912, K394; its rules of content 0913)
+                // 0912, K394; its rules of content 0913 and 0985: the first clan of each nation, no death limit, the
+                // boss's delay, respawn and group, no preparation minutes; content 1045 (BATCH24-Q, K410): the skills
+                // the fight refuses, Bloodlust and the Stealth Potion)
                 r#"-104 dorion_collection_race collection_race attach - - - - 10070 - - {"scenario_id": 1} guessed"#,
-                r#"-105 five_clan_crystal five_clan attach - 2500 - - 60 10 - {"bases": [{"town": "PlayerTown_C_1", "arena": "FiveClansTownArena_C_1", "yaw_deg": -20, "center_cm": [65501, 40530, -19850], "half_extent_cm": [8706, 5788, 21416]}, {"town": "PlayerTown_C_3", "arena": "FiveClansTownArena_C_2", "yaw_deg": 0, "center_cm": [44460, 27180, -19850], "half_extent_cm": [5550, 8635, 12090]}, {"town": "PlayerTown_C_5", "arena": "FiveClansTownArena_C_3", "yaw_deg": 20, "center_cm": [25710, 40500, -19820], "half_extent_cm": [11219, 5147, 27663]}, {"town": "PlayerTown_C_7", "arena": "FiveClansTownArena_C_5", "yaw_deg": 20, "center_cm": [37369, 65540, -19850], "half_extent_cm": [7721, 9444, 27647]}, {"town": "PlayerTown_C_9", "arena": "FiveClansTownArena_C_7", "yaw_deg": -45, "center_cm": [60010, 62240, -19818], "half_extent_cm": [5783, 8471, 11345]}], "out_hours": 5, "clan_seats": 5, "boss_npc_id": 21005, "death_rights": 5, "maximum_clans": 5, "crystal_losses": 3, "crystal_npc_id": 4317, "dead_out_seconds": 120, "closed_below_percent": 50, "last_clan_below_percent": 20} guessed"#,
+                r#"-105 five_clan_crystal five_clan attach - 2500 - - 60 - - {"bases": [{"town": "PlayerTown_C_1", "arena": "FiveClansTownArena_C_1", "yaw_deg": -20, "center_cm": [65501, 40530, -19850], "half_extent_cm": [8706, 5788, 21416]}, {"town": "PlayerTown_C_3", "arena": "FiveClansTownArena_C_2", "yaw_deg": 0, "center_cm": [44460, 27180, -19850], "half_extent_cm": [5550, 8635, 12090]}, {"town": "PlayerTown_C_5", "arena": "FiveClansTownArena_C_3", "yaw_deg": 20, "center_cm": [25710, 40500, -19820], "half_extent_cm": [11219, 5147, 27663]}, {"town": "PlayerTown_C_7", "arena": "FiveClansTownArena_C_5", "yaw_deg": 20, "center_cm": [37369, 65540, -19850], "half_extent_cm": [7721, 9444, 27647]}, {"town": "PlayerTown_C_9", "arena": "FiveClansTownArena_C_7", "yaw_deg": -45, "center_cm": [60010, 62240, -19818], "half_extent_cm": [5783, 8471, 11345]}], "out_hours": 5, "clan_seats": 5, "boss_npc_id": 21005, "maximum_clans": 5, "nation_places": 1, "crystal_losses": 3, "crystal_npc_id": 4317, "refused_skills": [30075636, 30159965, 30161077, 30325757, 30326741], "boss_spawn_group": "L_ClanBoss_5v5/titan_boss", "dead_out_seconds": 120, "boss_delay_seconds": [300, 420], "boss_respawn_hours": 72, "closed_below_percent": 50, "last_clan_below_percent": 20} guessed"#,
+                // K410 (16), content 0971: Death Valley's Deathmatch mode, an attached death match without a schedule
+                r#"-110 death_valley_deathmatch deathmatch attach - 6000 - - - - - {"open_zone": true, "level_path": "/Game/Maps/DeathValley/L_IsleOfConquest_Revize", "character_level": 85} guessed"#,
             ],
         ),
         // battle points to register: Blood Valley alone (client calendar text)
@@ -551,11 +562,37 @@ async fn room_events(pool: &PgPool) {
              WHERE minimum_battle_point IS NOT NULL",
             &["-6 10000"],
         ),
-        // the 21 calendar rows: disabled but the four of the lucky draw (K247 (1)), one per row; weekday bit = EventDay − 1
+        // the 21 calendar rows: disabled but the four of the lucky draw (K247 (1)), the six of the team wars, the two of
+        // Inferno Temple and the seven of the Mount Race and the death match (K409 (4)), one per row; weekday bit =
+        // EventDay − 1
         (
             "SELECT concat_ws(' ', count(*), count(*) FILTER (WHERE NOT is_enabled), count(DISTINCT calendar_event_key)) \
              FROM content.event_schedule WHERE calendar_event_key IS NOT NULL",
-            &["21 17 21"],
+            &["21 2 21"],
+        ),
+        // K409 (10): the team wars, the Mount Race and the death match open their registration 4 minutes before the
+        // start on their own schedules; the others follow the setting
+        (
+            "SELECT concat_ws(' ', event_id, count(*)) FROM content.event_schedule \
+             WHERE registration_lead_minutes = 4 GROUP BY event_id ORDER BY event_id DESC",
+            &["-5 3", "-6 3", "-8 4", "-10 4"],
+        ),
+        // K409 (4), (5) and (10): the Mount Race and the death match on, registration 4 minutes before the start, and the
+        // death match's level 85 round at 18:00 beside the level 65 round of 17:00 (schedule 2)
+        (
+            "SELECT concat_ws(' ', event_id, schedule_number, kind, start_minute_of_day, \
+                 coalesce(calendar_event_key, '-'), registration_lead_minutes, is_enabled::text) \
+             FROM content.event_schedule WHERE event_id IN (-8, -10) ORDER BY event_id DESC, schedule_number",
+            &[
+                "-8 1 daily 600 MountRun 4 true",
+                "-8 2 daily 900 MountRun_0 4 true",
+                "-8 3 daily 1080 MountRun_1 4 true",
+                "-8 4 daily 360 MountRun_2 4 true",
+                "-10 1 daily 660 deathmacth 4 true",
+                "-10 2 daily 1020 deathmacth_0 4 true",
+                "-10 3 daily 180 deathmacth_1 4 true",
+                "-10 4 daily 1080 - 4 true",
+            ],
         ),
         (
             "SELECT concat_ws(' ', event_id, schedule_number, kind, coalesce(weekday_mask::text, '-'), \
@@ -563,22 +600,34 @@ async fn room_events(pool: &PgPool) {
                  calendar_event_key, is_enabled::text) \
              FROM content.event_schedule WHERE event_id IN (-6, -7, -11) ORDER BY event_id DESC, schedule_number",
             &[
-                "-6 1 weekly 4 1320 - BloodValley false",
-                "-6 2 weekly 16 1320 - BloodValley_0 false",
-                "-6 3 weekly 64 1320 - BloodValley_1 false",
+                "-6 1 weekly 4 1320 - BloodValley true",
+                "-6 2 weekly 16 1320 - BloodValley_0 true",
+                "-6 3 weekly 64 1320 - BloodValley_1 true",
                 "-7 1 daily - 840 - LuckyEvent true",
                 "-7 2 daily - 1140 - LuckyEvent_0 true",
                 "-7 3 daily - 1260 - LuckyEvent_1 true",
                 "-7 4 daily - 60 - LuckyEvent_2 true",
                 "-11 1 weekly 2 1320 - Sevenfold false",
-                "-11 2 weekly 32 0 - Sevenfold2 false",
+                "-11 2 weekly 64 0 - Sevenfold2 false",
             ],
         ),
-        // Castle Defence War: the one dated start, 2026-01-03 21:30 UTC+3, disabled (K83)
+        // Castle Defence War: the one dated start, 2026-01-03 21:30 UTC+3, disabled (K83); every two weeks from
+        // 2027-01-09 21:30 UTC+3, switched on (K409 (6))
         (
-            "SELECT concat_ws(' ', kind, extract(epoch FROM start_at)::bigint, is_enabled::text, missed_start) \
-             FROM content.event_schedule WHERE event_id = -23",
-            &["once 1767465000 false skip"],
+            "SELECT concat_ws(' ', kind, extract(epoch FROM start_at)::bigint, \
+                 extract(epoch FROM valid_from)::bigint, interval_minutes, is_enabled::text, missed_start) \
+             FROM content.event_schedule WHERE event_id = -23 ORDER BY schedule_number",
+            &[
+                "once 1767465000 false skip",
+                "interval 1799519400 20160 true skip",
+            ],
+        ),
+        // Titan's Arena: every two weeks from Saturday 16 Jan 2027 21:30 UTC+3 (1800124200), the Saturday between the
+        // castle war's (K410 (15)); off: officially closed since PN 13.0.0 (content 0985)
+        (
+            "SELECT concat_ws(' ', kind, extract(epoch FROM valid_from)::bigint, interval_minutes, is_enabled::text) \
+             FROM content.event_schedule WHERE event_id = -105",
+            &["interval 1800124200 20160 false"],
         ),
     ];
     for (sql, expected) in cases {
@@ -832,9 +881,10 @@ async fn operator_edits_survive_and_are_reported(pool: &PgPool) {
         locations.missing,
         ["/Game/Maps/Narungard/L_Narungard:BossBloodspiller_0 location 2"]
     );
-    // the renumbered event is the same event: its rows are compared under 9001, nothing is new
+    // the renumbered event is the same event: its rows are compared under 9001, nothing is new; every event of
+    // FIRST_RUN is the same (24 with Death Valley's Deathmatch mode, -110, K410 (16), content 0971)
     let events = report.table("content.event_definition").unwrap();
-    assert_eq!((events.same, events.inserted), (23, 0));
+    assert_eq!((events.same, events.inserted), (24, 0));
     assert!(report.tables.iter().all(|t| t.inserted == 0), "{report}");
     assert_blocked(&report);
     assert!(report.removed.is_empty());

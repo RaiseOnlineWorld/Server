@@ -285,18 +285,15 @@ impl Meter {
         }
     }
 
-    /// `Server_ResetPartyDPSMetrics` of `by`: the leader resets the whole party, any other member only
-    /// itself (`guessed`). One that is no member of `view` resets nothing.
+    /// `Server_ResetPartyDPSMetrics` of `by`: only the party leader resets it, for the whole party (official
+    /// guide F 30901, 2026-07-16: "only party leaders can reset it"); any other member, or one that is no
+    /// member of `view`, resets nothing.
     pub fn reset_by(&mut self, by: CharacterId, view: &PartyView, at: Timestamp) {
-        if !view.holds(by) {
+        if !view.holds(by) || view.leader != by {
             return;
         }
-        if view.leader == by {
-            for member in &view.members {
-                self.reset(member.character, at);
-            }
-        } else {
-            self.reset(by, at);
+        for member in &view.members {
+            self.reset(member.character, at);
         }
     }
 

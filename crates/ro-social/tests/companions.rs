@@ -72,6 +72,7 @@ impl CompanionDesk for Desk {
                     zone: "Dorion".to_owned(),
                     title: "[Leader] farm".to_owned(),
                     is_leader: true,
+                    seek_open: 1,
                     purpose: 5,
                     wanted_class: 4,
                     min_level: 50,
@@ -173,6 +174,9 @@ async fn the_board_is_read_entered_and_left() {
         "character_id": 17, "character_name": "Bea", "title": "[Leader] farm", "role": 1,
         "jobs": "4", "type": 5, "min_level": 50, "max_level": 70, "level": 60, "awakelevel": 2,
         "class": 101, "nation": 1, "zone_id": 7001, "zone": "Dorion", "current": "2/8",
+        // SekkingParty reads it on every entry of the build of 2026-12-23
+        // (docs/phase-11/sweep-r1-r8-client-expected-shapes.md R2).
+        "seek_open": 1,
     });
     let page = json!({"action": "list", "page_count": 3, "results": [entry]});
     assert_eq!(

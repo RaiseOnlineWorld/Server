@@ -197,7 +197,8 @@ Why each kind stops where it does: [violation-policy.md](violation-policy.md). N
 | no report for 5 minutes is noted | `client_report::REPORT_DEADLINE` | an honest client sends one about every 60 s |
 | 5 machines for each account; one id on more than 5 accounts is doubtful | `ro_db::MACHINES_PER_ACCOUNT`, `ro-server/src/hardware_log.rs` | the plan |
 | an id of one repeated character names no machine | `hardware_id.rs` | what boards without a serial report |
-| a captcha is open for 120 s; an answer before 2 s does not count | `captcha::DEADLINE`, `FASTEST_ANSWER` | the client closes its window after 80 to 95 s; four digits are typed. The macro-report captcha is not guessed: 40 s, official (closed beta 1.6 patch notes, `captcha::MACRO_REPORT_DEADLINE`, P9-450) |
+| an answer before 2 s does not count | `captcha::FASTEST_ANSWER` | four digits are typed. The open time is no longer guessed: 60 s, official (guide F 17072, 2023-03-04, Phase 11; it was a guessed 120 s); the macro-report captcha 40 s, official (closed beta 1.6 patch notes, `captcha::MACRO_REPORT_DEADLINE`, P9-450) |
+| the gathering captcha (official guide F 17072: after 50 gathered materials) counts a turn that gave an item as one material, whatever its pieces; the count lives in the stay only and starts again when the captcha is asked; while it waits a gathering request is refused with `BusyOrDead` (the client's `ForceLock` blocks the input meanwhile, RE A11 `docs/phase-11/re-p11-a11-captcha-kind4.md`, so only a changed client sends one; the code is ours); the turn that asks it ends the gathering; not asked while the assistant plays (patch notes 3.0.1) nor in Death Valley (6.0.0) | `captcha::GATHERED_FOR_CAPTCHA`, `instance::policy::captcha` (`gathered_for_captcha`), `instance::gathering` | the guide names the number only | a recorded official gathering of 50 materials |
 | the client is told 90, in seconds | `captcha::TOLD_INTERVAL_S` | it reads the number nowhere |
 | one report about the same player in 10 minutes, 10 reports in that time | `policy/player_report.rs` | the plan; ours |
 | the upgrade captcha comes after every 50 upgrade attempts, a setting (`[items] upgrade_captcha_every`, 0 = off) | `upgrade::tally::DEFAULT_EVERY`, `config/*.toml` | official: patch note 2.0.8 "after every 50 upgrades", 3.0.0 "reduced to 50" from 100 (K324) |
@@ -237,6 +238,21 @@ Why each kind stops where it does: [violation-policy.md](violation-policy.md). N
 | no reset within 7 days after a new account password | `ro_db::seal_reset::AFTER_PASSWORD_CHANGE` | who locks the owner out waits ten days, not three |
 | the warning in the game: first after 6 s, then every 6 s until the client is in the world, at most 2 minutes | `ro-server/src/account_panel.rs` | the client loads its world first |
 | a new account password has 6 to 64 characters | `panel::MIN_PASSWORD_CHARS`, `MAX_PASSWORD_BYTES` | 6: the client's own text (observed); 64: the catalog's bound of `/login` |
+| K412 (2): a 2FA code counts one step (30 s) before and after the present one | `ro_db::totp::DRIFT_STEPS` | a phone's clock that is a little off and the seconds between reading and checking; RFC 6238 section 5.2 recommends at most one step |
+| K412 (2): a 2FA code is taken once per account (the same or an older step is wrong); remembered in memory only | `ro_game::item::service::desk` `UsedCodes` | RFC 6238 section 5.2; a restart forgets it, but by then the step is over |
+| K412 (2): five wrong codes of a pending 2FA secret an hour, then an hour's wait | `ro_login::panel::two_factor` (`transfer::WrongCodes`) | the transfer codes' limit; a pending secret protects nothing |
+| K412 (2): wrong 2FA codes in the game and when switching it off count with wrong protection passwords (K198 (1) waits) | `desk::settle` | one count per account, as the seal password's |
+| K412 (2): switching 2FA on ends the account's sessions of the game | `panel::two_factor::verify` | the next entry and every lock then use 2FA at once |
+| K412 (2): setup and switching off ask the present account password; switching off also the current code | `panel::two_factor` | a session alone must not change how the items are locked |
+| K412 (2): the chat lines of a 2FA lock ("Your item is protected with your 2FA code. For the next lock or unlock, wait for a new code.", "Wrong or already used 2FA code…", "Too many wrong item protection attempts…") and the panel's 2FA texts | `ro_game::item::service::protect` `done_text`, `refusal_text`; `panel::notice`, `panel::two_factor` | our own texts; the official ones are not recorded |
+| K412 (2): the `otpauth://` issuer is the panel's host, the label the login name | `panel::two_factor::shown` | names no brand; tells two servers apart in the app |
+| K414 (4): a login's 2FA code is taken within 5 minutes of `/login`; later, the session ends and the player logs in again | `ro_login::two_factor::CODE_WINDOW` | time to open the app and type the code twice |
+| K414 (4): at most 10,000 logins wait for their code at once; a further login is refused (never let in), a waiting session is forgotten only once its session token expired | `two_factor::MOST_WAITING` | memory; forgetting must never open a session |
+| K414 (4): the login's wrong codes count only in the item lock's attempts (K198 (1)), no limit of their own | `handlers::security`, the seal desk | one count per account, wherever the code is typed |
+| K414 (4): a 2FA switched off between `/login` and `/security` lets the login on | `handlers::security` | the account asks no code any more |
+| K414 (4): the 2FA answer of `/login` carries no `security` key (the client shows the plain code field for any value but `mail`; a missing key reads as empty), and the texts `http.login.message_security`, `http.security.message`, `http.refusal.two_factor_*` | catalog `facts.toml`, `handlers::login` | the official value and texts are not recorded |
+| K414 (4): `send_mail` is not served (no route known; our TOTP mails nothing) | — | RE names no route |
+| K414 (3): a GM's switch-off of a player's 2FA takes the player's account name (any case) and a reason of 1 to 200 characters; it clears a 2FA that is on only (a pending setup stays); the editor page's texts | `ro_login::panel::editor::two_factor`, `ro_db` `gm_disable_two_factor` | our design; the official GM tool is not known |
 | all texts of the panel and the warning | `ro_login::panel`, `RESET_WARNING` | ours |
 | a protection-password change that lost a race against another session's is told "The item protection password was changed meanwhile. Nothing was changed. Try again." (Turkish: "Eşya koruma şifresi bu arada değişti. Hiçbir şey değiştirilmedi. Tekrar dene."), and the session stays | `ro_login::panel::notice` (`PanelFailure::SealChangedMeanwhile`) | our text (K374 (3)); the official panel's answer is not known |
 | a mailed reset link works one hour, once; 3 mails to one account an hour; 10 reset requests and 20 wrong links of one address an hour; 10,000 links kept | `ro_login::panel::recovery` | time to open the mail; a mailbox is not flooded; a link cannot be guessed anyway (K308 (7)) |
@@ -294,8 +310,8 @@ Why each kind stops where it does: [violation-policy.md](violation-policy.md). N
 |---|---|---|
 | a search opens at most 256 polygons, all searches of an instance 1,024 a tick | `ro-game/src/nav/path.rs` | a fixed cost (R-ARCH-1); not measured |
 | a point within 300 cm of the mesh stands on it | the same | ours |
-| sight is a walkable straight line | `NavMeshValidator` | the collision of the meshes cannot be read; wrong over water and low fences |
-| every area but `NavArea_Null` is walkable; jump links are not used | `ro-content/src/navmesh` | their meaning for monsters is an open question |
+| sight is a walkable straight line | `NavMeshValidator` | the collision of the meshes cannot be read; wrong over water and low fences; A14 (P11-008): the client's sight is the engine's perception trace (`AISense_Sight`), a collision trace, not a navmesh query |
+| every area but `NavArea_Null` is walkable; jump links are not used | `ro-content/src/navmesh` | A14 (P11-008): stock UE Recast, `NavArea_Null` excluded, `NavArea_Obstacle` and `NavArea_LowHeight` set by modifiers, no `NavLinkProxy` placed in the levels; the filter class of each monster controller is not read |
 | a search that stops at its 256 polygons searches on off the tick with 4,096; at most 4 such searches of one instance at a time | `ro-game/src/nav/steer.rs` (`LONG_POLYGONS`, `LONG_SEARCHES`) | ours: a way across some dozens of cells, a bounded number of blocking threads |
 | a way is kept while its goal stays within 200 cm of the one it was found for | `steer.rs` (`REPATH_CM`) | ours: a target that steps aside keeps its hunter's way |
 | a way from a search off the tick is cut short to the farthest of its next 8 corners the body can walk to | `steer.rs` (`SKIP_CORNERS`) | ours: the body walked on while the search ran |
@@ -383,21 +399,43 @@ The table of every zone: [`zones.md`](zones.md). Each value below is shown there
 
 No source settles these (`docs/data/tables/recoverable_item.md` section 5); an official recording replaces them.
 
+**Settled by the official forum (observed; F 31073, 2026-10-29, Turkish F 18322 of 2023-08-04, edited 2024-01-25;
+K411: "item recovery 100 entries monthly ... applied with their source"):**
+- the list shows the last 100 items (`ro_game::item_recovery::LISTED` = 100; was 50, guessed): observed, F 31073,
+  2026-10-29;
+- the list starts again on the first day of each month (`MONTH_STARTS_ON` = 1, `RecoveryCalendar::served_since`;
+  replaces the 7-day `KEPT_FOR`, guessed): a row is listed and claimable only while it was kept in the month of
+  now; observed, F 31073, 2026-10-29;
+- stackable items (arrows, potions, fish) cannot be recovered: a stackable item is never kept
+  (`ro_game::item_recovery::sold`, `lost`); observed, F 31073, 2026-10-29;
+- a recovered item arrives through the Auction House inbox: the claim puts it into the claimer's My Orders box
+  (`game.market_claim`, reason 8 `Recovered`, container 101) in the transaction that takes the price
+  (`ro_db::RecoveryWrite::Claim`); observed, F 31073, 2026-10-29;
+- deleted (thrown away) items are listed too: observed, F 31073, 2026-10-29; built as `source` 3 (K412 (1), migration
+  game/1001): a deletion keeps the single item in its own transaction (`ro_game::item::inbound::destroy_request`,
+  `ro_game::item_recovery::thrown`) and the Item-recovery window lists it beside the sold items.
+
+**Decided by the user (not guessed):** buying back a thrown-away item costs a flat 1,000,000 gold
+(`ro_game::item_recovery::THROWN_PRICE`; K412 (1), 2026-12-29, "1m").
+
 | Value | Where | Why this value |
 |---|---|---|
 | a sold item is bought back for what its sale paid (`sale_price`) | `ro_game::item_recovery::sold` | the sale is undone at the same price; no source names another |
 | the `price` a lost row is kept with: its `BuyPrice` × pieces × 30 (`LOST_PRICE_FACTOR`), at most the gold carry cap. No path charges it any more: a lost item is reclaimed for its recovery row's `RecovedCostPrice` (R-K319-3, verified; next rows), and the instance refuses a lost row without those terms | `ro_game::item_recovery::lost` | HDKO's buy-back price of a destroyed item (`Upc::RepurchasePrice`, inspiration only); kept so the row stays complete |
-| an item can be claimed for 7 days after it was kept (`KEPT_FOR`) | `ro_game::item_recovery` | a player who plays every week finds it; HDKO's 72 minutes would hide a loss from one who logged out |
-| a window lists the 50 newest items of its source (`LISTED`) | `ro_game::item_recovery` | a page of the window; HDKO keeps 250 |
+| the month of the list begins at the daily reset of the game day dated the first in the server's zone (22:00 Turkish time on the first by default; `RecoveryCalendar` with the settings `daily_reset_minute_utc` and `server_utc_offset_hours`); a row kept at that moment is of the new month | `ro_game::item_recovery::RecoveryCalendar::served_since` | F 31073 names the day, not the hour; every other monthly reset of the server begins there (the month of points, `PointCalendar`, P9-442; the ranking season, K247 (4)) |
+| each window reads at most 100 rows of one source (the forum's 100 is the Item-recovery list's; the Gift of Reclamation pool reads as many of its own) | `ro_server::item_recovery::RecoveryDesk::list` | one limit for both windows; the pool's own cap is not known |
+| a claim's item lies in the lowest free slot of the My Orders box (container 101); a full box refuses the claim (`RECOVERY_BOX_FULL`, told as "could not be bought back, please try again"); a market step that takes the same slot at the same moment refuses the claim at the commit (the deferred slot key) | `ro_db::recoverable_item::deliver`, memory `boxed_after` | the market's own goods take the lowest free slot the same way (`market::rows::free_slot`); how the official inbox counts its room is not known |
+| a claim's box entry carries no listing, no partner name and the time of the claim; the market hears of it through `MarketCommand::Reread` after the commit, as of a clan refund | `ro_game::instance::item_recovery::answer_recovery_claim` | the entry's own fields of the official inbox are not known (P6-R7: the client's record has no reason) |
+| the claim's gold is logged with the claim (`EGoldLossType::ItemRecoveryModule` 24), the item when it is taken out of the box (`EGiveItemType::ItemRecoveryModule` 24, no counterpart) | `ro_game::social::market::judge` (`collect`), `EconomyReason::ItemRecovery` | the item enters the character's bags only then, as a market purchase's goods are logged at their collection |
 | a claim writes `EGiveItemType::ItemRecoveryModule` (24) and `EGoldLossType::ItemRecoveryModule` (24) | `ro_game::item::EconomyReason::ItemRecovery` | the client enums name the item recovery; 29 `ItemRecoveryModuleRecover` stays the GM page's soulbound recovery |
-| kept: every NPC sale line and the item an anvil or accessory failure destroys; not kept: test-shop items, relic and Nyra failures | `ro_game::item_recovery` | the two windows name sales and failed upgrades |
+| kept: every NPC sale line of a single item, the item an anvil or accessory failure destroys and a single item the player throws away (observed, F 31073; decided, K412 (1)); not kept: stackable items (observed, F 31073), test-shop items, relic and Nyra failures | `ro_game::item_recovery` | the two windows name sales and failed upgrades |
 | `buy_index` counts from 0 in the order sent (newest first) | `ro_social::recovery::recovery_results` | the client sends it back as it got it; a position that no longer holds the entry is refused |
-| `item-recovery` entry types: `buy_index`, `buy_id` strings; `buy_price`, `amount`, `itemId` numbers; `is_claimed` a boolean. Pool entries: `character_name` a string, `item_id` a number | `ro_social::recovery` (catalog `item_recovery_list`, `item_failed_pool_list`) | the client sets `buy_id` and `buy_index` as strings in its buy; UE's JSON reads a number from a string and the other way round |
+| `item-recovery` entry types **Replaced (BATCH22-N, P11-091): the window's own types (RE d0cdcb49c): `itemId`, `buy_price`, `buy_index`, `is_claimed` numbers, `amount`, `type`, `buy_id` strings; `type`'s values are ours, `docs/phase-11/guessed-values-b22n.md`** (was: `buy_index`, `buy_id` strings; `buy_price`, `amount`, `itemId` numbers; `is_claimed` a boolean). Pool entries: `character_name` a string, `item_id` a number | `ro_social::recovery` (catalog `item_recovery_list`, `item_failed_pool_list`) | the client sets `buy_id` and `buy_index` as strings in its buy; UE's JSON reads a number from a string and the other way round |
 | every buy is answered with the refreshed `item-recovery` list, whatever its outcome | `ro_social::recovery` | the window must leave its loading state; `item-recovery-success`'s own payload and an error form are not known |
 | a refused buy (`not_listed`, `stale_index`, `already_claimed`, the list not readable, and every refusal of the instance) and one whose outcome is not certain (`NotHere`, `Unknown`) are told after the list with the clan socket's `notice-message` banner at the top (position 1) to the buying socket alone; a claimed one sends none. The texts are ours, Turkish then English in one line, one per case (`refusal_notice`, `claim_notice`; e.g. "Yeterli altınınız yok. / You do not have enough gold.") | `ro_social::recovery` (K329) | K329 (user): "Bizim metnimizle"; the banner is the carrier of the GM notice and the rare-drop announcement; K300 (1): the game tells the server no language |
 | the Gift of Reclamation pool leaves claimed items out | `ro_social::recovery::pool_results` | its entry has no key that would show a claimed item |
 | the player's reclaim of a lost item is the `item-recovery` buy; `Server_RecoverItem` stays the GM page's conversion, served for a full GM alone | `ro_server::item_recovery`, `instance::item_service::on_recover` | verified (RE: no player window emits `Server_RecoverItem`), recorded here for the list's form below |
-| the Item-recovery list carries the lost rows that have a recovery row beside the sold rows, merged newest first (then the higher row number), at most 50 together; the pool lists every loss | `ro_server::item_recovery::RecoveryDesk::buyable` | the RE shows the buy is the only reclaim and the pool window only lists, so a reclaimable loss must be in the buy's list; its place and the cap are not known (`recoverable_item.md` section 5, question 3) |
+| the Item-recovery list carries the thrown-away rows and the lost rows that have a recovery row beside the sold rows, merged newest first (then the higher row number), at most 100 together (the 100 is observed, F 31073); the pool lists every loss | `ro_server::item_recovery::RecoveryDesk::buyable` | the RE shows the buy is the only reclaim and the pool window only lists, so a reclaimable loss must be in the buy's list; its place and the cap are not known (`recoverable_item.md` section 5, question 3) |
 | a lost entry's `itemId` is the lost item's number (`MainItemID`), its `buy_price` the recovery row's `RecovedCostPrice` | `ro_server::item_recovery::entry` | the fee is verified (R-K319-3); which item the official entry shows is not known |
 | a lost item whose item and flag have no recovery row is not in the Item-recovery list; a buy that names it is refused as `not_listed` with the K329 notice | `ro_server::item_recovery::RecoveryDesk::buyable` | K341 (3): not reclaimable; the window lists what can be bought back |
 | the item given back is the recovery row's `RecoveredItemID` with `RecoveredItemFlag`, keeping the lost item's duration, runes, rental time and pieces, as the GM page's conversion keeps them; the fee is the row's `RecovedCostPrice` (verified, R-K319-3) | `ro_game::item_recovery::reclaim` | the row names only the item, its flag and the fee |
@@ -477,6 +515,7 @@ The slots, their monsters and the `ForceSpawn` on the prior boss's death are rea
 | Value | Where | Why this value |
 |---|---|---|
 | `guild_boss` = 1 in the dungeon window's `get-clan` answer: every clan has its entry | fact `socketio.clan.dungeon.guild_boss`, `ro_social::clan::boss` | no source; 0 would make the leader's window ask the store for the price of an entry, which is not known, so this server gives every clan its free entry of the day and sells none (P9-502) |
+| ~~the price of an entry is not known~~ settled: none is sold; one entry a day, and everybody who enters needs a premium (official F 17971, edited 2025-10-09; `EntryRefusal::NoPremium`, WP-2.7, 2026-12-29) | `ro_game::event::dungeon::entry` | observed, not guessed |
 | `guild_status` -1 (being opened) and 1 (members may enter) | catalog `guild_boss_state` values `starting` and `open` | the window reads only the sign of the number; what the official server writes was never recorded |
 
 ## Clan nation change (K384 (5), K391 (2), K392; built by best guess from K384.2 and the official forum guide)
@@ -484,7 +523,6 @@ The slots, their monsters and the `ForceSpawn` on the prior boss's death are rea
 | Value | Where | Why this value |
 |---|---|---|
 | the price answer `{event: "nation-change", price, balance}`: the cost and the clan's donated Rise Cash | catalog `nation_change_price`, `ro_social::clan::nation` | K384.2 (`docs/phase-9/re-k384-2-clan-nation-name-change.md`): "the current Rise Cash cost + the clan's current donation balance"; the answer was never recorded |
-| the cost: 24,000 Rise Cash of the clan's donation | fact `socketio.clan.nation_change.price` | the official forum names no number and the client data holds none; ten character Faction Change Scrolls (2,400 Rise Cash each) |
 | the change itself is asked by any `action` but `price` (`confirm` by the research's guess) | `ro_social::clan::nation` (`ClanAct::ChangeNation`) | the client's literal for the confirmation was never recorded |
 | only the leader changes the nation (the rank that may end the clan, `ClanRight::Disband`) | `ro_game::social::clan::nation` | the forum guide names the leader's window; no rank list names the right |
 | refused while the clan has an ally (`HasAlly`), and while a castle war runs (`CastleWarRuns`) | `ro_game::social::clan::nation`, `ro_db::clan` nation | an alliance holds one nation (both clans' nations are checked when it forms); the castle war as for alliances |
@@ -495,7 +533,7 @@ The slots, their monsters and the `ForceSpawn` on the prior boss's death are rea
 | a refusal is told in the game's chat window with our texts (`SocialRefusal::Nation*`) | `ro_game::social::refusal` | no official text was recorded |
 | the members' line "Your clan has moved to the other nation. You will be disconnected; log in again in 10 minutes." and the login refusal `http.refusal.login_paused` | `ro_game::social::clan::follow`, catalog `catalog/http/facts.toml` | our words |
 
-Observed (official forum guide, read for K391 (3); K392), not guessed: the requirements that no character of a member account wears anything (every equipment slot, cosmetics and gathering tools included), that an alt in another clan refuses the change until it leaves, that the skills unlocked in the current race must be unlocked again while those unlocked earlier in the other race stay (the unlocks are kept by skill, so nothing is moved), and the 10-minute stop of the logins (`game.account.login_paused_until`, `ClanRules::nation_pause`). Also observed (PN 17.0.0, "one free race change" of Clan Premium; the user confirmed on 2026-12-27 that it is this change, G10N-Q1): while its Clan Premium runs a clan makes one nation change free and later ones are paid; the used change is the existing column `game.clan.is_premium_nation_change_used` (K231), which a Clan Premium bought after the last one ended gives back (P9-420 (5), guessed).
+Observed (official forum F 18278 / F 18414, the window picture, 2024-09; read 2026-12-29, K411): the cost of 38,000 of the clan's donated Rise Cash (fact `socketio.clan.nation_change.price`; it was guessed 24,000, ten Faction Change Scrolls). Observed (official forum guide, read for K391 (3); K392), not guessed: the requirements that no character of a member account wears anything (every equipment slot, cosmetics and gathering tools included), that an alt in another clan refuses the change until it leaves, that the skills unlocked in the current race must be unlocked again while those unlocked earlier in the other race stay (the unlocks are kept by skill, so nothing is moved), and the 10-minute stop of the logins (`game.account.login_paused_until`, `ClanRules::nation_pause`). Also observed (PN 17.0.0, "one free race change" of Clan Premium; the user confirmed on 2026-12-27 that it is this change, G10N-Q1): while its Clan Premium runs a clan makes one nation change free and later ones are paid; the used change is the existing column `game.clan.is_premium_nation_change_used` (K231), which a Clan Premium bought after the last one ended gives back (P9-420 (5), guessed).
 
 ## Clan name change (K384 (5), K391 (3), K392)
 
@@ -522,7 +560,7 @@ editor.
 
 | Value | Where | Why this value |
 |---|---|---|
-| scenario 1 "Dorion Hunt": one week (604,800 s), 500 completions in all, one per player, levels 60 to 85, a notice at each completion | `content.collection_race_scenario` (content 0910) | K391 (1): a guessed first scenario, so the event can run before an operator writes one |
+| scenario 1 "Dorion Hunt": one week (604,800 s), 500 completions in all, repeatable per character up to that total (official: F 31119, content 1016; it was one per player), levels 60 to 85, a notice at each completion | `content.collection_race_scenario` (content 0910) | K391 (1): a guessed first scenario, so the event can run before an operator writes one |
 | its kill rule: 100 of monster 50001 and 50 of monster 55001 alone; a party needs 1.5, 2, 2.5 ... 4.5 times as many for 2 to 8 members | `content.collection_race_scenario_kill_target` | the client's party columns carry one count per party size; the steps are ours |
 | its gathering rule: 20 of the lowest-level gathering object; its fishing rule: 10 catches | `collection_race_scenario_gather_target`, `collection_race_scenario_fish_rule` | ours |
 | its reward: one item 385054000 at 10,000 out of 10,000 | `content.collection_race_scenario_reward` | ours |
@@ -606,6 +644,16 @@ The rows of content/0543 carry `row_status` / `row_basis` since content/0564. On
 | the meanings of `LuckyDrawParticipantInfo`, `LuckyDrawParticipateItemGroupInfo.RewardID` (0 = the price) and the item flags of `LuckyDrawParticipateItemInfo` | `catalog/udp/structs.toml` | read from the 17.0.1 SDK names and the clan socket's keys |
 | a details request within 500 ms of the last one is not answered | `ro_game::instance::event::lucky` (`REQUEST_INTERVAL`) | the pace of the ticket requests, counted apart |
 | a `Server_GetSpinboardGroups` within 500 ms of the last one is not answered | `ro_game::instance::event::spin_groups` | the pace of the lucky draw's requests; each answer is a packet |
+| the Kill Coin goes to the killer and to each living party member in the instance within 50 m of the victim, one each (`EventKillCoinsPerKill`) | `ro_game::instance::kill_coin`, `ro_game::event::kill_coin` | PN 10.0.6 says "each kill drops 1" and "in a party you need to be close to your party members"; who of a party takes it and the distance are not published; the 50 m are the party range of the gold and the action points |
+| a kill gives coins only when the same-victim limit rewards it | same | every other PvP reward follows the limit (Phase 3 Task 26) |
+| "while a lucky draw is active" = a lucky draw event among the running events of the instance | same | the round sells tickets as long as its event runs (Phase 7 Task 30a) |
+| a coin that does not fit into the bag is not given | same | as a check point gift of the mount race; the official behaviour is not known |
+| not built: the morning draw gives coins only in the central region of Death Valley (PN 12.0.0 item 19) | - | no draw of today's official calendar (14:00, 19:00, 21:00, 01:00) is a morning one, and the bounds of the central region are not known; a question to the user (`.superpowers/sdd/notes/p11-wp-d.md`) |
+| a join that names an option the draw does not list (item or pieces of one ticket) is refused with `InvalidItem` before a seat is held; a ticket request without an option (the zone's `Server_RegisterLuckyDrawEvent`) pays only in a draw with a single option | `ro_game::world::event::service::lucky` (`entry_option`), `ro_server::games` | RE E8: the client's join names exactly the chosen option `{type, item_id, quantity}`; the refusal code and the zone path's rule are ours |
+| a player with several tickets may win several prizes, one per ticket: each prize draws one ticket, which leaves the draw (method 2) | `ro_game::world::event::lucky_draw::winners`, `game.lucky_draw_ticket.winning_groups` (game 0975) | official: "users with more than one ticket can win more than one prize" (`/events/lucky-draw`, 10 Nov 2022); that a ticket wins once (draw without replacement) is ours |
+| the prizes and refunds of a round go into the My Orders box (K409 (9)); an item that finds no free slot of the 256 waits for the bag in the pending store | `ro_db::repo::lucky_box`, `ro_game::world::event::service::lucky` | official: the Auction House inbox (F19479; `/events/lucky-draw`: history); what the official server does with a full box is not known |
+| an item of the box is made at the end of the round (its time starts then), as a pending reward is made at its delivery | `box_lines` (`world::event::service::lucky`) | the official time of making is not known |
+| taking a lucky draw entry is logged as `LuckyDrawWinner` / `LuckyDrawCancelled` (items `EGiveItemType`, gold `EGoldLossType`) with no counterpart | `ro_game::social::market::judge::collect` | the client's own names of those gains; the pending store used the same |
 
 ## Spin board (P9-271, K247 (2))
 
@@ -655,7 +703,7 @@ K385 section F (`docs/phase-9/re-k385-section-f-reopens.md`) corrects K320: the 
 | the Sevenfold monument stands all the time in its level (it is a level pawn); a kill counts only while an occurrence waits for it, else it comes back by its respawn time | `ro_game::instance::event::world::monument_died`, `npc::attach::spawnable` | the official server's behaviour outside the occurrence is not known; the level places one monument |
 | the castle war's crystal and doors and the Sevenfold monument spawn like a field slot of one body at their placement | `ro_game::npc::spawn::schedule_first` | RE G5E-Q1 names them AI pawns placed in their levels; how the official server brings them in is not recorded |
 | the Five Clan crystals spawn at their five placed points like a field slot of one body, all the time, as spawned actors | `ro_game::npc::spawn`, `npc::attach` (`SpawnerClass::is_event_pawn`) | RE-TA-6 reads them as spawned by the game mode; when, and whether the client keeps the placed ones, is not recorded |
-| the clan that holds the crystal (the attacker at it, else the owner) comes back at one of the two points inside the castle (`IsZoneOwnerArea`), drawn at random; the town return takes it there too | `ro_game::teleport::town::points_of` | RE G5E-Q2 names the points; which of the two the official server picks, and whether the owner's side uses them, is not recorded |
+| the clan that holds the crystal (the attacker at it, else the owner) and its allied clan (P11 WP-E: the holder's side, PN 12.0.0) come back at one of the two points inside the castle (`IsZoneOwnerArea`), drawn at random; the town return takes them there too; nobody else ever lands at those points (`ZoneTable::town_points`) | `ro_game::teleport::town::points_of` | RE G5E-Q2 names the points; which of the two the official server picks, and whether the ally uses them, is not recorded (PN 10.0.0 names only the clan that destroyed the crystal) |
 | a placed pawn respawns after its `ActorRespawnTime` (the doors' 3600 s), else after the character's `RespawnTime` (20 s: the crystal and the monument), with `OnDeathDisappearTime` (60 s) as its corpse time | `ro-import level-spawner` (`Spawns::Pawn`), `content.spawn_point_entry` rows marked guessed | how the official server respawns them is not recorded (export v9 values) |
 | a player the castle war puts out goes home from its room, as one that leaves it, to where it came from; the leave does not count as its own (K399 (1)) | `ro_game::instance::event::world` (`put_out`) | the official destination is not recorded |
 | a player put out of a fight outside a room (the Five Clan arena's channels) goes to its nation's town in Narungard (5000) | `ro_game::instance::event::world::PUT_OUT_ZONE` | the official destination is not recorded |
@@ -666,7 +714,14 @@ K385 section F (`docs/phase-9/re-k385-section-f-reopens.md`) corrects K320: the 
 | one registered player is enough for the castle war's room, which takes every registered player up to the war's seats | `ro_game::world::event::service::registration` (`CASTLE_WAR_LEAST_PLAYERS`) | the official texts name no least number; the war's machine keeps out who may not fight |
 | a clan's place for the first 15 is the clan place the ranking service last gave the player (`ranks.knights`) | `ro_game::instance::event::world::seat_in_the_war` | the official "common" clan ranking is race-agnostic (PN 10.0.0); ours is the ranking service's clan board |
 | a player takes its seat when its clan is known in the war's zone, and a clanless player is put out at each change of the war's status | `ro_game::instance::event::world` | the clan reaches the instance after the entry; the official moment is not recorded |
-| the new owner of the castle has no alliance until the clans tell it | `ro_game::world::event::service::world_war::write_owner` | the service does not know the clans' alliances |
+| ~~the new owner of the castle has no alliance until the clans tell it~~ resolved (P11 WP-E): the new owner is written with the alliance its players brought into the war (PN 12.0.0: the owner and its ally defend) | `ro_game::world::event::service::world_war::write_owner` | — |
+| the war's two sides (P11 WP-E, PN 12.0.0/12.0.1): the side that holds the castle (the clan at the monument, else the owner, and its alliance) is team 1, every other clan team 2 (friends of each other); the sides follow the holder when the monument changes hands | `ro_game::event::castle_war::war::CastleWarView::side_of`, `instance::event::world::write_war_sides` | official rule; that the holding side moves with the monument is the user's reading, K410 (11) |
+| nobody fights during the castle war's preparation | `CastleWarView::side_of` | as every other event's room; no official text says |
+| the first teleport point (start and relog, PN 10.0.0 item 18) is the level's first outer start point by actor name (`PlayerTown2` of `L_CastleDefenceWar`) | `ro_content::ZoneTable::first_teleport_point`, `world::event::service::registration` (`room_of`) | the level has nine outer points; which one the official server calls the first is not recorded |
+| when the castle changes hands every living player in the war's room lands at its own revive points at once (the holder's side inside, the others outside) | `ro_game::instance::event::world::send_everybody_to_the_base` | PN 12.0.1 says "sent to the base area"; the moment and the points are not recorded |
+| a refused castle war skill (Stealth Potion; Bloodlust, Curse, Great Cause at a gate or the monument) gets the area rule's refusal | `ro_game::magic::gates::castle_war_rule` | PN 10.0.6 item 11 names the limits, not the answer |
+| the castle tax's week starts on Monday 00:00 Turkish time; the share collected in it reaches the balance at the first minute of the next week | `ro_game::world::event::schedule::week_start`, `world::event::service::castle_tax` | PN 10.0.6 says "on a weekly basis" only |
+| the castle war every two weeks from Saturday 9 Jan 2027 21:30 (UTC+3), the guide's week (K409 (6)) | content 0980, `level_spawner/room_events.rs` `CASTLE_WAR_EVERY_TWO_WEEKS` | the hour is official, the week the guide's (riserehberi.com) |
 | the castle's preparation and fight are the definition's 10 and 60 minutes, one after the other | `ro_game::world::event::service::world_events::war::begin_war` | official (forum 20959, PN 10.0.0), `observed-old` |
 
 ## Live-reflection parameters of build 3794 (Phase 9 live rows)
@@ -685,7 +740,7 @@ The peer read the parameter types of these RPCs from the running 17.0.1 client (
 | `PartyLootNotification.ItemId`, `Count`, `Name` (the member who got it) | catalog | the names; `slot` stays without a meaning (box or inventory slot is open) |
 | `ClinetMonsterLocation.ID` the monster, `MonsterLocation` its location in uu | catalog | the names; the request it answers is open |
 | `ChatWhoResponse.NumberOfPlayers` the online count | catalog | the name; its trigger is open |
-| `ServerPlayerRocoItem.itemslot` the inventory slot of the coin item | catalog | the dialog that sends it (kind 114, K210 (5)); `ItemNum` stays without a meaning |
+| `ServerPlayerRocoItem.itemslot` the inventory slot of the coin item | catalog | the dialog that sends it (kind 114, K210 (5)); `ItemNum` is the coin's item number: **observed 2026-12-19** (our own client's one call: `ItemNum` 508160105, the item of the dialog; P11-062, `docs/phase-11/p11-062-roco-item-num.md`); the catalog text follows with the next codegen batch |
 | `Server_PossesRiverSlot.PossesObject` the river area taken | catalog | an `MMORiverArea` reference; the flow is open |
 | `EventCompleteMatchReward`: one entry per player, the name and the reward items | catalog struct `EventCompleteMatchReward` | the member names; whether the list holds winners or every player is open |
 | `LuckyDrawRollResult.Status` is a `LuckyDrawResultType` value | catalog struct `LuckyDrawRollResult` | the SDK names the backing enum; its values are open |
@@ -703,7 +758,7 @@ The peer read the parameter types of these RPCs from the running 17.0.1 client (
 | known gap: a taken check point stays visible on the client | `instance/event/race.rs` | this server replicates no `GiftBox_C`, so it cannot destroy the box there |
 | `ClientUpdateRaceRank` goes out at most once a second, when the order changes | `event::mount_race::racing::RANK_INTERVAL` | no recording of a race |
 
-## Titan's Arena, the Five Clan crystal (K394, the official rules of PN 10.0.0 and 10.0.4; docs/phase-9/world-events-plan.md)
+## Titan's Arena, the Five Clan crystal (K394, the official rules of PN 10.0.0, 10.0.4, 12.0.1 and forum thread 20957; docs/phase-9/world-events-plan.md)
 
 | Value | Where | Why this value |
 |---|---|---|
@@ -712,8 +767,12 @@ The peer read the parameter types of these RPCs from the running 17.0.1 client (
 | at the 20 % stage a tie in players goes to the clan of the lowest base | `FiveClan::boss_health` | the official text names no tie |
 | a clan or character back after its 5 hours has no losses or deaths | `FiveClan::enter` | the official text says only that it is out for 5 hours |
 | a crystal whose point names no base belongs to the base nearest to it (every crystal of export v10 names its `PlayerTown_C`, `spawn_point.parameters.base_actor`) | `instance::event::five_clan::five_clan_crystal_died` | a fallback only |
-| 60 minutes of fight, 10 of preparation | content 0912 | as the castle war; no official length |
-| the two-weekly Saturdays are the Castle Defence War's (anchored at 2026-01-03 21:30+03) | content 0913 | the official events page gives every two weeks, Saturday 21:30, for both, not which weeks |
+| 60 minutes from the map's opening | content 0912, 0985 | as the castle war; no official length |
+| the boss's moment is drawn evenly between 5 and 7 minutes after the map opens, to the second | `event::five_clan::FiveClan::draw_boss_delay`, content 0985 (`boss_delay_seconds`) | forum thread 20957 gives "between 5 and 7 minutes", not how the moment is chosen |
+| the doors that open with the boss are the bases' firewalls: until the fight begins every gate stands and no base timer runs | `instance::event::five_clan::five_clan_bases_look` | thread 20957 says only that the doors open with the boss |
+| the 72 hours of a slain boss run across fights and are forgotten at a server stop; a boss not back at the fight's start comes when its hours are over | `event::five_clan::FiveClan::view` (`boss_due`, `after_slain`) | PN 10.0.4 names the 72 hours only; every boss's wait is forgotten at a stop (K64 D4) |
+| the boss comes once per fight, all at once and without respawn, and goes with the run | `instance::event::five_clan::bring_five_clan_boss` (`AttachMode::Once`) | thread 20957 names its appearance only |
+| a Summoning Scroll is refused for a caster in a base too, and as a whole when one member it would bring stands in a base | `Instance::forbids_party_summon`, `cast_landing::teleport_blocked` | thread 20957 rule 7 names the player in the safe zone as the one who cannot be teleported |
 | the Titan War punishment (`PunishmentTitanWar`) keeps a player out | `moderation::punishment::Forbidden::TitanWar` | Titan's Arena is the mode's zone |
 | a player put out goes to Narungard; the clan rank is the one the ranking service last told the player; a crystal's fall kills its clan's players in the zone without a killer | `instance::event::five_clan` | as the castle war |
 | `SetFiveClanCrystalClass` goes once per fight, as soon as the player's clan has its base | `instance::event::five_clan` | RE FC-CLASS: the official trigger (BeginPlay or the match start) is not read |
@@ -841,3 +900,99 @@ Every value below is regenerated by `tools/monster-calibration/calibrate.py` aft
 |---|---|---|
 | the close reason `PreLoginFailure` before `NMT_Failure` | `ro_game::zone::udp_join::LOGIN_CLOSE_REASON` | the engine's order and reason for a refused login (UE 5.8 `World.cpp`, the PreLogin failure); the official server's refusal is not recorded, and the text form follows `CLOSE_REASON` |
 | "The login was refused. Please log in again." | `ro_game::zone::udp_join::LOGIN_REFUSED_TEXT` (`NMT_Failure`) | our text: the engine sends the game mode's error, Rise's is not recorded |
+
+## The New Year pool of broken items (K412 (3), Phase 11 forum work package group 1)
+
+Official (patch 17.0.0, F 31188, K411 (23)): Common, Rare, Epic and Unique items that break in an upgrade attempt to +7 or
+higher during the New Year event go into a server-wide pool as +1; the Christmas present box gives one of them with
+10 %, else a Christmas stocking. What the official texts leave open (`docs/data/tables/event_broken_item.md` section 4):
+
+| Value | Where | Why this value |
+|---|---|---|
+| a drawn item leaves the pool (each row drawn once) | `ro_db::BrokenPoolWrite::Draw` (`drawn_at IS NULL`) | a pool that gives one item many times would multiply items; the K412 (3) suggestion |
+| the pooled item comes as a fresh item: one piece, no runes, the item's own duration, no flag | `ro_game::broken_pool::present_opening` | "as +1": the +1 form is another item than the one that broke; the K412 (3) suggestion |
+| a box draws the **oldest** undrawn item of the pool (by the time it broke, then its number) | `ro_db::BrokenItemPool::oldest_undrawn` | not published; deterministic, every pooled item reaches a box in the order it broke (a random pick is the alternative) |
+| an empty pool on the 10 % roll, and a box opened while no New Year event runs, give the Stocking | `ro_game::instance` `settle_pool_draws`, `open_present_box` | the Stocking is the box's "else"; the K412 (3) suggestion |
+| the refined Epic and Unique classes (5, 35) are pooled, as the +1 of their plain form (restored at their first refined step) | `ro_game::broken_pool::POOLED_QUALITIES`, `ro_content::UpgradeTable::first_grade` | a refined Epic or Unique item is still Epic or Unique; its own ladder has no +1 |
+| the pool belongs to one occurrence of the event (`event_run_id`); the next season starts empty | `ro_game::broken_pool::running_new_year`, `game.event_broken_item.event_run_id` | the texts speak of the event's pool |
+| the New Year event is the event of code `christmas` | `ro_game::broken_pool::NEW_YEAR_EVENT` | the code content 0542 gives the New Year (`event_start christmas`) |
+| the wheel's answer names the Stocking as lot 1 (droprate 9,000) and a pooled item as lot 2 (droprate 1,000) | `ro_game::broken_pool::present_opening` | the box has no client lots (`RATE_INFO_EXCHANGE`); the droprates are the official 90 % and 10 % in the ten-thousandths of `loot::chest` |
+| a desk failure or a full desk queue keeps the box (not opened) instead of giving the Stocking | `ro_game::instance` `open_present_box`, `settle_pool_draws` | a failed read must not change the odds; the player may open the box again |
+| a box whose draw the database refused (another box drew the row first) is kept and answered as refused | `ro_db::POOL_ITEM_TAKEN` | spec 11.4: nothing changes on a refused transaction; the player may open it again |
+
+## Web shop showroom (Phase 11 BATCH17, BATCH18-D; RE-1.1, RE 1444b32a6, RE 704dec615, RE 9be702e4f, RE 58bec2b50)
+
+Official, not guessed: the call `GET <base>/<n>/api.php?session_key=<key>&user_id=<account>&do=order&id=<product
+id>&quantity=1`, the session proved by the query's key, `id` the product (listing) id, the answer's keys `type`,
+`message`, `success` (a pass flag) and `balance` (Rise Cash), every one a JSON string as the client's VaRest parse
+reads them, and `type == "success"` deciding (RE 58bec2b50); the base `GetURLToBrowserByType(4 = URLWebShop)` plus
+`ShopBaseOverride`, the number before `api.php` the game instance's `ServerId` (1 on ours) and the list's pages counted
+from 1 (RE 58bec2b50, `docs/phase-11/sweep-kismet-static-rows.md` on phase-4-item); the list `do=products&limit=200&page=<n>&
+category_id=<id>` answered `{type, success, results[{item_id, item_id_1, id, formatted_price, price_type,
+category_id, stock}], page_count}` with integers but `formatted_price`, `stock` -1 unlimited, `item_id_1` the second
+item or 0; `do=info` answered `{type, success, balance}` (RE 704dec615, RE 9be702e4f; `ro_login::webshop::showroom`).
+
+| Value | Where | Why this value |
+|---|---|---|
+| `<base>` is the shop's host (`shop.riseonlineworld.com`) | `webshop::router` (`/{number}/api.php`) | the client takes it from its browser URL table (`GetURLToBrowserByType`), whose value is not read |
+| the number `<n>` before `api.php`: any number is taken, none checked | `showroom::api` | RE 58bec2b50: it is the game instance's `ServerId` (1 on ours); the server does not check it |
+| `success` is the string `"true"` or `"false"` | `showroom::flag` | RE 58bec2b50: every key is read as a string and `type` decides; the words of `success` are not read by the client and are ours |
+| a refusal answers 200 with its text; a call without a live session, beyond the call limit or while World is unavailable answers the shop's own statuses (403, 429, 503) | `showroom::failed`, `handlers::failure_status` | as the page's calls; the client shows "Purchase failed" or "The store did not answer (HTTP ...)" |
+| an order of another quantity than 1, another `do`, a repeated or a missing key is refused unread, and the balance is sent with it | `showroom::read` | the client's literals are `order&id=` and `&quantity=1`; never trust the client (R-PROTO-7) |
+| the list's pages count from 1; `page` 0, a `limit` outside 1 to 200 and a `category_id` outside the client's 15 values are refused unread; a page beyond the last is empty; `page_count` is 0 for an empty list | `showroom::list_query`, `showroom::listing` | RE 704dec615 sees the client walk the pages up to `page_count` with its own `limit=200`, not the first page's number; a recording of the official showroom confirms it |
+| `category_id` -1 lists every product on sale, 17 the page "cosmetics", every other value of the client's set (0 to 5, 100, 105, 110, 112, 221, 222, 252) nothing; a result's `category_id` is 17 for a product of "cosmetics", else -1 | `showroom::shelf`, `showroom::client_category` | the client sends `ShopCatOf`'s value as it is and the server reads it (RE 9be702e4f); 17 is the official web shop's own page number of cosmetics (`data-cat="17"`, saved pages of 2026-12-20), no other value names a page of ours (252, 222 and 221 are also product numbers there); a recording of the showroom's tabs settles it |
+| `price_type` is our own currency number (`CashShopCurrency`: 1 Rise Cash, 2 Action Point, the Glory shop's, 3 Coin) | `showroom::price_type` | the client parses an integer and tells Rise Cash from Glory (RE 9be702e4f), its set is not known; a recording confirms it |
+| `formatted_price` is the price in plain digits (`4900`) | `showroom::result` | the client shows the text as it is; the official shop's pages show their prices so (`rn-current-price`, saved pages of 2026-12-20) |
+| `item_id` of a product that gives no item (a premium without free pieces) is 0, like `item_id_1` of a one-item product | `showroom::result` | RE 9be702e4f names 0 for the missing second item only |
+
+## Dragon's Lair key gates (Phase 11 BATCH18-D; K415 (8), K416, RE 638859d9b)
+
+Official, not guessed: a gate takes one Missing Bones (800010010) from its opener's bag (K416 (1)); the client sends
+`ServerRecvObjeTrigger` and checks nothing, the server validates and takes the key (RE 638859d9b); a gate brings the next
+section by force-spawning its switched-off slots (A6); the Missing Mechanical Part (800010030) works the elevator, a move
+of position (K416 (2)). Counted from the map, not guessed: one gate after section 1, one elevator in section 2
+(`docs/phase-11/dragons-lair-key-gates.md` section 2). The devices' actors, positions and the elevator's destination are
+open, not guessed (no device is placed).
+
+| Value | Where | Why this value |
+|---|---|---|
+| the reach of a gate or the elevator is 1,000 cm | `lair::REACH_CM` | no source; the level's NPCs are clicked from 1,000 (`NpcClickMesafe`) |
+| a gate opens once a run; a second use is refused and takes no key | `LairRoom::check`, `LairRoom::open` | no source; a section comes once |
+| the elevator moves its user alone, with the same-zone gate's placement | `instance::dungeon::use_lair_device` | RE 638859d9b says "the party", untraced |
+| a refusal of our own (no such device, the gate is open, no destination) shows "object destroyed" | `LairRefusal::code` | the client's enum has no closer message |
+
+## Kingdom (WP-2.2, Phase 11 forum work packages; official F 18550 and F 19669, K411 (11))
+
+Official, not guessed: the tax of 0 to 3 % on purchases from NPCs in the king's own kingdom and in Hagard, paid into the
+treasury; the treasury of 2,000,000,000 gold (20 Golden Bars) at the start of every reign; events of at most 3 hours paid
+from the treasury; gold sent from it to a named player (`ro_game::world::ranking::kingdom`).
+
+| Value | Where | Why this value |
+|---|---|---|
+| the tax is rounded down and paid on top of the NPC's price | `kingdom::TaxRate::of` | no source names the rounding; the client's own `GetShopGold` adds no tax, so how it shows a taxed price is open (RE-2.4) |
+| a buyer pays the tax of its own nation's king, also in Hagard | `kingdom::taxed_zone` | the guide names the own kingdom and Hagard without saying whose king is paid in Hagard |
+| the tax is 0 at the start of a reign | `Kingdom::after_election` | the guide says only that the treasury is reset |
+| one event of a kind runs at a time | `Kingdom::start_event` | no source; the panel shows one slider per kind |
+| a tax the treasury cannot hold any more is lost | `Kingdom::collect` | an `i64` treasury; never reached in practice |
+| the price of every king's event: 100,000,000 gold of the treasury; the ranges XP, gathering XP and crafting XP 10 to 50 %, gold and battle points 5 to 20 %; each lasts the official longest, 3 hours | `kingdom::KING_EVENT_OFFERS` | the official panels show mock-up numbers (F 18550); RE-2.4 is open |
+| a king's event raises the rate of the server's bonus event of its kind for the king's nation; with a bonus event of the same kind the higher rate counts, never the sum; the battle point event is a percent like the bonus event's | `instance::bonus` (`with_king`) | no source says how the two meet; the bonus events of the server work so (`event::bonus`) |
+| `options` answers the treasury in `current` {gold, tax, min_tax, max_tax, send_gold_limit}; `buffs` answers rows {id, title, value_type, cost, duration (minutes), min_value, max_value, active, value, end_at} | `ro_social::clan::king` | RE 7-29 and A9 (`docs/phase-11/re-p11-a9-king-tax-warehouse.md`) name the keys; where the window reads them and the unit of `duration` are not known; `notice_limit` (the most characters of a notice's text, RE 1444b32a6) is not sent while the king's notices are not served |
+| `send_gold_limit` = 2,000,000,000 gold (the reign's starting treasury), a bound on one sending; the server refuses more itself | `kingdom::SEND_GOLD_LIMIT`, `Kingdom::send` | decided by the user, K415 (6), and still guessed: A9 says the client bounds its field by the server's number, which no source names; the guide says the king spends the treasury freely (F 18550, F 19669 note 2) |
+| gold is sent only to a character of the king's own nation; it waits in the receiver's My Orders box (`MarketClaimReason::KingdomGift`) | `RankingService::send_kingdom_gold` | the guide says "a named player" |
+| the taxes are written once a minute and before the service ends; a new reign is read within a minute; a tax whose write fails is given up | `service::kingdom` (`TAX_WRITE_INTERVAL`) | K171 (no write per purchase), as the castle owner's share |
+| **known display difference** (K412 (7), RE 1c69bafcb): the client's purchase check `IsBuyingSucces` sums `BuyPrice` × pieces without a tax and its window shows the bare price; the server charges price plus tax, so a buyer whose gold covers the price but not the tax is refused with the ordinary "not enough gold" answer (`BuyingErrorCode` 6) | `shop::buy::check_taxed` | the user's decision K412 (7): charge the tax now |
+
+## King title tax waiver and the clan bonus limit (Phase 11 forum work packages group 2; K412 (8), RE-2.5)
+
+Official, not guessed: the Trader (king title 13; content 1005 `FreeAhTax` and `FreeMerchantTax`) pays no tax at the
+Auction House nor at the offline merchant (F 18550); the limit of activated clan building bonuses is the server's, the
+client has no gate (RE-2.5).
+
+| Value | Where | Why this value |
+|---|---|---|
+| giving goods to a buy order counts as selling in the marketplace: a giver whose title grants `FreeAhTax` pays no tax, the title of who ordered spares nothing | `ro_game::social::market` (`judge.rs`, the seller of `open`) | the guide says the Trader pays no Auction House tax; the tax of a buy order comes out of the giver's price, so the giver is the seller |
+| the clan Warehouse holds the higher of its level's "Item slot +N" effect and the official 6 kinds (the effect read as the total, not added to the 6) | `ro_game::social::clan::building::material_places` | decided by the user, K415 (7), and still guessed: RE-2.3 (A9) shows the client holds neither number and shows the `warehouse_slot` the server sends (P11-108) |
+| a title given or taken counts for the market's sales from the ranking service's next pass on, 1 s later at most | `RankingService::publishing_titles`, `Market::sparing_tax_by_title` | ours: the market reads a published book and never waits for the ranking service |
+| 3 activated clan building bonuses run at once; a 4th is refused until one has ended | `ro_game::social::clan::types::ACTIVE_BONUS_MAX` (`ClanRules::bonus_active_max`) | F 17332 (2023-03-29, GM): "only 2 or 3 bonuses could be active at once, to be decided"; nothing later settled it; the upper of the two, so no clan has less than the official one may have had |
+| "Your clan cannot have more bonuses active at the same time. Wait until one ends." | `SocialRefusal::ActiveBonusLimit` | our words: no official text of this refusal is known |
+| buildings whose effect is always on do not count toward the limit | `Clans::bonuses_running` (`social::clan::building`) | nobody activates them; the forum speaks of bonuses that are activated |

@@ -116,6 +116,9 @@ pub enum CastRefusal {
     /// Gate 14b (K306): the caster's destination (a forward or backward warp's, a dash's end, a
     /// portal's exit) has no ground under it.
     NoDestination,
+    /// The caster's room keeps it out of the fight (`EventSide::Out`): a rider at the gate of the mount race before it
+    /// opens (PN 3.2.2) or through its finish (PN 5.0.3).
+    OutOfTheRace,
 }
 
 impl CastRefusal {
@@ -210,6 +213,7 @@ impl CastRefusal {
             Self::OutOfRange => "out_of_range",
             Self::GroundTooFar => "ground_too_far",
             Self::NoDestination => "no_destination",
+            Self::OutOfTheRace => "out_of_the_race",
         }
     }
 }

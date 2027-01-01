@@ -66,8 +66,8 @@ impl EventService {
         }
     }
 
-    /// A player of `instance` died on the fight's map: a death right goes; the last one puts it out for the hours of
-    /// the rule.
+    /// A player of `instance` died on the fight's map: it is counted; with death rights set (the official rules have
+    /// none since forum thread 20957) the last one puts it out for the hours of the rule.
     pub(super) async fn five_clan_death(&mut self, character: CharacterId, instance: InstanceId) {
         let now = self.wall();
         let Some(count) = self.world_events.five_clan_death(character, now) else {

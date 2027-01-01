@@ -289,6 +289,10 @@ pub struct ItemTxnRecord {
     /// The items the transaction keeps for a buy-back, or the kept item it gives back (K319,
     /// [`super::recoverable_item`]), if any.
     pub recovery: Option<super::recoverable_item::RecoveryWrite>,
+    /// What the transaction writes of the New Year pool of broken items (K412 (3),
+    /// [`super::event_broken_item`]), if anything: the item a failed upgrade broke goes in, or a box draws one
+    /// (refused as a conflict when another box drew it, [`super::event_broken_item::POOL_ITEM_TAKEN`]).
+    pub broken_pool: Option<super::event_broken_item::BrokenPoolWrite>,
     /// The daily sign-in gift the transaction gives (`game.account_sign_in`, Phase 7 Task 27, K217),
     /// if any: refused as a conflict when it is not the account's next one or its day is taken.
     pub sign_in: Option<super::sign_in::SignInClaim>,

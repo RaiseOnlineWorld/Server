@@ -11,6 +11,10 @@
 //! |---|---|
 //! | `POST /cmd/punish` | `<gm login> <account or character> <id> <kind> <minutes or forever> [machine]`; `machine` (an account's only) sets `AffectHardware`: the punishment holds for every account that played on one of the account's machines (Q6, Phase 8 Task 20); the kinds are those of `EPunishmentTypes`: 1 login, 2 chat, 3 whispers, 4 chat but whispers, 6 trade and merchant, 7 trade, 8 merchant, 21 party, 24 everything but the login |
 //! | `POST /cmd/pardon` | `<gm login> <punishment id>` |
+//!
+//! A GM's event ban counted in events (K413 (3)) has its own route: [`event_ban`].
+
+pub mod event_ban;
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};

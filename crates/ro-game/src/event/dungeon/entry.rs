@@ -224,6 +224,10 @@ pub enum EntryRefusal {
     /// It has no key.
     #[error("no key")]
     NoKey,
+    /// Its account has no premium, which the clan boss asks of everybody who enters (official: one entry a day with a
+    /// premium, F 17971 edited 2025-10-09; WP-2.7).
+    #[error("no premium")]
+    NoPremium,
 }
 
 /// What each member pays.
@@ -317,6 +321,9 @@ fn check_member(
         if is_so {
             return Err(why);
         }
+    }
+    if facts.kind == EDungeonType::Clan && !member.has_premium {
+        return Err(EntryRefusal::NoPremium);
     }
     match cost {
         EntryCost::Key(_) if member.keys == 0 => Err(EntryRefusal::NoKey),

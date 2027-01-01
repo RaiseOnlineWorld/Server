@@ -3,8 +3,14 @@
 //!
 //! The rule hangs on the stay, not on the character played: it holds from the entry on, before the player
 //! chose a character, and ends only with the stay. The next entry, wherever it is, loads what the final
-//! save before the room wrote: level, experience, points, items, uses, skills, battle points and the buffs
-//! with the time they had left (`logged_out_at` stays the moment of that save).
+//! save before the room wrote: level, experience, points, items, uses, skills and the buffs with the time they
+//! had left (`logged_out_at` stays the moment of that save).
+//!
+//! **The points are the exception** (official: battle-point gain is on in the death match and the battle points stay
+//! after the event, the guide F 20151 and the GM list F 31238 of 24 Dec 2026; PN 11.0.4 of 13 Nov 2025 made the death
+//! match save the action points): what the stay earned or lost of battle points and action points from
+//! its entry on, whichever characters it played, is added to the stored ones by the stay's final write
+//! ([`crate::persist::PersistJob::DetachedPoints`]).
 //!
 //! What it switches off, each in one place:
 //! - every save, the final one included (`instance/tick/persist.rs`);
@@ -27,5 +33,22 @@ impl Player {
         self.detached = true;
         self.restore.clear();
         self.restore_health = 0;
+        // Only the points the stay earns from here on go back to the stored character.
+        self.points.begin_stay(self.loyalty, self.loyalty_monthly);
+    }
+
+    /// The points `own` earned in this stay go on with this player: its next character in the room.
+    pub fn carry_stay_points(&mut self, own: &Self) {
+        self.points = own.points.clone();
+    }
+
+    /// The battle points and action points the stay earned, for its final write in the month `period`. `None` =
+    /// nothing to write.
+    pub(crate) fn take_stay_points(
+        &mut self,
+        period: ro_db::PointPeriod,
+    ) -> Option<ro_db::PointDelta> {
+        let delta = self.take_points(period);
+        (!delta.is_empty()).then_some(delta)
     }
 }

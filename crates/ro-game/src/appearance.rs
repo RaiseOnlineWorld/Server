@@ -9,7 +9,7 @@
 //! | `HelmetHidingEquip_Server(ItemId, SlotItem)`: `!IsHelmetHiddden_Equip`, `CospHelmet` | `helmet_hidden_equip` | `HelmetHidingEquip_Multicast(ItemId, SlotItem)` |
 //! | `ServerhideWing(ItemId)`: `!WingsPublicLocal` (the option hides the wings, despite its name) | `wings_hidden` | `MultiCastHideWing(ItemId)` |
 //! | `ServerHideArmor(ItemId, SlotItem)`: the worn costume (`CospBreast`) or armour (`Torso`), 0 to hide it | `armor_hidden` | `MultiCastHideArmor(ItemId, SlotItem)`, the same values |
-//! | `ChangeCapeSkinBonusType(NewUsedType)` | `cape_bonus`, the king's only for the king, the skin's only with a clan cape skin (P9-601) | none |
+//! | `ChangeCapeSkinBonusType(NewUsedType)` | `cape_bonus`, the king's only for the king, the skin's only with a clan cape skin (P9-601) | s2c 0x29/0x02 of [`CAPE_SLOT`] (TCP), to the owner and every observer (P11-037) |
 //!
 //! **Two opposite flags.** The helmet and wings requests and their mirrors say 1 = shown, 0 = hidden
 //! (an observer's client sets hidden = (`ItemId` == 0)); the armour request and its mirror carry an
@@ -22,6 +22,11 @@
 //! capture (frames 1646, 2238, 2348 after the requests 1612, 2186, 2338; the prototype's
 //! `rpc-value-matrix`), each request again, also an unchanged flag. A later viewer reads the flags in
 //! the player's 0x03 entry (`is_helmet_hidden`, `is_armor_hidden`, `is_wings_hidden`, `is_helmet_hidden_equip`).
+//! The cape's bonus source is answered on TCP: every `ChangeCapeSkinBonusType` of the official recording
+//! of 2026-12-26 (24 calls in six zone entries, four per entry) is followed 30 to 115 ms later by one s2c
+//! 0x29/0x02 of the cape slot 22 (the worn cape, its durability, the clan cape skin), which the arriving
+//! player's observers get too (`docs/phase-11/p11-037-cape-slot-answer.md`; G-P2-29). The client reads
+//! the cape skin of that record only for this slot.
 //!
 //! **Pace (ours).** The official server mirrors every request at once. Here one mirror per kind goes out in
 //! [`MIRROR_INTERVAL`], the last value winning ([`Mirrors`]): each is written to every observer, so a
@@ -29,8 +34,11 @@
 //! once, and a client sends each kind once per entry or click.
 //!
 //! **Memory only (K171).** The client sends the options again at every entry, so the server keeps
-//! them for the session and stores nothing. The cape's bonus source is kept and not used: what the
-//! server does with it (which bonus the worn cape gives) is not resolved (gap list).
+//! them for the session and stores nothing. The cape's bonus source is kept and changes no stat (G-P4-90): the
+//! official recalc counts the worn cape's own bonuses whatever the source and reads the clan cape skin's row
+//! without writing a combat field (`0x145778220`, `docs/phase-3/formulas-attack-defence.md` section 1.1 step 5);
+//! every skin bonus of `DT_CloakSkinBonusTable` is 0 and no table holds a king's cape bonus. Its answer goes out
+//! at the pace of a mirror kind ([`Mirrors::want_cape`]); the official server answers each call at once.
 //!
 //! **Refusals.** A flag other than 0 or 1 (`Conv_BoolToInt` makes no other) or a slot other than the
 //! sender's constant changes nothing and is answered with nothing (logged). So does an armour the
@@ -110,6 +118,9 @@ pub enum Mirror {
 
 /// The least time between two mirrors of one kind of a player (ours, `docs/phase-3/guessed-values.md`).
 pub const MIRROR_INTERVAL: Duration = Duration::from_secs(1);
+/// The equipment slot the answer to `ChangeCapeSkinBonusType` names: 22, the cape (catalog
+/// `0x29/0x02 cape_skin_id`: read only when the slot is 0x16; P11-037).
+pub const CAPE_SLOT: EquipmentType = EquipmentType::CospTattoo;
 /// The kinds of [`Mirrors`]: the four flags. The armour and the costume over it are one kind: the client
 /// keeps one hidden flag for both slots, so the last request of either is the one that counts.
 const MIRROR_KINDS: usize = 4;
@@ -118,6 +129,10 @@ const MIRROR_KINDS: usize = 4;
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Mirrors {
     kinds: [WaitingMirror; MIRROR_KINDS],
+    /// A cape answer was asked for since the last one shown.
+    cape_wanted: bool,
+    /// When the last cape answer was shown.
+    cape_shown_at: Option<Instant>,
 }
 
 /// One kind's last mirror.
@@ -134,6 +149,26 @@ impl Mirrors {
         if let Some(kind) = self.kinds.get_mut(mirror.kind()) {
             kind.wanted = Some(mirror);
         }
+    }
+
+    /// The cape slot's s2c 0x29/0x02 is to be shown (the answer to `ChangeCapeSkinBonusType`, P11-037);
+    /// requests that wait for one are answered by one.
+    pub fn want_cape(&mut self) {
+        self.cape_wanted = true;
+    }
+
+    /// Whether the cape answer is to be shown at `now`, at most one per [`MIRROR_INTERVAL`]
+    /// (`guessed`: the official server answers each call at once); from now on it is shown.
+    pub fn cape_due(&mut self, now: Instant) -> bool {
+        let waits = self
+            .cape_shown_at
+            .is_some_and(|at| now.saturating_duration_since(at) < MIRROR_INTERVAL);
+        if waits || !self.cape_wanted {
+            return false;
+        }
+        self.cape_wanted = false;
+        self.cape_shown_at = Some(now);
+        true
     }
 
     /// The mirrors to show at `now`; from now on they are shown.
@@ -234,7 +269,7 @@ impl Player {
     }
 
     /// Applies the appearance request `rpc` (apply phase): the new display state and the mirror the
-    /// player writes of it (none for the cape's bonus).
+    /// player writes of it (none for the cape's bonus: its answer is the TCP record of [`CAPE_SLOT`]).
     ///
     /// # Errors
     /// [`AppearanceRefusal`]; nothing changed.

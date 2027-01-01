@@ -15,7 +15,8 @@ use crate::repo::points::{self, PointDelta};
 use crate::repo::social::one_row;
 use crate::repo::trade;
 
-/// Removes `member` and pays its refund (K227 (1)): the gold into its My Orders box, the points onto its
+/// Removes `member` and pays its refund (K227 (1)), refused while the clan holds less than the member donated (K411
+/// (9), [`RefundRule::covers`]): the gold into its My Orders box, the points onto its
 /// row, the Rise Cash onto its account. All of it is relative, so it is right for a member that plays, is
 /// away or is between two instances.
 pub(super) async fn kick(
@@ -57,6 +58,9 @@ pub(super) async fn kick(
         // Nobody donates them.
         bank_gold: 0,
     };
+    if !RefundRule::covers(donated, held) {
+        return Err(ClanError::Conflict(refusal::KICK_UNCOVERED));
+    }
     note(tx, clan, Some(member), ClanLogEvent::Kicked, at).await?;
     let paid = rule
         .refund(donated, held)

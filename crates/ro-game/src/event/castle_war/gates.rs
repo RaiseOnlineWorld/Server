@@ -72,6 +72,7 @@ mod tests {
             owner_clan_name: String::new(),
             zone: Some(ZoneId(5000)),
             level_path: Some(CASTLE.to_owned()),
+            holder_alliance: None,
         }
     }
 

@@ -61,8 +61,13 @@ fn entry(id: i64, claimed: bool) -> RecoveryEntry {
         amount: 2,
         price: 300,
         claimed,
+        kind: SOLD,
     }
 }
+
+/// The stored source of a sold row and of a lost one (`game.recoverable_item.source`), sent as `type`.
+const SOLD: i16 = 1;
+const LOST: i16 = 2;
 
 /// The server side: rows per character and window; every buy is noted and answered with `answer` (a claimed
 /// row is marked, as the database does).
@@ -149,10 +154,10 @@ impl RecoveryWindows for Desk {
 /// The `item-recovery` answer of the rows 9 and 5 of `Tester`, 9 claimed or not.
 fn recovery_list(nine_claimed: bool) -> Value {
     json!({"results": [
-        {"buy_index": "0", "buy_id": "9", "buy_price": 300, "amount": 2, "itemId": ITEM,
-         "is_claimed": nine_claimed},
-        {"buy_index": "1", "buy_id": "5", "buy_price": 300, "amount": 2, "itemId": ITEM,
-         "is_claimed": true},
+        {"itemId": ITEM, "amount": "2", "buy_price": 300, "type": "1", "buy_index": 0, "buy_id": "9",
+         "is_claimed": u8::from(nine_claimed)},
+        {"itemId": ITEM, "amount": "2", "buy_price": 300, "type": "1", "buy_index": 1, "buy_id": "5",
+         "is_claimed": 1},
     ]})
 }
 
@@ -266,7 +271,7 @@ async fn a_buy_refused_by_the_server_or_of_an_uncertain_outcome_is_answered_with
         (
             RecoveryClaim::Unknown,
             "claim=\"unknown\"",
-            "Geri alma sonucu belli değil, lütfen envanterinizi kontrol edin. / The outcome of the buy-back is not certain, please check your inventory.",
+            "Geri alma sonucu belli değil, lütfen Pazar kutunuzu (Siparişlerim) kontrol edin. / The outcome of the buy-back is not certain, please check your Auction House box (My Orders).",
         ),
         (
             RecoveryClaim::Refused(BuyRefusal::NotEnoughGold),
@@ -404,6 +409,7 @@ fn reclaim_desk() -> Arc<Desk> {
         amount: 1,
         price,
         claimed: false,
+        kind: LOST,
     };
     Desk::with_rows(
         RecoveryClaim::Claimed,
@@ -435,10 +441,10 @@ fn reclaim_desk() -> Arc<Desk> {
 /// The `item-recovery` answer of [`reclaim_desk`], row 7 claimed or not.
 fn reclaim_list(seven_claimed: bool) -> Value {
     json!({"results": [
-        {"buy_index": "0", "buy_id": "7", "buy_price": FEE, "amount": 1, "itemId": BOUND,
-         "is_claimed": seven_claimed},
-        {"buy_index": "1", "buy_id": "9", "buy_price": 300, "amount": 2, "itemId": ITEM,
-         "is_claimed": false},
+        {"itemId": BOUND, "amount": "1", "buy_price": FEE, "type": "2", "buy_index": 0, "buy_id": "7",
+         "is_claimed": u8::from(seven_claimed)},
+        {"itemId": ITEM, "amount": "2", "buy_price": 300, "type": "1", "buy_index": 1, "buy_id": "9",
+         "is_claimed": 0},
     ]})
 }
 

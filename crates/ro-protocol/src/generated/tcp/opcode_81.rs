@@ -206,12 +206,12 @@ impl MagicTriggerUpdateCharge {
         Ok(())
     }
 }
-/// `magic_trigger_execute`: opcode 0x81, s2c. Source: tcp-field-matrix.json: MAGIC_TRIGGER_EXECUTE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x145647460. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured (offline section 2; G-P3-85); the execution types, the executed magic and the type bytes' values are open, and Task 25 sends only `magic_trigger_update_charge`. Take-back: a capture of a trigger skill (a Rogue's) that holds this sub-opcode moves it to the phase then in progress. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (guessed).
+/// `magic_trigger_execute`: opcode 0x81, s2c. Source: tcp-field-matrix.json: MAGIC_TRIGGER_EXECUTE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x145647460. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured (offline section 2; G-P3-85); the execution types, the executed magic and the type bytes' values are open, and Task 25 sends only `magic_trigger_update_charge`. Take-back: a capture of a trigger skill (a Rogue's) that holds this sub-opcode moves it to the phase then in progress. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). Built in phase 11 (BATCH23-P, P11-061; RE 115262544 and dc1bf1758, docs/phase-11/re-p11-061-seven-combat-records.md and re-p11-061-magictrigger-enum-values.md on phase-4-item): a trigger that fires and works is told to its owner with this record, after the reset of its charges (0x81/0x01), with the row's ExecuteType, the trigger base and the name of the unit the last counted hit met (instance::triggers; guessed: the moment, the receiver and the order were never captured). (guessed).
 /// catalog: tcp `0x81/0x04 s2c`
 #[derive(Debug, Clone, PartialEq)]
 pub struct MagicTriggerExecute {
-    /// OnExecuteMagicTrigger.TriggerExecType. Unit: code. Range: 0..=255; the values the meaning names. Value source: server: execution type.
-    pub trigger_exec_type: u8,
+    /// OnExecuteMagicTrigger.TriggerExecType: the EMagicTriggerExecutionTypes value of the trigger's row (MAGIC_TRIGGER.ExecuteType): the low digit the action (1 basic attack, 2 archer attack, 3 magic attack, 4 buff or debuff, 5 recover), the 100 band clears the target's charges first, the 200 band clears one's own first; 100 and 200 clear only. Unit: code. Range: the values of EMagicTriggerExecutionTypes: 0..=5, 100..=105, 200..=205. Value source: content.magic_trigger execution_type of the fired trigger.
+    pub trigger_exec_type: crate::generated::enums::EMagicTriggerExecutionTypes,
     /// OnExecuteMagicTrigger.BaseTriggerNum. Unit: id. Range: type range; a magic-trigger base number of the client's trigger table. Value source: server: trigger base number.
     pub base_trigger_num: i32,
     /// OnExecuteMagicTrigger.TargetName: name of the target the trigger fired on (UTF-8). Value source: server: target name.
@@ -240,7 +240,15 @@ impl MagicTriggerExecute {
                 message: "MagicTriggerExecute",
             });
         }
-        let v0_trigger_exec_type = reader.u8("MagicTriggerExecute.trigger_exec_type")?;
+        let v0_trigger_exec_type = {
+            let raw = reader.u8("MagicTriggerExecute.trigger_exec_type")?;
+            crate::generated::enums::EMagicTriggerExecutionTypes::try_from(raw).map_err(
+                |value| crate::DecodeError::InvalidEnum {
+                    field: "MagicTriggerExecute.trigger_exec_type",
+                    value: i128::from(value),
+                },
+            )?
+        };
         let v1_base_trigger_num = reader.i32("MagicTriggerExecute.base_trigger_num")?;
         let v2_target_name = <crate::text::AnsiString as crate::text::WireText>::from_wire(
             {
@@ -273,7 +281,7 @@ impl MagicTriggerExecute {
         out.push(Self::SUB_OPCODE);
         {
             let x = &self.trigger_exec_type;
-            out.extend_from_slice(&x.to_le_bytes());
+            out.extend_from_slice(&u8::from(*x).to_le_bytes());
         }
         {
             let x = &self.base_trigger_num;

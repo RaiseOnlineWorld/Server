@@ -309,16 +309,13 @@ fn chest_results_carry_the_codes_of_the_clients_exchange_result_switch() {
         (ChestResult::BusyOrDead, 1),
         (ChestResult::BagFullOrWeight, 2),
         (ChestResult::Mismatch, 3),
+        (ChestResult::NotAChest, 4),
     ];
     for (result, code) in codes {
         assert_eq!(result.code(), code, "{result:?}");
         assert!(code <= 5, "{result:?}: inside the client's 0..=5 switch");
     }
-    assert_eq!(
-        codes.len(),
-        4,
-        "vacuum guard: success and three refusal texts"
-    );
+    assert_eq!(codes.len(), 5, "vacuum guard: success and four refusals");
     let at = SlotRef::new(Container::Inventory, 0).unwrap();
     let refusals = [
         (TxnError::NoRoom, ChestResult::BagFullOrWeight),
@@ -327,6 +324,8 @@ fn chest_results_carry_the_codes_of_the_clients_exchange_result_switch() {
         (TxnError::EmptySlot(at), ChestResult::Mismatch),
         (TxnError::NotEnough(at), ChestResult::Mismatch),
         (TxnError::NotEnoughOf(CHEST), ChestResult::Mismatch),
+        // P11-053: the official server answers 4 to an item that is no chest (recording of 2026-12-25).
+        (TxnError::NotAChest(SWORD), ChestResult::NotAChest),
     ];
     for (error, result) in refusals {
         assert_eq!(ChestResult::of_refusal(error), result, "{error:?}");
@@ -393,6 +392,46 @@ fn a_chest_without_room_is_refused_before_its_seed_is_drawn() {
     );
     assert!(opened.is_ok());
     assert_eq!(drawn, 1);
+}
+
+/// P11-053: a request that names an item without an exchange group (an equipment piece) is answered with
+/// `ResultCode` 4, as the official server did on 2026-12-25 (`docs/phase-11/p11-d-recordings-sweep.md`);
+/// nothing is planned. A slot that holds another item than the one named stays code 3.
+// covers: rpc:SocialSystemComponent_C.Client_ExchangeItemRunResult
+#[tokio::test]
+async fn an_item_that_is_no_chest_is_answered_with_code_4() {
+    let (mut h, _, mut jobs) = harness(chest_content()).await;
+    let at = SlotRef::new(Container::Inventory, u16::from(CHEST_SLOT)).unwrap();
+    let viewer = h.viewer;
+    let player = h.instance.player_mut(viewer).unwrap();
+    player
+        .inventory
+        .place(at, ItemInstance::plain(ItemSerial(9), SWORD, 1, 0), true)
+        .unwrap();
+    player.weight.maximum = 5000;
+    enter_game(&mut h);
+    h.tcp.drain().await;
+    let mark = h.client.delivered.len();
+    let ask = |h: &mut Harness, item: ItemId| {
+        let viewer = h.viewer;
+        h.instance.loot_request(
+            viewer,
+            LootRpc::OpenChest {
+                npc: ObjectRef::new(0),
+                item: item.0,
+                slot: CHEST_SLOT,
+            },
+        );
+        h.tick();
+    };
+    ask(&mut h, SWORD);
+    assert!(jobs.try_recv().is_err(), "nothing planned");
+    assert_eq!(chest_results(&h, mark), [4]);
+    // The slot holds the sword, the request names the chest: the materials do not match.
+    let mark = h.client.delivered.len();
+    ask(&mut h, CHEST);
+    assert!(jobs.try_recv().is_err(), "nothing planned");
+    assert_eq!(chest_results(&h, mark), [3]);
 }
 
 #[tokio::test]

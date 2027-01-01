@@ -114,6 +114,15 @@ pub(super) fn admin_registry(parts: RegistryParts<'_>) -> Result<CommandRegistry
             let accounts = Arc::new(PgAccountRepo::new(pool.clone()));
             registry.register(name, moderation::handler(name, desk.clone(), accounts))?;
         }
+        // K413 (3): a GM bars a character from the next events.
+        registry.register(
+            moderation::event_ban::EVENT_BAN_COMMAND,
+            moderation::event_ban::handler(
+                ro_db::EventBanRepo::new(pool.clone()),
+                Arc::new(PgAccountRepo::new(pool.clone())),
+                Arc::clone(clock),
+            ),
+        )?;
         registry.register(
             "cash_give",
             crate::web_shop::cash_give_handler(Arc::clone(cash_shop), Arc::clone(clock)),

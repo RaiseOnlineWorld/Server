@@ -1,12 +1,13 @@
 //! The rounds of the lucky draw in the database (Phase 7 Task 30a): a ticket and its price are one transaction,
-//! no ticket is sold after the end of the sale, and a round pays once.
+//! no ticket is sold after the end of the sale, and a round pays once, into the My Orders box (K409 (9)).
 
 use std::collections::BTreeMap;
 
+use ro_db::market::{ClaimContent, ClaimReason};
 use ro_db::{
-    FinishRound, ItemRepo, ItemRepoError, LuckyDrawRepo, LuckyResult, LuckyTicket, PendingReward,
-    PendingRewardRepo, PgItemRepo, PgPendingRewardRepo, RewardContent, RewardLineRow, RewardSource,
-    RewardWrite, StoredRound, TicketRow,
+    BoxLine, FinishRound, ItemRepo, ItemRepoError, ItemRune, LuckyDrawRepo, LuckyResult,
+    LuckyTicket, MARKET_CLAIM_CONTAINER, MarketRepo, NewItemRow, PendingReward, PendingRewardRepo,
+    PgItemRepo, PgMarketRepo, PgPendingRewardRepo, RewardWrite, StoredRound, TicketRow,
 };
 
 use super::rewards::txn;
@@ -17,6 +18,8 @@ const DRAW: i32 = 904;
 const TICKET: i64 = 500;
 const LIMIT: i16 = 3;
 const CHIP: ItemId = ItemId(508_210_007);
+/// The item row `seed_item` makes (the Coin's number with zero values): a box item has to name a content row.
+const SEEDED: i32 = 900_000_000;
 /// The planned end of the round.
 const END: i64 = 1_800;
 
@@ -26,9 +29,19 @@ struct Hall {
     run: EventRunId,
 }
 
-/// A round that sells tickets.
+/// A round that sells tickets, in the shared rollback-mode database.
 async fn hall() -> Hall {
-    let w = world().await;
+    hall_in(world().await).await
+}
+
+/// A round that sells tickets, in a pooled database: the My Orders box is read in a snapshot transaction of its own
+/// (`BEGIN ISOLATION LEVEL ...`, `PgMarketRepo::claims`), which a rollback-mode connection cannot open inside its
+/// outer transaction (sqlx refuses a custom `BEGIN` there).
+async fn box_hall() -> Hall {
+    hall_in(world_in(TestDb::pooled().await).await).await
+}
+
+async fn hall_in(w: World) -> Hall {
     // runtime: test support (K81)
     sqlx::query(
         "INSERT INTO content.lucky_draw (lucky_draw_id, title, ticket_cooldown_seconds, \
@@ -69,6 +82,27 @@ impl Hall {
         }
     }
 
+    /// The entries of the player's My Orders box: reason, gold, and the item with its pieces and container.
+    async fn boxed(
+        &self,
+        character: CharacterId,
+    ) -> Vec<(ClaimReason, i64, Option<(i32, i32, i16)>)> {
+        PgMarketRepo::new(self.w.db.pool().clone())
+            .claims(character)
+            .await
+            .unwrap()
+            .into_iter()
+            .map(|entry| match entry.content {
+                ClaimContent::Gold { gold, .. } => (entry.reason, gold, None),
+                ClaimContent::Item(item) => (
+                    entry.reason,
+                    0,
+                    Some((item.item_id, item.amount, item.container)),
+                ),
+            })
+            .collect()
+    }
+
     async fn waiting(&self, character: CharacterId) -> Vec<PendingReward> {
         PgPendingRewardRepo::new(self.w.db.pool().clone())
             .waiting(character, 0, 100)
@@ -82,13 +116,7 @@ impl Hall {
             result,
             payouts: gold
                 .iter()
-                .map(|(character, gold)| {
-                    let line = RewardLineRow {
-                        number: 1,
-                        content: RewardContent::Gold(*gold),
-                    };
-                    (*character, vec![line])
-                })
+                .map(|(character, gold)| (*character, vec![BoxLine::Gold(*gold)]))
                 .collect(),
             at: at(END + 1),
         }
@@ -144,7 +172,7 @@ async fn a_sale_that_ends_early_was_stopped() {
 
 #[tokio::test]
 async fn a_round_is_drawn_and_paid_once() {
-    let h = hall().await;
+    let h = box_hall().await;
     let (won, lost) = (
         h.w.character("Won", 1_000).await,
         h.w.character("Lost", 1_000).await,
@@ -165,35 +193,122 @@ async fn a_round_is_drawn_and_paid_once() {
     // Another result comes too late.
     let second = h.finish(drawn(lost), &[(lost, 9_000)]);
     assert!(!h.draws.finish(&second).await.unwrap());
-    let waiting = h.waiting(won).await;
-    let [line] = &waiting[..] else {
-        panic!("{waiting:?}")
-    };
-    assert_eq!(
-        (line.source, line.content),
-        (RewardSource::LuckyDraw, RewardContent::Gold(9_000))
-    );
-    assert_eq!(h.waiting(lost).await, []);
+    assert_eq!(h.boxed(won).await, [(ClaimReason::LuckyDraw, 9_000, None)]);
+    assert_eq!(h.boxed(lost).await, []);
+    assert_eq!(h.waiting(won).await, [], "nothing waits for the bag");
     assert!(h.draws.round(h.run).await.unwrap().unwrap().is_finished);
+}
+
+/// Official (`/events/lucky-draw`, 10 Nov 2022): a player with several tickets may win several prizes. The row holds
+/// all of them (game 0975), the winners list names them in order, and both prizes wait in the box (K409 (9)).
+#[tokio::test]
+async fn one_player_may_win_several_prizes() {
+    let h = box_hall().await;
+    let (lucky, other) = (
+        h.w.character("Lucky", 2_000).await,
+        h.w.character("Other", 1_000).await,
+    );
+    assert!(h.buy(lucky, 2).await && h.buy(other, 1).await);
+    h.draws.close_sales(h.run, at(END)).await.unwrap();
+    let drawn = LuckyResult::Drawn {
+        method: 2,
+        seed: [7; 32],
+        winners: vec![(lucky, 1), (other, 2), (lucky, 3)],
+    };
+    let lines = vec![BoxLine::Gold(9_000), BoxLine::Gold(4_000)];
+    let mut finish = h.finish(drawn, &[(other, 4_000)]);
+    finish.payouts.insert(0, (lucky, lines));
+    assert!(h.draws.finish(&finish).await.unwrap());
+    let named = h.draws.named_tickets(h.run, true, 10).await.unwrap();
+    let won: Vec<(CharacterId, Vec<i16>)> = named
+        .into_iter()
+        .map(|ticket| (ticket.character, ticket.winning_groups))
+        .collect();
+    assert_eq!(won, [(lucky, vec![1, 3]), (other, vec![2])]);
+    assert_eq!(
+        h.boxed(lucky).await,
+        [
+            (ClaimReason::LuckyDraw, 9_000, None),
+            (ClaimReason::LuckyDraw, 4_000, None)
+        ]
+    );
+    // A third prize for a player of one ticket would be more prizes than tickets: refused by the table.
+    // runtime: test support (K81)
+    let refused = sqlx::query(
+        "UPDATE game.lucky_draw_ticket SET winning_groups = '[1, 2]' \
+         WHERE event_run_id = $1 AND character_id = $2",
+    )
+    .bind(h.run.0)
+    .bind(other.0)
+    .execute(h.w.db.pool())
+    .await;
+    assert!(refused.is_err(), "two prizes on one ticket were stored");
 }
 
 #[tokio::test]
 async fn cancelled_round_refunds_once() {
-    let h = hall().await;
+    let h = box_hall().await;
     let hero = h.w.character("Hero", 1_000).await;
     assert!(h.buy(hero, 2).await);
     h.draws.close_sales(h.run, at(END - 60)).await.unwrap();
     let refund = h.finish(LuckyResult::Stopped, &[(hero, 1_000)]);
     assert!(h.draws.finish(&refund).await.unwrap());
     assert!(!h.draws.finish(&refund).await.unwrap());
-    let waiting = h.waiting(hero).await;
-    let [line] = &waiting[..] else {
-        panic!("{waiting:?}")
-    };
     assert_eq!(
-        (line.source, line.content),
-        (RewardSource::LuckyDrawRefund, RewardContent::Gold(1_000))
+        h.boxed(hero).await,
+        [(ClaimReason::LuckyDrawRefund, 1_000, None)]
     );
+}
+
+/// K409 (9): a prize item is a new item in the winner's box (container 101) with an entry of its own, under the serial
+/// the caller drew; a refund of items comes the same way.
+#[tokio::test]
+async fn a_prize_item_waits_in_the_box_under_its_serial() {
+    let h = box_hall().await;
+    // The item row the box item names: the Coin row of the content with zero values (`seed_item`).
+    seed_item(&h.w).await;
+    let won = h.w.character("Won", 1_000).await;
+    assert!(h.buy(won, 1).await);
+    h.draws.close_sales(h.run, at(END)).await.unwrap();
+    let chest = NewItemRow {
+        serial: 7_700_001,
+        item_id: SEEDED,
+        amount: 3,
+        duration: 1,
+        remaining_rental_time: 0,
+        expires_at: None,
+        item_flag: 0,
+        is_test_shop_item: false,
+        runes: [ItemRune::default(); 4],
+    };
+    let drawn = LuckyResult::Drawn {
+        method: 2,
+        seed: [7; 32],
+        winners: vec![(won, 1)],
+    };
+    let mut finish = h.finish(drawn, &[]);
+    finish.payouts = vec![(won, vec![BoxLine::Item(Box::new(chest)), BoxLine::Gold(5)])];
+    assert!(h.draws.finish(&finish).await.unwrap());
+    assert_eq!(
+        h.boxed(won).await,
+        [
+            (
+                ClaimReason::LuckyDraw,
+                0,
+                Some((SEEDED, 3, MARKET_CLAIM_CONTAINER.0))
+            ),
+            (ClaimReason::LuckyDraw, 5, None)
+        ]
+    );
+    // runtime: test support (K81)
+    let serials: Vec<i64> = sqlx::query_scalar(
+        "SELECT item_serial FROM game.market_claim WHERE character_id = $1 AND item_serial IS NOT NULL",
+    )
+    .bind(won.0)
+    .fetch_all(h.w.db.pool())
+    .await
+    .unwrap();
+    assert_eq!(serials, [7_700_001]);
 }
 
 /// P9-490: every seeded row of the three lucky draw tables names its status and basis, and only the recorded

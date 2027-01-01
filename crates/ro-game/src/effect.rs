@@ -1200,6 +1200,13 @@ pub enum Effect {
         /// The player.
         player: PlayerId,
     },
+    /// A party's `Recall` reaches this member (P11-111; mini update F 14968, 2022-09-27: "the ROW Assistant switches
+    /// off ... for every party member when a Mage casts Recall"): its running helper stops, before and whatever its
+    /// own town return then does.
+    Recalled {
+        /// The member.
+        player: PlayerId,
+    },
     /// A player's auto-loot filter is replaced and answered (Phase 4 Task 35, [`crate::options`]).
     SetAutoLoot {
         /// The player.

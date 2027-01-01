@@ -11,6 +11,8 @@
 mod bingo;
 #[path = "events/sign_in.rs"]
 mod sign_in;
+#[path = "events/temple.rs"]
+mod temple;
 
 use std::num::NonZeroU8;
 
@@ -29,8 +31,8 @@ use ro_content::event::schedule::{
 use ro_content::event::{EventRows, EventSpawnRow, EventStageRow, SpawnAction, StageAdvance};
 use ro_content::test_support::ContentBuilder;
 use ro_content::{
-    Content, ContentError, EventProblem, Item, LevelSelection, Placement, Rotation, SpawnPointId,
-    ValueStatus, ZoneLevel,
+    Content, ContentError, EventProblem, EventSettingKey, Item, LevelSelection, Placement,
+    Rotation, SpawnPointId, ValueStatus, ZoneLevel,
 };
 use ro_protocol::enums::{EDungeonType, EevtRoomType};
 use ro_util::{ClientBuild, EventId, ItemId, NpcId, ZoneId};
@@ -242,8 +244,10 @@ fn every_module_name_is_read_back() {
     assert_eq!(EventModuleKind::parse("Team_War"), None);
 }
 
-/// Titan's Arena (K394 and the official rules) reads its clans, seats, losses, hours out, crystal, death rights, boss,
-/// the two shares of the boss's health, the time a dead player stays and its bases (level export v11).
+/// Titan's Arena (K394 and the official rules) reads its bases, the ranking places of each nation (PN 12.0.1), seats,
+/// losses, hours out, crystal, boss, the two shares of the boss's health, the time a dead player stays, the boss's
+/// delay (F20957), respawn (PN 10.0.4) and group, and its bases (level export v11); without death rights it has no
+/// death limit (F20957).
 #[test]
 fn a_five_clan_event_reads_its_settings() {
     use ro_content::event::config::FiveClanConfig;
@@ -251,7 +255,7 @@ fn a_five_clan_event_reads_its_settings() {
 
     let c = build(configured(
         "five_clan",
-        r#"{"maximum_clans": 5, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "bases": [{"arena": "FiveClansTownArena_C_1", "town": "PlayerTown_C_1", "center_cm": [65501, 40530, -19850], "half_extent_cm": [8706, 5788, 21416], "yaw_deg": -20}]}"#,
+        r#"{"maximum_clans": 5, "nation_places": 1, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "boss_delay_seconds": [300, 420], "boss_respawn_hours": 72, "boss_spawn_group": "L_ClanBoss_5v5/titan_boss", "bases": [{"arena": "FiveClansTownArena_C_1", "town": "PlayerTown_C_1", "center_cm": [65501, 40530, -19850], "half_extent_cm": [8706, 5788, 21416], "yaw_deg": -20}]}"#,
     ))
     .unwrap();
     let event = c.events.definition(EVENT).unwrap();
@@ -260,15 +264,21 @@ fn a_five_clan_event_reads_its_settings() {
         event.config,
         EventConfig::FiveClan(FiveClanConfig {
             maximum_clans: NonZeroU8::new(5).unwrap(),
+            nation_places: NonZeroU8::new(1).unwrap(),
             clan_seats: NonZeroU16::new(5).unwrap(),
             crystal_losses: NonZeroU8::new(3).unwrap(),
             out_hours: NonZeroU16::new(5).unwrap(),
             crystal_npc_id: 4312,
-            death_rights: NonZeroU8::new(5).unwrap(),
+            // F20957: no death limit; the key may be left out.
+            death_rights: None,
             boss_npc_id: 21005,
             closed_below_percent: 50,
             last_clan_below_percent: 20,
             dead_out_seconds: NonZeroU16::new(120).unwrap(),
+            boss_delay_seconds: [300, 420],
+            boss_respawn_hours: NonZeroU16::new(72).unwrap(),
+            boss_spawn_group: "L_ClanBoss_5v5/titan_boss".to_owned(),
+            refused_skills: Vec::new(),
             bases: vec![ro_content::event::config::FiveClanBase {
                 arena: "FiveClansTownArena_C_1".to_owned(),
                 town: "PlayerTown_C_1".to_owned(),
@@ -279,6 +289,24 @@ fn a_five_clan_event_reads_its_settings() {
         })
     );
     assert_eq!(event.config.completion_reward_count(), None);
+}
+
+/// P11-101: Titan's Arena reads the skills its fight refuses (F20957: Bloodlust; PN 10.0.6: the Stealth Potion;
+/// content 1045).
+#[test]
+fn a_five_clan_event_reads_its_refused_skills() {
+    let c = build(configured(
+        "five_clan",
+        r#"{"maximum_clans": 5, "nation_places": 1, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4317, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "boss_delay_seconds": [300, 420], "boss_respawn_hours": 72, "boss_spawn_group": "L_ClanBoss_5v5/titan_boss", "refused_skills": [30075636, 30159965, 30161077, 30325757, 30326741], "bases": []}"#,
+    ))
+    .unwrap();
+    let EventConfig::FiveClan(config) = &c.events.definition(EVENT).unwrap().config else {
+        panic!("a five clan event");
+    };
+    assert_eq!(
+        config.refused_skills,
+        [30_075_636, 30_159_965, 30_161_077, 30_325_757, 30_326_741]
+    );
 }
 
 /// The monsters only a basic attack hurts; without the key there are none.
@@ -384,31 +412,44 @@ fn bad_config_refuses_boot() {
             r#"{"hold_minutes": 30, "maximum_clans": 15, "clan_seats": 30, "maximum_players": 500,
                 "tax_share_percent": 101}"#,
         ),
-        // Titan's Arena: every key is required, the shares are percent and the last stage lies below the first.
+        // Titan's Arena: every key but the death rights is required, the shares are percent, the last stage lies below
+        // the first, the boss's shortest delay is not above its longest, and its group has a name.
         (
             "five_clan",
             r#"{"maximum_clans": 5, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312}"#,
         ),
         (
             "five_clan",
-            r#"{"maximum_clans": 5, "clan_seats": 5, "crystal_losses": 0, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120}"#,
+            r#"{"maximum_clans": 5, "nation_places": 1, "clan_seats": 5, "crystal_losses": 0, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "boss_delay_seconds": [300, 420], "boss_respawn_hours": 72, "boss_spawn_group": "L_ClanBoss_5v5/titan_boss", "bases": []}"#,
         ),
         (
             "five_clan",
-            r#"{"maximum_clans": 5, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 101, "last_clan_below_percent": 20, "dead_out_seconds": 120}"#,
+            r#"{"maximum_clans": 5, "nation_places": 1, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 101, "last_clan_below_percent": 20, "dead_out_seconds": 120, "boss_delay_seconds": [300, 420], "boss_respawn_hours": 72, "boss_spawn_group": "L_ClanBoss_5v5/titan_boss", "bases": []}"#,
         ),
         (
             "five_clan",
-            r#"{"maximum_clans": 5, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 20, "last_clan_below_percent": 50, "dead_out_seconds": 120}"#,
+            r#"{"maximum_clans": 5, "nation_places": 1, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 20, "last_clan_below_percent": 50, "dead_out_seconds": 120, "boss_delay_seconds": [300, 420], "boss_respawn_hours": 72, "boss_spawn_group": "L_ClanBoss_5v5/titan_boss", "bases": []}"#,
+        ),
+        (
+            "five_clan",
+            r#"{"maximum_clans": 5, "nation_places": 1, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "boss_delay_seconds": [420, 300], "boss_respawn_hours": 72, "boss_spawn_group": "L_ClanBoss_5v5/titan_boss", "bases": []}"#,
+        ),
+        (
+            "five_clan",
+            r#"{"maximum_clans": 5, "nation_places": 1, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "boss_delay_seconds": [300, 420], "boss_respawn_hours": 72, "boss_spawn_group": "", "bases": []}"#,
+        ),
+        (
+            "five_clan",
+            r#"{"maximum_clans": 5, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "boss_delay_seconds": [300, 420], "boss_respawn_hours": 72, "boss_spawn_group": "L_ClanBoss_5v5/titan_boss", "bases": []}"#,
         ),
         // More bases than clans, and a base box without size.
         (
             "five_clan",
-            r#"{"maximum_clans": 1, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "bases": [{"arena": "A_1", "town": "T_1", "center_cm": [0, 0, 0], "half_extent_cm": [1, 1, 1], "yaw_deg": 0}, {"arena": "A_2", "town": "T_2", "center_cm": [0, 0, 0], "half_extent_cm": [1, 1, 1], "yaw_deg": 0}]}"#,
+            r#"{"maximum_clans": 1, "nation_places": 1, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "boss_delay_seconds": [300, 420], "boss_respawn_hours": 72, "boss_spawn_group": "L_ClanBoss_5v5/titan_boss", "bases": [{"arena": "A_1", "town": "T_1", "center_cm": [0, 0, 0], "half_extent_cm": [1, 1, 1], "yaw_deg": 0}, {"arena": "A_2", "town": "T_2", "center_cm": [0, 0, 0], "half_extent_cm": [1, 1, 1], "yaw_deg": 0}]}"#,
         ),
         (
             "five_clan",
-            r#"{"maximum_clans": 5, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "bases": [{"arena": "A_1", "town": "T_1", "center_cm": [0, 0, 0], "half_extent_cm": [1, 0, 1], "yaw_deg": 0}]}"#,
+            r#"{"maximum_clans": 5, "nation_places": 1, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4312, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "boss_delay_seconds": [300, 420], "boss_respawn_hours": 72, "boss_spawn_group": "L_ClanBoss_5v5/titan_boss", "bases": [{"arena": "A_1", "town": "T_1", "center_cm": [0, 0, 0], "half_extent_cm": [1, 0, 1], "yaw_deg": 0}]}"#,
         ),
     ];
     for (module, configuration) in cases {
@@ -494,6 +535,11 @@ fn settings_are_read_by_module() {
         (
             r#"{"key": {"item_id": 7, "price_gold": 10000000}}"#,
             Some(Some(7)),
+        ),
+        // A key that no merchant sells (Kaleb's Dungeon Pass, a quest reward).
+        (
+            r#"{"key": {"item_id": 509110002}}"#,
+            Some(Some(509_110_002)),
         ),
     ] {
         let settings = format!(r#"{{"entry": {text}, "minimum_players": 8}}"#);
@@ -598,6 +644,7 @@ fn a_round_of_a_named_schedule_has_its_own_character_level() {
     assert_eq!(level(Some(1)), Some(85));
     assert_eq!(level(None), Some(85));
     assert!(!config.snow_war);
+    assert!(!config.one_class, "any class unless the event says so");
 
     let mut rows = configured(
         "deathmatch",
@@ -610,6 +657,18 @@ fn a_round_of_a_named_schedule_has_its_own_character_level() {
     };
     assert!(config.snow_war);
     assert_eq!(config.character_level_of(Some(1)), None);
+
+    // PN 11.0.0: one class for everyone in every room (content 0970).
+    let mut rows = configured(
+        "deathmatch",
+        &format!(r#"{{"level_path": "{ARENA_LEVEL}", "character_level": 85, "one_class": true}}"#),
+    );
+    rows.definitions[0].zone = Some(ARENA);
+    let c = build(rows).unwrap();
+    let EventConfig::Deathmatch(config) = &c.events.definition(EVENT).unwrap().config else {
+        panic!("a death match");
+    };
+    assert!(config.one_class);
 }
 
 #[test]
@@ -1278,4 +1337,59 @@ fn an_event_level_has_its_skill_bar_in_slot_order() {
         bar
     );
     assert!(c.events.default_skills("L_Dorion").is_empty());
+}
+
+/// K409 (10): the registration of an event with rooms opens 4 minutes before its start (no official text names one),
+/// and content 0965 writes the same into a database seeded before.
+#[test]
+fn the_registration_opens_four_minutes_before_the_start() {
+    const MIGRATION: &str =
+        include_str!("../../../migrations/content/0965_event_registration_four_minutes.sql");
+    assert_eq!(EventSettingKey::EventRegistrationLeadMinutes.start(), 4);
+    assert!(MIGRATION.contains("SET value = 4,"));
+    assert!(
+        MIGRATION.contains("WHERE setting_key = 'EventRegistrationLeadMinutes' AND value = 10;")
+    );
+}
+
+/// K411 (22): the groups a time-boss event adds are known, so their boss draws its loot owner; a group of another
+/// event, one the time-boss event takes away, and an unknown one are not.
+#[test]
+fn the_groups_of_a_time_boss_event_are_known() {
+    let spawn = |event: EventId, group: &str, action: &str| EventSpawnRow {
+        event,
+        spawn_group: group.to_owned(),
+        action: action.to_owned(),
+        stage_from: None,
+        stage_to: None,
+        despawn_on_end: false,
+    };
+    let c = build(EventRows {
+        definitions: vec![
+            EventDefinitionRow {
+                run_mode: "attach".to_owned(),
+                room_type: None,
+                ..definition(OTHER, "boss_time", "{}")
+            },
+            definition(EVENT, "team_war", "{}"),
+        ],
+        spawns: vec![
+            spawn(OTHER, "L_IsleOfConquest_Revize/time_boss_23", "add"),
+            spawn(OTHER, "L_IsleOfConquest_Revize/level", "suppress"),
+            spawn(EVENT, "L_KalebDungeon/arena", "add"),
+        ],
+        ..EventRows::default()
+    })
+    .unwrap();
+    assert!(
+        c.events
+            .is_time_boss_group("L_IsleOfConquest_Revize/time_boss_23")
+    );
+    for group in [
+        "L_IsleOfConquest_Revize/level",
+        "L_KalebDungeon/arena",
+        "L_Dorion/level",
+    ] {
+        assert!(!c.events.is_time_boss_group(group), "{group}");
+    }
 }

@@ -106,6 +106,13 @@ pub(super) enum Work {
     Quest(QuestJobRecord),
     /// A fence of the character: nothing to write ([`PersistJob::Barrier`]).
     Barrier(CharacterId),
+    /// The points of a detached stay ([`PersistJob::DetachedPoints`]).
+    Points {
+        /// Whose.
+        character: CharacterId,
+        /// What is added.
+        points: ro_db::PointDelta,
+    },
     /// A payment to a social service ([`PersistJob::Social`]).
     Social {
         /// Who pays.
@@ -174,7 +181,7 @@ impl Queued {
             (Work::Social { .. }, _) => JobKind::Social,
             (Work::Quest(_), _) => JobKind::Quest,
             (Work::Barrier(_), _) => JobKind::Barrier,
-            (Work::Save(_), Reply::Save(_)) => JobKind::FinalSave,
+            (Work::Save(_), Reply::Save(_)) | (Work::Points { .. }, _) => JobKind::FinalSave,
             (Work::Save(_), _) => JobKind::Snapshot,
         }
     }
@@ -185,7 +192,9 @@ impl Queued {
             Work::Save(snapshot) => snapshot.id,
             Work::Items(record) => record.character,
             Work::Quest(record) => record.character,
-            Work::Barrier(character) | Work::Social { character, .. } => *character,
+            Work::Barrier(character)
+            | Work::Social { character, .. }
+            | Work::Points { character, .. } => *character,
             Work::Trade { record, .. } => record.sides[0].character,
             Work::Follow { character, .. } => *character,
         }
@@ -334,6 +343,14 @@ impl From<PersistJob> for Queued {
             PersistJob::Barrier { character, done } => Self {
                 work: Work::Barrier(character),
                 reply: Reply::Barrier(done),
+            },
+            PersistJob::DetachedPoints {
+                character,
+                points,
+                done,
+            } => Self {
+                work: Work::Points { character, points },
+                reply: Reply::Save(SaveDone(Some(done))),
             },
             // The leader's part; `Queues::push` numbers it and queues its follower.
             PersistJob::Trade(job) => {
@@ -495,17 +512,23 @@ impl Queues {
 
     /// The head job of `id` is a save whose commit failed, so it may have committed (K173 (1)): its
     /// item decrements and its points are dropped, so its retry does not write them twice. Whether it
-    /// had any.
+    /// had any. The points of a detached stay are emptied the same way: its retry writes nothing and reports.
     pub(super) fn strip_head_differences(&mut self, id: CharacterId) -> bool {
-        let Some(Queued {
-            work: Work::Save(snapshot),
-            ..
-        }) = self
+        let Some(head) = self
             .by_character
             .get_mut(&id)
             .and_then(|queue| queue.jobs.front_mut())
         else {
             return false;
+        };
+        let snapshot = match &mut head.work {
+            Work::Save(snapshot) => snapshot,
+            Work::Points { points, .. } => {
+                let had = !points.is_empty();
+                *points = ro_db::PointDelta::none(points.period);
+                return had;
+            }
+            _ => return false,
         };
         let had = !snapshot.item_decrements.is_empty() || snapshot.points.is_some();
         snapshot.item_decrements.clear();

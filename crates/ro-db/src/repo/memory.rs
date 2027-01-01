@@ -429,8 +429,30 @@ struct Characters {
     /// The kept items of every character, in the order they were kept (K319): the row's id is its place
     /// in the list, from 1.
     pub(super) recoverable: Vec<(CharacterId, super::recoverable_item::RecoverableItem)>,
+    /// The New Year pool of broken items (K412 (3)), in the order the rows were written: a row's id is its place
+    /// in the list, from 1. The occurrence is not checked (Postgres checks its foreign key).
+    pub(super) broken_pool: Vec<super::event_broken_item::PoolRow>,
+    /// The box entries an item transaction wrote (a recovered item, K319 and F 31073) that the market
+    /// repository has not taken over yet: their goods lie in `escrowed` already ([`BoxedGoods`]).
+    pub(super) boxed: Vec<BoxedGoods>,
     /// The claims and the waiting lines of rewards (Phase 7 Task 7, `rewards.rs`).
     rewards: rewards::MemRewards,
+}
+
+/// An entry of a My Orders box that an item transaction wrote: the claim of a kept item puts the item into the
+/// box (K319, official forum F 31073). Its goods lie in the characters' `escrowed` items at once; the market repository
+/// ([`MemMarketRepo`]) makes it an entry of its own at its next record or read, as Postgres has the entry in the
+/// same transaction.
+#[derive(Debug, Clone)]
+pub(super) struct BoxedGoods {
+    /// Whose box.
+    pub(super) owner: CharacterId,
+    /// Why it waits there.
+    pub(super) reason: super::market::ClaimReason,
+    /// The item in container 101.
+    pub(super) serial: i64,
+    /// When it arrived.
+    pub(super) at: jiff::Timestamp,
 }
 
 /// A web shop order in memory (Phase 4 Task 28): what a delivery checks and marks.
@@ -743,6 +765,30 @@ impl MemCharacterRepo {
 }
 
 impl CharacterRepo for MemCharacterRepo {
+    fn add_points(
+        &self,
+        character: CharacterId,
+        points: &crate::repo::points::PointDelta,
+    ) -> impl Future<Output = Result<(), DbError>> + Send {
+        let mut state = locked(&self.state);
+        let result = if points.is_empty() {
+            Ok(())
+        } else {
+            match state
+                .rows
+                .iter_mut()
+                .find(|(row, deleted)| !*deleted && row.id == character)
+            {
+                Some((row, _)) => {
+                    add_points(row, points);
+                    Ok(())
+                }
+                None => Err(DbError::NoSuchRow("character")),
+            }
+        };
+        std::future::ready(result)
+    }
+
     fn world_route(
         &self,
         id: CharacterId,

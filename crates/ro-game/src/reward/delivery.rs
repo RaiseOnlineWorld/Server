@@ -44,8 +44,8 @@ pub fn reason_of(source: RewardSource) -> EconomyReason {
     EconomyReason::Reward { gain, gold }
 }
 
-/// The item of a line, made at `now`.
-fn new_item(item: &RewardItem, now: Timestamp) -> Option<NewItem> {
+/// The item of a line, made at `now`: also a lucky draw's prize in the My Orders box.
+pub(crate) fn new_item(item: &RewardItem, now: Timestamp) -> Option<NewItem> {
     let expires_at = match item.expiration_time {
         0 => None,
         minutes if minutes < FIRST_UNIX_TIME => Some(

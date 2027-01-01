@@ -798,6 +798,7 @@ fn txn(character: CharacterId, gold: Option<i64>, change: SkillUnlockChange) -> 
         occurred_at: at(300),
         shop_order: None,
         recovery: None,
+        broken_pool: None,
         sign_in: None,
         bingo: None,
         reward: None,

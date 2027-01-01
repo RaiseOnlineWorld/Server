@@ -179,6 +179,60 @@ fn narungards_santa_waits_for_its_event_as_ayaz_ata() {
     );
 }
 
+/// F20957: the boss of Titan's Arena appears 5 to 7 minutes after the map opens, so its point stands in the group the
+/// fight brings (content 0985), with the level's times; the crystals stay in the level's group.
+#[test]
+fn the_titans_arena_boss_waits_for_its_fight() {
+    const ARENA: &str = "/Game/Maps/ClanBoss5v5/L_ClanBoss_5v5";
+    let boss = spawner(
+        ARENA,
+        SpawnerClass::Boss,
+        "BossRazorclaw_0",
+        vec![vec![member(21005, 129_600.0, 172_800.0)]],
+    );
+    let crystal = spawner(
+        ARENA,
+        SpawnerClass::FieldSlot,
+        "Field_0",
+        vec![vec![member(52021, 60.0, 0.0)]],
+    );
+    let mut context = context(&[21005, 52021]);
+    context
+        .zone_levels
+        .insert(ARENA.to_owned(), BTreeSet::from([2500]));
+    let seed = seed(&[level(ARENA, vec![boss, crystal])], &context);
+    assert!(seed.errors.is_empty(), "{:?}", seed.errors);
+    let groups: Vec<(&str, &str)> = seed
+        .points
+        .iter()
+        .map(|p| (p.slot_object_name.as_str(), p.spawn_group_code.as_str()))
+        .collect();
+    assert_eq!(
+        groups,
+        [
+            ("BossRazorclaw_0", "L_ClanBoss_5v5/titan_boss"),
+            ("Field_0", "L_ClanBoss_5v5/level"),
+        ]
+    );
+    let entries: Vec<(i32, Option<f32>)> = seed
+        .entries
+        .iter()
+        .filter(|e| e.npc_id == 21005)
+        .map(|e| (e.npc_id, e.respawn_time_seconds))
+        .collect();
+    assert_eq!(entries, [(21005, Some(129_600.0))]);
+    assert!(
+        seed.groups
+            .iter()
+            .all(|g| g.spawn_group_code != "L_ClanBoss_5v5/titan_boss")
+    );
+    assert!(
+        seed.zone_groups
+            .iter()
+            .all(|z| z.spawn_group_code != "L_ClanBoss_5v5/titan_boss")
+    );
+}
+
 #[test]
 fn every_level_gets_one_group_attached_to_its_zones() {
     let seed = seed(
@@ -338,21 +392,30 @@ fn time_bosses_become_a_daily_event_with_one_schedule_per_spawner() {
             )
         })
         .collect();
-    // 09:00 delay 10; 17:00 delay 12; 23:00 at once (RegTime = MaxRegTime)
+    // The level's 09:00 delay 10 and 17:00 delay 12 stay as rows; K411 (21): only 23:00 runs, at any minute of that
+    // hour (official guide F 16931), whatever the level's delay (here at once, RegTime = MaxRegTime).
     assert_eq!(
         schedules,
         [
             (1, Some(540), Some(10), "run_if_within", Some(59)),
             (2, Some(1020), Some(12), "run_if_within", Some(59)),
-            (3, Some(1380), Some(0), "run_if_within", Some(59)),
+            (3, Some(1380), Some(60), "run_if_within", Some(59)),
         ]
     );
     assert!(
         seed.events
             .schedules
             .iter()
-            .all(|s| s.kind == "daily" && s.channel_scope == "main" && s.is_enabled)
+            .all(|s| s.kind == "daily" && s.channel_scope == "main")
     );
+    let enabled: Vec<(i16, RowStatus)> = seed
+        .events
+        .schedules
+        .iter()
+        .filter(|s| s.is_enabled)
+        .map(|s| (s.schedule_number, s.provenance.status))
+        .collect();
+    assert_eq!(enabled, [(3, RowStatus::Verified)]);
     assert_eq!(seed.events.spawns.len(), 3);
     // the entries keep monster and count, the times moved to the schedule
     assert!(seed.entries.iter().all(|e| e.respawn_time_seconds.is_none()
@@ -489,4 +552,115 @@ fn a_time_boss_outside_the_known_levels_or_hours_is_a_seed_error() {
     assert!(seed.errors[1].contains("RegTime 24 is no hour of the day"));
     assert!(seed.errors[2].contains("MaxRegTime 9.5 is no whole number"));
     assert!(seed.points.is_empty() && seed.events.definitions.is_empty());
+}
+
+/// K410 (9): the Crystals of Order and Chaos of Crystal Fortress War come back after 10 minutes (the official guide
+/// F 12820, 2026 text), not after the level's 5; the Crystal of Balance keeps the level's 2 minutes, and the same actor
+/// names in another level keep their times.
+#[test]
+fn the_order_and_chaos_crystals_return_after_ten_minutes() {
+    const FORTRESS: &str = "/Game/Maps/CrystalFortress/L_CrystalFortress";
+    let actor = |level: &str, name: &str, npc_id: i32, respawn: f32| {
+        let mut placed = spawner(level, SpawnerClass::EventRoomActor, name, Vec::new());
+        placed.slot = None;
+        placed.spawns = Spawns::EventRoomActor {
+            npc_id,
+            respawn_time_seconds: respawn,
+            disappear_time_seconds: 5.0,
+        };
+        placed
+    };
+    let fortress = level(
+        FORTRESS,
+        vec![
+            actor(FORTRESS, "EvennRoomActorSpawner_2", 4311, 120.0),
+            actor(FORTRESS, "TeamAactorSpawn", 4312, 300.0),
+            actor(FORTRESS, "TeamBActorSpawn", 4313, 300.0),
+        ],
+    );
+    let elsewhere = level(DORION, vec![actor(DORION, "TeamAactorSpawn", 4312, 300.0)]);
+    let mut context = context(&[4311, 4312, 4313]);
+    context
+        .zone_levels
+        .insert(FORTRESS.to_owned(), BTreeSet::from([10_000]));
+    let seed = seed(&[fortress, elsewhere], &context);
+    assert!(seed.errors.is_empty(), "{:?}", seed.errors);
+    /// Level, point, respawn seconds, longest respawn seconds, status.
+    type Line<'a> = (&'a str, &'a str, Option<f32>, Option<f32>, RowStatus);
+    let mut times: Vec<Line<'_>> = seed
+        .entries
+        .iter()
+        .map(|row| {
+            (
+                row.level_path.as_str(),
+                row.slot_object_name.as_str(),
+                row.respawn_time_seconds,
+                row.maximum_respawn_time_seconds,
+                row.provenance.status,
+            )
+        })
+        .collect();
+    times.sort_by(|a, b| (a.0, a.1).cmp(&(b.0, b.1)));
+    assert_eq!(
+        times,
+        [
+            (
+                FORTRESS,
+                "EvennRoomActorSpawner_2",
+                Some(120.0),
+                None,
+                RowStatus::Verified
+            ),
+            (
+                FORTRESS,
+                "TeamAactorSpawn",
+                Some(600.0),
+                None,
+                RowStatus::Guessed
+            ),
+            (
+                FORTRESS,
+                "TeamBActorSpawn",
+                Some(600.0),
+                None,
+                RowStatus::Guessed
+            ),
+            (
+                DORION,
+                "TeamAactorSpawn",
+                Some(300.0),
+                None,
+                RowStatus::Verified
+            ),
+        ]
+    );
+    let corrected = seed
+        .entries
+        .iter()
+        .find(|row| row.level_path == FORTRESS && row.slot_object_name == "TeamBActorSpawn")
+        .unwrap();
+    assert!(corrected.provenance.basis.contains("F 12820"));
+    assert!(corrected.provenance.basis.contains("K410 (9)"));
+}
+
+/// Content 0961 holds the seed's returns of the Crystal Fortress crystals (K410 (9)).
+#[test]
+fn the_crystal_return_migration_holds_the_seed_values() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/0961_crystal_fortress_crystal_return.sql");
+    let mut compared = 0;
+    for official in &super::seed::ROOM_ACTOR_RETURNS {
+        assert!(MIGRATION.contains(&format!("WHERE level_path = '{}'", official.level_path)));
+        assert!(MIGRATION.contains(&format!("'{}'", official.actor)));
+        assert!(MIGRATION.contains(&format!(
+            "respawn_time_seconds = {},",
+            official.respawn_seconds
+        )));
+        assert!(MIGRATION.contains(&format!(
+            "row_basis = row_basis || '; return: {}'",
+            official.why.replace('\'', "''")
+        )));
+        compared += 1;
+    }
+    assert_eq!(compared, 2, "vacuum guard: both crystals are compared");
 }

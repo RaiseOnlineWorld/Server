@@ -64,6 +64,18 @@ impl ContentBuilder {
         self
     }
 
+    /// Names the class of the actor the point `point` spawns (a portal's `parameters.portal_class`, BATCH21-L).
+    pub fn actor_class(mut self, point: crate::SpawnPointId, class: &str) -> Self {
+        self.actor_classes.push((point, class.to_owned()));
+        self
+    }
+
+    /// Makes the point `point` a guard tower (`parameters.tower_nation`, `.target_area_radius`).
+    pub fn guard_tower(mut self, point: crate::SpawnPointId, guard: crate::GuardTower) -> Self {
+        self.guard_towers.push((point, guard));
+        self
+    }
+
     /// Sets which zone and channel spawns which group (default: every level group, everywhere).
     pub fn spawn_rules(mut self, rules: crate::SpawnRules) -> Self {
         self.spawn_rules = Some(rules);

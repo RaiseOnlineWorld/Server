@@ -124,6 +124,7 @@ pub(super) fn concerned(effect: &Effect) -> Concerned {
         | Effect::SetPet { player, .. }
         | Effect::SwitchPremium { player, .. }
         | Effect::HelperRan { player }
+        | Effect::Recalled { player }
         | Effect::SetAutoLoot { player, .. }
         | Effect::ChangeWalkStyle { player, .. }
         | Effect::BuffsRestored { player }

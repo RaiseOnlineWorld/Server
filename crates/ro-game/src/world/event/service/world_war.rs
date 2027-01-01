@@ -34,8 +34,8 @@ impl EventService {
         self.carry_out(actions).await;
     }
 
-    /// The castle of `war_event` belongs to `winner` now. Its alliance is not known here (`guessed`: none until
-    /// the clans tell it).
+    /// The castle of `war_event` belongs to `winner` now, with the alliance its players brought into the war (PN
+    /// 12.0.0: the owner and its allied clan defend the castle; before, the ally was lost with the war's end).
     async fn write_owner(
         &mut self,
         war_event: EventId,
@@ -50,10 +50,13 @@ impl EventService {
             zone,
             channel_number: WHOLE_ZONE,
         };
+        let alliance = winner
+            .and_then(|clan| self.world_events.war_alliance_of(clan))
+            .map(|leader| leader.0);
         let change = OwnerChange {
             from: self.castle.clan,
             to: winner,
-            alliance: None,
+            alliance,
         };
         let finished = i16::from(u8::from(ECastleDefenseWarStatement::Finished));
         let at = self.wall();
@@ -71,7 +74,7 @@ impl EventService {
                 );
                 self.castle = CastleOwner {
                     clan: winner,
-                    alliance: None,
+                    alliance,
                 };
                 // From now on the winner gets the share of the tax (Task 23b, P9-491).
                 self.tax_owner_changed(war_event, key, winner);

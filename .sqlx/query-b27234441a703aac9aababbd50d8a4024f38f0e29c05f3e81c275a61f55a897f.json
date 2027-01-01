@@ -1,0 +1,88 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT profile, strength, stamina, dexterity, charisma, intelligence\n             FROM game.character_stat_preset WHERE character_id = $1 ORDER BY profile",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "profile",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.character_stat_preset",
+            "name": "profile"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "strength",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.character_stat_preset",
+            "name": "strength"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "stamina",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.character_stat_preset",
+            "name": "stamina"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "dexterity",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.character_stat_preset",
+            "name": "dexterity"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "charisma",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.character_stat_preset",
+            "name": "charisma"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "intelligence",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.character_stat_preset",
+            "name": "intelligence"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b27234441a703aac9aababbd50d8a4024f38f0e29c05f3e81c275a61f55a897f"
+}

@@ -26,12 +26,18 @@ pub(super) struct PlayParts<'a> {
     pub(super) event_scripts: Arc<LuaEventSource>,
     pub(super) closed: BTreeSet<EventId>,
     pub(super) event_inbox: EventCommands,
+    /// The address of the event service, for the castle tax window (P11-104).
+    pub(super) events: ro_game::world::event::service::EventDirectorHandle,
     pub(super) ranking_inbox: RankingCommands,
     pub(super) instances: &'a [InstanceHandle],
     pub(super) server_zone: ServerZone,
     /// The tax of the market's sales, for the castle owner's share (P9-491).
     pub(super) taxes:
         tokio::sync::mpsc::UnboundedReceiver<ro_game::event::castle_war::tax::CollectedTax>,
+    /// The market's owner of the My Orders boxes: a lucky draw pays into them (K409 (9)).
+    pub(super) boxes: Arc<dyn ro_game::social::clan::BoxKeeper>,
+    /// Where the ranking service publishes the book of the king's titles for the market (K412 (8)).
+    pub(super) kings: tokio::sync::watch::Sender<Arc<ro_game::world::ranking::title::KingTitles>>,
 }
 
 /// Starts the games, the events and the rankings; a failure asks the started instances to stop.
@@ -48,10 +54,13 @@ pub(super) async fn start_games_events_and_rankings(parts: PlayParts<'_>) -> Res
         event_scripts,
         closed,
         event_inbox,
+        events,
         ranking_inbox,
         instances,
         server_zone,
         taxes,
+        boxes,
+        kings,
     } = parts;
     // The lucky draw and the spin board on the clan sockets (Phase 7 Tasks 28 and 30b).
     let games = Arc::new(Games::new(
@@ -64,10 +73,17 @@ pub(super) async fn start_games_events_and_rankings(parts: PlayParts<'_>) -> Res
     let (lucky_news, lucky_heard) = tokio::sync::mpsc::unbounded_channel();
     clan_sockets.open_games(Arc::new(GamesDesk(Arc::clone(&games))));
     clan_sockets.open_kings(Arc::new(Kings(rankings.clone())));
-    tokio::spawn(crate::games::spread(games, clan_sockets, lucky_heard));
     // The events (Phase 7 Task 5): what the last run of the server left is ended or goes on here, before the
     // endpoints and the login API serve anybody.
     let zone = event_zone(pool).await?;
+    // The castle tax window (P11-104): the clans say who asks, the event service knows the castle; its history shows
+    // the event zone's times (K418 (1)).
+    clan_sockets.open_castle_tax(Arc::new(crate::castle_tax::CastleTaxes {
+        clans: clans.clone(),
+        events,
+        zone,
+    }));
+    tokio::spawn(crate::games::spread(games, clan_sockets, lucky_heard));
     // The clans hear whether a war of the castles runs (P9-415).
     let (castle_war_news, mut castle_war_heard) = tokio::sync::mpsc::unbounded_channel();
     let war_clans = clans.clone();
@@ -99,6 +115,7 @@ pub(super) async fn start_games_events_and_rankings(parts: PlayParts<'_>) -> Res
             castle_war_news: Some(castle_war_news),
             taxes: Some(taxes),
             seeds: csprng()?,
+            boxes: Some(boxes),
             scripts: event_scripts,
             zone,
             closed,
@@ -128,7 +145,8 @@ pub(super) async fn start_games_events_and_rankings(parts: PlayParts<'_>) -> Res
         ranking_inbox,
     )
     .await
-    .inspect_err(|_| stop_instances(instances))?;
+    .inspect_err(|_| stop_instances(instances))?
+    .publishing_titles(kings);
     let ranking_task = tokio::spawn(ranking_service.run());
     tokio::spawn(async move {
         // The players go on without titles; the operator has to know.
@@ -194,6 +212,10 @@ pub(super) async fn start_dungeons(parts: DungeonParts<'_>) -> Result<(), BootEr
             .count(ro_content::CountKey::ClanBossTopLevelActionPoints),
     };
     clan_sockets.open_bosses(Arc::new(bosses.clone()));
+    // The Sevenfold gate window's travel (BATCH18-G).
+    clan_sockets.open_sevenfold(Arc::new(crate::sevenfold_gate::SevenfoldGate {
+        world: world.clone(),
+    }));
     if let Some(changes) = services.take_clan_changes() {
         tokio::spawn(bosses.follow(clan_sockets.clone(), changes));
     }

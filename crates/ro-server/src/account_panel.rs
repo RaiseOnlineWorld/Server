@@ -12,6 +12,13 @@
 //! database has replaced. A change whose old password another session replaced after it was read is not
 //! written: its page tells it so ([`PanelFailure::SealChangedMeanwhile`]) and its session stays (K374
 //! (3)).
+//!
+//! **The two-factor authentication** (K412 (2), [`two_factor`]): set up and switched on in the panel, its
+//! code judged by the same desk when it is switched off.
+
+mod two_factor;
+
+pub use two_factor::{GmTwoFactorBridge, LoginTwoFactorBridge};
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -24,12 +31,12 @@ use ro_db::character_export::{
 use ro_db::{
     AccountEventKind, AccountEventRow, AccountEventSource, CashShopError, DbError, GiftRefusal,
     NewAccountEvent, PanelAccount, PanelError, PasswordHash, PgAccountEvents, PgAccountPanel,
-    PgCashShop, PgPool, ReasonCode, SealReset,
+    PgCashShop, PgPool, ReasonCode, SealReset, TwoFactor,
 };
 use ro_game::gm::{GmAction, GmNotice, GmNoticeScope, GmOrder, GmReply};
 use ro_game::instance::InstanceInput;
 use ro_game::item::service::{
-    SealChanged, SealChanges, SealCheck, SealDesk, SealPassword, SealVerdict,
+    SealChanged, SealChanges, SealCheck, SealDesk, SealPassword, SealPurpose, SealVerdict,
 };
 use ro_game::world::{Presence, WorldHandle};
 use ro_login::panel::{
@@ -401,6 +408,8 @@ impl PanelBridge {
             account,
             password,
             stored: Some(stored),
+            // Never the 2FA code: the change of the seal password asks the old seal password.
+            purpose: SealPurpose::SealPassword,
             reply,
         };
         self.desk.try_send(check).map_err(|error| {
@@ -411,9 +420,14 @@ impl PanelBridge {
             Ok(SealVerdict::Correct) => Ok(()),
             Ok(SealVerdict::Wrong(wait)) => Err(PanelFailure::WrongSealPassword(wait)),
             Ok(SealVerdict::Wait(left)) => Err(PanelFailure::SealWait(left)),
-            Ok(SealVerdict::New(_) | SealVerdict::Unavailable) | Err(_) => {
-                Err(PanelFailure::Unavailable)
-            }
+            Ok(
+                SealVerdict::New(_)
+                | SealVerdict::Unavailable
+                | SealVerdict::CodeCorrect
+                | SealVerdict::WrongCode(_)
+                | SealVerdict::NoPassword,
+            )
+            | Err(_) => Err(PanelFailure::Unavailable),
         }
     }
 
@@ -501,6 +515,7 @@ fn failure(account: AccountId, asked: &'static str, error: PanelError) -> PanelF
         PanelError::SealChangedMeanwhile => PanelFailure::SealChangedMeanwhile,
         PanelError::NoSealPassword => PanelFailure::NoSealPassword,
         PanelError::Reset(_) => PanelFailure::Reset,
+        PanelError::TwoFactorChanged => PanelFailure::TwoFactorChanged,
         PanelError::Db(DbError::CommitUnknown(error)) => {
             tracing::error!(target: subsystem::LOGIN, account_id = account.0, asked, %error, "account panel change not confirmed, it may have been carried out");
             PanelFailure::OutcomeUnknown
@@ -755,6 +770,22 @@ impl PanelGateway for PanelBridge {
                 .await;
             transferred(account, "the return of a character", taken)
         })
+    }
+
+    fn two_factor(&self, account: AccountId) -> PanelFuture<'_, TwoFactor> {
+        Box::pin(self.two_factor_of(account))
+    }
+
+    fn start_two_factor(&self, account: AccountId, sealed: Vec<u8>) -> PanelFuture<'_, ()> {
+        Box::pin(async move { self.start_two_factor_of(account, &sealed).await })
+    }
+
+    fn enable_two_factor(&self, account: AccountId, verified: Vec<u8>) -> PanelFuture<'_, ()> {
+        Box::pin(async move { self.enable_two_factor_of(account, &verified).await })
+    }
+
+    fn disable_two_factor(&self, account: AccountId, code: String) -> PanelFuture<'_, ()> {
+        Box::pin(async move { self.disable_two_factor_of(account, &code).await })
     }
 
     fn take_character(&self, account: AccountId, code: ExportCode) -> PanelFuture<'_, ()> {

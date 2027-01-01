@@ -42,6 +42,17 @@ impl<'a> InstanceView<'a> {
         self.instance.content()
     }
 
+    /// The kingdom's tax a character of `buyer` pays on a purchase from an NPC here (WP-2.2): its own king's in its
+    /// kingdom and in Hagard, as the ranking service last told it.
+    pub fn kingdom_tax(
+        &self,
+        buyer: ro_content::Nation,
+    ) -> crate::world::ranking::kingdom::TaxRate {
+        self.instance
+            .kingdom_board()
+            .tax_for(buyer, self.instance.def.zone)
+    }
+
     /// The players with their arena keys.
     pub fn players(&self) -> impl Iterator<Item = (PlayerId, &'a InstancePlayer)> {
         self.instance.players.iter()
@@ -106,6 +117,17 @@ impl<'a> InstanceView<'a> {
         action: crate::punished_action::PunishedAction,
     ) -> bool {
         self.instance.forbids_action(id, action)
+    }
+
+    /// Whether the player `id` may not cast or be brought by a Summoning Scroll now
+    /// ([`super::Instance::forbids_party_summon`]).
+    pub fn forbids_party_summon(&self, id: PlayerId) -> bool {
+        self.instance.forbids_party_summon(id)
+    }
+
+    /// Whether the Five Clan fight running here refuses the skill `magic` (P11-101).
+    pub fn five_clan_refuses(&self, magic: ro_content::MagicId) -> bool {
+        self.instance.five_clan_refuses(magic)
     }
 
     /// Who may fight whom here now, by nation: the zone's rule with the running events on top (Phase 7

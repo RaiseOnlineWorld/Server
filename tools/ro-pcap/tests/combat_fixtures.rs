@@ -563,3 +563,87 @@ fn the_official_captures_reproduce_the_committed_item_fixtures() {
         assert_non_vacuous(summary.records, &fixture);
     }
 }
+
+// --- the byte windows of the official session (P11-102) -----------------------------------------
+
+/// The windows of `manifest-windows.toml` (P11-102, G-P3-33): per window its direction, opcode, sub-opcode (none
+/// for a record without one) and how many records it holds (the manifest's `first`, the eight buff cancels of W2).
+const WINDOWS: [(&str, &str, u8, Option<u8>, usize); 5] = [
+    ("W1", "c2s", 0x18, Some(0x00), 2),
+    ("W2", "c2s", 0x22, None, 8),
+    ("W3", "s2c", 0x21, None, 4),
+    ("W4", "s2c", 0x25, Some(0x01), 3),
+    ("W5", "s2c", 0x26, None, 3),
+];
+
+/// P11-102: the committed byte windows hold, per window, records of its one type only, as many as the manifest takes,
+/// each decoding with its catalog layout and encoding back to its bytes; the caster of an arrow is a placeholder.
+/// Vacuum guard: every window holds a record.
+#[test]
+fn the_byte_windows_hold_their_record_types() {
+    let fixture = load_fixture_from(&golden_dir(), "official", "combat-windows").unwrap();
+    assert_non_vacuous(fixture.records.len(), &fixture);
+    for (id, dir, opcode, sub, count) in WINDOWS {
+        let rows: Vec<&serde_json::Value> = fixture
+            .records
+            .iter()
+            .filter(|row| row["kill"] == id)
+            .collect();
+        assert_eq!(rows.len(), count, "{id}");
+        for row in rows {
+            assert_eq!(row["dir"], dir, "{id}");
+            let bytes = payload(row);
+            assert_eq!(bytes.first(), Some(&opcode), "{id}");
+            if let Some(sub) = sub {
+                assert_eq!(bytes.get(1), Some(&sub), "{id}");
+            }
+            let direction = if dir == "c2s" { Dir::C2S } else { Dir::S2C };
+            let message = decode_tcp(direction, &bytes).unwrap();
+            let mut again = Vec::new();
+            message.encode(&mut again).unwrap();
+            assert_eq!(again, bytes, "{id}");
+            if let TcpMessage::MagicAttackArrowApply(arrow) = message {
+                assert!(
+                    arrow.caster_actor_id >= FIRST_PLACEHOLDER,
+                    "{id}: the caster is a placeholder"
+                );
+            }
+        }
+    }
+    assert_eq!(
+        fixture.records.len(),
+        WINDOWS.iter().map(|(.., count)| count).sum::<usize>(),
+        "no record outside the windows"
+    );
+}
+
+/// P11-102: converting the windows of the official session of 2026-12-12 again reproduces the committed fixture and its
+/// tables byte for byte.
+#[test]
+#[ignore = "full data: reads captures/ of RO_LEGACY_ROOT (default C:/riseonlinepoc)"]
+fn the_official_capture_reproduces_the_committed_window_fixture() {
+    let committed = golden_dir().join("official");
+    let fixture = load_fixture_from(&golden_dir(), "official", "combat-windows").unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    std::fs::copy(
+        committed.join("fixtures.toml"),
+        dir.path().join("fixtures.toml"),
+    )
+    .unwrap();
+    let summary = convert_combat(&CombatConvertOptions {
+        capture: legacy("captures/phase3-official-20261212-173003_00001_20261212173003.pcapng"),
+        manifest: committed.join("manifest-windows.toml"),
+        out: dir.path().to_path_buf(),
+        min_samples: fixture.min_samples,
+    })
+    .unwrap();
+    assert_eq!(summary.records, fixture.records.len());
+    for file in ["combat-windows.jsonl", "fixtures.toml"] {
+        assert_eq!(
+            std::fs::read_to_string(dir.path().join(file)).unwrap(),
+            std::fs::read_to_string(committed.join(file)).unwrap(),
+            "{file}"
+        );
+    }
+    assert_non_vacuous(summary.records, &fixture);
+}

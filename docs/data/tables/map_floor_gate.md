@@ -6,8 +6,8 @@
 | Task | Phase 5 Task 5c (K219 (2)) |
 | Table status | verified (but the columns in 2a) |
 | Approval | approved 2026-12-25 (K326); the column `is_floor_level` and the 17.0.1 rows 2026-12-28 (K397 (7)); recorded in `docs/data/tables/_approvals.md` |
-| Migration | `migrations/content/0280_narun_tower.sql`; `0914_floor_gates_17_0_1.sql` (P9-539) |
-| Rows | 22: 20 in `/Game/Maps/NarunTower/L_NarunTower`; 2 in `/Game/Maps/DeathValley/L_IsleOfConquest_Revize` (content 0914; Blood Valley's 2 wait for the Five Clan event, section 6) |
+| Migration | `migrations/content/0280_narun_tower.sql`; `0914_floor_gates_17_0_1.sql` (P9-539); `1030_blood_valley_gates.sql` (RE E2/A4, 2026-12-30) |
+| Rows | 24: 20 in `/Game/Maps/NarunTower/L_NarunTower`; 2 in `/Game/Maps/DeathValley/L_IsleOfConquest_Revize` (content 0914); 2 in `/Game/Maps/BloodValley/L_BloodValley` (content 1030, section 6) |
 
 ## 1. Sources
 
@@ -37,7 +37,7 @@ A table of its own, not rows in `map_gate`: that table is imported whole from th
 
 ## 5. Verification
 
-`crates/ro-content/tests/phase5_zones/narun_tower.rs`: 20 gates, each on its own floor and in reach of that floor's landing. `crates/ro-content/tests/phase8_zones.rs` `the_floor_gates_17_0_1_named_resolve_on_the_served_build`: the two gates of content 0914 by their GUIDs, places and menus, Death Valley without the floor rules; `ro-content` `gate::floor` `a_gate_of_an_open_map_leads_to_its_point_without_the_floor_rules`.
+`crates/ro-content/tests/phase5_zones/narun_tower.rs`: 20 gates, each on its own floor and in reach of that floor's landing. `crates/ro-content/tests/phase8_zones.rs` `the_floor_gates_17_0_1_named_resolve_on_the_served_build`: the four gates of contents 0914 and 1030 by their GUIDs, places and menus, Death Valley and Blood Valley without the floor rules; `ro-content` `gate::floor` `a_gate_of_an_open_map_leads_to_its_point_without_the_floor_rules`.
 
 ## 6. The floor gates of client 17.0.1 (P9-539, K387 controller ruling, K397 (7), 2026-12-28)
 
@@ -49,7 +49,11 @@ own level (zone number 0).
 
 Content 0914 seeds Death Valley's two with `is_floor_level` false: they lead to their points, but Death Valley keeps the
 rules of an open map (K397 (7): the fall catch and the landing clip stay on Narun Tower). Blood Valley's two come with
-the Five Clan event that uses the map (K397 (7), group G5); their rows, ready for that round:
+the Five Clan event that uses the map (K397 (7), group G5); content 1030 (Phase 11 BATCH17-A, 2026-12-30) seeds them
+after RE E2 and A4 (`docs/phase-11/re-p11-e2-bloodvalley-gates.md`, `re-p11-a4-bloodvalley-gate-props.md`): the two
+`AbysActor_C` are Blood Valley's only gates, each instance carries only `GateMesh` and `GateGUID` (`GateName` and
+`GatePlayetTown` stay at the class default), and the "Pass through" menu goes out as the ordinary gate request c2s
+0x05/0x03. PN 11.0.3: a gate takes a player near the left, central or right monument. The rows:
 
 | `actor_name` | `gate_guid` | location (x, y, z) | menu (`start_point_name`, zone 0) |
 |---|---|---|---|

@@ -168,6 +168,151 @@ async fn the_level_limits_and_the_harpies_change_only_where_the_old_guess_stands
     }
 }
 
+/// The stone slots: every slot that names one of the rare-stone tier groups 15001..15005.
+const STONE_SLOTS: &str = "SELECT string_agg(concat_ws(' ', drop_table_id, slot_number, drop_group_id, drop_rate, \
+     coalesce(verified_on::text, 'NULL')), ', ' ORDER BY drop_table_id) \
+     FROM content.monster_drop_slot WHERE drop_group_id BETWEEN 15001 AND 15005";
+/// The member weights of the five tier groups.
+const STONE_WEIGHTS: &str = "SELECT string_agg(concat_ws(' ', drop_group_id, member_number, weight), ', ' \
+     ORDER BY drop_group_id, member_number) FROM content.monster_drop_group_item WHERE drop_group_id BETWEEN 15001 AND 15005";
+
+/// K411 (6): the 2023 rare-stone boss chances of the official forum (F 17981 / F 17980, content 1002,
+/// `docs/phase-11/rare-stone-boss-chances.md`). The client's lists name no stone group for a boss, so the
+/// migration adds one slot per boss to a database the copy filled (it finds the boss's drop table and the
+/// group) and sets the tier shares (S+A: half S, half A, K412 (4)) where a whole group still holds the copy's
+/// placeholder. A database the copy never filled gets nothing; an operator's slot or weights stay.
+#[tokio::test]
+async fn the_rare_stone_slots_reach_a_copied_database_and_spare_what_an_operator_set() {
+    // drop_table_id, slot_number, drop_group_id, tier, chance_10000
+    let slots = rows("research-stone-slots.csv", 5);
+    // drop_group_id, member_number, item_id, stone, copy_weight, weight
+    let weights = rows("research-stone-weights.csv", 6);
+    assert_eq!(
+        slots.len(),
+        15,
+        "the vacuum guard: the bosses of the table with a list"
+    );
+    assert_eq!(
+        weights.len(),
+        26,
+        "the vacuum guard: the members of the five tier groups"
+    );
+    let chance_of = |npc: &str| {
+        slots
+            .iter()
+            .find(|s| s[0] == npc)
+            .map(|s| s[4].clone())
+            .unwrap()
+    };
+    // K412 (4): Bloodstone (S) and Agility Stone (A) of group 15001
+    let weight_of = |group: &str, item: &str| {
+        weights
+            .iter()
+            .find(|w| w[0] == group && w[2] == item)
+            .map(|w| w[5].clone())
+            .unwrap()
+    };
+    assert_eq!(
+        [
+            weight_of("15001", "650007320"),
+            weight_of("15001", "650007160")
+        ],
+        ["1667", "1000"]
+    );
+    // F 17981: Overlord S+A 8 %, Naiad (C) 4 %, Razorclaw (D) 4 %, the kingdoms' Revenant (C) 3 %
+    assert_eq!(
+        [
+            chance_of("20104"),
+            chance_of("20208"),
+            chance_of("20008"),
+            chance_of("21011")
+        ],
+        ["800", "400", "400", "300"]
+    );
+    let db = TestDb::pooled().await;
+    // the migration ran with the others on a database the copy never filled: no group, no slot
+    assert_eq!(text(db.pool(), STONE_SLOTS).await, "NULL");
+    // as the copy leaves them, except: Razorclaw (20008) has no drop table, Phoenix (20106) holds an operator's
+    // slot 12, an operator changed Stone of XP (group 15004, member 2)
+    let (no_table, operator_slot, operator_group, operator_member) =
+        ("20008", "20106", "15004", "2");
+    let mut seed = vec![
+        "INSERT INTO content.monster_drop_group (drop_group_id) VALUES (15001), (15002), (15003), (15004), (15005);"
+            .to_owned(),
+        format!(
+            "INSERT INTO content.monster_drop_slot (drop_table_id, slot_number, drop_group_id, drop_rate, rune_type) \
+             VALUES ({operator_slot}, 12, 15005, 123, 0);"
+        ),
+    ];
+    for slot in slots.iter().filter(|s| s[0] != no_table) {
+        seed.push(zero_row("npc_template", "npc_id", &slot[0]));
+        seed.push(format!(
+            "INSERT INTO content.monster_drop_table (npc_id, drop_table_id) VALUES ({0}, {0});",
+            slot[0]
+        ));
+    }
+    let operator_weight = |w: &Vec<String>| w[0] == operator_group && w[1] == operator_member;
+    for w in &weights {
+        let [group, member, item, _, copy, _] = &w[..] else {
+            panic!("{w:?}");
+        };
+        let start = if operator_weight(w) {
+            "4000"
+        } else {
+            copy.as_str()
+        };
+        seed.push(zero_row("item", "item_id", item));
+        seed.push(format!(
+            "INSERT INTO content.monster_drop_group_item (drop_group_id, member_number, item_id, amount, duration, expiration_time, weight) \
+             VALUES ({group}, {member}, {item}, 1, 0, 0, {start});"
+        ));
+    }
+    run(db.pool(), &seed.join("\n")).await;
+    let mut want_slots: Vec<(i32, String)> = slots
+        .iter()
+        .filter(|s| s[0] != no_table)
+        .map(|s| {
+            let line = if s[0] == operator_slot {
+                format!("{operator_slot} 12 15005 123 NULL")
+            } else {
+                format!("{} {} {} {} NULL", s[0], s[1], s[2], s[4])
+            };
+            (s[0].parse().unwrap(), line)
+        })
+        .collect();
+    want_slots.sort();
+    let want_slots: Vec<String> = want_slots.into_iter().map(|(_, line)| line).collect();
+    let mut want_weights: Vec<(i32, i32, String)> = weights
+        .iter()
+        .map(|w| {
+            let weight = if w[0] == operator_group {
+                if operator_weight(w) {
+                    "4000".to_owned()
+                } else {
+                    w[4].clone()
+                }
+            } else {
+                w[5].clone()
+            };
+            (w[0].parse().unwrap(), w[1].parse().unwrap(), weight)
+        })
+        .collect();
+    want_weights.sort();
+    let want_weights: Vec<String> = want_weights
+        .iter()
+        .map(|(g, m, w)| format!("{g} {m} {w}"))
+        .collect();
+    // a second run changes nothing
+    for _ in 0..2 {
+        run(db.pool(), &migration("1002_rare_stone_boss_chances.sql")).await;
+        assert_eq!(text(db.pool(), STONE_SLOTS).await, want_slots.join(", "));
+        assert_eq!(
+            text(db.pool(), STONE_WEIGHTS).await,
+            want_weights.join(", ")
+        );
+    }
+}
+
 /// The rows of one `INSERT INTO <table> VALUES` block of a generated migration, cell by cell.
 fn generated_rows(sql: &str, table: &str) -> Vec<Vec<String>> {
     let head = format!("INSERT INTO {table} VALUES\n");
@@ -334,4 +479,62 @@ async fn the_measured_list_chances_change_only_the_builds_own_rows_that_hold_the
         .map(|m| format!("{} {}", m[5], m[6]))
         .collect();
     assert_eq!(text(db.pool(), &measured).await, want.join(" "));
+}
+
+/// K410 (14) (user, 2026-12-29) on the official forum thread 20957 (100 % with Farm Premium, 50 % without): each of
+/// the three lists of the Titan's Arena boss Balrog 21005 (slot 3 group 56000, the 22 jewellery; slot 4 group 501 and
+/// slot 5 group 56002, the weapons) drops at 50 % without premium; Farm Premium's DropPercent 100 doubles it. Guessed
+/// until a recording. Both chance files hold it, so the copy of either build gives it (a copied database gets it from
+/// the generated migration, whose own tests are the generators').
+/// Vacuum guard: the boss's other slots (blueprints, bars) are not the forum's lists and keep another chance.
+#[test]
+fn the_titans_arena_lists_drop_at_half_without_premium() {
+    let titan = |name: &str| -> Vec<(String, String, String)> {
+        let mut found: Vec<(String, String, String)> = rows(name, 5)
+            .into_iter()
+            .filter(|row| row[0] == "21005")
+            .map(|row| (row[1].clone(), row[3].clone(), row[4].clone()))
+            .collect();
+        found.sort();
+        found
+    };
+    for name in ["drop-chances.csv", "build-2026-12-17/drop-chances.csv"] {
+        let found = titan(name);
+        for (slot, group) in [("3", "56000"), ("4", "501"), ("5", "56002")] {
+            assert!(
+                found.contains(&(slot.to_owned(), group.to_owned(), "5000".to_owned())),
+                "{name}: slot {slot} group {group}: {found:?}"
+            );
+        }
+    }
+    assert!(
+        titan("build-2026-12-17/drop-chances.csv")
+            .iter()
+            .any(|(slot, _, chance)| slot == "6" && chance != "5000"),
+        "vacuum guard: the bars are no list of the forum"
+    );
+}
+
+/// WP-6.1 (forum topic 31190, 2026-12-14): Ayaz Ata, and Santa Claus with its list, drop only the six published items:
+/// the Present, the four cosmetic boxes and the Candy Cane. The scroll slot the client's window shows has no chance.
+#[test]
+fn ayaz_ata_drops_only_the_six_published_items() {
+    let served = rows("build-2026-12-17/drop-chances.csv", 5);
+    for monster in ["62001", "62018", "62020"] {
+        let dropping: Vec<&str> = served
+            .iter()
+            .filter(|row| row[0] == monster && row[4] != "0")
+            .map(|row| row[1].as_str())
+            .collect();
+        assert_eq!(dropping, ["1", "3", "4", "5", "6", "7"], "{monster}");
+        let scroll = served
+            .iter()
+            .find(|row| row[0] == monster && row[1] == "2")
+            .unwrap();
+        assert_eq!(
+            (scroll[3].as_str(), scroll[4].as_str()),
+            ("300", "0"),
+            "{monster}"
+        );
+    }
 }

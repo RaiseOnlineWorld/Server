@@ -1,6 +1,10 @@
 //! `ServerKostumRuneItem`: a coupon gives a costume its bonus and is used up (Phase 4 Task 35, K210 (4)).
 
-use ro_game::item::service::costume_rune::{CostumeRuneRefusal, refusal_text};
+use std::time::Duration;
+
+use ro_game::item::service::costume_rune::{
+    CostumeRuneRefusal, NFT_FEATURE_INTERVAL, refusal_text,
+};
 use ro_game::item::{ItemInstance, ItemTxnFailure};
 use ro_game::player::RuneSlot;
 use ro_protocol::enums::{ERuinFlagType, ERuinLimitedSlotType, ERuinType, ItemFlag};
@@ -9,8 +13,8 @@ use ro_protocol::rpcs::modular_player_character_c as pawn;
 use ro_util::{Gold, ItemId, ItemSerial};
 
 use crate::{
-    COUPON, COUPON_PRICE, FREE_COUPON, ORB, PURSE, RED, SWORD, Services, flagged, held, inv, rows,
-    services,
+    BLUE, COUPON, COUPON_PRICE, FREE_COUPON, ORB, PURSE, RED, SWORD, Services, flagged, held, inv,
+    rows, services,
 };
 
 fn request(costume: u8, coupon: u8) -> pc::ServerKostumRuneItemParams {
@@ -306,4 +310,71 @@ async fn a_bound_coupon_binds_the_costume_and_a_locked_one_takes_no_part() {
         }
         assert_eq!(ends(&s, mark), 1, "the window is given back");
     }
+}
+
+/// F 14752 (staff answer of 2022-09-22), RE-1.2: an NFT costume changes its feature once a minute, and the server
+/// keeps the wait (the client has no timer). An ordinary costume waits only the services' second meanwhile; the
+/// NFT costume's second change within the minute is refused and changes nothing; at the minute it changes again.
+#[tokio::test]
+async fn an_nft_costume_changes_its_feature_once_a_minute() {
+    let mut s = services().await;
+    let nft = flagged(held(1, RED, 1), ItemFlag::ItemFlagNft);
+    s.set_items(&[
+        (inv(0), nft),
+        (inv(1), held(2, COUPON, 3)),
+        (inv(2), held(3, BLUE, 1)),
+    ]);
+    s.controller_rpc(&request(0, 1));
+    s.answer(Ok(()));
+    let changed = s.item(inv(0)).unwrap();
+    assert_eq!(
+        (changed.flag, changed.runes[0]),
+        (ItemFlag::ItemFlagNft, BONUS),
+        "vacuum guard: the first change"
+    );
+    // An ordinary costume one second later.
+    s.rest();
+    s.controller_rpc(&request(2, 1));
+    s.answer(Ok(()));
+    assert_eq!(
+        s.item(inv(2)).unwrap().runes[0],
+        BONUS,
+        "an ordinary costume"
+    );
+    s.lines().await;
+    // The NFT costume one second before its minute.
+    s.h.clock
+        .advance(NFT_FEATURE_INTERVAL - Duration::from_secs(2));
+    s.h.tick();
+    let before = s.items();
+    let mark = s.mark();
+    s.controller_rpc(&request(0, 1));
+    s.no_job();
+    assert_eq!(s.items(), before, "nothing changed");
+    assert_eq!(ends(&s, mark), 1, "the window is given back");
+    let line = (
+        refusal_text(CostumeRuneRefusal::NftTooSoon).to_owned(),
+        false,
+    );
+    assert_eq!(s.lines().await, [line]);
+    s.h.clock.advance(Duration::from_secs(1));
+    s.h.tick();
+    s.controller_rpc(&request(0, 1));
+    // The minute also brings the character's periodic save (a snapshot job), queued before or beside the change's.
+    let mut saves = 0;
+    let change = loop {
+        match s.jobs.try_recv() {
+            Ok(ro_game::persist::PersistJob::Snapshot(_)) => saves += 1,
+            Ok(ro_game::persist::PersistJob::ItemTxn(job)) => break job,
+            other => panic!("expected the change's item transaction, got {other:?}"),
+        }
+    };
+    assert_eq!(saves, 1, "vacuum guard: the minute's save");
+    change.done.send(Ok(())).unwrap();
+    s.h.tick();
+    assert_eq!(
+        s.item(inv(1)),
+        None,
+        "at the minute: the third coupon is spent"
+    );
 }

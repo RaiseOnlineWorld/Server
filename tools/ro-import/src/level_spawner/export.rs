@@ -141,8 +141,13 @@ pub enum Spawns {
         respawn_time_seconds: f32,
         disappear_time_seconds: f32,
     },
-    /// A placed tower: `SSid`.
-    Tower { npc_id: i32 },
+    /// A placed tower: `SSid`; its respawn, seconds: the character's `RespawnTime`; its corpse time
+    /// `OnDeathDisappearTime` (Phase 11 BATCH21-M, read as a placed pawn's, K390 (3)).
+    Tower {
+        npc_id: i32,
+        respawn_time_seconds: f32,
+        disappear_time_seconds: f32,
+    },
     /// A placed pawn of a world event (K390 (3)): `SpawnSSid` (equal to `SSid`); its respawn, seconds:
     /// `ActorRespawnTime`, or the character's `RespawnTime` where that is 0; its corpse time `OnDeathDisappearTime`.
     Pawn {
@@ -392,7 +397,11 @@ fn read_spawner(
                     "{at}: Kulessid {copy} differs from SSid {npc_id}; which one the tower spawns is unresolved"
                 )));
             }
-            Spawns::Tower { npc_id }
+            Spawns::Tower {
+                npc_id,
+                respawn_time_seconds: props.real("RespawnTime")?,
+                disappear_time_seconds: props.real("OnDeathDisappearTime")?,
+            }
         }
         SpawnerClass::CastleWarCrystal
         | SpawnerClass::CastleWarDoor

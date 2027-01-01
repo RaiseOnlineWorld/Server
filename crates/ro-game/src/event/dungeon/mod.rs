@@ -1,6 +1,6 @@
 //! Dungeons (Phase 7 Tasks 10 and 11a). The rules are pure: who may enter ([`entry`]), the pool that makes
 //! groups of players without one ([`pool`]), who stops being one of the group ([`group`]), the run inside
-//! ([`run`]), its waves ([`waves`]) and its objects ([`objects`]).
+//! ([`run`]), its waves ([`waves`]), its objects ([`objects`]) and the key gates of Dragon's Lair ([`lair`]).
 //!
 //! **The way in.** The player asks its instance ([`wire`]), the instance asks the desk ([`port`],
 //! [`desk`]). The desk asks the instances of everybody concerned, checks, opens the room, and lets the
@@ -13,6 +13,7 @@
 pub mod desk;
 pub mod entry;
 pub mod group;
+pub mod lair;
 pub mod objects;
 pub mod parties;
 pub mod pool;

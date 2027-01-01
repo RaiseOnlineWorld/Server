@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT totp_secret_encrypted, totp_enabled_at IS NOT NULL AS \"is_enabled!\"\n               FROM game.account WHERE account_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "totp_secret_encrypted",
+        "type_info": "Bytea",
+        "origin": {
+          "Table": {
+            "table": "game.account",
+            "name": "totp_secret_encrypted"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "is_enabled!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      true,
+      null
+    ]
+  },
+  "hash": "8ea2dd97632d3932a390bc93c6f4a178bcf0f6d2ab3b2da113d879de14d32791"
+}

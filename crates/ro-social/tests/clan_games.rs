@@ -58,7 +58,7 @@ impl GameDesk for Desk {
                 }],
                 event: REQUEST_EVENT,
             })),
-            LuckyRequest::Join { id: 9 } => Some(LuckyAnswer::Line {
+            LuckyRequest::Join { id: 9, .. } => Some(LuckyAnswer::Line {
                 is_success: false,
                 text: "Over.".to_owned(),
             }),
@@ -313,7 +313,8 @@ async fn the_kingdom_window_is_answered_and_a_member_cannot_manage() {
         == KingRequest::Note {
             note: "Vote for me".to_owned()
         }));
-    // Gold is given by nobody, and what a client made up does not come back to it.
+    // WP-2.2: gold of the treasury is asked of the desk, which judges it (here: refused); what a client made up does
+    // not come back to it.
     let gold =
         json!({"action": "manage", "do": "send_gold", "value": "9", "nick": "Bea", "self": "<x>"});
     client.emit("kingdom", gold).await;
@@ -322,12 +323,17 @@ async fn the_kingdom_window_is_answered_and_a_member_cannot_manage() {
         (&refused["type"], &refused["self"]),
         (&json!("error"), &json!(""))
     );
+    assert!(throne.0.lock().unwrap().iter().any(|(_, ask)| *ask
+        == KingRequest::SendGold {
+            name: "Bea".to_owned(),
+            gold: 9
+        }));
     client.emit("kingdom", json!({"action": "crown"})).await;
     client.expect_quiet().await;
     assert_eq!(
         throne.0.lock().unwrap().len(),
-        5,
-        "current, its times, the list, the title, the note"
+        6,
+        "current, its times, the list, the title, the note, the gold"
     );
     assert!(
         throne

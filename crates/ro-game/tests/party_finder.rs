@@ -157,6 +157,11 @@ fn an_entry_shows_what_the_server_knows() {
         [LEADER, SEEKER, OTHER].map(|who| board.state(who)),
         [SeekState::ForMembers, SeekState::ForParty, SeekState::None]
     );
+    // Each entry carries the state of its player, which the window reads as `seek_open` of every entry.
+    assert_eq!(
+        [of_leader.state(), of_seeker.state()],
+        [board.state(LEADER), board.state(SEEKER)]
+    );
 }
 
 #[test]

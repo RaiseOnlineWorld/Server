@@ -33,7 +33,7 @@ pub(super) struct WrongCodes(HashMap<AccountId, (u32, Instant)>);
 
 impl WrongCodes {
     /// Whether `account` has to wait at `now`.
-    fn has_to_wait(&mut self, account: AccountId, now: Instant) -> bool {
+    pub(super) fn has_to_wait(&mut self, account: AccountId, now: Instant) -> bool {
         self.0
             .retain(|_, (_, since)| now.saturating_duration_since(*since) < WRONG_FOR);
         self.0
@@ -42,7 +42,7 @@ impl WrongCodes {
     }
 
     /// `account` entered a wrong code at `now`: the hour begins with its first one.
-    fn count(&mut self, account: AccountId, now: Instant) {
+    pub(super) fn count(&mut self, account: AccountId, now: Instant) {
         let entry = self.0.entry(account).or_insert((0, now));
         entry.0 = entry.0.saturating_add(1);
     }

@@ -15,11 +15,15 @@
 //! records (the c2s 0x18/0x02, its s2c 0x18 echo, the s2c 0x08 ticks). A manifest of item records
 //! (Phase 4 Task 22) holds `[[item]]` sections: an id and the records of one item request and its
 //! answer (c2s 0x30 and s2c 0x30/0x01, c2s 0x29/0x00 and s2c 0x29/0x03, c2s 0x29/0x01 and s2c
-//! 0x29/0x01). A manifest holds one kind of section.
+//! 0x29/0x01). A manifest of byte windows (P11-102, G-P3-33) holds `[[window]]` sections: an id, the
+//! records of one record type and `first`, the most records each specification takes (all when
+//! absent). A manifest holds one kind of section.
 //!
 //! A record is named by its direction, the capture frame that completes it and its opcode, with
-//! the sub-opcode (the second payload byte) when one is given. Frame numbers are those of the
-//! capture the manifest names; the manifest holds no value of a record.
+//! the sub-opcode (the second payload byte) when one is given. A window may name a frame range
+//! instead of a frame (`"s2c 10607..18807 0x21"`, both ends included): every record of the opcode
+//! the range holds, in capture order, up to `first`. Frame numbers are those of the capture the
+//! manifest names; the manifest holds no value of a record.
 
 use ro_protocol::Dir;
 use serde::Deserialize;
@@ -46,6 +50,22 @@ pub(super) struct Manifest {
     /// The item requests and their answers (Phase 4 Task 22), in the order they are written.
     #[serde(default)]
     pub(super) item: Vec<ItemSpec>,
+    /// The byte windows (P11-102), in the order they are written.
+    #[serde(default)]
+    pub(super) window: Vec<WindowSpec>,
+}
+
+/// One byte window of the manifest (P11-102): records of one type, by frame or frame range.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct WindowSpec {
+    /// The window's id (`W1`).
+    pub(super) id: String,
+    /// `"<dir> <frame>[..<frame>] <opcode>[/<sub>]"`.
+    pub(super) records: Vec<String>,
+    /// The most records each specification takes, in capture order; `None` = all it names.
+    #[serde(default)]
+    pub(super) first: Option<usize>,
 }
 
 /// One item request of the manifest and its answer (Phase 4 Task 22).
@@ -84,7 +104,10 @@ pub(super) struct KillSpec {
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Spec {
     dir: Dir,
+    /// The first frame named.
     frame: u64,
+    /// The last frame named: `frame` for a single frame.
+    last: u64,
     opcode: u8,
     sub: Option<u8>,
 }
@@ -112,7 +135,7 @@ fn hex_byte(text: &str) -> Option<u8> {
 }
 
 impl Spec {
-    /// Parses `"<dir> <frame> <opcode>[/<sub>]"`.
+    /// Parses `"<dir> <frame> <opcode>[/<sub>]"`, or with a frame range `<first>..<last>`.
     pub(super) fn parse(text: &str) -> Result<Self, ConvertError> {
         let mut parts = text.split_whitespace();
         let dir = match parts.next() {
@@ -120,10 +143,20 @@ impl Spec {
             Some("s2c") => Dir::S2C,
             _ => return Err(bad("a record names no direction")),
         };
-        let frame = parts
-            .next()
-            .and_then(|f| f.parse::<u64>().ok())
-            .ok_or_else(|| bad("a record names no frame"))?;
+        let frames = parts.next().ok_or_else(|| bad("a record names no frame"))?;
+        let (frame, last) = match frames.split_once("..") {
+            Some((first, last)) => (first.parse::<u64>().ok(), last.parse::<u64>().ok()),
+            None => {
+                let frame = frames.parse::<u64>().ok();
+                (frame, frame)
+            }
+        };
+        let (Some(frame), Some(last)) = (frame, last) else {
+            return Err(bad("a record names no frame"));
+        };
+        if last < frame {
+            return Err(bad("a record's frame range ends before it begins"));
+        }
         let code = parts
             .next()
             .ok_or_else(|| bad("a record names no opcode"))?;
@@ -140,15 +173,21 @@ impl Spec {
         Ok(Self {
             dir,
             frame,
+            last,
             opcode: opcode.ok_or_else(|| bad("a record's opcode is not 0xNN"))?,
             sub,
         })
     }
 
+    /// Whether the specification names a frame range rather than one frame.
+    pub(super) const fn is_range(&self) -> bool {
+        self.last != self.frame
+    }
+
     /// Whether `record` is one the specification names.
     pub(super) fn matches(&self, record: &Record) -> bool {
         record.dir == self.dir
-            && record.frame == self.frame
+            && (self.frame..=self.last).contains(&record.frame)
             && record.payload.first() == Some(&self.opcode)
             && self
                 .sub
@@ -167,14 +206,32 @@ impl Manifest {
             manifest.kill.is_empty(),
             manifest.sit.is_empty(),
             manifest.item.is_empty(),
+            manifest.window.is_empty(),
         ]
         .iter()
         .filter(|empty| !**empty)
         .count();
         if kinds != 1 {
             return Err(bad(
-                "a manifest holds kills, sits or item records, one kind and at least one",
+                "a manifest holds kills, sits, item records or windows, one kind and at least one",
             ));
+        }
+        // A frame range names records of a window only: a kill, a sit and an item pair name their records one by one.
+        let one_by_one = manifest
+            .kill
+            .iter()
+            .map(|k| &k.records)
+            .chain(manifest.sit.iter().map(|s| &s.records))
+            .chain(manifest.item.iter().map(|i| &i.records));
+        for records in one_by_one {
+            for text in records {
+                if Spec::parse(text)?.is_range() {
+                    return Err(bad("only a window names a frame range"));
+                }
+            }
+        }
+        if manifest.window.iter().any(|w| w.first == Some(0)) {
+            return Err(bad("a window takes at least one record"));
         }
         let mut ids: Vec<&str> = manifest
             .kill
@@ -182,6 +239,7 @@ impl Manifest {
             .map(|k| k.id.as_str())
             .chain(manifest.sit.iter().map(|s| s.id.as_str()))
             .chain(manifest.item.iter().map(|i| i.id.as_str()))
+            .chain(manifest.window.iter().map(|w| w.id.as_str()))
             .collect();
         if ids.iter().any(|id| !bare_key(id)) {
             return Err(bad("a kill id is not a plain name"));
@@ -230,9 +288,44 @@ mod tests {
             "s2c 12 0x06/2",
             "s2c 12 0x06 0x01",
             "s2c 12 0x100",
+            "s2c 12..11 0x06",
+            "s2c 12.. 0x06",
+            "s2c ..12 0x06",
         ] {
             assert!(Spec::parse(text).is_err(), "{text}");
         }
+    }
+
+    /// P11-102: a window names a frame range, both ends included; a single frame is no range.
+    #[test]
+    fn a_window_names_a_frame_range() {
+        let spec = Spec::parse("s2c 100..200 0x21").unwrap();
+        assert!(spec.is_range());
+        for (frame, inside) in [
+            (99, false),
+            (100, true),
+            (150, true),
+            (200, true),
+            (201, false),
+        ] {
+            assert_eq!(
+                spec.matches(&record(Dir::S2C, frame, &[0x21, 0x01])),
+                inside,
+                "{frame}"
+            );
+        }
+        assert!(!spec.matches(&record(Dir::C2S, 150, &[0x21])));
+        assert!(!Spec::parse("s2c 100..100 0x21").unwrap().is_range());
+        assert!(!Spec::parse("s2c 100 0x21").unwrap().is_range());
+        let window = "build = \"b\"\ncapture = \"c.pcapng\"\ntag = \"windows\"\n[[window]]\nid = \"W1\"\nrecords = [\"s2c 1..9 0x21\"]\nfirst = 2\n";
+        let parsed = Manifest::parse(window).unwrap();
+        assert_eq!(parsed.window.first().and_then(|w| w.first), Some(2));
+        assert!(Manifest::parse(&window.replace("first = 2", "first = 0")).is_err());
+        assert!(Manifest::parse(&format!("{window}[[sit]]\nid = \"S1\"\nrecords = []\n")).is_err());
+        // A kill names its records one by one.
+        let kill = "build = \"b\"\ncapture = \"c.pcapng\"\ntag = \"k\"\n[[kill]]\nid = \"K1\"\nspawn = 1\nrecords = [\"s2c 1..9 0x06\"]\n";
+        assert!(Manifest::parse(kill).is_err());
+        assert!(Manifest::parse(&kill.replace("1..9", "9")).is_ok());
     }
 
     #[test]

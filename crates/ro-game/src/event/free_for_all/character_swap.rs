@@ -4,7 +4,7 @@
 //! a row of its own, so nothing of the player's character can be forgotten on it: level, points, items,
 //! skill bar, buffs, mounts, professions and purse come from the prepared character or are empty. Only who
 //! the player is stays: name, nation, account, looks, place, session, premium and battle points (shown,
-//! not spendable).
+//! not spendable; what the stay earns of them goes back to the stored character, [`Player::carry_stay_points`]).
 //!
 //! **Its items are nobody's.** They get new serials, for the ones in the data stand in many rows. No row of
 //! the database ever has them, because nothing of a detached stay is written ([`Player::is_detached`]).
@@ -238,6 +238,9 @@ pub fn room_player(
     player.room = own.room;
     player.party = own.party;
     player.detach();
+    // What the stay earned of points so far stays the stay's (F 20151): after the detach, which would count
+    // from the copied values on.
+    player.carry_stay_points(own);
     Ok(player)
 }
 
@@ -397,6 +400,8 @@ mod tests {
             snow_war,
             expelled_after_leaves: None,
             pool_minimum_kills: None,
+            one_class: false,
+            open_zone: false,
         }
     }
 

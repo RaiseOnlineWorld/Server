@@ -10,6 +10,7 @@ use std::time::Instant;
 use glam::Vec3;
 use ro_content::MsKey;
 use ro_protocol::TcpMessage;
+use ro_protocol::tables::ClassInfo;
 
 use super::Instance;
 use crate::npc::broadcast::{StateTimes, interval_ticks, is_moving};
@@ -37,6 +38,18 @@ impl Instance {
                 Some((kind, standing.position()))
             }
             _ => None,
+        }
+    }
+
+    /// The class of the dynamic actor `unit` of `kind`, whose relevancy gives its interest radius: its kind's, or a
+    /// spawned NPC's own (the class its point names: a portal gate, BATCH21-L).
+    pub(crate) fn dynamic_class(&self, unit: UnitRef, kind: DynamicKind) -> &'static ClassInfo {
+        match unit {
+            UnitRef::Npc(key) => self
+                .npcs
+                .get(key)
+                .map_or(kind.class(), |npc| npc.net.class.actor),
+            _ => kind.class(),
         }
     }
 

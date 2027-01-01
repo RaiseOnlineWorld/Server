@@ -27,7 +27,7 @@ pub mod skill_calls;
 mod spawn;
 pub mod tcp_out;
 
-pub use arena::{Npc, NpcArena, NpcKey, NpcLife, SpawnSlot, Vitals};
+pub use arena::{Npc, NpcArena, NpcInit, NpcKey, NpcLife, SpawnSlot, Vitals};
 pub use attach::{AttachMode, AttachRefused, Leave, SpawnOwner};
 pub use replicated::{NpcAnimationKind, NpcNet};
 pub use spawn::{SpawnManager, SpawnSettings};

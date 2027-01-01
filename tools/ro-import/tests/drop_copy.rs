@@ -1140,7 +1140,7 @@ const QUEST_ITEMS: [i32; 66] = [
 const QUEST_GROUPS: [i32; 3] = [9002, 9003, 9004];
 /// The other chances that hold without a recording day, each with its source: (`'i'` item or `'g'`
 /// group, id, chance).
-const SOURCED_UNDATED: [(char, i32, i32); 15] = [
+const SOURCED_UNDATED: [(char, i32, i32); 18] = [
     // K243 (3): the decision, not a recording
     ('i', AARVAD_ESSENCE, AARVAD_CHANCE),
     // K236: official patch notes 9.0.4, the mini bosses' Skill Book at 15 %
@@ -1162,6 +1162,11 @@ const SOURCED_UNDATED: [(char, i32, i32); 15] = [
     // 2026-12-17 names the chip 800655000 where 2026-12-04 named 800653000 (9002 re-keys it)
     ('i', 800_653_000, 1_000),
     ('i', 800_655_000, 1_000),
+    // K410 (14): the three lists of Titan's Arena boss Balrog 21005 at the publisher's 50 % without Farm Premium
+    // (official forum thread 20957; decided-chances.csv, content 9015 and 9016)
+    ('g', 501, 5_000),
+    ('g', 56_000, 5_000),
+    ('g', 56_002, 5_000),
 ];
 
 /// The chances the K400 calibration fitted (`data/official-values/build-2026-12-17/fitted-chances.csv`, written by

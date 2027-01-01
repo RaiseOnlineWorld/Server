@@ -12,7 +12,8 @@ use ro_protocol::http::Endpoint;
 use crate::config::{BODY_LIMIT_BYTES, REQUEST_TIMEOUT};
 use crate::error::Refusal;
 use crate::handlers::{
-    characters, check, create_character, login, logout, pre_login, select_character, servers,
+    characters, check, create_character, login, logout, pre_login, security, select_character,
+    servers,
 };
 use crate::state::LoginState;
 
@@ -40,6 +41,7 @@ pub fn router(state: LoginState) -> Router {
             Endpoint::SelectCharacter.path(),
             post(select_character::handle),
         )
+        .route(Endpoint::Security.path(), post(security::handle))
         .route(Endpoint::Logout.path(), post(logout::handle))
         .fallback(not_found)
         .method_not_allowed_fallback(method_not_allowed)

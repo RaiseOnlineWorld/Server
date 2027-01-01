@@ -15,7 +15,8 @@ The tally comes from capture_tally.py. Sections of the answer:
 
 --reopen writes section F into the catalog (K398 (1): a recording that shows a never_sent or refused
 record opens it again by itself): the mark is taken off, `impl` becomes "none", a record of a closed
-phase moves to the phase after `closed_phase`, and its `source` says which recording reopened it. Run
+phase moves to the phase after `closed_phase` (after Phase 9 to phase 11, K408: phase 10 is the Linux port
+and owns no record), and its `source` says which recording reopened it. Run
 `ro-codegen generate` afterwards, as after every catalog change.
 """
 
@@ -30,6 +31,8 @@ from capture_tally import need  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 NEVER = ("never captured", "never sent", "not captured", "never on the wire", "never seen")
+# K408: phase 10 is the Linux port and owns no record; a reopened record skips it.
+LINUX_PHASE = 10
 
 
 def read(path):
@@ -228,6 +231,9 @@ def reopen(catalog_root, rows, recording):
     """Writes section F into the catalog (K398 (1)). Returns (reopened ids, ids not found)."""
     settings = catalog_root / "implementation-matrix.toml"
     closed = read(settings).get("closed_phase", 0) if settings.is_file() else 0
+    target = closed + 1
+    if target == LINUX_PHASE:
+        target += 1
     done, missing = [], []
     for record_id, direction, marks, count in rows:
         found = locate(catalog_root, record_id, direction)
@@ -245,7 +251,7 @@ def reopen(catalog_root, rows, recording):
             elif name == "phase":
                 phase = int(line.partition("=")[2].strip())
                 if phase <= closed:
-                    line = "phase = %d" % (closed + 1)
+                    line = "phase = %d" % target
             elif name == "source" and line.rstrip().endswith('"'):
                 note = (" Reopened by compare_catalog.py --reopen (K398 (1)): %s holds it %d times in its "
                         "direction, so its mark (%s) was taken off." % (recording, count, marks))

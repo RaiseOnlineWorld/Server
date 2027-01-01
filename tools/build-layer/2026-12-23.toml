@@ -48,3 +48,16 @@ own = [
     { name = "PazarPreviewItem", kind = "property" },
 ]
 source = "derived (K272 (2)) as for 2026-12-17: the class net cache of MerchantProxy_C is that of BP_NPC_Base_C in client build 2026-12-23 (tools/build-layer/cache-2026-12-23.json) and its own two fields in name order, as in every captured class"
+
+# The portal gates' base class (BATCH21-L): no dump holds an object of it; read live in client build 2026-12-23. Derived
+# as MerchantProxy_C: the cache of BP_NPC_Base_C (boss_NPC_Base_Child_C between them owns no net field) and its own three
+# fields after it in name order, MeteorLocation, ServerDebug, SpawnInit.
+[[class]]
+name = "BP_PortalGate_C"
+base = "BP_NPC_Base_C"
+own = [
+    { name = "MeteorLocation", kind = "property" },
+    { name = "ServerDebug", kind = "rpc" },
+    { name = "SpawnInit", kind = "rpc" },
+]
+source = "derived (K272 (2)): the class net cache of BP_PortalGate_C is that of BP_NPC_Base_C in client build 2026-12-23 (0 to 196, tools/build-layer/cache-2026-12-23.json), boss_NPC_Base_Child_C adding no net field, and its own three fields in name order (read live in client build 2026-12-23, UE5CEDumper, 2026-12-31, BATCH21-L)"

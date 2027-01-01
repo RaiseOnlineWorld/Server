@@ -13,6 +13,7 @@ use super::super::keeper::retried;
 use super::super::status::wire_event_id;
 use super::{EventService, answer};
 use crate::event::bonus::{BonusCommand, BonusOrder};
+use crate::event::castle_war::tax::{TaxWindowAnswer, TaxWindowAsk};
 use crate::event::message::EventInput;
 use crate::event::module::is_built;
 use crate::event::registration::RegistrationRpc;
@@ -119,6 +120,10 @@ pub(super) enum Command {
         scripts: std::sync::Arc<dyn EventScriptSource>,
         reply: oneshot::Sender<()>,
     },
+    TaxWindow {
+        ask: TaxWindowAsk,
+        reply: oneshot::Sender<TaxWindowAnswer>,
+    },
     ShutDown {
         done: oneshot::Sender<()>,
     },
@@ -161,6 +166,18 @@ impl EventDirectorHandle {
             .await
             .map_err(|_| EventCommandError::Gone)?;
         answer.await.map_err(|_| EventCommandError::Gone)
+    }
+
+    /// A request of the castle tax window (P11-104): the castle's owner and balance, and a withdrawal of the owner
+    /// clan's leader into its My Orders box.
+    ///
+    /// # Errors
+    /// [`EventCommandError::Gone`].
+    pub async fn tax_window(
+        &self,
+        ask: TaxWindowAsk,
+    ) -> Result<TaxWindowAnswer, EventCommandError> {
+        self.ask(|reply| Command::TaxWindow { ask, reply }).await
     }
 
     /// The events that are announced or run.
@@ -279,6 +296,10 @@ impl EventService {
     pub(super) async fn take_command(&mut self, command: Command) {
         match command {
             Command::List { reply } => answer(reply, self.lines()),
+            Command::TaxWindow { ask, reply } => {
+                let shown = self.tax_window(ask).await;
+                answer(reply, shown);
+            }
             Command::Start { event, user, reply } => {
                 let started = self.start_event(&event, user);
                 answer(reply, started);

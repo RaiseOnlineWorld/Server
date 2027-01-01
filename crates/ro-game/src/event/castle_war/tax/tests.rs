@@ -56,6 +56,29 @@ fn the_cap_is_a_setting_that_may_be_missing() {
     );
 }
 
+/// K409 (7), PN 10.0.6: the window shows the Dorion tax (5 by content 0982) apart from the share (3); a war without
+/// the setting shows its share, and a tax above 100 % does not load.
+#[test]
+fn the_window_shows_the_dorion_tax_apart_from_the_share() {
+    let read = |extra: &str| {
+        let text = format!(
+            r#"{{"hold_minutes": 30, "maximum_clans": 15, "clan_seats": 30, "maximum_players": 500,
+                "tax_share_percent": 3{extra}}}"#
+        );
+        EventConfig::read(EventModuleKind::CastleWar, &text).map(|config| match config {
+            EventConfig::CastleWar(config) => config,
+            other => unreachable!("{other:?}"),
+        })
+    };
+    assert_eq!(window_percent(&read(r#", "tax_percent": 5"#).unwrap()), 5);
+    assert_eq!(
+        window_percent(&read("").unwrap()),
+        3,
+        "without it: the share"
+    );
+    assert!(read(r#", "tax_percent": 101"#).is_err());
+}
+
 #[test]
 fn a_deposit_names_the_owner_and_the_cap() {
     let mut ledger = TaxLedger::new(Some(OWNER));
@@ -261,15 +284,47 @@ fn only_the_leader_of_the_owner_withdraws() {
 #[test]
 fn client_shows_the_share_and_the_balance() {
     assert_eq!(
-        CastleTaxView::new(share(3), Some(Gold(1_000_000)), Gold(250)),
+        CastleTaxView::new(5, Some(Gold(1_000_000)), Gold(250)),
         CastleTaxView {
-            percent: 3,
+            percent: 5,
             maximum_balance: 1_000_000,
             balance: 250,
         }
     );
+    assert_eq!(CastleTaxView::new(5, None, Gold(0)).maximum_balance, 0);
+}
+
+/// P11-104: a castle nobody owns shows no balance; only a withdrawal from it is refused.
+#[test]
+fn an_unowned_castle_shows_nothing_and_refuses_a_withdrawal() {
+    for request in [TaxWindowRequest::Stats, TaxWindowRequest::History] {
+        assert_eq!(
+            TaxWindowAnswer::unowned(request),
+            TaxWindowAnswer {
+                owner: None,
+                balance: Gold(0),
+                refusal: None,
+                history: Vec::new(),
+            }
+        );
+    }
     assert_eq!(
-        CastleTaxView::new(share(3), None, Gold(0)).maximum_balance,
-        0
+        TaxWindowAnswer::unowned(TaxWindowRequest::Withdraw(Gold(5))).refusal,
+        Some(TaxWindowRefusal::Withdrawal(WithdrawalRefusal::NotTheOwner))
     );
+}
+
+/// Every refusal has a text of its own.
+#[test]
+fn every_refusal_of_the_window_has_its_own_text() {
+    let refusals = [
+        TaxWindowRefusal::Withdrawal(WithdrawalRefusal::NotTheOwner),
+        TaxWindowRefusal::Withdrawal(WithdrawalRefusal::NotTheLeader),
+        TaxWindowRefusal::Withdrawal(WithdrawalRefusal::Amount),
+        TaxWindowRefusal::Withdrawal(WithdrawalRefusal::Balance),
+        TaxWindowRefusal::Unavailable,
+    ];
+    let texts: std::collections::BTreeSet<&str> = refusals.iter().map(|r| r.text()).collect();
+    assert_eq!(texts.len(), refusals.len());
+    assert!(texts.iter().all(|text| !text.is_empty()));
 }

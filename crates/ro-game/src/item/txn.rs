@@ -246,6 +246,8 @@ pub struct ItemTxn {
     shop_order: Option<Box<crate::cash_shop::ShopWrite>>,
     /// The items it keeps for a buy-back, or the kept item it gives back (K319, [`crate::item_recovery`]).
     recovery: Option<Box<ro_db::RecoveryWrite>>,
+    /// What it writes of the New Year pool of broken items (K412 (3), [`crate::broken_pool`]).
+    broken_pool: Option<ro_db::BrokenPoolWrite>,
     /// The daily sign-in gift it gives (Phase 7 Task 27, [`crate::daily::sign_in`]).
     sign_in: Option<crate::daily::sign_in::SignInGift>,
     /// The step of the account's bingo card it carries (Phase 7 Task 29, [`crate::daily::bingo`]).
@@ -283,6 +285,7 @@ impl ItemTxn {
             counterpart,
             shop_order: None,
             recovery: None,
+            broken_pool: None,
             sign_in: None,
             bingo: None,
             reward: None,
@@ -301,6 +304,20 @@ impl ItemTxn {
     /// The items the transaction keeps, or the kept item it gives back.
     pub fn recovery(&self) -> Option<&ro_db::RecoveryWrite> {
         self.recovery.as_deref()
+    }
+
+    /// The transaction, which also puts the item a failed upgrade broke into the New Year pool, or marks the pooled
+    /// item a box gives drawn (K412 (3), [`crate::broken_pool`]).
+    pub(crate) fn with_broken_pool(self, write: ro_db::BrokenPoolWrite) -> Self {
+        Self {
+            broken_pool: Some(write),
+            ..self
+        }
+    }
+
+    /// What the transaction writes of the New Year pool of broken items.
+    pub fn broken_pool(&self) -> Option<ro_db::BrokenPoolWrite> {
+        self.broken_pool
     }
 
     /// The transaction, which also delivers the web shop order `delivery` (Phase 4 Task 28,
@@ -629,8 +646,12 @@ impl ItemTxn {
     /// serials of a planned transaction are drafts until then, and a serial the database reported
     /// as taken is replaced the same way (K58). The later ops that name the new item (a second lot
     /// of the same kind filling the stack the first one made) follow it (Task 15 review I1). An
-    /// item inserted again ([`ItemOp::Reinsert`]) keeps its serial.
+    /// item inserted again ([`ItemOp::Reinsert`]) keeps its serial. The item a recovery claim puts into the My
+    /// Orders box ([`ro_db::RecoveryWrite::Claim`], F 31073) is a new item too and draws its own.
     pub(crate) fn redraw_serials(&mut self, source: &mut dyn SerialSource) {
+        if let Some(ro_db::RecoveryWrite::Claim { item, .. }) = self.recovery.as_deref_mut() {
+            item.serial = source.draw().0;
+        }
         // Draft -> final, looked up with each op's own serial before it is replaced, so a drawn
         // serial is never mapped a second time.
         let mut drawn: Vec<(ItemSerial, ItemSerial)> = Vec::new();
@@ -648,11 +669,16 @@ impl ItemTxn {
         }
     }
 
-    /// Whether the transaction creates a new item (it needs a serial source).
+    /// Whether the transaction creates a new item (it needs a serial source): in a slot of the character, or
+    /// in its My Orders box for a recovery claim.
     pub fn creates(&self) -> bool {
         self.ops
             .iter()
             .any(|op| matches!(op, ItemOp::Create { .. }))
+            || matches!(
+                self.recovery.as_deref(),
+                Some(ro_db::RecoveryWrite::Claim { .. })
+            )
     }
 
     /// Whether the transaction inserts the existing item `serial` again ([`ItemOp::Reinsert`]).

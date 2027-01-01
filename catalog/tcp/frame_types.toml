@@ -478,3 +478,10 @@ per_build = true
 meaning = "frame kind of 0x81/0x01 s2c magic_trigger_update_base: cipher, plain or compressed (K94 P3)"
 source = "value in the build layer; K94 P3"
 status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TRIGGER_EXECUTE"
+per_build = true
+meaning = "frame kind of 0x81/0x04 s2c magic_trigger_execute: cipher, plain or compressed (K94 P3)"
+source = "value in the build layer; K94 P3"
+status = "guessed"

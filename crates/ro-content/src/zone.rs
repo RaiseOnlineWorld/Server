@@ -317,10 +317,7 @@ impl ZoneTable {
     pub fn zone_owner_points(&self, level_path: &str) -> Vec<&StartPoint> {
         self.start_points(level_path)
             .iter()
-            .filter(|p| {
-                self.zone_owner_areas
-                    .contains(&(p.level_path.clone(), p.actor_name.clone()))
-            })
+            .filter(|p| self.is_zone_owner_point(p))
             .collect()
     }
 
@@ -341,12 +338,33 @@ impl ZoneTable {
     /// [`ZoneTable::start_point`] is the first of them; where there are several (L_IsleOfConquest_Revize:
     /// `CzKarusTown` and `CzKarusTown2`), the caller draws one at random with
     /// [`crate::placement::choose_point`] (K122 G2, guessed).
+    ///
+    /// A point marked `IsZoneOwnerArea` is never a town: only the clan that holds the castle comes back there
+    /// ([`Self::zone_owner_points`]; K409, PN 10.0.0: everybody else revives and returns at the base, outside the
+    /// castle).
     pub fn town_points(&self, level_path: &str, nation: Nation) -> Vec<&StartPoint> {
         let numbers = landing_numbers(&self.levels, level_path);
         self.start_points(level_path)
             .iter()
             .filter(|p| serves(p.town_nation, nation) && numbers.contains(&p.level_number))
+            .filter(|p| !self.is_zone_owner_point(p))
             .collect()
+    }
+
+    /// Whether `point` is marked `IsZoneOwnerArea` (RE G5E-Q2).
+    fn is_zone_owner_point(&self, point: &StartPoint) -> bool {
+        self.zone_owner_areas
+            .contains(&(point.level_path.clone(), point.actor_name.clone()))
+    }
+
+    /// The first teleport point of the level: its first start point by actor name that is not marked
+    /// `IsZoneOwnerArea`. The castle war moves every character there at its start and brings a player that logs in
+    /// again back there (official: PN 10.0.0 item 18, forum thread 20959; which of the castle level's nine outer
+    /// points the official server calls the first is not recorded: the first by name is `guessed`).
+    pub fn first_teleport_point(&self, level_path: &str) -> Option<&StartPoint> {
+        self.start_points(level_path)
+            .iter()
+            .find(|p| !self.is_zone_owner_point(p))
     }
 
     /// The town points of `nation` in the level for a player of `level` (K343, guessed): those of [`Self::town_points`]
@@ -554,6 +572,48 @@ mod tests {
             table
                 .zone_owner_points("/Game/Maps/Other/L_Other")
                 .is_empty()
+        );
+    }
+
+    // K409, PN 10.0.0: the castle's inside points are the holder's alone; the first teleport point is the first outer
+    // point by name.
+    #[test]
+    fn the_zone_owner_points_are_no_town_and_no_first_teleport_point() {
+        let table = ZoneTable::new(
+            vec![],
+            vec![level(5000, true)],
+            vec![
+                point("PlayerTown2", Nation::All, 5000),
+                point("PlayerTown2_2", Nation::All, 5000),
+                point("PlayerTown_0", Nation::All, 5000),
+                point("PlayerTown_1", Nation::All, 5000),
+            ],
+        );
+        assert_eq!(
+            names(table.town_points(LEVEL, Nation::Karus)).len(),
+            4,
+            "vacuum guard: none marked"
+        );
+        let table = table.with_zone_owner_areas([
+            (LEVEL.to_owned(), "PlayerTown2".to_owned()),
+            (LEVEL.to_owned(), "PlayerTown_0".to_owned()),
+        ]);
+        assert_eq!(
+            names(table.town_points(LEVEL, Nation::Karus)),
+            ["PlayerTown2_2", "PlayerTown_1"]
+        );
+        assert_eq!(
+            names(table.zone_owner_points(LEVEL)),
+            ["PlayerTown2", "PlayerTown_0"]
+        );
+        assert_eq!(
+            table.first_teleport_point(LEVEL).unwrap().actor_name,
+            "PlayerTown2_2"
+        );
+        assert!(
+            table
+                .first_teleport_point("/Game/Maps/Other/L_Other")
+                .is_none()
         );
     }
 

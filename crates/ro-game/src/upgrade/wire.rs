@@ -18,7 +18,9 @@
 //! **The accessories.** `Client_JewelryUpgradeResult` writes a result item into its slot and does nothing
 //! for item 0, so everything taken, a destroyed accessory included, gets
 //! `UpdateInventoryNativeRobItemClinet`, sent before the result: the window reads the inventory when the
-//! result arrives.
+//! result arrives. The second piece of a degrade (F 21292) fills a slot that was empty: it gets
+//! `ClientReceiveLoot(slot, false)` with the whole item, before the result too (whether the official server
+//! sends it so is open, RE-1.3).
 //!
 //! **Relics and Nyra.** `Client_RewindableUpgradeResult` writes its item into the slot for an upgrade
 //! **whatever the code is**, so a refusal carries the unchanged item. The executor `0x1457BA9D0` also
@@ -87,6 +89,9 @@ pub struct UpgradeNotice {
     /// The item before the attempt (for the announcement of a high upgrade, K309 (5)); `None` only
     /// when the slot was found empty.
     pub from: Option<ItemId>,
+    /// The item a success gives (`None` when a success destroys it): the action points of an upgrade
+    /// ([`crate::upgrade::action_points`]).
+    pub success_item: Option<ItemId>,
     /// Whether the roll succeeded.
     pub succeeded: bool,
     /// The flag of the item changed (it is bound now).
@@ -321,8 +326,23 @@ impl Player {
             Window::Accessory => change.at != notice.at || change.item.is_none(),
             Window::Rewindable => change.at != notice.at,
         };
+        // The second piece of an accessory degrade: another slot that now holds the result item (the
+        // shards and the second accessory laid in are never the result).
+        let second_piece = |change: &SlotChange| {
+            matches!(notice.window, Window::Accessory)
+                && change.at != notice.at
+                && number != 0
+                && change
+                    .item
+                    .as_ref()
+                    .is_some_and(|held| held.item.0 == number)
+        };
         for change in changes.iter().filter(told) {
-            out.push(ItemCall::RobItem(self.item_robbed(change)?));
+            out.push(if second_piece(change) {
+                ItemCall::ReceiveLoot(self.received_loot(change.at)?)
+            } else {
+                ItemCall::RobItem(self.item_robbed(change)?)
+            });
         }
         let refreshed = ItemCall::ReceiveLoot(self.received_loot(notice.at)?);
         match &notice.window {

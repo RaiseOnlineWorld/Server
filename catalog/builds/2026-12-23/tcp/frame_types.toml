@@ -370,3 +370,9 @@ name = "TCP_FRAME_TYPE_MAGIC_TRIGGER_UPDATE_BASE"
 value = { str = "cipher" }
 source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (Phase 9, K383 G7; never recorded)"
 status = "guessed"
+
+[[constant]]
+name = "TCP_FRAME_TYPE_MAGIC_TRIGGER_EXECUTE"
+value = { str = "cipher" }
+source = "copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (Phase 11 BATCH23-P; never recorded)"
+status = "guessed"

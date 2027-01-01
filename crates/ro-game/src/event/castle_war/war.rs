@@ -8,11 +8,18 @@
 //! - **Seats.** So many for each clan (`guessed`: the owner's side counts clan by clan too), so many for the war.
 //! - **The preparation** is part of the length. When it ends without a clan that attacks, the war is cancelled.
 //! - **The monument** belongs to the owner's side at the start. The clan that takes it last holds it; whoever holds it
-//!   for [`CastleWarConfig::hold_minutes`] without a capture wins the castle (official, PN 12.0.1). Taken by the
-//!   owner's side, nobody attacks with a clock. When the time is up the clan that destroyed the crystal last wins
+//!   for [`CastleWarConfig::hold_minutes`] without a capture wins the castle (official, PN 12.0.1). The owner's side
+//!   defends with the same clock, counted from the fight's start or its last capture (K410 (10), PN 12.0.1, forum
+//!   thread 20959: "the defending team must defend the monument for 30 minutes"). When the time is up the clan that
+//!   destroyed the crystal last wins
 //!   (official: forum thread 20959, PN 10.0.0; `docs/phase-9/world-events-plan.md`), else the owner keeps it.
 //! - **A castle without an owner** has no side to defend it: every clan attacks, and nobody owns it if none holds the
 //!   monument long enough.
+//! - **The two sides** (official, PN 12.0.0 and PN 12.0.1): the clan that holds the castle and its allied clan defend;
+//!   every other clan is a friend of every other and attacks only them ([`CastleWarView::side_of`]). Who holds the
+//!   castle is the clan at the monument, else the owner; a clan of the holder's alliance never takes the monument from
+//!   it. The alliance of a clan is what its players' clans say when they enter (the clans refuse a change while the war
+//!   runs, K353 (2)), so the owner's alliance of the stored row gives way to the one its players bring.
 //!
 //! A stop of the server ends the war and leaves the castle to its owner (`world/event/restart.rs`).
 
@@ -24,7 +31,17 @@ use ro_content::event::config::CastleWarConfig;
 use ro_protocol::enums::ECastleDefenseWarStatement;
 use ro_util::ClanId;
 
+use crate::event::side::EventSide;
+
 const SECONDS_PER_MINUTE: u64 = 60;
+/// The team of the side that holds the castle ([`EventSide::Team`]): the holder and its allied clan.
+pub const DEFENDERS: u8 = 1;
+/// The team of every other clan of the war: friends of each other (PN 12.0.1).
+pub const ATTACKERS: u8 = 2;
+
+/// A player's clan as the sides read it: the clan, and the clan that leads its alliance (the own one when it leads it;
+/// `None` = no ally), as `ClanTag::alliance` says.
+pub type SideClan = (ClanId, Option<ClanId>);
 
 /// The clan of a player that wants to enter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -107,9 +124,42 @@ pub struct CastleWarView {
     /// The level of the zone it is fought on (`L_CastleDefenceWar`, in a room of its own); `None` = every level of the
     /// zone.
     pub level_path: Option<String>,
+    /// The clan that leads the alliance of the holder ([`WarStatus::holder`]); `None` = the holder has no ally.
+    pub holder_alliance: Option<ClanId>,
 }
 
 impl CastleWarView {
+    /// Whether a player of `clan` stands on the side of the clan that holds the castle now: the holder itself, or a
+    /// clan of its alliance (PN 12.0.0). Nobody without a holder, and no player without a clan.
+    pub fn is_holder_side(&self, clan: Option<SideClan>) -> bool {
+        let (Some((id, alliance)), Some(holder)) = (clan, self.status.holder) else {
+            return false;
+        };
+        id == holder || (alliance.is_some() && alliance == self.holder_alliance)
+    }
+
+    /// The side a player of `clan` fights on in the war's room (PN 12.0.0, PN 12.0.1): while the fight runs the
+    /// holder's side is [`DEFENDERS`] and every other clan [`ATTACKERS`], friends of each other; a player without a
+    /// clan (a GM who looks on) fights nobody. During the preparation nobody fights (`guessed`: as in every other
+    /// event's room; the official texts do not say). `None` = no war runs: the zone's rule decides. The caller asks
+    /// only where the war runs ([`Self::runs_on`]).
+    pub fn side_of(&self, clan: Option<SideClan>) -> Option<EventSide> {
+        match self.status.statement {
+            ECastleDefenseWarStatement::Running => {}
+            ECastleDefenseWarStatement::WaitingPrepare => return Some(EventSide::Peace),
+            _ => return None,
+        }
+        if clan.is_none() {
+            return Some(EventSide::Peace);
+        }
+        let team = if self.is_holder_side(clan) {
+            DEFENDERS
+        } else {
+            ATTACKERS
+        };
+        Some(EventSide::Team(team))
+    }
+
     /// Whether the war runs (its preparation or its fight) in an instance of `zone` on the level `level_path`: Narungard's
     /// channels share the zone number with the war's room, not its level (K399 (1)).
     pub fn runs_on(&self, zone: ro_util::ZoneId, level_path: &str) -> bool {
@@ -137,14 +187,23 @@ pub struct CastleWar {
     fight_at: Timestamp,
     ends_at: Timestamp,
     holder: Option<Holder>,
-    /// The clans that took part, with whether they attack and their players inside.
+    /// When the owner's side wins while it holds the monument (no `holder`): the fight's start or its last capture,
+    /// and [`CastleWarConfig::hold_minutes`] (K410 (10)).
+    defender_wins_at: Timestamp,
+    /// The clans that took part, with their alliance and their players inside.
     clans: BTreeMap<ClanId, Party>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Party {
-    attacks: bool,
+    /// The clan that leads its alliance, as its last player that entered said.
+    alliance: Option<ClanId>,
     inside: u16,
+}
+
+/// How long a side must hold the monument to win ([`CastleWarConfig::hold_minutes`]).
+fn hold_of(config: &CastleWarConfig) -> Duration {
+    Duration::from_secs(u64::from(config.hold_minutes.get()).saturating_mul(SECONDS_PER_MINUTE))
 }
 
 fn after(at: Timestamp, length: Duration) -> Timestamp {
@@ -161,22 +220,60 @@ impl CastleWar {
         owner: Option<(ClanId, Option<ClanId>)>,
         now: Timestamp,
     ) -> Self {
+        let fight_at = after(now, preparation.min(length));
+        let defender_wins_at = after(fight_at, hold_of(&config));
         Self {
             config,
             owner: owner.map(|(clan, _)| clan),
             alliance: owner.and_then(|(_, alliance)| alliance),
             phase: Phase::Preparation,
-            fight_at: after(now, preparation.min(length)),
+            fight_at,
             ends_at: after(now, length),
             holder: None,
+            defender_wins_at,
             clans: BTreeMap::new(),
         }
     }
 
     /// Whether `clan` stands on the owner's side.
     pub fn defends(&self, clan: &WarClan) -> bool {
-        self.owner == Some(clan.id)
-            || (self.owner.is_some() && self.alliance.is_some() && self.alliance == clan.alliance)
+        self.defends_with(clan.id, clan.alliance)
+    }
+
+    fn defends_with(&self, clan: ClanId, alliance: Option<ClanId>) -> bool {
+        self.owner == Some(clan)
+            || (self.owner.is_some() && self.alliance.is_some() && self.alliance == alliance)
+    }
+
+    /// Whether the clan `clan` of `party` attacks the owner's side.
+    fn attacks(&self, clan: ClanId, party: &Party) -> bool {
+        !self.defends_with(clan, party.alliance)
+    }
+
+    /// Whether `clan` (of `alliance`) stands on the side that holds the monument now: the attacker at it and its
+    /// alliance, else the owner's side.
+    fn holds(&self, clan: ClanId, alliance: Option<ClanId>) -> bool {
+        match self.holder {
+            Some(holder) => {
+                let holder_alliance = self.alliance_of(holder.clan);
+                clan == holder.clan || (alliance.is_some() && alliance == holder_alliance)
+            }
+            None => self.defends_with(clan, alliance),
+        }
+    }
+
+    /// The clan that leads the alliance of `clan`, as its players said when they entered; the owner's alliance for
+    /// the owner. `None` = it has no ally, or it took no part.
+    pub fn alliance_of(&self, clan: ClanId) -> Option<ClanId> {
+        if self.owner == Some(clan) {
+            return self.alliance;
+        }
+        self.clans.get(&clan).and_then(|party| party.alliance)
+    }
+
+    /// The clan that leads the alliance of the clan that holds the castle now ([`WarStatus::holder`]).
+    pub fn holder_alliance(&self) -> Option<ClanId> {
+        self.status().holder.and_then(|clan| self.alliance_of(clan))
     }
 
     /// A player of `clan` comes in; its clan takes part from now on. `is_punished` = a punishment keeps the player out
@@ -205,10 +302,14 @@ impl CastleWar {
         if own >= self.config.clan_seats.get() {
             return Err(WarRefusal::ClanFull);
         }
+        // The owner's players say its alliance now (PN 12.0.0: the alliance of the clan counts when the war begins).
+        if self.owner == Some(clan.id) {
+            self.alliance = clan.alliance;
+        }
         self.clans.insert(
             clan.id,
             Party {
-                attacks: !defends,
+                alliance: clan.alliance,
                 inside: own.saturating_add(1),
             },
         );
@@ -226,42 +327,53 @@ impl CastleWar {
     pub fn owner_disbanded(&mut self) {
         self.owner = None;
         self.alliance = None;
-        for party in self.clans.values_mut() {
-            party.attacks = true;
-        }
     }
 
     /// A player of `clan` takes the monument. `false` = nothing changes: no fight runs, the clan takes no part, or its
-    /// side has it already.
+    /// side (its own clan or a clan of its alliance, PN 12.0.0) has it already.
     pub fn captured(&mut self, clan: ClanId, now: Timestamp) -> bool {
         self.advance(now);
         if self.phase != Phase::Fight {
             return false;
         }
-        let Some(party) = self.clans.get(&clan) else {
+        let Some(party) = self.clans.get(&clan).copied() else {
             return false;
         };
-        let holder = party.attacks.then(|| Holder {
-            clan,
-            wins_at: after(
-                now,
-                Duration::from_secs(
-                    u64::from(self.config.hold_minutes.get()).saturating_mul(SECONDS_PER_MINUTE),
-                ),
-            ),
-        });
+        if self.holds(clan, party.alliance) {
+            return false;
+        }
+        let wins_at = after(now, hold_of(&self.config));
+        let holder = self
+            .attacks(clan, &party)
+            .then_some(Holder { clan, wins_at });
         let changes = holder.map(|new| new.clan) != self.holder.map(|old| old.clan);
         if changes {
             self.holder = holder;
+            if holder.is_none() {
+                // The owner's side took it back: its 30 minutes start again (K410 (10)).
+                self.defender_wins_at = wins_at;
+            }
         }
         changes
+    }
+
+    /// The clan that holds the monument with the moment it wins by holding it: the attacker at it, else the owner's
+    /// side with its own clock. `None` = a castle without an owner that nobody holds.
+    fn holding(&self) -> Option<(ClanId, Timestamp)> {
+        self.holder
+            .map(|holder| (holder.clan, holder.wins_at))
+            .or_else(|| self.owner.map(|owner| (owner, self.defender_wins_at)))
     }
 
     /// Looks at the clock; whether something changed.
     pub fn advance(&mut self, now: Timestamp) -> bool {
         let before = self.phase;
         if self.phase == Phase::Preparation && self.fight_at <= now {
-            self.phase = if self.clans.values().any(|party| party.attacks) {
+            let has_attacker = self
+                .clans
+                .iter()
+                .any(|(clan, party)| self.attacks(*clan, party));
+            self.phase = if has_attacker {
                 Phase::Fight
             } else {
                 Phase::Over(WarEnd::Cancelled)
@@ -269,10 +381,10 @@ impl CastleWar {
         }
         if self.phase == Phase::Fight {
             let won = self
-                .holder
-                .filter(|holder| holder.wins_at <= now && holder.wins_at <= self.ends_at);
-            if let Some(holder) = won {
-                self.phase = Phase::Over(WarEnd::Decided(Some(holder.clan)));
+                .holding()
+                .filter(|(_, wins_at)| *wins_at <= now && *wins_at <= self.ends_at);
+            if let Some((clan, _)) = won {
+                self.phase = Phase::Over(WarEnd::Decided(Some(clan)));
             } else if self.ends_at <= now {
                 // The last destroyer wins when the time is up; without one the owner keeps the castle.
                 let last = self.holder.map(|holder| holder.clan).or(self.owner);
@@ -299,8 +411,8 @@ impl CastleWar {
             ),
             Phase::Fight => {
                 let next = self
-                    .holder
-                    .map_or(self.ends_at, |h| h.wins_at.min(self.ends_at));
+                    .holding()
+                    .map_or(self.ends_at, |(_, wins_at)| wins_at.min(self.ends_at));
                 (ECastleDefenseWarStatement::Running, Some(next))
             }
             Phase::Over(_) => (ECastleDefenseWarStatement::Finished, None),
@@ -312,6 +424,12 @@ impl CastleWar {
         }
     }
 }
+
+#[cfg(test)]
+mod defender_tests;
+
+#[cfg(test)]
+mod sides_tests;
 
 #[cfg(test)]
 mod tests {
@@ -333,8 +451,11 @@ mod tests {
             clan_seats: NonZeroU16::new(2).unwrap(),
             maximum_players: NonZeroU16::new(5).unwrap(),
             tax_share_percent: 3,
+            tax_percent: None,
             maximum_tax_balance: None,
             level_path: None,
+            refused_skills: Vec::new(),
+            refused_on_war_objects: Vec::new(),
         }
     }
 
@@ -346,7 +467,8 @@ mod tests {
     fn clan(id: ClanId, place: u32) -> WarClan {
         WarClan {
             id,
-            alliance: (id == ALLY).then_some(OWNER),
+            // The clan that leads an alliance names itself (`ClanTag::alliance`).
+            alliance: matches!(id, OWNER | ALLY).then_some(OWNER),
             place: Some(place),
         }
     }
@@ -507,6 +629,7 @@ mod tests {
             owner_clan_name: String::new(),
             zone: Some(zone),
             level_path: level.map(str::to_owned),
+            holder_alliance: None,
         };
         let running = view(ECastleDefenseWarStatement::Running, Some(CASTLE));
         assert!(running.runs_on(zone, CASTLE));

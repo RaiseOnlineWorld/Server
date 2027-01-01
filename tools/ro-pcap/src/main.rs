@@ -17,6 +17,7 @@ use ro_pcap::{
     convert_http, convert_loot, convert_opens, convert_sio_chat, convert_teleport, walk_tcp,
     walk_zone_with,
 };
+use ro_pcap::{MIN_SAMPLES_NPC_UPDATES, NpcUpdatesConvertOptions, convert_npc_updates};
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -194,6 +195,27 @@ enum Command {
         /// Fewest fields to write.
         #[arg(long, default_value_t = MIN_SAMPLES_LOOT)]
         min_samples: usize,
+    },
+    /// Convert the property updates of the spawned NPCs' channels (`BP_NPC_Base_C`) of a zone capture into
+    /// `udp-npc-updates.jsonl` and the `[udp-npc-updates]` tables of `fixtures.toml` (P11-103): the first tapes of
+    /// `hp` alone, of `bHidden` true alone (the corpse's end) and of `bHidden` false with `hp` (the respawn), bit for
+    /// bit.
+    ConvertNpcUpdates {
+        /// The pcapng capture.
+        #[arg(long)]
+        capture: PathBuf,
+        /// Build label, e.g. `2026-12-04`.
+        #[arg(long, default_value = "2026-12-04")]
+        build: String,
+        /// Output directory, e.g. `tests/golden/2026-12-04/phase3/official`.
+        #[arg(long)]
+        out: PathBuf,
+        /// Fewest updates to write.
+        #[arg(long, default_value_t = MIN_SAMPLES_NPC_UPDATES)]
+        min_samples: usize,
+        /// Most updates of one kind to write (the first ones in capture order).
+        #[arg(long)]
+        per_kind: usize,
     },
     /// Convert the dynamic opens of the spawned NPCs (`BP_NPC_Base_C`) and the loot boxes
     /// (`DropBox_C`) of a zone capture into `udp-opens.jsonl` and the `[udp-opens]` tables of
@@ -479,6 +501,26 @@ fn main() -> anyhow::Result<()> {
             for (rpc, count) in &summary.per_rpc {
                 println!("{rpc}: {count}");
             }
+        }
+        Command::ConvertNpcUpdates {
+            capture,
+            build,
+            out,
+            min_samples,
+            per_kind,
+        } => {
+            let summary = convert_npc_updates(&NpcUpdatesConvertOptions {
+                capture,
+                build,
+                out,
+                min_samples,
+                per_kind,
+            })
+            .context("conversion failed")?;
+            for (kind, count) in &summary.written {
+                println!("udp-npc-updates {kind}: {count} updates");
+            }
+            println!("player names scanned: {}", summary.player_names);
         }
         Command::ConvertOpens {
             capture,

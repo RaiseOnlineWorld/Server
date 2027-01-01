@@ -150,6 +150,15 @@ impl PointLedger {
         }
     }
 
+    /// A stay detached from the stored character begins ([`Player::detach`]): its battle points count from these
+    /// values on and its action points from 0, whatever memory held unsaved before (nothing of that is written by a
+    /// detached stay).
+    pub(super) fn begin_stay(&mut self, battle_points: i64, battle_points_monthly: i64) {
+        self.battle_points = battle_points;
+        self.battle_points_monthly = battle_points_monthly;
+        self.action_points = 0;
+    }
+
     fn raise(&mut self, battle_points: i64, battle_points_monthly: i64) {
         self.battle_points = self.battle_points.saturating_add(battle_points);
         self.battle_points_monthly = self

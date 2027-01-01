@@ -618,6 +618,61 @@ impl From<EClampMode> for u8 {
         }
     }
 }
+/// `EClanBankaPortalOp`. Source: Ghidra, build-17 image of 2026-12-23: enumerator array 0x149fd1420, name strings 0x149fd17b8.. (RE 39f6597cc) (verified).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[repr(u8)]
+pub enum EClanBankaPortalOp {
+    /// `EClanBankaPortalOp::Open`
+    Open = 0,
+    /// `EClanBankaPortalOp::PutItem`
+    PutItem = 1,
+    /// `EClanBankaPortalOp::TakeItem`
+    TakeItem = 2,
+    /// `EClanBankaPortalOp::MoveItem`
+    MoveItem = 3,
+    /// `EClanBankaPortalOp::PutGold`
+    PutGold = 4,
+    /// `EClanBankaPortalOp::TakeGold`
+    TakeGold = 5,
+    /// `EClanBankaPortalOp::RollbackItem`
+    RollbackItem = 6,
+    /// `EClanBankaPortalOp::RollbackGold`
+    RollbackGold = 7,
+    /// `EClanBankaPortalOp::Close`
+    Close = 8,
+}
+impl TryFrom<u8> for EClanBankaPortalOp {
+    type Error = u8;
+    fn try_from(value: u8) -> Result<Self, u8> {
+        match value {
+            0 => Ok(Self::Open),
+            1 => Ok(Self::PutItem),
+            2 => Ok(Self::TakeItem),
+            3 => Ok(Self::MoveItem),
+            4 => Ok(Self::PutGold),
+            5 => Ok(Self::TakeGold),
+            6 => Ok(Self::RollbackItem),
+            7 => Ok(Self::RollbackGold),
+            8 => Ok(Self::Close),
+            other => Err(other),
+        }
+    }
+}
+impl From<EClanBankaPortalOp> for u8 {
+    fn from(value: EClanBankaPortalOp) -> Self {
+        match value {
+            EClanBankaPortalOp::Open => 0,
+            EClanBankaPortalOp::PutItem => 1,
+            EClanBankaPortalOp::TakeItem => 2,
+            EClanBankaPortalOp::MoveItem => 3,
+            EClanBankaPortalOp::PutGold => 4,
+            EClanBankaPortalOp::TakeGold => 5,
+            EClanBankaPortalOp::RollbackItem => 6,
+            EClanBankaPortalOp::RollbackGold => 7,
+            EClanBankaPortalOp::Close => 8,
+        }
+    }
+}
 /// `EClientRequestType`. Source: dump-20261204-193545-Ingame.jsonl (verified).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]

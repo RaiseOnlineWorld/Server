@@ -1,0 +1,40 @@
+target = "game.character_event_ban_by_count"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (WP-5.8, K413 (3); official punishment ladder F 19955, rules L and P: barred from the next 3 or 5 events)"
+origin = "none"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the banned character (foreign key game.character); one row per character"
+
+[[column]]
+target = "events_left"
+ty = "smallint"
+status = "guessed"
+basis = "server: new"
+note = "event occurrences still barred, above 0; every event that ends, except a cancelled one, counts it down and the row goes with the last"
+
+[[column]]
+target = "given_by_account_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the full GM who gave the ban (foreign key game.account)"
+
+[[column]]
+target = "given_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "when the ban was given"
+
+[[column]]
+target = "reason"
+ty = "text"
+status = "guessed"
+basis = "server: new"
+note = "the GM's text, never empty"

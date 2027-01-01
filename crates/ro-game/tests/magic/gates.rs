@@ -560,3 +560,21 @@ fn the_tree_gate_is_the_category_points_check() {
     );
     assert_eq!(tree_refusal(verdict(&c, SPRINT_112, me)), None);
 }
+
+/// PN 3.2.2 and PN 5.0.3: a rider of the mount race whose room put it out of the fight (at the gate before it opens,
+/// through the finish) casts nothing, not even a self buff; on its way it casts again.
+#[test]
+fn a_rider_out_of_the_race_casts_nothing() {
+    use ro_game::event::side::EventSide;
+    let mut c = Cast::new(every_skill(), 20_000);
+    let me = CastTarget::Caster;
+    assert_eq!(
+        verdict(&c, SPRINT_112, me),
+        Ok(()),
+        "vacuum guard: it passes"
+    );
+    c.player_mut().unit.combat.event_side = Some(EventSide::Out);
+    assert_eq!(verdict(&c, SPRINT_112, me), Err(CastRefusal::OutOfTheRace));
+    c.player_mut().unit.combat.event_side = Some(EventSide::Free);
+    assert_eq!(verdict(&c, SPRINT_112, me), Ok(()), "on the way");
+}

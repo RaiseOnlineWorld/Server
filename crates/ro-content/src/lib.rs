@@ -70,6 +70,7 @@ mod spawn_select;
 pub mod spin_board;
 pub mod swept_area;
 mod swing_skill;
+pub mod teleport_block;
 #[cfg(feature = "test-support")]
 pub mod test_support;
 mod title_bonus;
@@ -182,14 +183,15 @@ pub use skill_actor::{ActorShape, blueprint_shape};
 pub use skill_area::{SkillArea, SkillAreaProblem, SkillAreaRegion, SkillAreaTable, SkillRuleList};
 pub use snapshot::{ContentHandle, ReplaceRefused};
 pub use spawn::{
-    ClassVerdict, NamedSlot, SpawnEntryDef, SpawnGroupRef, SpawnLocationDef, SpawnPointDef,
-    SpawnPointId, SpawnTable, SpawnerClass,
+    ClassVerdict, GuardTower, NamedSlot, RoomObjective, SpawnEntryDef, SpawnGroupRef,
+    SpawnLocationDef, SpawnPointDef, SpawnPointId, SpawnTable, SpawnerClass,
 };
 pub use spawn_report::{
     EntryDrop, LevelSpawnReport, MonsterLines, SpawnReportLine, SpawnableReport,
 };
 pub use spawn_select::{ChannelLimit, SpawnRules};
 pub use swing_skill::{SwingSkill, SwingSkillTable};
+pub use teleport_block::{TeleportBlock, TeleportBlockTable};
 pub use title_bonus::{BonusClamp, TitleBonus, TitleBonusTable};
 pub use trigger_pool::{PoolSkill, TriggerPoolId, TriggerPoolTable};
 pub use upgrade::{
@@ -325,6 +327,9 @@ pub struct Content {
     pub deathmatch: DeathmatchTable,
     /// The areas a player must stand in for the kills of some quests (`content.map_region`, Phase 5 Task 10).
     pub quest_areas: QuestAreaTable,
+    /// The areas where the teleport skills are closed (`content.map_region` with `RegionTeleportDisbaled`; RE A5/E5,
+    /// Phase 11 BATCH17-A).
+    pub teleport_blocks: TeleportBlockTable,
     /// What a clan can build (`content.clan_building_*`, Phase 6 Task 12b).
     pub clan_buildings: ClanBuildingTable,
     /// The capes of the clans (`content.clan_cape`, Phase 6 Task 13).

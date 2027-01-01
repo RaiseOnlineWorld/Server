@@ -16,7 +16,11 @@
 //!    until their record exists, the monster summon and action 254, Provoke (255 is built, K344);
 //!    mounts and pets are built since Phase 4 Task 13);
 //! 1. the area skill rule (K140 U-3): a skill on the blocked list of the caster's class inside a
-//!    special skill area is refused, an enabled list restricts to its skills;
+//!    special skill area is refused, an enabled list restricts to its skills; (1b) where the castle war runs, its
+//!    refused skills, and those it refuses on its gates and monument (PN 10.0.6, [`gates::castle_war_rule`]); (1c) a
+//!    player's skill that teleports it inside a teleport-closed area of the level (RE A5/E5,
+//!    [`super::teleport_area`]); (1d) where Titan's Arena's fight runs, its refused skills (P11-101,
+//!    [`gates::titan_arena_rule`]);
 //! 2. the cast-bar interrupt, only at the landing of a cast-bar skill or the release of an arrow
 //!    skill (Task 25b review I-2): no open cast, or another skill
 //!    open (a typed violation), a caster that did not come to rest after the open or stands farther than
@@ -269,6 +273,12 @@ pub fn validate(
     // 1. The area skill rule.
     if let Some(owner) = caster.owner {
         gates::area_rule(view, owner, magic, caster.unit.position)?;
+        // 1b. The castle war's own limits (PN 10.0.6).
+        gates::castle_war_rule(view, magic, target)?;
+        // 1c. A teleport-closed area of the level (RE A5/E5).
+        super::teleport_area::caster_area(view, magic, caster.unit.position)?;
+        // 1d. Titan's Arena's own limits (P11-101).
+        gates::titan_arena_rule(view, magic)?;
     }
     // 2. The cast-bar interrupt. A cast time the clock cannot measure (a content value far beyond
     // any real one: its lenient floor, or the open's timeout, leaves the clock's range) refuses the
@@ -342,6 +352,11 @@ pub fn validate(
         });
     }
     if let Some(owner) = caster.owner {
+        // A rider of the mount race casts nothing at the gate before it opens (PN 3.2.2) nor through the finish
+        // (PN 5.0.3): its room put it out of the fight ([`crate::event::side::EventSide::Out`]).
+        if caster.unit.combat.event_side == Some(crate::event::side::EventSide::Out) {
+            return Err(CastRefusal::OutOfTheRace);
+        }
         // K323: a rider casts no skill but its mount's and pet's and a harmless item's.
         gates::mounted(owner, magic)?;
         // Phase 8 Task 19: the punishments of kinds 5 and 9.
@@ -387,6 +402,8 @@ pub fn validate(
     gates::boss(magic, resolved, view)?;
     // 10c. A swap's target that cannot teleport (P9-308).
     gates::target_teleport(magic, resolved, view, now)?;
+    // 10d. A swap's target in a teleport-closed area (RE A5/E5).
+    super::teleport_area::target_area(view, magic, resolved)?;
     // 8. A buff of the skill's kind already active on the single target (it needs the target).
     gates::active_buff(caster, magic, resolved, view)?;
     // 8b. One consumable heal over time on the target (K168).

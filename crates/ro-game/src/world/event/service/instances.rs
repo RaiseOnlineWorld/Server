@@ -9,15 +9,15 @@ use std::time::Duration;
 use ro_content::event::config::EventConfig;
 use ro_content::event::definition::RunMode;
 use ro_db::EventRunId;
-use ro_util::EventId;
+use ro_util::{CharacterId, EventId};
 
-use super::super::director::EndCause;
+use super::super::director::{EndCause, RunTicket};
 use super::{EventService, Live};
 use crate::event::castle_war::owner::CastleOwner;
 use crate::event::castle_war::war::CastleWarView;
 use crate::event::collection_race::hunt::HuntRules;
 use crate::event::collection_race::race::RaceWatch;
-use crate::event::message::{Announcement, Attach, EventInput, NewScripts, StatusLine};
+use crate::event::message::{Announcement, Attach, EventInput, NewScripts, NoticeKind, StatusLine};
 use crate::event::run::{RunKey, RunSetup};
 use crate::event::sevenfold::SevenfoldView;
 use crate::instance::{InstanceHandle, InstanceId, InstanceInput};
@@ -26,6 +26,11 @@ use crate::world::InstancePlace;
 /// How long the service waits for a place in the queue of an instance. One that hangs must not stop the
 /// events of the others.
 const SEND_WAIT: Duration = Duration::from_millis(500);
+
+/// The seconds of a notice for a start `seconds` away.
+fn notice_seconds(seconds: u64) -> u32 {
+    u32::try_from(seconds).unwrap_or(u32::MAX)
+}
 
 /// What the instances were told.
 #[derive(Default)]
@@ -247,7 +252,8 @@ impl EventService {
     /// The running events for the status map of the client. A bonus event is not one of them: its players
     /// read a line of their own ([`crate::event::bonus`]). A season goes along unlisted: the official map was empty
     /// during New Year (recording of 2026-12-22), and the instances need it for the bingo card (Task 29). The
-    /// hunting race is our own: the client has no number for it. A Collection Race Plus shows in its own window.
+    /// hunting race is our own: the client has no number for it. A Collection Race Plus shows in its own window. A
+    /// lucky draw goes along unlisted too: it has its own window, and the instances need it for the Kill Coin.
     fn status_lines(&self) -> Vec<StatusLine> {
         self.live
             .values()
@@ -271,22 +277,31 @@ impl EventService {
                     ends: live.ends,
                     module: definition.module,
                     run: live.run,
-                    // The seasonal event reaches the instances for the bingo card (Task 29), unlisted.
-                    is_listed: !matches!(definition.config, EventConfig::Seasonal(_)),
+                    // The seasonal event reaches the instances for the bingo card (Task 29), unlisted. So does the
+                    // lucky draw, for the Kill Coin: the client lists the map's entries as events to join, and the
+                    // official map named none while a draw was open (recording of 2026-12-25, 16:02 UTC); a draw is
+                    // joined in its own window (the clan socket's `lucky`, RE E8).
+                    is_listed: !matches!(
+                        definition.config,
+                        EventConfig::Seasonal(_) | EventConfig::LuckyDraw
+                    ),
                 })
             })
             .collect()
     }
 
-    /// Tells every channel that `event` starts in `minutes`.
-    pub(super) async fn announce(&mut self, event_id: EventId, minutes: u32) {
+    /// Tells every channel that `event` starts in `seconds`, as `kind`; each instance tells the players that may
+    /// enter it.
+    pub(super) async fn announce(&mut self, event_id: EventId, seconds: u64, kind: NoticeKind) {
         let Some(definition) = self.deps.content.events.definition(event_id) else {
             return;
         };
         let notice = Announcement {
             event: event_id,
             name: definition.name.clone(),
-            minutes,
+            seconds: notice_seconds(seconds),
+            kind,
+            to: None,
         };
         let Ok(places) = self.deps.world.places().await else {
             return;
@@ -294,6 +309,67 @@ impl EventService {
         for place in places.iter().filter(|place| place.room.is_none()) {
             // A notice that finds no room in a queue is not repeated: the next one comes nearer to the start.
             send(&place.handle, event(EventInput::Announce(notice.clone()))).await;
+        }
+    }
+
+    /// The registration of `event` closed, or the event was called off (K419): every channel closes the join windows
+    /// of its players, except those of `spare`.
+    pub(super) async fn close_windows(&mut self, event_id: EventId, spare: Vec<CharacterId>) {
+        let Some(definition) = self.deps.content.events.definition(event_id) else {
+            return;
+        };
+        let Ok(places) = self.deps.world.places().await else {
+            return;
+        };
+        for place in places.iter().filter(|place| place.room.is_none()) {
+            let close = EventInput::CloseWindows {
+                event: event_id,
+                name: definition.name.clone(),
+                spare: spare.clone(),
+            };
+            send(&place.handle, event(close)).await;
+        }
+    }
+
+    /// The seconds until the start the director awaits for `ticket`, when it awaits one.
+    pub(super) fn seconds_until_start(&self, ticket: RunTicket) -> Option<u64> {
+        let now = self.deps.clock.now();
+        self.director
+            .announced(now)
+            .into_iter()
+            .find(|waiting| waiting.ticket == ticket)
+            .map(|waiting| waiting.starts_in_seconds)
+    }
+
+    /// `character` came into the game or into another zone: it hears of every event whose registration is open now,
+    /// as the players that were there heard of it when it opened, if it may enter it (user 2026-12-31). Its instance
+    /// keeps a notice that comes before the player for a while.
+    pub(super) async fn announce_open_to(&mut self, character: CharacterId) {
+        let now = self.deps.clock.now();
+        let open: Vec<Announcement> = self
+            .director
+            .announced(now)
+            .into_iter()
+            .filter(|waiting| self.registrations.is_open(waiting.ticket))
+            .filter_map(|waiting| {
+                let definition = self.deps.content.events.definition(waiting.event)?;
+                Some(Announcement {
+                    event: waiting.event,
+                    name: definition.name.clone(),
+                    seconds: notice_seconds(waiting.starts_in_seconds),
+                    kind: NoticeKind::JoinWindow,
+                    to: Some(character),
+                })
+            })
+            .collect();
+        if open.is_empty() {
+            return;
+        }
+        let Ok(Some(instance)) = self.deps.world.instance_of(character).await else {
+            return;
+        };
+        for notice in open {
+            send(&instance, event(EventInput::Announce(notice))).await;
         }
     }
 

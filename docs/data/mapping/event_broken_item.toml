@@ -1,0 +1,47 @@
+target = "game.event_broken_item"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (K412 (3)). The official server's pool of broken items (patch 17.0.0, F 31188) is not visible to the client"
+origin = "none (no Rise struct)"
+
+[[column]]
+target = "event_broken_item_id"
+ty = "bigint"
+note = "Surrogate key (identity); what a draw marks"
+
+[[column]]
+target = "event_run_id"
+ty = "bigint"
+note = "The occurrence of the New Year event whose pool holds the item (foreign key to game.event_run)"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+note = "The character whose upgrade broke the item (foreign key to game.character)"
+
+[[column]]
+target = "broken_item_id"
+ty = "integer"
+note = "The item that broke in an attempt to +7 or higher, as it was before the attempt (foreign key to content.item)"
+
+[[column]]
+target = "pool_item_id"
+ty = "integer"
+note = "Its +1 form, the item a draw gives (foreign key to content.item)"
+
+[[column]]
+target = "broken_at"
+ty = "timestamptz"
+note = "Server time of the failed upgrade"
+
+[[column]]
+target = "drawn_at"
+ty = "timestamptz"
+nullable = true
+note = "Server time of the box that gave it; NULL while it is in the pool; set once"
+
+[[column]]
+target = "drawn_by_character_id"
+ty = "bigint"
+nullable = true
+note = "The character whose box gave it (foreign key to game.character); set with drawn_at"

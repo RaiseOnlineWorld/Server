@@ -6,12 +6,20 @@
 //! scroll and the shards; for a lower grade `RequiredItems` is empty ("Put only 1 item for a lower
 //! level").
 //!
+//! **A degrade splits the accessory** into two of the grade below (official: F 21292 / F 21293, 2025-06-05):
+//! the item becomes the lower grade in its slot and a second piece takes the first free slot
+//! ([`crate::item::Upgrade::second_piece`]). Only Epic and Unique +4 and +5 go down: the other degrade rows
+//! have no chance stored (content 1000), so they are refused as [`NoUpgrade::Rate`]. A degrade without a free
+//! slot is refused with `UpgradeEmptySlotNeeded` (the code's name; guessed, registered).
+//!
 //! **A bound second piece** is used up like any other and binds the result (K197 (2)). One with the flag
 //! `BOUND` (5) is refused, as the client's slot test `0x14579BC80` does.
 //!
-//! **A failure destroys the accessory** (guessed, registered: the window warns "The item might be
-//! destroyed while performing the upgrade", and the second piece is a material). The official server's
-//! handler is not in the client.
+//! **An Arcstone** in the main slot follows its own rule ([`super::arcstone`], WP-5.4).
+//!
+//! **A failure destroys the accessory** (official: F 17975, 2023-06-01, "a failed jewellery upgrade can
+//! destroy the item"; K411). The window warns "The item might be destroyed while performing the upgrade",
+//! and the second piece is a material.
 
 use ro_content::{Content, NoUpgrade};
 use ro_protocol::rpcs::modular_player_character_c as pawn;
@@ -22,7 +30,7 @@ use super::{
     check_ready, fee_of, inventory_slot, laid_item, laid_slots, renewed, take_shards, upgradeable,
 };
 use crate::instance::InstancePlayer;
-use crate::item::{Give, UpgradeOutcome};
+use crate::item::{Container, Give, UpgradeOutcome};
 
 /// What the request of the player `who` leads to (read-only).
 ///
@@ -47,6 +55,9 @@ pub fn plan(
     let (item, def) = upgradeable(player, at, content)?;
     if item.item != ItemId(params.main_item_id.unwrap_or(0)) {
         return Err(UpgradeRefusal::AnotherItem(at));
+    }
+    if super::arcstone::is_arcstone(item.item) {
+        return super::arcstone::plan(player, ask, at, item, second, materials, content);
     }
 
     let mut scroll = None;
@@ -85,6 +96,13 @@ pub fn plan(
         _ => return Err(UpgradeRefusal::SecondAccessory),
     }
     let success = renewed(content, upgrade.result, item.flag)?;
+    // The second piece of a degrade needs a slot of its own; the scroll's slot is not counted free.
+    if upgrade.is_degrade
+        && ask == Ask::Commit
+        && player.inventory.first_free(Container::Inventory).is_none()
+    {
+        return Err(UpgradeRefusal::NoEmptySlot);
+    }
     if ask == Ask::Preview {
         let UpgradeOutcome::Becomes { duration, .. } = success else {
             return Err(UpgradeRefusal::NoUpgrade(NoUpgrade::Result));
@@ -121,5 +139,6 @@ pub fn plan(
         shards: shard_slots,
         gold,
         points: None,
+        splits: upgrade.is_degrade,
     }))
 }

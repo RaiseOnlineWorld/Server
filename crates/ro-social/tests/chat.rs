@@ -168,6 +168,94 @@ async fn the_clan_socket_and_the_admission_of_one_player_bind_it() {
     assert_eq!(received(&mut socket).await.0, "Clanner");
 }
 
+/// The chat socket of the clan-verified test character from `guid`, bound (its own line comes back: other tests log
+/// the same binding lines, so the log alone does not tell this socket's).
+async fn verified_chat(server: &Running, guid: &str) -> SioClient {
+    let mut socket = connect(server, guid).await;
+    register(&mut socket, "-1", DORION_1).await;
+    assert_eq!(speaks_once_bound(&mut socket, "ready").await.0, "Clanner");
+    socket
+}
+
+/// Says `text` on `socket` until its own line comes back (it is bound then), at most [`support::WAIT`]; a line of an
+/// unbound socket is refused at once, never kept.
+async fn speaks_once_bound(socket: &mut SioClient, text: &str) -> (String, i64, String) {
+    let deadline = tokio::time::Instant::now() + support::WAIT;
+    loop {
+        socket.emit("chatMessage", line(8, text, &[], None)).await;
+        if let Some((event, data)) = socket.next_event_within(support::QUIET).await {
+            assert_eq!(event, "chatMessage");
+            // A slow echo of an earlier try is not left for the next read.
+            while socket.next_event_within(support::QUIET).await.is_some() {}
+            return (
+                data["PlayerName"].as_str().unwrap().to_owned(),
+                data["MessageType"].as_i64().unwrap(),
+                data["Message"].as_str().unwrap().to_owned(),
+            );
+        }
+        assert!(
+            tokio::time::Instant::now() < deadline,
+            "the socket was never bound"
+        );
+    }
+}
+
+/// K418 (2) (RE 93b1b391c: the chat handshake proves nothing): a second chat socket the address rule finds for the
+/// character does not replace its still-connected chat socket that the clan socket verified. It waits, its lines go
+/// nowhere, and it binds once the old socket closes.
+#[tokio::test]
+async fn a_new_chat_socket_waits_while_the_verified_one_is_connected() {
+    let chat = TestChat::of(&[("same", identity(KNOWN_CHARACTER, "Clanner", 1, DORION_1))]);
+    let server = start_chat(chat, ChatLimits::DEVELOPMENT).await;
+    let mut clan = verified_clan(&server, KNOWN_CHARACTER).await;
+    assert_eq!(clan.next_event().await.0, "message");
+    wait_for_log(&["verified clan socket noted"]).await;
+    let mut old = verified_chat(&server, "same").await;
+
+    let mut new = connect(&server, "same").await;
+    register(&mut new, "-1", DORION_1).await;
+    wait_for_log(&[
+        "chat socket waits: the verified chat socket of its character is still connected",
+        &format!("character_id={KNOWN_CHARACTER}"),
+    ])
+    .await;
+    // The old socket still speaks for the character; the new one speaks for nobody and hears nothing.
+    new.emit("chatMessage", line(8, "new", &[], None)).await;
+    new.expect_quiet().await;
+    old.emit("chatMessage", line(8, "old", &[], None)).await;
+    assert_eq!(
+        received(&mut old).await,
+        ("Clanner".to_owned(), 8, "old".to_owned())
+    );
+    new.expect_quiet().await;
+
+    // Once the old socket closes, the waiting one is checked again and binds.
+    old.close().await;
+    assert_eq!(
+        speaks_once_bound(&mut new, "after").await,
+        ("Clanner".to_owned(), 8, "after".to_owned())
+    );
+}
+
+/// K418 (2): a verified chat socket that closed first keeps nothing: the next socket of the character binds.
+#[tokio::test]
+async fn a_new_chat_socket_binds_once_the_verified_one_is_closed() {
+    let chat = TestChat::of(&[("same", identity(KNOWN_CHARACTER, "Clanner", 1, DORION_1))]);
+    let server = start_chat(chat, ChatLimits::DEVELOPMENT).await;
+    let mut clan = verified_clan(&server, KNOWN_CHARACTER).await;
+    assert_eq!(clan.next_event().await.0, "message");
+    wait_for_log(&["verified clan socket noted"]).await;
+    let old = verified_chat(&server, "same").await;
+    old.close().await;
+
+    let mut new = connect(&server, "same").await;
+    register(&mut new, "-1", DORION_1).await;
+    assert_eq!(
+        speaks_once_bound(&mut new, "hello").await,
+        ("Clanner".to_owned(), 8, "hello".to_owned())
+    );
+}
+
 /// Live 2026-12-28, after a teleport: the client opens its chat and clan sockets together, and the chat
 /// registration was asked for before the clan socket was verified. It found nobody and stayed unbound until the
 /// client registered again. The verified clan socket asks for the address's unbound registrations again.
@@ -671,6 +759,8 @@ async fn a_disconnect_ends_the_binding() {
     a.expect_quiet().await;
 }
 
+/// A socket bound by a zone admission alone keeps nothing: a newer one takes over (K418 (2) keeps only a clan-verified
+/// one).
 #[tokio::test]
 async fn a_newer_socket_of_the_character_takes_over() {
     let chat = TestChat::of(&[("g", identity(2201, "Ali", 1, DORION_1))]);

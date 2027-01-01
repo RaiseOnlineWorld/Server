@@ -50,7 +50,8 @@ const SEEDED: [(&str, i64); 5] = [
     ("upgrade_enchant_scroll", 54),
     ("upgrade_material", 40),
     ("jewelry_upgrade", 41),
-    ("upgrade_rate", 888),
+    // 888 start values (content 0045) less the six accessory degrades the official guide excludes (content 1000)
+    ("upgrade_rate", 882),
 ];
 
 const NYRA: &str = "/Game/MMO/RewindableConversion/NyraUpgrade.NyraUpgrade";
@@ -241,8 +242,8 @@ async fn the_documented_values_hold(group: &ImportedGroup) {
             "0",
         ),
         (
-            "SELECT string_agg(DISTINCT row_status, ',') FROM content.upgrade_rate".to_owned(),
-            "guessed",
+            "SELECT string_agg(DISTINCT row_status, ',' ORDER BY row_status) FROM content.upgrade_rate".to_owned(),
+            "guessed,observed",
         ),
         (
             "SELECT string_agg(item_grade || ':' || gold_cost, ' ' ORDER BY item_grade) FROM content.upgrade_cost WHERE scroll_item_id = 379221000".to_owned(),
@@ -275,7 +276,7 @@ async fn the_seeded_rows_are_pinned(group: &ImportedGroup) {
         ("upgrade_enchant_scroll", "fa3500c821ed140852f26e5634f98d00"),
         ("upgrade_material", "9b3035c6044b6df277fb730ac6dd7b08"),
         ("jewelry_upgrade", "bf23cf1854dc490c919f8bbbb827997b"),
-        ("upgrade_rate", "b04124e3d547d0cad38ef56db1e3e94a"),
+        ("upgrade_rate", "09f3d549883824f6d146cba7fccb5084"),
     ] {
         let stored = texts(
             group.db.pool(),
@@ -285,6 +286,95 @@ async fn the_seeded_rows_are_pinned(group: &ImportedGroup) {
         )
         .await;
         assert_eq!(stored, [expected], "{table}");
+    }
+}
+
+/// The six grade-up scrolls of the anvil (`upgrade_rate.md` §7c), as an SQL list.
+const GRADE_SCROLLS: &str = "(379016000, 379021000, 379023000, 379024000, 379205000, 379221000)";
+
+/// The chances the official guides state (content 1000, WP-1.2, K411): each one pinned by its rows, the
+/// count of rows of each rule first (vacuum guard), then the values.
+async fn the_official_chances_hold(group: &ImportedGroup) {
+    let pool = group.db.pool();
+    for (sql, expected) in [
+        // to +2 and +3 Certain for every quality of weapons and armour (F 11848, 2022-12-28)
+        (
+            format!(
+                "SELECT count(*) || ' ' || count(*) FILTER (WHERE rate_basis_points = 10000 AND row_status = 'observed') \
+                 FROM content.upgrade_rate WHERE item_type IN (1, 2) AND item_class IN (1, 2, 3, 33) \
+                 AND item_grade IN (1, 2) AND required_item_id IN {GRADE_SCROLLS}"
+            ),
+            "72 72",
+        ),
+        // Epic +2 to +3 was 79.2 % (HDKO): now Certain
+        (
+            "SELECT rate_basis_points || ' ' || row_status FROM content.upgrade_rate \
+             WHERE (item_type, item_class, item_grade, required_item_id) = (1, 3, 2, 379016000)"
+                .to_owned(),
+            "10000 observed",
+        ),
+        // with the Arcana Scroll to +2..+5 Certain for every quality, to +6 for Common
+        (
+            format!(
+                "SELECT count(*) || ' ' || count(*) FILTER (WHERE rate_basis_points + boosted_rate_basis_points >= 10000) \
+                 FROM content.upgrade_rate WHERE item_type IN (1, 2) AND item_class IN (1, 2, 3, 33) \
+                 AND (item_grade BETWEEN 1 AND 4 OR (item_class = 1 AND item_grade = 5)) AND required_item_id IN {GRADE_SCROLLS}"
+            ),
+            "156 156",
+        ),
+        // a cell below Certain is never 100 % (K411 (4): HDKO in the official order)
+        (
+            format!(
+                "SELECT count(*)::text FROM content.upgrade_rate WHERE item_type IN (1, 2) \
+                 AND item_grade BETWEEN 3 AND 9 AND required_item_id IN {GRADE_SCROLLS} AND rate_basis_points >= 10000"
+            ),
+            "0",
+        ),
+        // Common +4, +5, +6 and Unique +6, the cells the order moved
+        (
+            format!(
+                "SELECT string_agg(DISTINCT item_class || ':' || item_grade || ':' || rate_basis_points || '+' || boosted_rate_basis_points, ' ' ORDER BY item_class || ':' || item_grade || ':' || rate_basis_points || '+' || boosted_rate_basis_points) \
+                 FROM content.upgrade_rate WHERE item_type IN (1, 2) AND required_item_id IN {GRADE_SCROLLS} \
+                 AND ((item_class = 1 AND item_grade BETWEEN 3 AND 5) OR (item_class = 33 AND item_grade = 5))"
+            ),
+            "1:3:9500+500 1:4:9500+500 1:5:8000+2000 33:5:3960+1000",
+        ),
+        // every refined step 25 %, 50 % with the Lucky Charm (F 20468 / F 20484)
+        (
+            "SELECT count(*) || ' ' || string_agg(DISTINCT rate_basis_points || '+' || boosted_rate_basis_points || ' ' || row_status, ',') \
+             FROM content.upgrade_rate WHERE required_item_id = 379257000"
+                .to_owned(),
+            "80 2500+2500 observed",
+        ),
+        // the refinement always succeeds (F 20468)
+        (
+            "SELECT count(*) || ' ' || string_agg(DISTINCT rate_basis_points || ' ' || row_status, ',') \
+             FROM content.upgrade_rate WHERE required_item_id = 379256000"
+                .to_owned(),
+            "16 10000 observed",
+        ),
+        // every enchant succeeds (F 11847)
+        (
+            "SELECT count(*) || ' ' || string_agg(DISTINCT rate_basis_points || ' ' || row_status, ',') \
+             FROM content.upgrade_rate r WHERE EXISTS (SELECT 1 FROM content.upgrade_enchant_scroll e \
+             WHERE e.scroll_item_id = r.required_item_id AND e.item_class = r.item_class)"
+                .to_owned(),
+            "244 10000 observed",
+        ),
+        // an accessory degrade only for Epic (3) and Unique (34) at +4 and +5 (F 21292)
+        (
+            "SELECT string_agg(item_class || ':' || item_grade, ' ' ORDER BY item_class, item_grade) \
+             FROM content.upgrade_rate WHERE required_item_id IN (379167000, 379168000, 379169000)"
+                .to_owned(),
+            "3:4 3:5 34:4 34:5",
+        ),
+        // the gathering tools are not in the chart: their rows stay as content 0045 wrote them
+        (
+            "SELECT count(*) || ' ' || string_agg(DISTINCT row_status, ',') FROM content.upgrade_rate WHERE item_type = 4".to_owned(),
+            "189 guessed",
+        ),
+    ] {
+        assert_eq!(texts(pool, &sql).await, [expected], "{sql}");
     }
 }
 
@@ -302,7 +392,7 @@ async fn every_anvil_chance_has_a_fee(group: &ImportedGroup) {
               AND (j.scroll_item_id, j.item_class, j.item_grade) = (r.required_item_id, r.item_class, r.item_grade)",
     )
     .await;
-    assert_eq!(unmatched, ["888 621 244 23"]);
+    assert_eq!(unmatched, ["882 621 244 17"]);
 }
 
 /// The ten repeated rune tables are read, compared and listed as dropped, never silently skipped.
@@ -356,6 +446,7 @@ async fn read_only_checks_of_the_imported_upgrade_tables() {
     check("sample rows", the_sample_rows_are_the_client_assets(&group)).await;
     check("documented values", the_documented_values_hold(&group)).await;
     check("fees", every_anvil_chance_has_a_fee(&group)).await;
+    check("official chances", the_official_chances_hold(&group)).await;
     check(
         "rune copies",
         the_rune_copies_are_on_the_dropped_list(&group),

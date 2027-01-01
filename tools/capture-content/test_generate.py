@@ -273,6 +273,17 @@ WHERE npc_id = %d;
         with self.assertRaises(InputError):
             base.monster_stats(self.root / generate.MIGRATIONS)
 
+    def test_an_update_of_a_column_nobody_reads_is_passed_over(self):
+        # Content 1041: the guard tower's `npc_type` on a monster row; the same UPDATE of a read column is refused.
+        update = "UPDATE content.npc_stat SET %s = 62 WHERE npc_id = 70002 AND npc_type IS NULL;\n"
+        self.put(generate.MIGRATIONS + "/1041_tower.sql", update % "npc_type")
+        stats = base.monster_stats(self.root / generate.MIGRATIONS)
+        self.assertEqual(stats[70002]["maximum_health"][0], 16480, "vacuum guard: the monster row is read")
+        self.assertNotIn("npc_type", stats[70002])
+        self.put(generate.MIGRATIONS + "/1041_tower.sql", update % "level")
+        with self.assertRaises(InputError):
+            base.monster_stats(self.root / generate.MIGRATIONS)
+
     def test_a_limit_the_general_rule_explains_is_only_listed(self):
         level = stat(npc=70002, column="level", value="60")
         limit = stat(npc=70002, column="maximum_gold_drop_level", value="90", low="90", high="90")
@@ -466,8 +477,10 @@ class Repository(unittest.TestCase):
                 self.assertEqual((row["status"], row["verified_on"]), ("placeholder", ""))
                 self.assertIn("quest item", row["basis"])
         official = {(r["drop_table_id"], r["slot_number"]) for r in rows if r["chance"] == "5000" and r["status"] != "placeholder"}
-        # the publisher's own 50 %: Snowball and Present
-        self.assertEqual(official, {("62001", "1"), ("62002", "1"), ("62018", "1"), ("62020", "1")})
+        # the publisher's own 50 %: Snowball and Present; and K410 (14), the three lists of Titan's Arena's boss
+        # (forum thread 20957: 50 % without Farm Premium)
+        self.assertEqual(official, {("62001", "1"), ("62002", "1"), ("62018", "1"), ("62020", "1"),
+                                    ("21005", "3"), ("21005", "4"), ("21005", "5")})
 
 
 if __name__ == "__main__":

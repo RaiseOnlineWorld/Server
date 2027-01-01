@@ -79,6 +79,7 @@ impl GmCommand {
             | Self::ResetStatSkill { character, .. }
             | Self::GiveItem { character, .. }
             | Self::GiveGold { character, .. }
+            | Self::GiveReward { character, .. }
             | Self::ForceDamage { character, .. }
             | Self::AddAttackDamage { character, .. }
             | Self::CheatMove { character, .. }
@@ -151,6 +152,7 @@ impl GmCall {
                 format!("{rpc} {damage}")
             }
             Self::GiveItem { item, count, .. } => format!("{rpc} item {item} x{count}"),
+            Self::GiveReward { kind, amount, .. } => format!("{rpc} type {kind} x{amount}"),
             Self::UpdateAuthority { authority, .. } => format!("{rpc} {}", u8::from(*authority)),
             Self::Window(call) => format!("{rpc} {}", call.row_number()),
             Self::BagExpansion { index } => format!("{rpc} {index}"),

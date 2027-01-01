@@ -11,11 +11,11 @@ use sqlx::PgConnection;
 use super::invalid_text;
 use crate::npc::{Placement, Rotation};
 use crate::spawn::{
-    NamedSlot, SpawnEntryDef, SpawnGroupRef, SpawnLocationDef, SpawnPointDef, SpawnPointId,
-    SpawnTable, SpawnerClass,
+    GuardTower, NamedSlot, RoomObjective, SpawnEntryDef, SpawnGroupRef, SpawnLocationDef,
+    SpawnPointDef, SpawnPointId, SpawnTable, SpawnerClass,
 };
 use crate::spawn_select::{ChannelLimit, SpawnRules};
-use crate::{ContentError, InvalidValue};
+use crate::{ContentError, InvalidValue, Nation};
 
 const GROUP: &str = "spawn_group";
 const ZONE_GROUP: &str = "zone_spawn_group";
@@ -173,7 +173,10 @@ pub(super) async fn read_spawns(conn: &mut PgConnection) -> Result<SpawnTable, C
     let rows = sqlx::query!(
         "SELECT level_path, slot_object_name, spawn_group_code, spawner_class, slot_name, position_x, \
          position_y, position_z, yaw, radius, is_enabled, is_map_npc, is_dungeon, \
-         parameters->>'base_actor' AS base_actor \
+         parameters->>'base_actor' AS base_actor, parameters->>'portal_class' AS portal_class, \
+         (parameters->>'kill_point')::integer AS kill_point, parameters->>'nation' AS owner_nation, \
+         parameters->>'tower_nation' AS tower_nation, \
+         (parameters->>'target_area_radius')::double precision AS target_area_radius \
          FROM content.spawn_point \
          ORDER BY level_path COLLATE \"C\", slot_object_name COLLATE \"C\""
     )
@@ -182,10 +185,38 @@ pub(super) async fn read_spawns(conn: &mut PgConnection) -> Result<SpawnTable, C
     let mut points = Vec::with_capacity(rows.len());
     let mut named = Vec::new();
     let mut bases = Vec::new();
+    let mut actor_classes = Vec::new();
+    let mut objectives = Vec::new();
+    let mut guards = Vec::new();
     for r in rows {
         let class = SpawnerClass::parse(&r.spawner_class)
             .ok_or_else(|| invalid_text(POINT, "spawner_class", &r.spawner_class))?;
         let key = (r.level_path, r.slot_object_name);
+        // An event-room actor with a `KillPoint` above 0 is worth points to the team that destroys it.
+        if class == SpawnerClass::EventRoomActor
+            && let Some(points) = r.kill_point.filter(|points| *points > 0)
+        {
+            let objective = RoomObjective {
+                // Above 0, as filtered.
+                kill_point: points.unsigned_abs(),
+                owner: owner_nation(r.owner_nation.as_deref())?,
+            };
+            let id = SpawnPointId {
+                level_path: key.0.clone(),
+                slot_object_name: key.1.clone(),
+            };
+            objectives.push((id, objective));
+        }
+        // A placed tower guards its nation's ground (Phase 11 BATCH21-M).
+        if class == SpawnerClass::Tower
+            && let Some(guard) = guard_tower(r.tower_nation.as_deref(), r.target_area_radius)?
+        {
+            let id = SpawnPointId {
+                level_path: key.0.clone(),
+                slot_object_name: key.1.clone(),
+            };
+            guards.push((id, guard));
+        }
         // Export v10: a Five Clan crystal names the base it stands for (`PlayerTown_C.FiveClanCrystal`).
         if let Some(base) = r.base_actor.filter(|base| !base.is_empty()) {
             let id = SpawnPointId {
@@ -193,6 +224,15 @@ pub(super) async fn read_spawns(conn: &mut PgConnection) -> Result<SpawnTable, C
                 slot_object_name: key.1.clone(),
             };
             bases.push((id, base));
+        }
+        // BATCH21-L: a portal's point names the class of its actor (`PortalTimeSpawner_C.PortalClass`, the official
+        // spawner's configured class; RE 4e1741f58), which the instance opens in place of BP_NPC_Base_C.
+        if let Some(actor_class) = r.portal_class.filter(|name| !name.is_empty()) {
+            let id = SpawnPointId {
+                level_path: key.0.clone(),
+                slot_object_name: key.1.clone(),
+            };
+            actor_classes.push((id, actor_class));
         }
         if class == SpawnerClass::FieldSlot
             && let Some(name) = r.slot_name.filter(|name| !name.is_empty())
@@ -239,5 +279,96 @@ pub(super) async fn read_spawns(conn: &mut PgConnection) -> Result<SpawnTable, C
     Ok(SpawnTable::new(points)
         .with_rules(rules)
         .with_named_slots(named)
-        .with_base_actors(bases))
+        .with_base_actors(bases)
+        .with_actor_classes(actor_classes)
+        .with_objectives(objectives)
+        .with_guard_towers(guards))
+}
+
+/// The guard tower of a placed tower's parameters (`tower_nation`, the `Nation` member without its prefix, and
+/// `target_area_radius`, cm): `None` for a tower of no nation (`NONE`, `ALL`, none in the level export), which guards
+/// nobody; a missing key, another nation text or a radius that is not above 0 and finite stops the boot.
+fn guard_tower(
+    nation: Option<&str>,
+    radius_cm: Option<f64>,
+) -> Result<Option<GuardTower>, ContentError> {
+    let nation = match nation {
+        Some("KARUS") => Nation::Karus,
+        Some("ELMORAD") => Nation::Elmorad,
+        Some("NONE" | "ALL") => return Ok(None),
+        Some(other) => return Err(invalid_text(POINT, "parameters.tower_nation", other)),
+        None => return Err(invalid_text(POINT, "parameters.tower_nation", "NULL")),
+    };
+    let radius_cm =
+        radius_cm.ok_or_else(|| invalid_text(POINT, "parameters.target_area_radius", "NULL"))?;
+    let target_area_radius_cm = radius(POINT, radius_cm)?;
+    if target_area_radius_cm <= 0.0 || !target_area_radius_cm.is_finite() {
+        return Err(invalid_text(
+            POINT,
+            "parameters.target_area_radius",
+            &radius_cm.to_string(),
+        ));
+    }
+    Ok(Some(GuardTower {
+        nation,
+        target_area_radius_cm,
+    }))
+}
+
+/// The nation an event-room actor belongs to (`parameters.nation`, the `Nation` member without its prefix); `None` for
+/// one of nobody (`NONE`, `ALL`, or no key).
+fn owner_nation(text: Option<&str>) -> Result<Option<Nation>, ContentError> {
+    match text {
+        Some("KARUS") => Ok(Some(Nation::Karus)),
+        Some("ELMORAD") => Ok(Some(Nation::Elmorad)),
+        None | Some("NONE" | "ALL") => Ok(None),
+        Some(other) => Err(invalid_text(POINT, "parameters.nation", other)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_tower_of_a_nation_guards_inside_its_area() {
+        assert_eq!(
+            guard_tower(Some("KARUS"), Some(2359.994140625))
+                .ok()
+                .flatten(),
+            Some(GuardTower {
+                nation: Nation::Karus,
+                target_area_radius_cm: 2359.9941,
+            })
+        );
+        assert_eq!(
+            guard_tower(Some("ELMORAD"), Some(4034.89453125))
+                .ok()
+                .flatten()
+                .map(|g| g.nation),
+            Some(Nation::Elmorad)
+        );
+        // A tower of nobody guards nobody.
+        for nobody in ["NONE", "ALL"] {
+            assert!(matches!(guard_tower(Some(nobody), Some(2360.0)), Ok(None)));
+        }
+    }
+
+    #[test]
+    fn a_tower_without_a_nation_or_an_area_stops_the_boot() {
+        for (nation, radius) in [
+            (None, Some(2360.0)),
+            (Some("Nation::KARUS"), Some(2360.0)),
+            (Some("KARUS"), None),
+            (Some("KARUS"), Some(0.0)),
+            (Some("KARUS"), Some(-1.0)),
+            (Some("KARUS"), Some(f64::NAN)),
+            (Some("KARUS"), Some(f64::INFINITY)),
+        ] {
+            assert!(
+                guard_tower(nation, radius).is_err(),
+                "{nation:?} {radius:?}"
+            );
+        }
+    }
 }

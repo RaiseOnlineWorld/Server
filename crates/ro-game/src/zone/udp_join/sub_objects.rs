@@ -487,6 +487,8 @@ impl UdpSession {
                 }
             }
             Call::ShortTimeout => {}
+            // Nothing to do: the official server answers nothing (recordings of 2026-12-25 and 2026-12-26).
+            Call::SpectatorLocation => {}
             // Every 15 s from the client of a GM; one false claim in a datagram is enough.
             Call::GmHeartbeat(client_is_gm) => {
                 received.gm_claim = Some(client_is_gm || received.gm_claim == Some(true));

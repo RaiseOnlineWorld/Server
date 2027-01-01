@@ -113,3 +113,73 @@ async fn the_character_stays_and_returns_to_the_new_nations_town() {
         "{after} is not in {center}"
     );
 }
+
+/// The final save of the session's end.
+fn final_save(s: &mut Services) -> ro_db::CharacterSnapshot {
+    std::iter::from_fn(|| s.jobs.try_recv().ok())
+        .find_map(|job| match job {
+            PersistJob::FinalSave { snapshot, .. } => Some(snapshot),
+            _ => None,
+        })
+        .expect("the final save of the session's end")
+}
+
+/// K411 (13), F 31136: the server ends the session after a nation change, once the client had its result; the player
+/// leaves as a kick, so World ends the login session too.
+#[tokio::test]
+async fn the_session_ends_after_a_nation_change() {
+    let mut s = with(NATION_SCROLL).await;
+    let before = s.player().unit.position;
+    ask_nation(&mut s, Nation::Elmorad);
+    s.answer(Ok(()));
+    assert_eq!(s.player().nation, Nation::Elmorad, "the result first");
+    let wait = ro_game::character_service::NATION_CHANGE_SESSION_END;
+    s.h.clock.advance(wait - Duration::from_millis(100));
+    s.h.tick();
+    assert!(s.h.instance.player(s.h.viewer).is_some(), "vacuum guard");
+    s.h.clock.advance(Duration::from_millis(100));
+    s.h.tick();
+    assert!(s.h.instance.player(s.h.viewer).is_none());
+    let saved = final_save(&mut s);
+    assert_eq!(saved.zone_id, 7000);
+    assert_eq!(saved.position, before, "in Dorion it stays where it stood");
+}
+
+/// A gender change ends no session.
+#[tokio::test]
+async fn a_gender_change_keeps_the_session() {
+    let mut s = with(RACE_SCROLL).await;
+    ask_race(&mut s, Race::OrcWarriorFemale);
+    s.answer(Ok(()));
+    assert_eq!(s.player().race, Race::OrcWarriorFemale, "vacuum guard");
+    s.h.clock
+        .advance(ro_game::character_service::NATION_CHANGE_SESSION_END * 2);
+    s.h.tick();
+    assert!(s.h.instance.player(s.h.viewer).is_some());
+}
+
+/// K411 (12): a player that asks on a map of the nation it leaves is saved in Dorion at the new nation's town when its
+/// session ends, as the database puts the account's other characters there.
+#[tokio::test]
+async fn a_player_on_its_old_nations_map_is_saved_in_dorion() {
+    let mut s = with(NATION_SCROLL).await;
+    s.player_mut().zone = ZoneId(2000);
+    ask_nation(&mut s, Nation::Elmorad);
+    s.answer(Ok(()));
+    s.h.clock
+        .advance(ro_game::character_service::NATION_CHANGE_SESSION_END);
+    s.h.tick();
+    assert!(s.h.instance.player(s.h.viewer).is_none(), "vacuum guard");
+    let zones = &s.h.instance.content().zones;
+    let dorion = zones.default_level(ZoneId(7000)).unwrap();
+    let town = zones
+        .start_point(&dorion.level_path, Nation::Elmorad)
+        .unwrap()
+        .location_cm
+        .round();
+    let saved = final_save(&mut s);
+    assert_eq!(
+        (saved.zone_id, saved.channel, saved.position),
+        (7000, Some(1), town)
+    );
+}

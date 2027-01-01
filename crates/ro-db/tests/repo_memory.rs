@@ -6,6 +6,7 @@
 )]
 
 mod bingo_card;
+mod event_broken_item;
 mod helper_time;
 mod recoverable_item;
 mod sign_in_place;
@@ -271,6 +272,45 @@ async fn memory_snapshot_roundtrips_and_unknown_character_is_an_error() {
     };
     assert!(matches!(
         characters.save_snapshot(&missing).await,
+        Err(DbError::NoSuchRow(_))
+    ));
+}
+
+/// `add_points` in the memory repository, the twin of the Postgres `the_points_of_a_detached_stay_are_added_alone`:
+/// the battle points alone are added, a loss stops at 0, an empty difference writes nothing, and an unknown
+/// character is an error.
+#[tokio::test]
+async fn memory_points_of_a_detached_stay_are_added_alone() {
+    let (accounts, characters) = repos();
+    let acc = accounts.create("Ali", &hash()).await.unwrap();
+    let row = characters
+        .create(&new_character(acc.id, "Dabrin", 1))
+        .await
+        .unwrap();
+    let day = jiff::civil::date(2026, 11, 5);
+    let period =
+        ro_db::PointPeriod::new(day, day.first_of_month(), jiff::civil::date(2026, 12, 1)).unwrap();
+    let earned = |battle_points| ro_db::PointDelta {
+        battle_points,
+        ..ro_db::PointDelta::none(period)
+    };
+    characters.add_points(row.id, &earned(30)).await.unwrap();
+    let loaded = characters.load(row.id).await.unwrap().unwrap();
+    assert_eq!(loaded.loyalty, row.loyalty + 30);
+    assert_eq!((loaded.level, loaded.zone_id), (row.level, row.zone_id));
+    characters
+        .add_points(row.id, &ro_db::PointDelta::none(period))
+        .await
+        .unwrap();
+    characters
+        .add_points(row.id, &earned(-1_000_000))
+        .await
+        .unwrap();
+    assert_eq!(characters.load(row.id).await.unwrap().unwrap().loyalty, 0);
+    assert!(matches!(
+        characters
+            .add_points(ro_util::CharacterId(999), &earned(1))
+            .await,
         Err(DbError::NoSuchRow(_))
     ));
 }
@@ -707,6 +747,7 @@ async fn memory_item_transactions_follow_the_rules_of_the_postgres_repository() 
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     };
     let conflict = |result: Result<(), ItemRepoError>| {
         assert!(
@@ -914,6 +955,7 @@ async fn memory_deletes_name_their_amount_and_only_a_gain_is_held_to_the_cap() {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     };
     characters
         .apply_txn(&txn(
@@ -1059,6 +1101,7 @@ async fn memory_injected_faults_refuse_or_lose_the_answer_of_one_transaction() {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     };
 
     characters.inject_txn_fault(TxnFault::Refuse);
@@ -1161,6 +1204,7 @@ async fn memory_carried_and_saved_decrements_follow_the_postgres_repository() {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     };
     let take = |serial, slot, by| ItemDecrement {
         at: at(slot),
@@ -1320,6 +1364,7 @@ async fn memory_become_follows_the_postgres_repository() {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     };
     let mut runes = [ItemRune::default(); 4];
     runes[1].value = 7;
@@ -1421,6 +1466,7 @@ async fn memory_awakening_and_rune_flags_follow_the_postgres_repository() {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     };
     let awakening = |from, action_points| {
         Some(AwakeChange {
@@ -1607,6 +1653,7 @@ async fn memory_save_built_before_an_awakening_leaves_its_level_and_experience()
             reward: None,
             quest: None,
             recovery: None,
+            broken_pool: None,
         })
         .await
         .unwrap();
@@ -1664,6 +1711,7 @@ async fn memory_services_follow_the_postgres_repository() {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     };
     let name = |from: &str, to: &str| ServiceChange::Name {
         from: from.to_owned(),
@@ -1825,6 +1873,7 @@ async fn memory_nation_change_waits_for_the_quests_of_the_other_characters() {
         skill_unlock: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
         reward: None,
         sign_in: None,
         bingo: None,
@@ -1987,15 +2036,19 @@ async fn memory_helper_time_is_bought_by_the_item_transaction_and_used_by_the_sa
         skill_unlock: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     };
     helper_time::steps(&characters, &characters, save, txn).await;
 }
 
-/// K319: the items kept for a buy-back ([`recoverable_item::steps`]) in memory, as on Postgres.
+/// K319: the items kept for a buy-back ([`recoverable_item::steps`]) in memory, a claim delivered into the My
+/// Orders box of the market repository (F 31073), as on Postgres.
 #[tokio::test]
 async fn memory_kept_item_is_listed_by_its_source_and_claimed_once() {
     use ro_db::ItemTxnRecord;
     let (accounts, characters) = repos();
+    let characters = Arc::new(characters);
+    let market = ro_db::MemMarketRepo::new(Arc::clone(&characters));
     let account = accounts.create("Ali", &hash()).await.unwrap();
     let me = characters
         .create(&new_character(account.id, "Dabrin", 1))
@@ -2020,6 +2073,7 @@ async fn memory_kept_item_is_listed_by_its_source_and_claimed_once() {
         counterpart: None,
         shop_order: None,
         recovery: None,
+        broken_pool: None,
         sign_in: None,
         bingo: None,
         reward: None,
@@ -2028,7 +2082,8 @@ async fn memory_kept_item_is_listed_by_its_source_and_claimed_once() {
         occurred_at: jiff::Timestamp::UNIX_EPOCH,
     };
     recoverable_item::steps(
-        &characters,
+        characters.as_ref(),
+        &market,
         txn(me.id),
         txn(other.id),
         120_010_041,
@@ -2072,6 +2127,7 @@ async fn memory_a_bingo_step_and_its_items_are_one_transaction() {
         quest: None,
         reward: None,
         recovery: None,
+        broken_pool: None,
     };
     bingo_card::steps(&characters, &characters, txn(row.id), txn(other.id)).await;
 }
@@ -2107,6 +2163,7 @@ async fn memory_a_sign_in_gift_and_its_place_are_one_transaction() {
         quest: None,
         reward: None,
         recovery: None,
+        broken_pool: None,
     };
     sign_in_place::steps(&characters, &characters, txn(row.id), 7).await;
     let other = characters
@@ -2132,4 +2189,183 @@ async fn memory_a_sign_in_gift_and_its_place_are_one_transaction() {
     let gift = sign_in_place::gift(&txn(gone.id), 7, 9_950, sign_in_place::claim(6, 200));
     assert!(characters.apply_txn(&gift).await.is_err());
     assert_eq!(characters.sign_ins(acc.id), places);
+}
+
+/// K412 (3): the New Year pool of broken items ([`event_broken_item::steps`]) in memory, as on Postgres.
+#[tokio::test]
+async fn memory_a_broken_item_goes_into_the_pool_and_is_drawn_once() {
+    use ro_db::{EventRunId, ItemTxnRecord};
+    let (accounts, characters) = repos();
+    let account = accounts.create("Ali", &hash()).await.unwrap();
+    let me = characters
+        .create(&new_character(account.id, "Dabrin", 1))
+        .await
+        .unwrap();
+    let other = characters
+        .create(&new_character(account.id, "Velkar", 1))
+        .await
+        .unwrap();
+    let txn = |character| ItemTxnRecord {
+        service: None,
+        bank_gold: None,
+        seal_password: None,
+        awake: None,
+        animal: None,
+        helper: None,
+        character,
+        carried: Vec::new(),
+        ops: Vec::new(),
+        gold: None,
+        log: Vec::new(),
+        counterpart: None,
+        shop_order: None,
+        recovery: None,
+        broken_pool: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
+        skill_unlock: None,
+        quest: None,
+        occurred_at: jiff::Timestamp::UNIX_EPOCH,
+    };
+    event_broken_item::steps(
+        &characters,
+        txn(me.id),
+        txn(other.id),
+        EventRunId(7),
+        EventRunId(8),
+        120_010_047,
+        120_010_041,
+    )
+    .await;
+    let rows = characters.broken_items();
+    assert_eq!(rows.len(), 2, "vacuum guard: the two pooled rows");
+    assert_eq!(
+        rows.iter().map(|row| row.character).collect::<Vec<_>>(),
+        [me.id, other.id],
+        "who broke each"
+    );
+    assert_eq!(
+        rows.iter()
+            .map(|row| row.drawn.map(|(_, by)| by))
+            .collect::<Vec<_>>(),
+        [Some(other.id), Some(me.id)],
+        "who drew each, once"
+    );
+}
+
+/// K411 (12): a paid nation change in memory puts the account's characters on a map of the old nation at the exit, as
+/// Postgres does (`tests/identity_change.rs`); its other characters and another account's stay.
+#[tokio::test]
+async fn a_memory_nation_change_moves_the_account_off_the_old_nations_maps() {
+    use ro_db::{
+        IdentityChange, ItemRepo, ItemRepoError, ItemTxnRecord, NationMapExit, RaceMapping,
+        ServiceChange, StoredIdentity,
+    };
+
+    async fn place(characters: &MemCharacterRepo, id: ro_util::CharacterId) -> (i32, [i32; 3]) {
+        let stored = characters.load(id).await.unwrap().unwrap();
+        (stored.zone_id, stored.position.to_array())
+    }
+
+    let (accounts, characters) = repos();
+    let acc = accounts.create("Ali", &hash()).await.unwrap();
+    let stranger = accounts.create("Kaan", &hash()).await.unwrap();
+    let at = |account, name: &str, zone| NewCharacter {
+        zone_id: zone,
+        ..new_character(account, name, 1)
+    };
+    let row = characters
+        .create(&at(acc.id, "Dabrin", 2000))
+        .await
+        .unwrap();
+    let castle = characters.create(&at(acc.id, "Mirel", 3000)).await.unwrap();
+    let valley = characters.create(&at(acc.id, "Tarik", 6000)).await.unwrap();
+    let other = characters
+        .create(&at(stranger.id, "Yabanci", 2000))
+        .await
+        .unwrap();
+    let exit = NationMapExit {
+        zones: vec![2000, 3000],
+        zone: 7000,
+        position: [10, -20, 30],
+    };
+    let record = |change| ItemTxnRecord {
+        helper: None,
+        bank_gold: None,
+        seal_password: None,
+        service: Some(Box::new(ServiceChange::Nation {
+            from: StoredIdentity {
+                nation: row.nation,
+                race: row.race,
+                class: row.class,
+            },
+            change,
+            exit: exit.clone(),
+        })),
+        awake: None,
+        animal: None,
+        character: row.id,
+        carried: Vec::new(),
+        ops: Vec::new(),
+        gold: None,
+        log: Vec::new(),
+        counterpart: None,
+        occurred_at: jiff::Timestamp::from_second(1_800_000_000).unwrap(),
+        shop_order: None,
+        skill_unlock: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
+        quest: None,
+        recovery: None,
+        broken_pool: None,
+    };
+    let created = row.position.to_array();
+    assert_eq!(
+        place(&characters, row.id).await,
+        (2000, created),
+        "vacuum guard"
+    );
+
+    let refused = characters
+        .apply_txn(&record(IdentityChange::Character {
+            character: row.id,
+            race: 15,
+            class: 106,
+            points: None,
+        }))
+        .await;
+    assert!(
+        matches!(refused, Err(ItemRepoError::Conflict(_))),
+        "{refused:?}"
+    );
+    assert_eq!(
+        place(&characters, row.id).await,
+        (2000, created),
+        "nobody moves"
+    );
+
+    let mapping = RaceMapping {
+        from: row.race,
+        race: 10,
+        class: 206,
+    };
+    characters
+        .apply_txn(&record(IdentityChange::Nation {
+            account: acc.id,
+            nation: 2,
+            races: vec![mapping],
+            trees: Vec::new(),
+        }))
+        .await
+        .unwrap();
+    assert_eq!(place(&characters, row.id).await, (7000, [10, -20, 30]));
+    assert_eq!(place(&characters, castle.id).await, (7000, [10, -20, 30]));
+    assert_eq!(place(&characters, valley.id).await, (6000, created));
+    assert_eq!(
+        place(&characters, other.id).await,
+        (2000, created),
+        "another account's"
+    );
 }

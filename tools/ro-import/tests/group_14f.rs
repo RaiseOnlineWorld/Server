@@ -802,14 +802,23 @@ async fn the_seed_rows_are_the_documented_ones(shared: &ImportedGroup) {
         // 0111 (Phase 5 Task 6), the 2 event NPCs of 0240 (Phase 5 Task 15a; 8 values each), the 8 monsters of
         // Sevenfold of 0304 and Balrog of 0311 (Phase 5 Task 5b; 31 values each), Hexcaller of 0175 (client build
         // 2026-12-17, 31 values), the 2 Christmas monsters of 0177 (K268), Ayaz Ata of 0330 (8 values) and
-        // Narungard's 23:00 Ayaz Ata 62018 of 0552 (K331, 31 values)
+        // Narungard's 23:00 Ayaz Ata 62018 of 0552 (K331, 31 values), and the 230 monsters of the dungeon spawners of
+        // 0927 (P11, tools/monster-calibration/dungeon_rows.py; 31 values each; 9018 and 9019 update theirs), and
+        // Death Valley's monument and three portals of 1032 (K415 (10); 31 values each; 9020 updates theirs), and the
+        // guard tower 100000 of 1040 (BATCH21-M; 31 values and its name's status row; 1041 its npc_type's)
         (
             "npc_stat",
-            31 + 102 + 38 + 72 + 54 + 2 + 8 + 1 + 1 + 2 + 1 + 1,
+            31 + 102 + 38 + 72 + 54 + 2 + 8 + 1 + 1 + 2 + 1 + 1 + 230 + 4 + 1,
         ),
         (
             "npc_stat_value_status",
-            221 + (102 + 38 + 54 + 8 + 1 + 1 + 2 + 1) * 31 + 72 * 8 + 5 + 2 * 8 + 8,
+            221 + (102 + 38 + 54 + 8 + 1 + 1 + 2 + 1 + 230 + 4 + 1) * 31
+                + 72 * 8
+                + 5
+                + 2 * 8
+                + 8
+                + 1
+                + 1,
         ),
         // the channels of the player helper, content migration 0090 (zone_channel_rule.md section 7)
         ("zone_channel_rule", 21),
@@ -844,8 +853,9 @@ async fn the_seed_rows_are_the_documented_ones(shared: &ImportedGroup) {
             "SELECT row_status || ' ' || count(*) FROM content.zone_definition GROUP BY row_status ORDER BY 1"
         )
         .await,
-        // K316 (content 0550) adds 15500 Dragon's Lair, K349 (content 0553) 18501 SnowWar, both guessed
-        ["guessed 16", "observed 4", "verified 12"]
+        // K316 (content 0550) adds 15500 Dragon's Lair, K349 (content 0553) 18501 SnowWar, both guessed; content 0940
+        // (P11-039/063, the official 0x35 of 2026-12-25/26) makes 15000 (guessed) and 1000 (verified) observed
+        ["guessed 15", "observed 6", "verified 11"]
     );
     assert_eq!(
         texts(

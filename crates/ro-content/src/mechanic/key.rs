@@ -341,11 +341,14 @@ pub enum MechanicKey {
     /// The action points a clan needs for the clan boss of the highest level (`guessed`; PN 11.0.3 and 14.0.0;
     /// K386).
     ClanBossTopLevelActionPoints,
+    /// The hired-merchant tax a room's server replicates as `GameShopTax`, in percent: 3 (the official room servers
+    /// of Land of Despair, 2026-12-26, and of the Snowball War, 2026-12-25; every other zone server 2).
+    MarketRoomMerchantTaxPercent,
 }
 
 impl MechanicKey {
     /// Every key, in declaration order: the set the table must hold.
-    pub const ALL: [Self; 146] = [
+    pub const ALL: [Self; 147] = [
         Self::CombatRecentDamageWindowMs,
         Self::ChannelChangeCombatWindowMs,
         Self::GoldCarryCap,
@@ -492,6 +495,7 @@ impl MechanicKey {
         Self::MarketBuyLimitComplete,
         Self::SeasonResetDayOfMonth,
         Self::ClanBossTopLevelActionPoints,
+        Self::MarketRoomMerchantTaxPercent,
     ];
 
     /// The `setting_key` text of the key.
@@ -643,6 +647,7 @@ impl MechanicKey {
             Self::MarketBuyLimitComplete => "MarketBuyLimitComplete",
             Self::SeasonResetDayOfMonth => "SeasonResetDayOfMonth",
             Self::ClanBossTopLevelActionPoints => "ClanBossTopLevelActionPoints",
+            Self::MarketRoomMerchantTaxPercent => "MarketRoomMerchantTaxPercent",
         }
     }
 

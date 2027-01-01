@@ -14,14 +14,16 @@
 //! - *Nothing is written without a look*: the page before shows the changes and has the button.
 //!
 //! Beside the content, the GMs answer the players' support tickets here ([`tickets`], K301 (3), K308 (6)), and
-//! read the kicks of the rules and clear those that were our fault ([`kicks`], G-P8-53), under the same locks: a
-//! full GM checked at every request, a form's origin and token.
+//! read the kicks of the rules and clear those that were our fault ([`kicks`], G-P8-53), and switch a player's 2FA
+//! off after a lost phone ([`two_factor`], K414 (3)), under the same locks: a full GM checked at every request, a
+//! form's origin and token.
 
 mod gateway;
 mod handlers;
 mod kicks;
 mod pages;
 mod tickets;
+mod two_factor;
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::Duration;
@@ -62,6 +64,8 @@ mod paths {
     pub(super) const TICKET_CLOSE: &str = "/editor/ticket/close";
     pub(super) const KICKS: &str = "/editor/kicks";
     pub(super) const KICKS_CLEAR: &str = "/editor/kicks/clear";
+    pub(super) const TWO_FACTOR: &str = "/editor/2fa";
+    pub(super) const TWO_FACTOR_OFF: &str = "/editor/2fa/off";
 }
 
 /// How long a request may take: a preview loads the whole content, and one that breaks a rule loads it a few
@@ -96,6 +100,8 @@ pub struct EditorState {
     tickets: Option<Arc<dyn crate::support::TicketStore>>,
     /// The kicks of the rules and how they are reviewed (G-P8-53); `None`: the page says it is off.
     kicks: Option<(Arc<dyn crate::kicks::KickStore>, crate::kicks::KickReview)>,
+    /// The GMs' switch-off of a player's 2FA (K414 (3)); `None`: the page says it is off.
+    two_factor: Option<Arc<dyn crate::gm_two_factor::GmTwoFactorDesk>>,
 }
 
 impl std::fmt::Debug for EditorState {
@@ -120,6 +126,7 @@ impl EditorState {
             calls: Arc::default(),
             tickets: None,
             kicks: None,
+            two_factor: None,
         }
     }
 
@@ -138,6 +145,13 @@ impl EditorState {
         review: crate::kicks::KickReview,
     ) -> Self {
         self.kicks = Some((store, review));
+        self
+    }
+
+    /// The editor that also serves the GMs' switch-off of a player's 2FA, on `desk` (K414 (3)).
+    #[must_use]
+    pub fn with_two_factor(mut self, desk: Arc<dyn crate::gm_two_factor::GmTwoFactorDesk>) -> Self {
+        self.two_factor = Some(desk);
         self
     }
 
@@ -178,6 +192,8 @@ pub fn router(state: Arc<EditorState>) -> Router {
         .route(paths::TICKET_CLOSE, post(tickets::close))
         .route(paths::KICKS, get(kicks::list))
         .route(paths::KICKS_CLEAR, post(kicks::clear))
+        .route(paths::TWO_FACTOR, get(two_factor::show))
+        .route(paths::TWO_FACTOR_OFF, post(two_factor::switch_off))
         .fallback(handlers::not_found)
         .method_not_allowed_fallback(handlers::not_found)
         .layer(axum::extract::DefaultBodyLimit::max(BODY_LIMIT_BYTES))

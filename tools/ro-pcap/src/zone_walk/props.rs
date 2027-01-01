@@ -19,11 +19,12 @@ use ro_protocol::rep::ReplicatedClass;
 use ro_protocol::tables::ClassInfo;
 use ro_protocol::udp::{
     ActorRep, BpAnvilCRep, BpBehaviorComponentCRep, BpCastleDefenseWarInteractableDoorCRep,
-    BpNpcBaseCRep, CharacterHelperComponentCRep, ChatAreaBaseCRep, ChatAreaMaradonCRep,
+    BpNpcBaseCRep, BpPortalGateCRep, BpPortalGateLava01CRep, BpPortalGateToxicCRep,
+    BpPortalGateVoidCRep, CharacterHelperComponentCRep, ChatAreaBaseCRep, ChatAreaMaradonCRep,
     DropBoxCRep, FiveClansTownArenaCRep, MerchantProxyCRep, MerchantProxyLiteCRep, MmoGameCRep,
     MmoHudCRep, MmoPlayerControllerCRep, MmoPlayerStateCRep, ModularPlayerCharacterCRep,
-    NativeObjectBaseActorCRep, NpcCRep, PetCRep, SocialGameStateCRep, SocialSystemComponentCRep,
-    SpectatorPawnRep, WorldSettingsRep,
+    NativeObjectBaseActorCRep, NpcCRep, PetCRep, RocoMonimentBaseCRep, SocialGameStateCRep,
+    SocialSystemComponentCRep, SpectatorPawnRep, WorldSettingsRep,
 };
 
 use super::AnyRefs;
@@ -43,7 +44,7 @@ fn fields_of<T: ReplicatedClass>(r: &mut BitReader<'_>) -> Result<Vec<&'static s
 }
 
 /// The property codec of every class of the catalog.
-const READERS: [(&ClassInfo, Reader); 24] = [
+const READERS: [(&ClassInfo, Reader); 29] = [
     (ActorRep::CLASS, fields_of::<ActorRep>),
     (BpAnvilCRep::CLASS, fields_of::<BpAnvilCRep>),
     (
@@ -56,6 +57,22 @@ const READERS: [(&ClassInfo, Reader); 24] = [
         fields_of::<BpCastleDefenseWarInteractableDoorCRep>,
     ),
     (BpNpcBaseCRep::CLASS, fields_of::<BpNpcBaseCRep>),
+    // The Death Valley portal gates (Phase 11 BATCH21-L): their generated codecs; no recording holds one of them yet.
+    (BpPortalGateCRep::CLASS, fields_of::<BpPortalGateCRep>),
+    (
+        BpPortalGateLava01CRep::CLASS,
+        fields_of::<BpPortalGateLava01CRep>,
+    ),
+    (
+        BpPortalGateToxicCRep::CLASS,
+        fields_of::<BpPortalGateToxicCRep>,
+    ),
+    (
+        BpPortalGateVoidCRep::CLASS,
+        fields_of::<BpPortalGateVoidCRep>,
+    ),
+    // The monument owns no net field (RE 1f25af5a5): its tapes are its super class's, as the pet's.
+    (RocoMonimentBaseCRep::CLASS, fields_of::<BpNpcBaseCRep>),
     (
         CharacterHelperComponentCRep::CLASS,
         fields_of::<CharacterHelperComponentCRep>,

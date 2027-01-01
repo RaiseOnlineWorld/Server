@@ -8,7 +8,8 @@
 //! that comes first waits (the client sends both at once), the last one only. The `hash` beside the key must be
 //! the client's own ([`registration_hash`], P9-592): a claim whose hash differs binds nothing, before any lookup
 //! (R-PROTO-7). It is made of a salt every client holds, so it proves a well-formed claim, not the session; the
-//! session key decides. The binding looks the session up with the
+//! session key decides. The salt is a secret setting, `RO_CHAT_SALT` ([`ChatSalt`], K417); without it the hash is
+//! not looked at, as the secret of `/pre-login` without `RO_PRELOGIN_SALT`. The binding looks the session up with the
 //! client's address (a GM's session answers only at its login's address, K309 (6)) and at most as often per
 //! address as the clan socket allows (P9-594); each later request asks the session again, never the whole
 //! character (P9-439, P9-594).
@@ -23,10 +24,10 @@ use std::net::IpAddr;
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
+use std::fmt;
 use std::fmt::Write as _;
 
 use md5::{Digest, Md5};
-use ro_protocol::facts;
 use ro_protocol::socketio::{PazarItems, PazarMessage, PazarMessageReply, PazarSearch, Service};
 use ro_util::source_limit::SourceRate;
 use ro_util::source_places::SOURCE_REFUSED_TOTAL;
@@ -54,19 +55,36 @@ const RATE: ChatLimits = ChatLimits {
     max_text_chars: 0,
 };
 
-/// The fewest letters of a search; the client's window sends none with less.
+/// The fewest letters of a search: 3, as the client's window says ("Item Name (min. 3 char.)") and patch notes 9.5.0;
+/// the user kept it over the 4 of the guide F 20464 (K413 (2)).
 const SEARCH_MIN: usize = 3;
 /// The most letters of a search (ours); no item has such a long name.
 const SEARCH_MAX: usize = 64;
 
+/// The salt every client holds for the hashes of its chat and auction sockets (P9-592), a secret setting of the
+/// operator, `RO_CHAT_SALT` (K417): its value stands in no code, catalog, document, test or log (R-SEC-1). `Debug`
+/// never shows it.
+#[derive(Clone, PartialEq, Eq)]
+pub struct ChatSalt(String);
+
+impl ChatSalt {
+    /// The salt `salt`; `None` for an empty one, which is an unset setting.
+    pub fn new(salt: &str) -> Option<Self> {
+        (!salt.is_empty()).then(|| Self(salt.to_owned()))
+    }
+}
+
+impl fmt::Debug for ChatSalt {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("ChatSalt(<redacted>)")
+    }
+}
+
 /// The registration hash the client sends in `pazarItems` for `character` and `session_key`: the MD5 of the client
 /// salt, the character id as a decimal number and the session key, joined in that order, as 32 lower-case
 /// hexadecimal digits (catalog `socketio/events.toml` `pazar_items.hash`; `docs/phase-9/re-p9-592-chat-socket-identity-token.md`).
-pub fn registration_hash(character: i64, session_key: &str) -> String {
-    let input = format!(
-        "{}{character}{session_key}",
-        facts::SOCKETIO_AUCTION_REGISTRATION_HASH_SALT
-    );
+pub fn registration_hash(salt: &ChatSalt, character: i64, session_key: &str) -> String {
+    let input = format!("{}{character}{session_key}", salt.0);
     let mut hash = String::with_capacity(32);
     for byte in Md5::digest(input.as_bytes()) {
         // Writing into a String cannot fail.
@@ -75,10 +93,14 @@ pub fn registration_hash(character: i64, session_key: &str) -> String {
     hash
 }
 
-/// Whether the claim's hash is the one its character id and session key make (either case of the digits).
-fn hash_fits(claim: &PazarItems) -> bool {
+/// Whether the claim's hash is the one its character id and session key make under `salt` (either case of the
+/// digits). Without a salt the hash is not looked at (K417): the session key decides alone, as it does anyway.
+fn hash_fits(salt: Option<&ChatSalt>, claim: &PazarItems) -> bool {
+    let Some(salt) = salt else {
+        return true;
+    };
     claim.character_id.as_i64().is_some_and(|character| {
-        registration_hash(character, &claim.session_key).eq_ignore_ascii_case(&claim.hash)
+        registration_hash(salt, character, &claim.session_key).eq_ignore_ascii_case(&claim.hash)
     })
 }
 
@@ -132,6 +154,8 @@ pub(crate) struct AuctionState {
     /// The session lookups of the bindings of each client address (P9-594): anybody can invent a key, and the
     /// lookup goes through World's queue, which every login shares. Shared by every auction socket.
     pub lookups: Arc<Mutex<SourceRate>>,
+    /// The salt of the registration hash (`RO_CHAT_SALT`, K417); `None`: the hash is not looked at.
+    pub salt: Option<ChatSalt>,
 }
 
 impl AuctionState {
@@ -262,7 +286,7 @@ impl AuctionSeat {
     /// The socket belongs to the character of `claim`, if its session plays it; then the request that waited
     /// is answered.
     async fn bind(&self, tap: &SioTap, socket: &SocketRef, claim: PazarItems) {
-        if !hash_fits(&claim) {
+        if !hash_fits(self.state.salt.as_ref(), &claim) {
             SocialViolation::BindingMismatch.record(
                 SERVICE,
                 &socket.id,
@@ -378,36 +402,68 @@ mod tests {
     use super::*;
     use serde_json::json;
 
-    /// P9-592: the recipe of the RE, salt + character id + session key, against an MD5 computed apart from it.
+    /// A made-up salt, not the client's (K417: the real one is `RO_CHAT_SALT` alone).
+    const SALT: &str = "made-up-chat-salt";
+
+    fn claim(hash: &str) -> PazarItems {
+        serde_json::from_value(json!({
+            "character_id": "170647",
+            "session_key": "ABCDEF0123456789ABCD",
+            "hash": hash,
+        }))
+        .unwrap()
+    }
+
+    /// P9-592: the recipe of the RE, salt + character id + session key, against an MD5 computed apart from it
+    /// (of `made-up-chat-salt170647ABCDEF0123456789ABCD`).
     #[test]
     fn the_registration_hash_is_the_clients_recipe() {
+        let salt = ChatSalt::new(SALT).unwrap();
         assert_eq!(
-            registration_hash(170_647, "ABCDEF0123456789ABCD"),
-            "1ecf682430b184e94aca5d5b89bf19ee"
+            registration_hash(&salt, 170_647, "ABCDEF0123456789ABCD"),
+            "3c8b62d2a064c352b56055799090b761"
         );
-        let claim = |hash: &str| -> PazarItems {
-            serde_json::from_value(json!({
-                "character_id": "170647",
-                "session_key": "ABCDEF0123456789ABCD",
-                "hash": hash,
-            }))
-            .unwrap()
-        };
         assert!(
-            hash_fits(&claim("1ECF682430B184E94ACA5D5B89BF19EE")),
+            hash_fits(Some(&salt), &claim("3C8B62D2A064C352B56055799090B761")),
             "either case"
         );
-        assert!(!hash_fits(&claim("h")));
-        assert!(!hash_fits(&claim("")));
+        assert!(!hash_fits(Some(&salt), &claim("h")));
+        assert!(!hash_fits(Some(&salt), &claim("")));
+    }
+
+    /// K417: without `RO_CHAT_SALT` the hash is not looked at, as the secret of `/pre-login` without its salt;
+    /// the session key still decides.
+    #[test]
+    fn without_a_salt_the_hash_is_not_looked_at() {
+        assert!(hash_fits(None, &claim("h")));
+        assert!(hash_fits(None, &claim("")));
+        // Vacuum guard: the same claims are refused once a salt is set.
+        let salt = ChatSalt::new(SALT).unwrap();
+        assert!(!hash_fits(Some(&salt), &claim("h")));
+    }
+
+    /// K417, R-SEC-1: an empty setting is no salt, and `Debug` never shows a set one.
+    #[test]
+    fn the_salt_is_never_shown_and_empty_is_unset() {
+        assert_eq!(ChatSalt::new(""), None);
+        let salt = ChatSalt::new(SALT).unwrap();
+        let shown = format!("{salt:?} {:?}", Some(&salt));
+        assert!(!shown.contains(SALT), "{shown}");
+        assert!(shown.contains("redacted"), "vacuum guard: {shown}");
     }
 
     #[test]
-    fn search_with_two_letters_is_refused() {
+    fn search_with_two_letters_is_refused_and_three_are_enough() {
         let search = |text: &str, list: i32| {
             let payload = json!({"PazarType": list, "ItemName": text, "IsSearchFullName": false});
             searched(&serde_json::from_value(payload).unwrap())
         };
         assert_eq!(search("ab", 2), None);
+        // K413 (2): 3 letters, as the client's window says ("min. 3 char.").
+        assert_eq!(
+            search("abc", 2).map(|request| request.list()),
+            Some(MarketList::Sales)
+        );
         // The blanks around it are no letters.
         assert_eq!(search(" ab ", 2), None);
         assert_eq!(search("kılıç".repeat(20).as_str(), 2), None);

@@ -8,32 +8,38 @@
 //! number the database holds. Whoever is told that it has a ticket has a row.
 //!
 //! **The end**: the sale is closed in the database, then the tickets are read, then the result is written with all
-//! that is paid. When one of these fails for good, the row of the occurrence stays open and the next boot goes on
-//! from there: a draw whose time is over, a refund when the sale had been stopped early.
+//! that is paid, into the players' My Orders boxes (K409 (9)): the market is told to read them again. When one of
+//! these fails for good, the row of the occurrence stays open and the next boot goes on from there: a draw whose time
+//! is over, a refund when the sale had been stopped early.
 
 use std::collections::BTreeMap;
 use std::num::NonZeroU32;
 use std::sync::Arc;
 
 use jiff::Timestamp;
+use rand::RngExt;
 use ro_content::event::definition::EventModuleKind;
 use ro_content::event::schedule::EventSchedule;
-use ro_content::lucky_draw::{LuckyDraw, LuckyDrawId, TicketPrice};
+use ro_content::lucky_draw::{EntryChoice, LuckyDraw, LuckyDrawId, TicketPrice};
 use ro_content::{Content, ItemTable};
-use ro_db::{EventRunId, FinishRound, LuckyResult, RewardContent, RewardLineRow, TicketRow};
+use ro_db::{
+    BoxLine, EventRunId, FinishRound, LuckyResult, RewardContent, RewardLineRow, TicketRow,
+};
 use ro_protocol::enums::{ItemFlag, LuckyDrawResultType};
-use ro_util::{CharacterId, EventId, ItemId};
+use ro_util::{CharacterId, EventId, ItemId, ItemSerial};
 
 use super::super::director::{DirectorAction, EndCause, RunOrigin, RunTicket};
 use super::super::keeper::retried;
 use super::super::lucky_draw::details::LuckyDetails;
 use super::super::lucky_draw::{
-    CancelReason, HoldId, LuckyRound, Payout, RoundResult, StoredTicket, decide,
+    CancelReason, HoldId, LUCKY_DRAW_METHOD, LuckyRound, Payout, RoundResult, StoredTicket, decide,
+    payouts_by_player,
 };
 use super::EventService;
 use super::instances::{event, send};
 use crate::event::message::{EventInput, LuckyInput, LuckyPayment};
-use crate::fair_draw::{DRAW_METHOD, DrawSeed};
+use crate::fair_draw::DrawSeed;
+use crate::reward::delivery::new_item;
 use crate::reward::lines::{Promise, numbered};
 use crate::reward::tell_parked;
 
@@ -98,6 +104,15 @@ pub(super) fn schedules(content: &Content) -> Vec<EventSchedule> {
     schedules
 }
 
+/// The entry option a request pays with: the one its join names, when the draw lists it for one ticket; without a
+/// named one, the draw's only option. `None` = refused.
+fn entry_option(price: &TicketPrice, choice: Option<EntryChoice>) -> Option<ItemId> {
+    match choice {
+        Some(choice) => price.lists(choice).then_some(choice.item),
+        None => price.only_option(),
+    }
+}
+
 /// The tickets of a row, as the draw counts them. The table holds no row without a ticket.
 fn stored_ticket(row: TicketRow) -> Option<StoredTicket> {
     Some(StoredTicket {
@@ -151,25 +166,58 @@ fn slots_of(item: ItemId, pieces: i64, items: &ItemTable) -> Vec<Promise> {
     promises
 }
 
-/// What is written at the end of a round.
+/// The entries of the My Orders box of `lines` (K409 (9)): gold as gold, an item made now under a serial of
+/// `serial`, as a pending reward makes it at its delivery. A lucky draw pays gold and items only.
+fn box_lines(
+    lines: Vec<RewardLineRow>,
+    serial: &mut impl FnMut() -> ItemSerial,
+    at: Timestamp,
+) -> Vec<BoxLine> {
+    let mut boxed = Vec::with_capacity(lines.len());
+    for line in lines {
+        let made = match line.content {
+            RewardContent::Gold(gold) => Some(BoxLine::Gold(gold)),
+            RewardContent::Item(item) => new_item(&item, at)
+                .and_then(|made| made.with_serial(serial()).to_row().ok())
+                .map(|row| BoxLine::Item(Box::new(row))),
+            RewardContent::Experience(_)
+            | RewardContent::Loyalty(_)
+            | RewardContent::ActionPoints(_) => None,
+        };
+        match made {
+            Some(entry) => boxed.push(entry),
+            None => tracing::error!(
+                line = line.number,
+                "a line of a lucky draw is no gold and no item it can make: not paid"
+            ),
+        }
+    }
+    boxed
+}
+
+/// What is written at the end of a round. `serial` draws the serials of the items that go into the boxes.
 fn finish_of(
     run: EventRunId,
     result: RoundResult,
     items: &ItemTable,
+    serial: &mut impl FnMut() -> ItemSerial,
     at: Timestamp,
 ) -> FinishRound {
     let (result, payouts) = match result {
         RoundResult::Drawn { seed, winners } => {
-            let payouts = winners
+            // A player that won several prizes is paid once, with all of them.
+            let payouts = payouts_by_player(&winners)
                 .iter()
-                .map(|winner| (winner.character, lines_of(&winner.payout, items)))
+                .map(|(character, payout)| {
+                    (*character, box_lines(lines_of(payout, items), serial, at))
+                })
                 .collect();
             let winners = winners
                 .iter()
                 .map(|winner| (winner.character, winner.group_number))
                 .collect();
             let result = LuckyResult::Drawn {
-                method: DRAW_METHOD,
+                method: LUCKY_DRAW_METHOD,
                 seed: *seed.bytes(),
                 winners,
             };
@@ -182,7 +230,9 @@ fn finish_of(
             };
             let payouts = refunds
                 .iter()
-                .map(|(character, payout)| (*character, lines_of(payout, items)))
+                .map(|(character, payout)| {
+                    (*character, box_lines(lines_of(payout, items), serial, at))
+                })
                 .collect();
             (result, payouts)
         }
@@ -350,7 +400,10 @@ impl EventService {
         let stored: Vec<StoredTicket> = rows.into_iter().filter_map(stored_ticket).collect();
         let seed = DrawSeed::draw(&mut *self.deps.seeds);
         let result = decide(draw, &stored, seed, is_stopped);
-        let finish = finish_of(run, result, &self.deps.content.items, at);
+        // The serials of the box items: from the CSPRNG of the seeds, as the instances draw theirs (K58).
+        let seeds = &mut self.deps.seeds;
+        let mut serial = || ItemSerial(seeds.random_range(1..=i64::MAX));
+        let finish = finish_of(run, result, &self.deps.content.items, &mut serial, at);
         let Some(is_new) =
             retried("result of a lucky draw", || self.deps.lucky.finish(&finish)).await
         else {
@@ -367,6 +420,13 @@ impl EventService {
         );
         let paid: Vec<CharacterId> = finish.payouts.iter().map(|(who, _)| *who).collect();
         self.spread_lucky(run);
+        // The market holds the boxes in memory: it reads the new entries (K409 (9)).
+        if let Some(boxes) = &self.deps.boxes {
+            for character in &paid {
+                boxes.read_again(*character);
+            }
+        }
+        // An item that found no slot in a full box waits for the bag.
         tell_parked(&self.deps.world, &paid).await;
         let is_drawn = matches!(finish.result, LuckyResult::Drawn { .. });
         for ticket in &stored {
@@ -381,18 +441,28 @@ impl EventService {
 
     // ------------------------------------------------------------------ tickets
 
-    /// A player asks for a ticket.
-    pub(super) async fn lucky_asked(&mut self, by: CharacterId, has_free_ticket: bool) {
+    /// A player asks for a ticket with the entry option its join names (RE E8). An option the draw does not list, or
+    /// none where the draw has several, is refused before a seat is held (`InvalidItem`, ours).
+    pub(super) async fn lucky_asked(
+        &mut self,
+        by: CharacterId,
+        has_free_ticket: bool,
+        choice: Option<EntryChoice>,
+    ) {
         let now = self.wall();
         let held = match self.lucky.rounds.values_mut().next() {
-            Some((run, round)) => round
-                .hold(by, NonZeroU32::MIN, has_free_ticket, now)
-                .map(|hold| LuckyPayment {
-                    run: *run,
-                    hold,
-                    limit: round.draw().maximum_tickets_per_player,
-                })
-                .map_err(super::super::lucky_draw::JoinRefusal::code),
+            Some((run, round)) => match entry_option(&round.draw().price, choice) {
+                Some(option) => round
+                    .hold(by, NonZeroU32::MIN, has_free_ticket, now)
+                    .map(|hold| LuckyPayment {
+                        run: *run,
+                        hold,
+                        limit: round.draw().maximum_tickets_per_player,
+                        option,
+                    })
+                    .map_err(super::super::lucky_draw::JoinRefusal::code),
+                None => Err(LuckyDrawResultType::InvalidItem),
+            },
             None => Err(LuckyDrawResultType::EventNotActive),
         };
         let payment = match held {
@@ -526,5 +596,95 @@ impl EventService {
             };
             send(&instance, event(EventInput::Lucky(result))).await;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #![allow(clippy::unwrap_used, clippy::panic, reason = "tests")]
+
+    use ro_db::RewardItem;
+
+    use super::*;
+
+    /// K409 (9): gold stays gold, an item is made now under the next drawn serial with its pieces, duration and flag,
+    /// and a line a lucky draw never pays is left out.
+    #[test]
+    fn box_lines_make_gold_entries_and_new_items_with_drawn_serials() {
+        let chest = RewardItem {
+            item: ItemId(385_166_000),
+            count: 2,
+            duration: 7,
+            remaining_rental_time: 0,
+            expiration_time: 0,
+            flag: 0,
+        };
+        let lines = vec![
+            RewardLineRow {
+                number: 1,
+                content: RewardContent::Gold(9_000),
+            },
+            RewardLineRow {
+                number: 2,
+                content: RewardContent::Item(chest),
+            },
+            RewardLineRow {
+                number: 3,
+                content: RewardContent::Experience(5),
+            },
+        ];
+        let mut next = 40_i64;
+        let mut serial = || {
+            next += 1;
+            ItemSerial(next)
+        };
+        let boxed = box_lines(lines, &mut serial, Timestamp::UNIX_EPOCH);
+        let [BoxLine::Gold(gold), BoxLine::Item(item)] = &boxed[..] else {
+            panic!("{boxed:?}")
+        };
+        assert_eq!(*gold, 9_000);
+        assert_eq!(
+            (
+                item.serial,
+                item.item_id,
+                item.amount,
+                item.duration,
+                item.expires_at
+            ),
+            (41, 385_166_000, 2, 7, None)
+        );
+    }
+
+    /// RE E8: the named option pays when the draw lists it for one ticket; without a name only a draw of one option
+    /// is paid; anything else is refused.
+    #[test]
+    fn the_entry_option_is_the_named_one_if_listed() {
+        let price = TicketPrice {
+            gold: 500_000,
+            items: std::collections::BTreeMap::from([(ItemId(508_210_007), 50)]),
+        };
+        let named = |item, quantity| Some(EntryChoice { item, quantity });
+        assert_eq!(
+            entry_option(&price, named(ItemId(508_210_007), 50)),
+            Some(ItemId(508_210_007))
+        );
+        assert_eq!(
+            entry_option(&price, named(ro_content::lucky_draw::COIN_ITEM, 500_000)),
+            Some(ro_content::lucky_draw::COIN_ITEM)
+        );
+        assert_eq!(entry_option(&price, named(ItemId(508_210_007), 49)), None);
+        assert_eq!(
+            entry_option(&price, None),
+            None,
+            "two options: one must be named"
+        );
+        let gold_only = TicketPrice {
+            gold: 10_000,
+            ..TicketPrice::default()
+        };
+        assert_eq!(
+            entry_option(&gold_only, None),
+            Some(ro_content::lucky_draw::COIN_ITEM)
+        );
     }
 }

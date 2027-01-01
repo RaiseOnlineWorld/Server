@@ -2299,7 +2299,7 @@ meaning = "loot box drop type of the NPC (same meaning as AICharacter_C.m_BoxDro
 unit = "code"
 range = "0..=255"
 value_source = "world:NpcTable box drop type (AICharacter_C.m_BoxDropType)"
-note = "G-P1-04 (docs/phase-1/blockers.md): plain uint8, no enum, 8 bits on the wire. The member it mirrors, MMO_Native_Player.m_BoxDropType, is a ByteProperty without `enum` in all 13 dump records (dump-20261204-193545-Ingame.jsonl; the dump writes `enum` for every enum-backed ByteProperty member) and `uint8_t m_BoxDropType` in the SDK header (line 32563); Ghidra has no EBoxDropType type or enum value names (peer RE, .superpowers/sdd/phase-1/peer-re-results.md item 2); the wire does not exercise the width: the value was 0 in all 47 distinct captured calls, so only the send bit (0) was written (pcap-rpc-sequence.jsonl); the parameter's Enum pointer must be read before a non-zero value is written (G-P1-04 in docs/phase-1/blockers.md)"
+note = "G-P1-04 (docs/phase-1/blockers.md): plain uint8, no enum, 8 bits on the wire. The member it mirrors, MMO_Native_Player.m_BoxDropType, is a ByteProperty without `enum` in all 13 dump records (dump-20261204-193545-Ingame.jsonl; the dump writes `enum` for every enum-backed ByteProperty member) and `uint8_t m_BoxDropType` in the SDK header (line 32563); Ghidra has no EBoxDropType type or enum value names (peer RE, .superpowers/sdd/phase-1/peer-re-results.md item 2); the wire does not exercise the width: the value was 0 in all 47 distinct captured calls, so only the send bit (0) was written (pcap-rpc-sequence.jsonl); the parameter's Enum pointer must be read before a non-zero value is written (G-P1-04 in docs/phase-1/blockers.md); writer (P11-025, G-P3-19, RE 924a958e6, docs/phase-11/re-p11-initnpcclinet-npctype-RESOLVED.md on phase-4-item): InitNpcClinet_Implementation writes BoxDropType, its last parameter, as a byte to the NPC at +0xF1C; the parameters in order NPC, NpcName, NpcType, SellingGrup, NpcLevel, NpcTitle, BoxDropType"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -2904,9 +2904,12 @@ note = "8 bits on the wire, verified: a plain uint8 without enum (FByteProperty.
 [[rpc.params]]
 name = "ItemNum"
 type = "i32"
-meaning = ""
-status = "guessed"
-note = "an int32 (the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)); whether it is a count or an item id is open (RE-BATCH-2026-12-27b B10), so the call is logged and changes nothing (R-PROTO-1)"
+meaning = "the coin's item number (ItemBase.Num of the kind-114 item in itemslot)"
+unit = "id"
+range = "an item number of the client's item table"
+value_source = "client: the item the use-coin dialog was opened for (dialog_C.FuncRocoItemAcceptButton)"
+status = "observed"
+note = "an int32 (the live reflection of client build 3794 = 17.0.1 (docs/phase-9/re-live-reflection-rpc-params-20261227.md)). The coin's item number, observed 2026-12-19 on our own client (the one call it sent: itemslot 2, ItemNum 508160105, the number of the coin itself, not a count; P11-062, docs/phase-11/p11-062-roco-item-num.md), in line with the RE reading (RE8-21). What the server gives for the coin stays open (no official recording), so the call is still logged and changes nothing"
 
 [[rpc]]
 class = "MMOPlayerController_C"
@@ -3094,15 +3097,14 @@ secret = true
 [[rpc]]
 class = "MMOPlayerController_C"
 name = "ServerSetSpectatorLocation"
-phase = 8
+phase = 11
 impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = false
 implemented_in_node = true
-source = "class-net-field-tables.json: PlayerController.ServerSetSpectatorLocation, flags 0x80A20C42, net NetServer|NetValidate; c2s-rpc-registry.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime); rpc-value-matrix.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime). Owning phase 2 (K112 implementation matrix, Phase 1 Task 39b fix round 1): Phase 1 decodes it and sends nothing; whether the engine answers (ClientGotoState, ClientSetViewTarget or SafeRetryClientRestart while the client is not spectating) is not verifiable from the local sources (no UE source on this machine, the prototype only ignores it), see G-P2-27. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; the client sends it once at join (prototype live session 2026-12-06), the engine applies it only to a spectating controller and a Rise player never spectates; Phase 1 and 2 log it. Phase 8 Task 15 (K363, P8-MGATE-2): the official server answers nothing; the s2c messages near the call in the recordings answer the other calls of the same datagram (docs/phase-8/refusals.md, Task 15)."
+source = "class-net-field-tables.json: PlayerController.ServerSetSpectatorLocation, flags 0x80A20C42, net NetServer|NetValidate; c2s-rpc-registry.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime); rpc-value-matrix.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime). Owning phase 2 (K112 implementation matrix, Phase 1 Task 39b fix round 1): Phase 1 decodes it and sends nothing; whether the engine answers (ClientGotoState, ClientSetViewTarget or SafeRetryClientRestart while the client is not spectating) is not verifiable from the local sources (no UE source on this machine, the prototype only ignores it), see G-P2-27. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; the client sends it once at join (prototype live session 2026-12-06), the engine applies it only to a spectating controller and a Rise player never spectates; Phase 1 and 2 log it. Phase 8 Task 15 (K363, P8-MGATE-2): the official server answers nothing; the s2c messages near the call in the recordings answer the other calls of the same datagram (docs/phase-8/refusals.md, Task 15). Reopened by compare_catalog.py --reopen (K398 (1)): official-20261225-180854_00001_20261225180855.pcapng holds it 1 times in its direction, so its mark (refusal K363) was taken off. Also once at a zone join in the official recordings of 2026-12-25 19:04:32 and 2026-12-26 02:17:36 (sweep B), none answered. Served (P11 follow-ups): the parameters are read and checked (a malformed body is a malformed_packet violation), and the call is taken without an answer and without a change, neither a refusal nor a violation: the engine applies it only to a spectating controller, and a Rise player never spectates."
 status = "verified"
-refusal = { level = "expected", answer = "none", decision = "K363", reason = "the engine sends it by itself while the controller has no pawn yet, once at every join; the official server answers nothing, and a Rise player never spectates" }
 
 [[rpc.params]]
 name = "NewLoc"

@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT account_id, totp_enabled_at IS NOT NULL AS \"is_enabled!\"\n               FROM game.account\n               WHERE lower(login_name COLLATE \"C\") = lower($1::text COLLATE \"C\")\n               FOR NO KEY UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "account_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.account",
+            "name": "account_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "is_enabled!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "b7d191aaf2a5f28cf4dabe35497188097fa8a7d5c83c31d98ccd251810d5d4da"
+}

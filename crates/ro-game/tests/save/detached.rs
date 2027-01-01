@@ -1,6 +1,7 @@
 //! A stay in a room of prepared characters (Phase 7 Task 17): whatever happens in it, the next entry loads
-//! the character as the save before the room left it. The room itself is not needed for that: the rule hangs
-//! on the player (`Player::detach`).
+//! the character as the save before the room left it, but for the battle points and action points the stay earned,
+//! which its final write adds (the official guide F 20151, PN 11.0.4). The room itself is not needed for that: the
+//! rule hangs on the player (`Player::detach`).
 
 use super::prepared;
 use super::uses::cast_item_landing;
@@ -178,6 +179,15 @@ impl Stay {
     }
 }
 
+/// What the database holds after a stay that brought the battle points to 777 (`Stay::live_it_up`): `before` with
+/// those, and nothing else.
+fn with_stay_points(before: &Stored) -> Stored {
+    let mut expected = before.clone();
+    expected.0.loyalty = 777;
+    expected.0.loyalty_monthly = 777;
+    expected
+}
+
 #[tokio::test(start_paused = true)]
 async fn room_character_is_never_saved() {
     for reason in [
@@ -202,11 +212,13 @@ async fn room_character_is_never_saved() {
         s.instance.tick(s.f.clock.now());
         assert_eq!(s.instance.player_count(), 0);
 
-        // The next login is let in at once and finds everything as it was.
+        // The next login is let in once the battle points are written, and finds everything else as it was.
         let key = s.f.session(&s.account).await;
         let again = completes(s.f.admit(&s.account, &key, s.character)).await;
-        assert_eq!(s.stored().await, before, "{reason:?}");
-        assert_eq!(again.row, before.0);
+        let expected = with_stay_points(&before);
+        assert_ne!(before.0.loyalty, 777, "not vacuous");
+        assert_eq!(s.stored().await, expected, "{reason:?}");
+        assert_eq!(again.row, expected.0);
         let own = s.f.player(&again);
         assert!(!own.is_detached());
         assert_eq!((own.level, own.gold), (1, Gold(500)));
@@ -229,7 +241,45 @@ async fn who_never_chose_changes_nothing_either() {
     s.instance.tick(s.f.clock.now());
     let key = s.f.session(&s.account).await;
     completes(s.f.admit(&s.account, &key, s.character)).await;
-    assert_eq!(s.stored().await, before);
+    assert_eq!(s.stored().await, with_stay_points(&before));
+}
+
+/// F 20151 and PN 11.0.4: the battle points and action points a stay earns go back with its final write, also across a
+/// second choice of a character in the room, and nothing else of the stay.
+#[tokio::test(start_paused = true)]
+async fn the_points_of_the_stay_go_back_and_nothing_else() {
+    let (persist, mut jobs) = PersistHandle::unattached(NonZeroUsize::new(16).unwrap());
+    let mut s = stay(|_| persist).await;
+    let start = s.player().loyalty;
+    s.play();
+    let id = s.id;
+    s.instance.player_mut(id).unwrap().loyalty += 40;
+    s.instance.player_mut(id).unwrap().earn_action_points(5);
+    // A new character after a death: the points of the first one stay the stay's.
+    s.play();
+    assert_eq!(s.player().loyalty, start + 40, "shown");
+    s.instance.player_mut(id).unwrap().loyalty += 2;
+    s.tx.send(leave(s.character, s.admitted, LeaveReason::Logout))
+        .await
+        .unwrap();
+    s.instance.tick(s.f.clock.now());
+    assert_eq!(s.instance.player_count(), 0);
+    let Ok(PersistJob::DetachedPoints {
+        character, points, ..
+    }) = jobs.try_recv()
+    else {
+        panic!("the battle points of the stay")
+    };
+    assert_eq!(character, s.character);
+    assert_eq!(
+        (points.battle_points, points.action_points),
+        (42, 5),
+        "the points of the stay"
+    );
+    assert!(
+        matches!(jobs.try_recv(), Err(TryRecvError::Empty)),
+        "nothing else"
+    );
 }
 
 /// The prepared potions lie in the slot the own ones have in the database: a decrement by slot would take

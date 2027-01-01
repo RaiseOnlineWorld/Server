@@ -44,10 +44,16 @@ impl Instance {
     }
 
     /// Whether the damage of `from` does nothing to `to`: it meditates, or its `Last Bastion` takes the
-    /// hit, which ends that entry (module documentation).
+    /// hit, which ends that entry (module documentation), or it is a Sevenfold monster whose slot both nations
+    /// hold (WP-5.7, F 22130: "the monster stops taking damage"; `event/sevenfold_slots.rs`).
     pub(super) fn takes_no_damage(&mut self, to: UnitRef, from: UnitRef, kind: DamageKind) -> bool {
         if from == to {
             return false;
+        }
+        if let UnitRef::Npc(npc) = to
+            && self.protected_by_its_slot(npc)
+        {
+            return true;
         }
         let Some(buffs) = self.unit(to).map(|u| &u.buffs) else {
             return false;

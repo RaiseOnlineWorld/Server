@@ -1,6 +1,6 @@
 # K400 monster calibration: the last run
 
-Written by `tools/monster-calibration/calibrate.py`; never edited by hand. Migration: `9014_monster_calibration.sql`.
+Written by `tools/monster-calibration/calibrate.py`; never edited by hand. Migration: `9021_monster_calibration.sql`.
 
 ## Monster values
 
@@ -250,12 +250,12 @@ Errors are mean absolute natural-log errors (0.405 = off by a factor 1.5).
 
 ### Guessed values of the fit
 
-1163 value(s) of 193 monster(s): HP 130, attack 176, defence 181, attack delay 179, MP 130, experience 184, gold 183. Changed in the database by this run: 174.
-Floors (`floors.csv`): 0.5 of the fitted HP and attack of each of the 202 monsters with a level.
+2628 value(s) of 428 monster(s): HP 328, attack 379, defence 380, attack delay 378, MP 328, experience 418, gold 417. Changed in the database by this run: 3.
+Floors (`floors.csv`): 0.5 of the fitted HP and attack of each of the 437 monsters with a level.
 
 ## Drop chances
 
-Evidence: 96 measured or sourced slot(s) of 6 target(s) (event lists left out: 62001 Santa Claus, 62002 Snowman, 62006 Chestmunch, 62018 Ayaz Ata, 62020 Santa Claus).
+Evidence: 96 measured or sourced slot(s) of 6 target(s) (event lists left out: 62001 Santa Claus, 62002 Snowman, 62006 Chestmunch, 62018 Ayaz Ata, 62020 Santa Claus; lists with chances of their own left out: 21005 Balrog of Titan's Arena).
 
 | Class | Targets | Median chance | Targets and chances |
 |---|---|---|---|
@@ -264,8 +264,8 @@ Evidence: 96 measured or sourced slot(s) of 6 target(s) (event lists left out: 6
 | potion item | 1 | 15 % | item 614200000 15 % |
 | scroll group | 1 | 0.3 % | group 8001 0.3 % |
 
-Fitted: 2938 slot(s) of 731 monster(s), by level of the fit: category 202, class 2455, class and band 13, class and family 65, every target 92, target 111. Changed in the database by this run: 0.
+Fitted: 2932 slot(s) of 728 monster(s), by level of the fit: category 202, class 2452, class and band 13, class and family 65, every target 89, target 111. Changed in the database by this run: 0.
 
 Left without a fit: a group without members 5, a slot number that names something else in the lists of 2026-12-17 3.
 
-Monsters of ours without any list in the client (nothing can drop; no list is made up): 70036, 84008.
+Monsters of ours without any list in the client (nothing can drop; no list is made up): 12034, 12037, 12038, 12039, 65001, 70036, 84008, 90041, 95011, 95025, 100000.

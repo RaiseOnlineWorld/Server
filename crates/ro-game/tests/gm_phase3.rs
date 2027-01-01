@@ -89,6 +89,8 @@ mod identity;
 mod phase8;
 #[path = "gm_phase3/quests.rs"]
 mod quests;
+#[path = "gm_phase3/reward.rs"]
+mod reward;
 #[path = "gm_phase3/rpcs.rs"]
 mod rpcs;
 #[path = "gm_phase3/spawn_ids.rs"]

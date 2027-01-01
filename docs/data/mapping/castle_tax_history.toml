@@ -1,0 +1,73 @@
+target = "game.castle_tax_history"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (K418 (1), P11-116): the castle tax window CDW_MainTaxMenu's history rows {value, created_at, clan_name, character_name, type} (RE 67fa7689b, docs/phase-11/re-p11-116-cdw-tax-history.md on phase-4-item); one row per treasury movement is our layout (game 1029)"
+origin = "none"
+
+[[column]]
+target = "castle_tax_history_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "identity; orders two movements of one moment"
+
+[[column]]
+target = "event_id"
+ty = "integer"
+status = "guessed"
+basis = "server: new"
+note = "the castle war (foreign key content.event_definition); with zone_id and channel_number the key of the castle's game.event_state row"
+
+[[column]]
+target = "zone_id"
+ty = "integer"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "the castle's state row's zone; NULL = the whole server"
+
+[[column]]
+target = "channel_number"
+ty = "smallint"
+status = "guessed"
+basis = "server: new"
+note = "the castle's state row's channel; 0 = the whole zone"
+
+[[column]]
+target = "clan_id"
+ty = "integer"
+status = "guessed"
+basis = "server: new"
+note = "the owner clan at the movement (game.event_state.owner_clan_id, no foreign key as there); the window's clan_name is its name"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+nullable = true
+status = "guessed"
+basis = "server: new"
+note = "the withdrawing leader (foreign key game.character); NULL for a collection; the window's character_name is its name"
+
+[[column]]
+target = "kind"
+original = "type"
+ty = "smallint"
+status = "guessed"
+basis = "RE 8d7a520c7: the window reads a row's type as text and branches on nothing; the values are ours"
+note = "1 a withdrawal, 2 a collection (ro_db::CastleTaxEntryKind); check 1, 2; sent as the text \"1\" or \"2\""
+
+[[column]]
+target = "amount"
+original = "value"
+ty = "bigint"
+status = "verified"
+basis = "RE 67fa7689b: value is the gold of the movement"
+note = "the gold moved, above 0; sent as its decimal text"
+
+[[column]]
+target = "created_at"
+original = "created_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "RE 67fa7689b names the key; the server clock at the movement is ours"
+note = "when the gold moved; sent as the event zone's local minute (2026-12-31 11:40), shown verbatim (RE 8d7a520c7)"

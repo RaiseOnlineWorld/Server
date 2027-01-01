@@ -88,8 +88,10 @@ enum Asked {
     Offer(Paying),
     /// Pieces of a line of the merchant it looks at.
     Buy(Paying),
-    /// Pieces of somebody's order in the marketplace, bought or given.
+    /// Pieces of somebody's sell order in the marketplace, bought.
     Deal(Paying),
+    /// Goods given to somebody's buy order in the marketplace.
+    Fill(Paying),
     /// An own order back.
     TakeBack(ListingId),
     /// An entry of the box.
@@ -324,9 +326,12 @@ impl Instance {
             None => false,
             Some(Asked::Hire) => own.stall.is_some(),
             Some(Asked::Dismiss) => own.stall.is_none(),
-            Some(Asked::Offer(paying) | Asked::Buy(paying) | Asked::Deal(paying)) => {
-                is_paid(paying)
-            }
+            Some(
+                Asked::Offer(paying)
+                | Asked::Buy(paying)
+                | Asked::Deal(paying)
+                | Asked::Fill(paying),
+            ) => is_paid(paying),
             Some(Asked::TakeBack(listing)) => !own.listings.contains_key(listing),
             Some(Asked::Take(told)) => !own.claims.contains_key(&told.claim),
         };
@@ -337,8 +342,9 @@ impl Instance {
                 });
             if is_lost {
                 tracing::warn!(?id, asked = ?desk.asked, "no answer of the market");
-                self.end_refused(id, SocialRefusal::Busy);
-                self.service_line(id, SocialRefusal::Busy.text(), false);
+                if self.end_refused(id, SocialRefusal::Busy) {
+                    self.service_line(id, SocialRefusal::Busy.text(), false);
+                }
             }
             return;
         }
@@ -351,7 +357,8 @@ impl Instance {
                 self.stall_record(id, bag);
                 self.show_own_orders(id);
             }
-            Some(Asked::Deal(_)) => self.deal_done(id),
+            Some(Asked::Deal(_)) => self.deal_done(id, false),
+            Some(Asked::Fill(_)) => self.deal_done(id, true),
             Some(Asked::TakeBack(_)) if is_last => self.show_own_orders(id),
             Some(Asked::Take(told)) => {
                 self.stall_call(id, box_taken(&told));
@@ -364,7 +371,8 @@ impl Instance {
     /// The market refused `reason` to the player `id`, for its request `ask` when it names one (P9-293). Only
     /// the refusal of the request under way ends it; one of a word the instance sent by itself (a reread of
     /// the name) ends nothing. `false`: the refusal is of a request that has ended, whose end the player has
-    /// heard of; nobody is told.
+    /// heard of; nobody is told. `false` too where the end of the request told the player itself (a purchase
+    /// the gold does not cover: the official line alone, recorded 2026-12-25).
     pub(super) fn market_refused(
         &mut self,
         id: PlayerId,
@@ -384,14 +392,14 @@ impl Instance {
             tracing::debug!(?id, ?ask, %reason, "refusal of a market request that has ended");
             return false;
         }
-        self.end_refused(id, reason);
-        true
+        self.end_refused(id, reason)
     }
 
-    /// The request under way of the player `id` ends, refused for `reason`.
-    fn end_refused(&mut self, id: PlayerId, reason: SocialRefusal) {
+    /// The request under way of the player `id` ends, refused for `reason`. `false`: the end told the player
+    /// already, the refusal's own line is not sent.
+    fn end_refused(&mut self, id: PlayerId, reason: SocialRefusal) -> bool {
         let Some(desk) = self.market.desks.get_mut(&id) else {
-            return;
+            return true;
         };
         match desk.asked.take() {
             Some(Asked::Hire) => self.stall_call(id, StallCall::OpenFailed),
@@ -406,13 +414,20 @@ impl Instance {
                     self.stall_call(id, buy_failed(code));
                 }
             }
-            Some(Asked::Buy(_) | Asked::Deal(_)) => {
+            // The official server answers a purchase the gold does not cover with a line alone (recorded
+            // 2026-12-25, `docs/phase-11/sweep-a-recorded-flows.md`).
+            Some(Asked::Deal(_)) if reason == SocialRefusal::NotEnoughGold => {
+                self.balance_short(id);
+                return false;
+            }
+            Some(Asked::Buy(_) | Asked::Deal(_) | Asked::Fill(_)) => {
                 self.stall_call(id, buy_failed(shopping::code_of(reason)));
             }
             // The window shows what is still there.
             Some(Asked::TakeBack(_)) => self.show_own_orders(id),
             Some(Asked::Take(_) | Asked::Dismiss) | None => {}
         }
+        true
     }
 
     /// The payment of what the player `id` asked for has started.
@@ -422,8 +437,9 @@ impl Instance {
             .get(id)
             .map(|placed| placed.social.market_version());
         let desk = self.market.desks.get_mut(&id);
-        if let Some(Asked::Offer(paying) | Asked::Buy(paying) | Asked::Deal(paying)) =
-            desk.and_then(|desk| desk.asked.as_mut())
+        if let Some(
+            Asked::Offer(paying) | Asked::Buy(paying) | Asked::Deal(paying) | Asked::Fill(paying),
+        ) = desk.and_then(|desk| desk.asked.as_mut())
         {
             paying.is_paying = true;
             paying.seen = version.unwrap_or(paying.seen);

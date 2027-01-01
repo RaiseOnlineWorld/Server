@@ -93,6 +93,9 @@ pub enum UpgradeRefusal {
     /// Fewer than ten free weight units.
     #[error("not enough free weight")]
     NoWeight,
+    /// A degrade gives a second piece and the bag has no free slot for it.
+    #[error("no free slot for the second piece")]
+    NoEmptySlot,
     /// The last attempt was too recent.
     #[error("the last upgrade was too recent")]
     Cooldown,
@@ -123,6 +126,8 @@ impl UpgradeRefusal {
             Self::Cooldown => Code::UpgradeCoolDown,
             Self::Captcha => Code::UpgradeMacro,
             Self::NoWeight => Code::UpgradeWeightProblem,
+            // The code's name; whether the official server checks it is guessed (registered).
+            Self::NoEmptySlot => Code::UpgradeEmptySlotNeeded,
             Self::Planner(_) => Code::UpgradeSteady,
             Self::UnknownType(_)
             | Self::BadSlot(_)

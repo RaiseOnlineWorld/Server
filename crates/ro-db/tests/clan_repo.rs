@@ -297,7 +297,8 @@ async fn membership_steps(clans: &impl ClanRepo, characters: &impl CharacterRepo
     );
 }
 
-/// Donations of every currency, purchases and the refund of a removed member.
+/// Donations of every currency, purchases and the refund of a removed member, refused while the clan holds less than
+/// the member gave (K411 (9)).
 async fn money_steps(
     clans: &impl ClanRepo,
     market: &impl MarketRepo,
@@ -395,12 +396,23 @@ async fn money_steps(
     conflict(clans.commit(&buy(before, 0)).await);
     assert_eq!(lying(&state(clans, clan).await), before + 2);
 
-    // The kick: half of each donation, rounded down, but no more than the clan holds. It gave 1,001 gold
-    // and the clan has 300 left.
+    // K411 (9): no kick while the clan holds less than the member gave. It gave 1,001 gold and the clan has 300
+    // left; nothing changes.
+    refused_with(
+        clans.commit(&kick(clan, member)).await,
+        ro_db::clan::KICK_UNCOVERED,
+    );
+    assert_eq!(state(clans, clan).await.members.len(), 2);
+    // The leader gives 701 gold: the clan holds 1,001 again.
+    clans
+        .commit(&donate(clan, leader, Gold, 701, 0, 0))
+        .await
+        .unwrap();
+    // The kick: half of each donation, rounded down (K227 (1)).
     let committed = clans.commit(&kick(clan, member)).await.unwrap();
     let refund = committed.refund.unwrap();
     let paid = Balances {
-        gold: 300,
+        gold: 500,
         battle_points: 2_550,
         cash: 450,
         action_points: 50,
@@ -420,12 +432,12 @@ async fn money_steps(
     let waiting = market.claims(member).await.unwrap();
     assert_eq!(waiting.len(), 1);
     assert_eq!(waiting[0].reason, ClaimReason::ClanRefund);
-    assert_eq!(waiting[0].content, ClaimContent::Gold { gold: 300, tax: 0 });
+    assert_eq!(waiting[0].content, ClaimContent::Gold { gold: 500, tax: 0 });
     // Once.
     conflict(clans.commit(&kick(clan, member)).await);
     assert_eq!(market.claims(member).await.unwrap().len(), 1);
     let left = Balances {
-        gold: 0,
+        gold: 501,
         battle_points: 2_550,
         cash: 450,
         action_points: 51,
@@ -433,6 +445,35 @@ async fn money_steps(
     };
     assert_eq!(state(clans, clan).await.clan.balances, left);
     assert_eq!(diary(clans, clan).await, left);
+    // The gold is spent, so that the disband below loses no gold (K273 (4)).
+    clans
+        .commit(&buy(lying(&state(clans, clan).await), 501))
+        .await
+        .unwrap();
+    let left = Balances { gold: 0, ..left };
+    assert_eq!(diary(clans, clan).await, left);
+    // WP-2.9 (F 17974): a material goes with all its pieces, named as the record saw them; nothing comes back.
+    let lying_now = lying(&state(clans, clan).await);
+    assert!(lying_now > 0, "vacuum guard");
+    let destroy = |held| {
+        change(ClanChange::DestroyMaterial {
+            clan,
+            by: leader,
+            item_id: PLANK,
+            held,
+        })
+    };
+    refused_with(
+        clans.commit(&destroy(lying_now + 1)).await,
+        "the clan's state is another by now",
+    );
+    clans.commit(&destroy(lying_now)).await.unwrap();
+    assert_eq!(lying(&state(clans, clan).await), 0);
+    refused_with(
+        clans.commit(&destroy(lying_now)).await,
+        "the Warehouse lacks the materials or the place",
+    );
+    assert_eq!(state(clans, clan).await.clan.balances, left);
     // A disband loses the rest, and the diary says so.
     let end = change(ClanChange::Disband { clan, leader });
     clans.commit(&end).await.unwrap();
@@ -1478,6 +1519,7 @@ async fn a_nation_change_counts_the_join_it_waited_for() {
         skill_unlock: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
         reward: None,
         sign_in: None,
         bingo: None,

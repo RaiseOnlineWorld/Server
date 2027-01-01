@@ -3,8 +3,10 @@
 //! `map_gathering_node_tool`, `map_gathering_node_drop`), the operator's own drop chances
 //! (`content.gathering_item`, `gathering_item_group`; empty in the build) and the tools' bonuses of the
 //! client's game database (`content.gathering_tool_bonus`, K265 (1)), and which of their items are quest items
-//! ([`quest_item`], K298 (2)).
+//! ([`quest_item`], K298 (2)). The official values the levels do not carry (the Legendary tools' times, the
+//! Ancient nodes) are laid over the imported rows by [`official::apply`].
 
+pub mod official;
 mod quest_item;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -292,10 +294,10 @@ impl GatheringTable {
             .flat_map(|(level, nodes)| nodes.values().map(move |node| (level.as_str(), node)))
     }
 
-    /// What `tool` gets out of `node`. The entry of its own family at any upgrade step; for a tool no node
-    /// lists (levels 40 and 50) the entry of the best listed tool that is not above its level, the
-    /// quickest of these (`guessed`). `None` when every listed tool is above it: the lists leave out the
-    /// tools that are too low.
+    /// What `tool` gets out of `node`. The entry of its own family at any upgrade step (the Legendary tools,
+    /// level 40, have theirs from [`official::apply`]); for a tool no node lists (the Mythic tools, level 50)
+    /// the entry of the best listed tool that is not above its level, the quickest of these (`guessed`).
+    /// `None` when every listed tool is above it: the lists leave out the tools that are too low.
     pub fn entry<'n>(&self, node: &'n GatheringNode, tool: &GatheringTool) -> Option<&'n NodeTool> {
         let family = tool_family(tool.item);
         let listed = || {

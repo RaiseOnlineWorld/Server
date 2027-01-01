@@ -19,7 +19,8 @@
 //! (25 or 35, `guessed`); the party moral of 26 (`Swap`) swaps with such a member; the party moral of 1
 //! (`Recall`, "Summon all party members from any distance to the gate you've chosen") sends every other
 //! member of this instance to the caster's resurrection point (each by its own town return, whose windows
-//! it judges for itself; the caster stays, `guessed`); 35 (the `Summoning Scroll`) brings every other
+//! it judges for itself; the caster stays, `guessed`), and every such member's assistant stops first (F 14968,
+//! [`Effect::Recalled`]); 35 (the `Summoning Scroll`) brings every other
 //! member to the caster. 59 (an event jump) waits for its event. **Taken from HDKO** (`ME:6938-7120`): a dead
 //! target is not warped, and a destination from the client is bounded (`ME:4196-4204`, `ME:7503`).
 //! A player's forward or backward destination lies on the layer nearest its feet there, within the
@@ -91,6 +92,13 @@ pub enum Warp {
     Swap,
     /// 30: step back.
     StepBack,
+}
+
+/// Whether `magic` is a Summoning Scroll: warp 35, every other party member to the caster ([`Warp::BringParty`]).
+/// Titan's Arena allows it where its other teleports are off (F20957 rule 9).
+pub(crate) fn is_party_summon(magic: &ro_content::MagicDef) -> bool {
+    matches!(&magic.first, Some(ro_content::MagicEffect::Warp(row))
+        if Warp::of(row, magic.base.target) == Ok(Warp::BringParty))
 }
 
 /// Whether `moral` names a party.
@@ -346,12 +354,21 @@ pub fn effects(
                 return Err(EffectRefusal::TargetGone);
             }
             let points = town_points(caster, view, inputs.now)?;
+            // F 14968: every member's assistant stops, before its own town return, which may still refuse it
+            // (the stop counts on the cast, not on the landing: `guessed`). The caster stays, and so does its
+            // assistant (`guessed`).
             Ok(members
                 .into_iter()
-                .map(|unit| Effect::TownReturn {
-                    unit,
-                    points: points.clone(),
-                    at: inputs.now,
+                .flat_map(|unit| {
+                    let stop = match unit {
+                        UnitRef::Player(player) => Some(Effect::Recalled { player }),
+                        _ => None,
+                    };
+                    stop.into_iter().chain(std::iter::once(Effect::TownReturn {
+                        unit,
+                        points: points.clone(),
+                        at: inputs.now,
+                    }))
                 })
                 .collect())
         }

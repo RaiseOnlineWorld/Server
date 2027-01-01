@@ -104,6 +104,7 @@ mod tests {
             reward: None,
             quest: None,
             recovery: None,
+            broken_pool: None,
         }
     }
 

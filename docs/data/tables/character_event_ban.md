@@ -86,3 +86,13 @@ Every column is NOT NULL unless the table in section 2 says otherwise.
 - **Mapping vs migration:** columns, types and nullability equal `information_schema.columns`.
 - **Constraints:** one refused insert per check, unique rule and foreign key.
 - Negative counts are refused.
+
+## The GM's ban counted in events (`game.character_event_ban_by_count`, K413 (3))
+
+Approved by the user on 2026-12-30 (K413 (3)); game migration 1023. The official punishment ladder (F 19955, rules L and
+P) bars a player from the next 3 or 5 events: one row per character with `events_left` (> 0), `given_by_account_id`
+(the full GM), `given_at` and `reason` (never empty). The admin route `event_ban` gives it (`ro_server::moderation::event_ban`;
+the GM verified in the transaction); every event occurrence that ends, except a cancelled one, counts every row down,
+joined or not, and a row whose last event passed goes (`ro_db::EventRunRepo::close`, one statement with the end); every
+event registration refuses the character while the row stands (`MemberRefusal::Barred`). A second ban keeps the larger
+number of events left (guessed).

@@ -14,6 +14,7 @@
 )]
 
 mod bingo_card;
+mod event_broken_item;
 mod helper_time;
 mod recoverable_item;
 mod sign_in_place;
@@ -175,7 +176,13 @@ async fn character_of(
 /// A rollback-mode database with the content rows, its item repository and a character with 100
 /// gold.
 async fn setup() -> (TestDb, PgItemRepo, CharacterRow) {
-    let db = TestDb::tx().await;
+    setup_in(TestDb::tx().await).await
+}
+
+/// [`setup`] in `db`: a pooled database for a test that reads a My Orders box, which `PgMarketRepo::claims` reads
+/// in a snapshot transaction of its own (`BEGIN ISOLATION LEVEL ...`) that a rollback-mode connection cannot open
+/// inside its outer transaction (sqlx refuses a custom `BEGIN` there).
+async fn setup_in(db: TestDb) -> (TestDb, PgItemRepo, CharacterRow) {
     seed(db.pool()).await;
     let row = character(db.pool(), "ItemRepoHero", 100).await;
     let repo = PgItemRepo::new(db.pool().clone());
@@ -230,6 +237,7 @@ fn txn(row: &CharacterRow, ops: Vec<ItemOpRecord>) -> ItemTxnRecord {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     }
 }
 
@@ -293,6 +301,7 @@ fn purchase(row: &CharacterRow, serial: i64, slot: i32, amount: i32, price: i64)
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     }
 }
 
@@ -838,6 +847,7 @@ async fn log_row_carries_counterpart_kind_and_id() {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     })
     .await
     .unwrap();
@@ -863,6 +873,7 @@ async fn log_row_carries_counterpart_kind_and_id() {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     })
     .await
     .unwrap();
@@ -917,6 +928,7 @@ async fn rows_of_every_shape(repo: &PgItemRepo, row: &CharacterRow) {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     })
     .await
     .unwrap();
@@ -941,6 +953,7 @@ async fn rows_of_every_shape(repo: &PgItemRepo, row: &CharacterRow) {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     })
     .await
     .unwrap();
@@ -1132,6 +1145,7 @@ async fn gold_update_refuses_beyond_the_cap() {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     };
     // Exactly the cap is allowed.
     repo.apply_txn(&pay(50, 150)).await.unwrap();
@@ -1172,6 +1186,7 @@ async fn gold_update_refuses_below_zero() {
             reward: None,
             quest: None,
             recovery: None,
+            broken_pool: None,
         })
         .await,
     );
@@ -1640,6 +1655,7 @@ async fn a_balance_above_the_cap_can_still_pay_but_not_gain() {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     };
     repo.apply_txn(&change(-100, 15)).await.unwrap();
     assert_eq!(stored_gold(pool, &rich).await, 2_900);
@@ -1688,6 +1704,7 @@ async fn gold_above_two_to_the_thirty_one_is_written_and_read_whole() {
         reward: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     };
     repo.apply_txn(&change(NINE_BILLION, 6)).await.unwrap();
     assert_eq!(stored_gold(pool, &row).await, 100 + NINE_BILLION);
@@ -2281,24 +2298,30 @@ async fn an_entry_ends_by_the_injected_clock() {
     assert_eq!(stored, [94], "deleted by the clock's time");
 }
 
-/// K319: the items kept for a buy-back ([`recoverable_item::steps`]) on Postgres, and what the table refuses: a
-/// loss that paid gold, no piece, another source.
+/// K319: the items kept for a buy-back ([`recoverable_item::steps`]) on Postgres, a claim delivered into the My
+/// Orders box (F 31073), and what the table refuses: a loss or a deletion that paid gold, no piece, a source
+/// outside 1 to 3 (K412 (1), migration game/1001).
 #[tokio::test]
 async fn a_kept_item_is_listed_by_its_source_and_claimed_once() {
-    let (db, repo, row) = setup().await;
+    let (db, repo, row) = setup_in(TestDb::pooled().await).await;
     let other = character(db.pool(), "ItemRepoOther", 0).await;
+    let market = ro_db::PgMarketRepo::new(db.pool().clone());
     recoverable_item::steps(
         &repo,
+        &market,
         txn(&row, Vec::new()),
         txn(&other, Vec::new()),
         SWORD,
         POTION,
     )
     .await;
+    // Migration game/1001 (K412 (1)): 3 is a thrown-away item, which paid nothing; 4 is no source.
     for wrong in [
         "sale_price = 5 WHERE source = 2",
+        "sale_price = 5 WHERE source = 3",
         "amount = 0",
-        "source = 3",
+        "source = 4",
+        "source = 0",
         "price = -1",
     ] {
         let sql = format!("UPDATE game.recoverable_item SET {wrong}");
@@ -2311,4 +2334,101 @@ async fn a_kept_item_is_listed_by_its_source_and_claimed_once() {
         let code = error.as_database_error().and_then(|e| e.code());
         assert_eq!(code.as_deref(), Some("23514"), "{wrong}");
     }
+}
+
+/// The SQLSTATE of `sql` run in a savepoint that is rolled back.
+async fn refused_with(pool: &PgPool, sql: String) -> Option<String> {
+    let mut savepoint = pool.begin().await.unwrap();
+    let error = sqlx::query(AssertSqlSafe(sql.clone()))
+        .execute(&mut *savepoint)
+        .await
+        .expect_err(&sql);
+    savepoint.rollback().await.unwrap();
+    error
+        .as_database_error()
+        .and_then(|e| e.code())
+        .map(|code| code.into_owned())
+}
+
+/// K412 (3): the New Year pool of broken items ([`event_broken_item::steps`]) on Postgres, and what the table refuses:
+/// a draw without its time or its character, a +1 form that is the broken item, a draw before the break, an
+/// occurrence or an item that does not exist, and the deletion of an occurrence that holds a pool (R-DATA-2).
+#[tokio::test]
+async fn a_broken_item_goes_into_the_pool_and_is_drawn_once() {
+    use ro_db::{EventRunRepo, NewEventRun, RunStart};
+    let (db, repo, row) = setup().await;
+    let other = character(db.pool(), "ItemRepoOther", 0).await;
+    // runtime: test support (K81)
+    sqlx::raw_sql(AssertSqlSafe(
+        "INSERT INTO content.event_definition (event_id, code, name, module, run_mode, priority, \
+         rule_override, configuration, configuration_version, row_status, row_basis) \
+         VALUES (-9412, 'test_new_year', 'Test', 'seasonal', 'attach', 0, '{}', '{}', 1, 'guessed', 'test')"
+            .to_owned(),
+    ))
+    .execute(db.pool())
+    .await
+    .unwrap();
+    let runs = EventRunRepo::new(db.pool().clone());
+    let open = || NewEventRun {
+        event: ro_util::EventId(-9412),
+        start: RunStart::Admin {
+            user: "test".to_owned(),
+        },
+        zone: None,
+        channel: None,
+        exclusive_group: None,
+        state: 1,
+        ends_at: None,
+        at: at_time(),
+    };
+    let run = runs.open(&open()).await.unwrap();
+    let other_run = runs.open(&open()).await.unwrap();
+    event_broken_item::steps(
+        &repo,
+        txn(&row, Vec::new()),
+        txn(&other, Vec::new()),
+        run,
+        other_run,
+        SWORD,
+        POTION,
+    )
+    .await;
+    let count: i64 = sqlx::query_scalar("SELECT count(*) FROM game.event_broken_item")
+        .fetch_one(db.pool())
+        .await
+        .unwrap();
+    assert_eq!(count, 2, "vacuum guard: the two drawn rows");
+    for wrong in [
+        "drawn_at = NULL",
+        "drawn_by_character_id = NULL",
+        "pool_item_id = broken_item_id",
+        "drawn_at = broken_at - INTERVAL '1 second'",
+    ] {
+        let sql = format!("UPDATE game.event_broken_item SET {wrong}");
+        assert_eq!(
+            refused_with(db.pool(), sql).await.as_deref(),
+            Some("23514"),
+            "{wrong}"
+        );
+    }
+    for wrong in [
+        "event_run_id = event_run_id + 1000000".to_owned(),
+        "pool_item_id = -1".to_owned(),
+        "broken_item_id = -1".to_owned(),
+        "drawn_by_character_id = -1".to_owned(),
+    ] {
+        let sql = format!("UPDATE game.event_broken_item SET {wrong}");
+        assert_eq!(
+            refused_with(db.pool(), sql).await.as_deref(),
+            Some("23503"),
+            "{wrong}"
+        );
+    }
+    // The key is `ON DELETE RESTRICT` (migration game/1004): Postgres refuses with restrict_violation.
+    let delete = format!("DELETE FROM game.event_run WHERE event_run_id = {}", run.0);
+    assert_eq!(
+        refused_with(db.pool(), delete).await.as_deref(),
+        Some("23001"),
+        "an occurrence with a pool is never deleted"
+    );
 }

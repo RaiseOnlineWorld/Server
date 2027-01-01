@@ -25,7 +25,7 @@ use crate::kicks::{KickReview, KickStore};
 use crate::webshop::page::escape;
 
 /// The longest reason of a clearing (`account_event.detail`).
-const REASON_MAX_CHARS: usize = 200;
+pub(super) const REASON_MAX_CHARS: usize = 200;
 
 fn desk(state: &EditorState) -> Result<(&dyn KickStore, KickReview), Away> {
     state
@@ -35,7 +35,7 @@ fn desk(state: &EditorState) -> Result<(&dyn KickStore, KickReview), Away> {
         .ok_or(Away::Unclear("The list of kicks is not served here."))
 }
 
-fn now(state: &EditorState) -> jiff::Timestamp {
+pub(super) fn now(state: &EditorState) -> jiff::Timestamp {
     jiff::Timestamp::from_millisecond(state.clock().unix_millis())
         .unwrap_or(jiff::Timestamp::UNIX_EPOCH)
 }
@@ -46,7 +46,7 @@ fn failed(error: &ro_db::DbError) -> Away {
 }
 
 /// A reason of 1 to [`REASON_MAX_CHARS`] characters without a control character.
-fn reason_of(text: &str) -> Option<String> {
+pub(super) fn reason_of(text: &str) -> Option<String> {
     let text = text.trim();
     let count = text.chars().count();
     ((1..=REASON_MAX_CHARS).contains(&count) && !text.chars().any(char::is_control))

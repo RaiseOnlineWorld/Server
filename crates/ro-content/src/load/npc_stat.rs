@@ -85,7 +85,7 @@ pub(super) async fn read_npc_stats(
     }
     let s = Statuses(statuses);
     let rows = sqlx::query!(
-        "SELECT npc_id, npc_type, family_type, npc_rank, title, selling_group, level, experience, \
+        "SELECT npc_id, name, npc_type, family_type, npc_rank, title, selling_group, level, experience, \
          loyalty, maximum_health, maximum_mana, attack, defense, hit_rate, evade_rate, damage, \
          attack_delay, speed, speed_1, speed_2, speed_3, magic_1_id, magic_2_id, magic_3_id, \
          fire_resistance, cold_resistance, lightning_resistance, magic_resistance, \
@@ -118,6 +118,7 @@ pub(super) async fn read_npc_stats(
         let rate = |v: i32| -> Result<f32, ContentError> { Ok(v as f32) };
         stats.push(NpcStat {
             npc_id: NpcId(n),
+            name: s.stat(n, "name", r.name.take(), same)?,
             npc_type: s.stat(n, "npc_type", r.npc_type, byte("npc_type"))?,
             family_type: s.stat(n, "family_type", r.family_type, |v| Ok(i32::from(v)))?,
             rank: s.stat(n, "npc_rank", r.npc_rank, |v| Ok(i32::from(v)))?,

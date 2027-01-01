@@ -219,8 +219,9 @@ impl Instance {
             );
             return;
         }
-        // A teleport punishment (Phase 8 Task 19); a GM's placement is `GmPlace`, not this.
-        if self.forbids_action(id, crate::punished_action::PunishedAction::Teleport) {
+        // A teleport punishment (Phase 8 Task 19); a GM's placement is `GmPlace`, not this. Titan's Arena's own block
+        // was judged at the cast and its landing, which know the skill (its Summoning Scroll passes, F20957 rule 9).
+        if self.is_forbidden(id, crate::punished_action::PunishedAction::Teleport.kind()) {
             tracing::debug!(
                 character_id = placed.player.character.0,
                 "server teleport of a player under a teleport punishment: not moved"

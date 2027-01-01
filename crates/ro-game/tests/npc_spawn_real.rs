@@ -485,12 +485,13 @@ async fn served_zones_schedule_their_monsters() {
         } = expected(&db, &level).await;
         assert_eq!(field_bodies + boss_bodies, bodies, "{level}");
         assert_eq!(templates, monsters, "{level}");
-        // The placed pawns of the world events spawn too (K390 (3)), when their NPC can fight.
+        // The placed pawns of the world events spawn too (K390 (3)), and the monuments and portals (K415 (10): Death
+        // Valley's four, content 1032; Haddar's and Hagard's portals have no row), when their NPC can fight.
         let pawns: i64 = content
             .spawns
             .for_level(&level)
             .iter()
-            .filter(|p| p.class.is_event_pawn())
+            .filter(|p| p.class.is_event_pawn() || p.class.stands_with_its_level())
             .flat_map(|p| p.entries.iter())
             .filter(|e| content.npc_stats.is_combat_ready(e.npc))
             .map(|e| i64::from(e.count))

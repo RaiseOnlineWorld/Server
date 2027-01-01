@@ -15,7 +15,10 @@ use crate::{Services, services};
 impl Services {
     /// The player asks over the clan socket.
     fn ask_for_a_ticket(&mut self) {
-        let input = LuckyInput::Ask(self.player().character);
+        let input = LuckyInput::Ask {
+            character: self.player().character,
+            choice: None,
+        };
         self.h
             .inbound
             .try_send(InstanceInput::Event(EventInput::Lucky(input)))

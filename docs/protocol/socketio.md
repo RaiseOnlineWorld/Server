@@ -20,9 +20,9 @@ Handshake query keys:
 | lang | false |  | the stub sends no localized text and never reads it; no source says which values occur | observed |
 | zone\_number | false |  | the wire zone number of the client's current zone, one of the clan socket's authenticating keys on the official server (peer live read, docs/phase-2/official-session.md S3.8 (GenerateHash live read) and the SIO-UPGRADE verdict (2026-12-11)); this server binds the clan socket by session\_key and character\_id and does not read it | observed |
 
-Client events: get-server, get-members, buffs, teleport-event, lucky, spin, message, create-clan, update-clan, get-clan, get-clans, join-clan, get-requests, quit-clan, update-member, invite, store, get-clan-balances, deposit, building, building-upgrade, get-building-levels, get-warehouse, clan-logs, clan-capes, alliance, guild-boss, guild-boss-control, kingdom, party-seek, friends, clan-name-change, clan-name-change-item, clan-tickets, buy-market-blacklist, item-failed-pool, character-shortcuts, nation-change, item-recovery
+Client events: get-server, get-members, buffs, teleport-event, lucky, spin, message, create-clan, update-clan, get-clan, get-clans, join-clan, get-requests, quit-clan, update-member, invite, store, get-clan-balances, deposit, building, building-upgrade, get-building-levels, get-warehouse, clan-logs, clan-capes, alliance, guild-boss, guild-boss-control, kingdom, party-seek, friends, clan-name-change, clan-name-change-item, clan-tickets, buy-market-blacklist, item-failed-pool, character-shortcuts, nation-change, item-recovery, event-action, clan-bank, cdw
 
-Server events: message, lucky-message, spin-message, king-message, party-message, item-recovery, shout-iteminfo, shout-monsterinfo, notice-message
+Server events: message, lucky-message, spin-message, king-message, party-message, item-recovery, shout-iteminfo, shout-monsterinfo, notice-message, event-action, cdw
 
 ## Service chat\_auction
 
@@ -166,6 +166,99 @@ Reply to clan-capes.
 | clan | clan | json | required | grade of the clan. |  | verified |
 | results | results | json\_list | required | cape\_id, type (\`gold\`, \`experience\`, \`bp\`, \`cash\`), price (text), status (0 hides the cape). |  | verified |
 
+## clan s2c castle\_tax\_window\_reply (`cdw`)
+
+Reply to cdw (P11-104): the castle's tax balance, its owner clan and, on the history page, the history of the balance (K418 (1)). A withdrawal is answered with the balance after it, or with an error and the balance as it is.
+- Source: client Blueprint CDW\_MainTaxMenu of the build of 2026-12-23, kismet: ExecuteUbergraph reads balance, clan and results\[\] with value, created\_at, clan\_name, character\_name, type (docs/phase-11/re-p11-tranche-091-093-104-105-111.md P11-104, RE ed81c7d1b); the reply is the window's own cdw event, envelope {type (compared to success and error), action, message, balance, clan, results\[\]} (docs/phase-11/re-p11-116-cdw-tax-history.md, RE 67fa7689b); every history-row field is read with GetStringField and shown as it is, and the window never branches on a row's type (RE 8d7a520c7; all on phase-4-item) (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| kind | type | string | required | \`success\`; \`error\` makes the window show message. |  | guessed |
+| action | action | string | required | The request's action (\`stats\`, \`history\` or \`manage\`). |  | guessed |
+| message | message | string | required | The text of a refusal; empty otherwise. |  | guessed |
+| balance | balance | i64 | required | The gold the owner may take now (\`game.event\_state.gold\_balance\` of the castle); 0 without a castle owner. |  | guessed |
+| clan | clan | string | required | The name of the clan that owns the castle; empty while nobody owns it. |  | guessed |
+| results | results | json\_list | required | The castle's tax history on the history page, the newest first (\`game.castle\_tax\_history\`, K418 (1)); empty on the other pages. One object of texts per movement (the window shows each as it is): value (the gold moved, decimal), created\_at (the event zone's local minute, e.g. 2026-12-31 11:40), clan\_name (the clan that owned the castle), character\_name (the leader who withdrew; empty for a collection), type ('1' a withdrawal of the owner clan's leader, '2' the weekly collection of the owner's tax share). |  | guessed |
+
+## clan s2c character\_shortcuts\_error (`message`)
+
+Answer to a refused character-shortcuts request of the Save/Load window (a skill bar load within 10 minutes of the last one, a bar, profile or value out of range, the profiles or presets unreadable now): the client shows its error branch.
+- Source: client Blueprint bytecode of SaveSkillProfil\_C, SaveSkillLoadInfo\_C and SaveSkillSaveSystem\_C, build 2026-12-23 (docs/phase-11/re-p11-re31-skillbar-emit-chains.md and re-p11-re31-part2-payloads.md on phase-4-item, c64ae57ca and f3c3dbe73); the stat presets: SaveLoadProfil\_C and KarakterMenusuUI\_C.LoadType (re-p11-sweep-stats-preset-levelnamegroup-tax.md, 9210edc7e; re-p11-019-character-shortcuts-emit.md) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`character-shortcuts\` | The request this message answers. |  | verified |
+| kind | type | string | always \`Error\` | Result marker: \`Error\`, the client's failure branch. |  | verified |
+| route | self | string | required | The request's \`self\`, written back (\`saveskillbar\`, \`loadskillbar\` or \`skillbarremove\`; a stat preset's \`save\` or its caller's value). |  | verified |
+
+## clan s2c character\_shortcuts\_preset\_removed (`message`)
+
+Answer to character-shortcuts with action stats and type delete: the stat preset is gone.
+- Source: client Blueprint bytecode of SaveLoadProfil\_C and SaveLoadInfo\_C, build 2026-12-23 (docs/phase-11/re-p11-a3-stats-preset-form.md, 629f3ae50, and re-p11-batch17b-shortcuts-reply-shape.md, af8fe7df3, on phase-4-item): the delete passes its caller's \`self\` (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`character-shortcuts\` | The request this message answers. |  | verified |
+| kind | type | string | always \`success\` | Result marker: \`success\`, as against \`Error\`. |  | verified |
+| route | self | string | required | The request's \`self\`, written back: the stat preset window passes its caller's value. |  | verified |
+
+## clan s2c character\_shortcuts\_preset\_saved (`message`)
+
+Answer to character-shortcuts with action stats and type save: the stat preset is stored.
+- Source: client Blueprint bytecode of SaveLoadProfil\_C and SaveLoadInfo\_C, build 2026-12-23 (docs/phase-11/re-p11-a3-stats-preset-form.md, 629f3ae50, and re-p11-batch17b-shortcuts-reply-shape.md, af8fe7df3, on phase-4-item): the save emit's fixed \`self\` \`save\` (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`character-shortcuts\` | The request this message answers. |  | verified |
+| kind | type | string | always \`success\` | Result marker: \`success\`, as against \`Error\`. |  | verified |
+| route | self | string | always \`save\` | The client's handler: the stat preset's save. |  | verified |
+
+## clan s2c character\_shortcuts\_presets (`message`)
+
+Answer to character-shortcuts with action stats and type loads: every saved stat preset of the character; the window lists them as 1\# to 4\# and shows an unlisted one as empty.
+- Source: client Blueprint bytecode of SaveLoadProfil\_C and SaveLoadInfo\_C, build 2026-12-23 (docs/phase-11/re-p11-a3-stats-preset-form.md, 629f3ae50, and re-p11-batch17b-shortcuts-reply-shape.md, af8fe7df3, on phase-4-item): the reply handler reads \`self\`, and per entry \`slot\` (a number) and \`data\` (an object whose five values it reads as texts) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`character-shortcuts\` | The request this message answers. |  | verified |
+| kind | type | string | always \`success\` | Result marker: \`success\`, as against \`Error\`. |  | verified |
+| route | self | string | required | The request's \`self\`, written back: the stat preset window passes its caller's value. |  | verified |
+| results | results | json\_list | required | One object per saved preset, by preset: \`self\` (the request's), \`slot\` (the preset 1 to 4, a number) and \`data\` (an object of five texts: \`str\`, \`sta\`, \`dex\`, \`cha\`, \`int\`, as the save sent them). |  | verified |
+
+## clan s2c character\_shortcuts\_profiles (`message`)
+
+Answer to character-shortcuts with type load: every saved profile of the character; the window lists them as 1\# to 4\# and the player applies one.
+- Source: client Blueprint bytecode of SaveSkillProfil\_C, SaveSkillLoadInfo\_C and SaveSkillSaveSystem\_C, build 2026-12-23 (docs/phase-11/re-p11-re31-skillbar-emit-chains.md and re-p11-re31-part2-payloads.md on phase-4-item, c64ae57ca and f3c3dbe73); the stat presets: SaveLoadProfil\_C and KarakterMenusuUI\_C.LoadType (re-p11-sweep-stats-preset-levelnamegroup-tax.md, 9210edc7e; re-p11-019-character-shortcuts-emit.md) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`character-shortcuts\` | The request this message answers. |  | verified |
+| kind | type | string | always \`success\` | Result marker: \`success\`, as against \`Error\`. |  | verified |
+| route | self | string | always \`loadskillbar\` | The client's handler: the profiles. |  | verified |
+| results | results | json\_list | required | One object per saved profile, by profile: \`self\` (\`loadskillbar\`), \`slot\` (the profile 1 to 4, a number) and \`data\` (its shortcuts, each \`Colum\`, \`slot\`, \`SkillID\` as texts, as the save sent them). |  | verified |
+
+## clan s2c character\_shortcuts\_removed (`message`)
+
+Answer to character-shortcuts with type delete: the profile is gone.
+- Source: client Blueprint bytecode of SaveSkillProfil\_C, SaveSkillLoadInfo\_C and SaveSkillSaveSystem\_C, build 2026-12-23 (docs/phase-11/re-p11-re31-skillbar-emit-chains.md and re-p11-re31-part2-payloads.md on phase-4-item, c64ae57ca and f3c3dbe73); the stat presets: SaveLoadProfil\_C and KarakterMenusuUI\_C.LoadType (re-p11-sweep-stats-preset-levelnamegroup-tax.md, 9210edc7e; re-p11-019-character-shortcuts-emit.md) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`character-shortcuts\` | The request this message answers. |  | verified |
+| kind | type | string | always \`success\` | Result marker: \`success\`, as against \`Error\`. |  | verified |
+| route | self | string | always \`skillbarremove\` | The client's handler: the delete. |  | verified |
+
+## clan s2c character\_shortcuts\_saved (`message`)
+
+Answer to character-shortcuts with type save: the profile is stored.
+- Source: client Blueprint bytecode of SaveSkillProfil\_C, SaveSkillLoadInfo\_C and SaveSkillSaveSystem\_C, build 2026-12-23 (docs/phase-11/re-p11-re31-skillbar-emit-chains.md and re-p11-re31-part2-payloads.md on phase-4-item, c64ae57ca and f3c3dbe73); the stat presets: SaveLoadProfil\_C and KarakterMenusuUI\_C.LoadType (re-p11-sweep-stats-preset-levelnamegroup-tax.md, 9210edc7e; re-p11-019-character-shortcuts-emit.md) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`character-shortcuts\` | The request this message answers (MMOPlayerController\_C.ClanGenericEvent's switch). |  | verified |
+| kind | type | string | always \`success\` | Result marker: \`success\`, as against \`Error\`. |  | verified |
+| route | self | string | always \`saveskillbar\` | The client's handler: the save. |  | verified |
+
 ## clan s2c clan\_balances\_reply (`message`)
 
 Reply to get-clan-balances.
@@ -181,6 +274,33 @@ Reply to get-clan-balances.
 | total\_action\_point | total\_action\_point | string | required | Action points of the clan. |  | verified |
 | total\_blueprint | total\_blueprint | string | required | Blueprints in the Warehouse. |  | verified |
 | results | results | json\_list | required | The materials of the Warehouse, read with \`all\`: resource\_id, resource\_quantity (text). |  | verified |
+
+## clan s2c clan\_bank\_info\_reply (`message`)
+
+Reply to clan-bank with action get: the header of the Clan Bank log window, the coins of the bank and whether the clan has Clan Premium (the window's label Clan Premium: None or Active).
+- Source: client Blueprints WBP\_ClanBankLog and WBP\_ClanBankLogRow of the build of 2026-12-23, kismet (CBL\_Emit, CBL\_SetFilter, CBL\_OnData, CBL\_FillLogs, CBL\_FillInfo): docs/phase-11/re-p11-b19-shapes-corrections.md P11-034 (RE e4d362403) and docs/phase-11/sweep-r1-r8-client-expected-shapes.md R3 (on phase-4-item); the reply rides \`message\` with \`event\` = the request, as every clan answer (docs/phase-6/re-clan.md) (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`clan-bank\` | The request this message answers. |  | guessed |
+| kind | type | string | required | \`success\`; \`error\` makes the window show message. |  | guessed |
+| action | action | string | always \`get\` | The page the window fills. |  | guessed |
+| message | message | string | required | The text the window shows with an error; empty otherwise. |  | guessed |
+| gold | gold | string | required | The coins in the Clan Bank. |  | guessed |
+| is\_premium | is\_premium | i32 | required | 1 while the clan's Clan Premium runs, else 0. |  | guessed |
+
+## clan s2c clan\_bank\_log\_reply (`message`)
+
+Reply to clan-bank with action logs: the moves of the Clan Bank, the newest first.
+- Source: client Blueprints WBP\_ClanBankLog and WBP\_ClanBankLogRow of the build of 2026-12-23, kismet (CBL\_Emit, CBL\_SetFilter, CBL\_OnData, CBL\_FillLogs, CBL\_FillInfo): docs/phase-11/re-p11-b19-shapes-corrections.md P11-034 (RE e4d362403) and docs/phase-11/sweep-r1-r8-client-expected-shapes.md R3 (on phase-4-item); the reply rides \`message\` with \`event\` = the request, as every clan answer (docs/phase-6/re-clan.md) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event | event | string | always \`clan-bank\` | The request this message answers. |  | verified |
+| kind | type | string | required | \`success\`; \`error\` makes the window show message. |  | verified |
+| action | action | string | always \`logs\` | The page the window fills. |  | verified |
+| message | message | string | required | The text the window shows with an error; empty otherwise. |  | verified |
+| results | results | json\_list | required | One object per move: character\_name (who moved it), item\_name (the item's name; empty for coins), created\_at (ISO 8601), amount (number: the pieces of an item), gold (text: the coins), type (\`put\` a deposit, \`take\` a withdrawal). |  | verified |
 
 ## clan s2c clan\_described (`message`)
 
@@ -426,7 +546,7 @@ The Item-recovery window's list: the answer to a list request and, refreshed, to
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| results | results | json\_list | required | One object per kept item the window lists, newest first: buy\_index (its position in this list, from 0), buy\_id (the kept item's number, which a buy names), buy\_price (the gold a buy costs), amount (the pieces), itemId (the item number), is\_claimed (whether it was bought back already). |  | observed |
+| results | results | json\_list | required | One object per kept item the window lists, newest first: itemId (the item number), amount (the pieces, as a string), buy\_price (the gold a buy costs), type (where the kept item comes from, as a string), buy\_index (its position in this list, from 0), buy\_id (the kept item's number as a string, which a buy names), is\_claimed (1 when it was bought back already, else 0). |  | observed |
 
 ## clan s2c joined\_clan (`message`)
 
@@ -460,7 +580,7 @@ P9-495: The kings or the open election in the kingdom window; \`action\` and \`s
 | --- | --- | --- | --- | --- | --- | --- |
 | action | action | string | required | The action of the request. |  | guessed |
 | marker | self | string | required | The \`self\` of the request when it is one of the client's, else empty. |  | guessed |
-| current | current | json | optional | \`current\`: the kings by nation (lunaskar, protean, old\_lunaskar, old\_protean, each an object with name; absent without a king) and lunaskar\_note, protean\_note; \`next\`: the open election (status, created\_at, join\_at, vote\_at, end\_at, selected\_at, vote {level, bp, lbp, premium, premium\_text}); absent without one. |  | guessed |
+| current | current | json | optional | \`current\`: the kings by nation (lunaskar, protean, old\_lunaskar, old\_protean, each an object with name; absent without a king) and lunaskar\_note, protean\_note; \`next\`: the open election (status, created\_at, join\_at, vote\_at, end\_at, selected\_at, vote {level, bp, lbp, premium, premium\_text}); absent without one; \`options\`: the treasury of the own kingdom (gold, tax, min\_tax, max\_tax; WP-2.2, the place in the answer guessed; send\_gold\_limit, A9, its value guessed). |  | guessed |
 
 ## clan s2c king\_line (`king-message`)
 
@@ -483,7 +603,7 @@ P9-495: A list of the kingdom window; \`action\` and \`self\` repeat the request
 | --- | --- | --- | --- | --- | --- | --- |
 | action | action | string | required | The action of the request. |  | guessed |
 | marker | self | string | required | The \`self\` of the request when it is one of the client's, else empty. |  | guessed |
-| results | results | json\_list | required | \`applicant\`: the candidates (id, name, level, class, clan\_name, note, vote\_percent, is\_online); \`kingdoms\`: the past kings (end\_at and an object protean or lunaskar with name); \`titles\`: the titles (id, title, slug, description, text, characters: the holder as a candidate row with title\_id); \`logs\` and \`buffs\`: empty. |  | guessed |
+| results | results | json\_list | required | \`applicant\`: the candidates (id, name, level, class, clan\_name, note, vote\_percent, is\_online); \`kingdoms\`: the past kings (end\_at and an object protean or lunaskar with name); \`titles\`: the titles (id, title, slug, description, text, characters: the holder as a candidate row with title\_id); \`buffs\`: the king's events (id, title, value\_type, cost, duration in minutes, min\_value, max\_value, active, value, end\_at; WP-2.2, the units guessed); \`logs\`: empty. |  | guessed |
 
 ## clan s2c left\_clan (`message`)
 
@@ -633,7 +753,7 @@ A page of the party board.
 | --- | --- | --- | --- | --- | --- | --- |
 | action | action | string | always \`list\` | What the message is about. |  | verified |
 | page\_count | page\_count | i32 | required | Number of pages. |  | verified |
-| results | results | json\_list | required | One object per entry: character\_id, character\_name, title, role (0 looks for a party, 1 leads one), jobs (index of the class looked for, 0 every class), type (EFindPartyType), min\_level, max\_level, level, awakelevel, class (EPlayerClass), nation, zone\_id, zone (its name), current (members as n/8). The own entry is shown apart. |  | verified |
+| results | results | json\_list | required | One object per entry: character\_id, character\_name, title, role (0 looks for a party, 1 leads one), jobs (index of the class looked for, 0 every class), type (EFindPartyType), min\_level, max\_level, level, awakelevel, class (EPlayerClass), nation, zone\_id, zone (its name), current (members as n/8), seek\_open (the entry's own state as in party\_seek\_state: 1 it leads a party, 2 it looks for one; read on every entry by the build of 2026-12-23, docs/phase-11/sweep-r1-r8-client-expected-shapes.md R2; the value guessed). The own entry is shown apart. |  | verified |
 
 ## clan s2c party\_seek\_reply (`party-message`)
 
@@ -675,6 +795,21 @@ Reply to get-server: the name of the shard.
 | --- | --- | --- | --- | --- | --- | --- |
 | event | event | string | always \`server\` | Which part of the clan state the message is about. |  | observed |
 | server | server | string | required | Name of the shard: the \`shard\_name\` of the server's own row of game.game\_server (K116), which the operator sets. The development seed's name is ours (K22, K91 (8)), see docs/phase-1/guessed-values.md. |  | guessed |
+
+## clan s2c sevenfold\_gate\_info (`event-action`)
+
+The answer to event-action \`get\_info\` of the Sevenfold gate window: on the same Socket.IO event, routed by \`event\_name\` \`sevenfold\`. Every key is a text the window shows as it is (Conv\_StringToText and Text.Format, no number is read): the clan and the nation that hold the zone and the three doors after the monument's fall (ro-social clan/sevenfold.rs, ro-game event::sevenfold::gate\_info).
+- Source: client Blueprint bytecode of UserInterface/Gate/WBP\_SevenFoldGate, build 2026-12-23 (docs/phase-11/re-p11-batch18g-sevenfold-gate-reply.md, RE 9ec40555f; the keys: docs/phase-11/re-p11-batch18e-sevenfold-gate-travel.md, RE 15cb255dc) (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event\_name | event\_name | string | always \`sevenfold\` | The event the answer is about; the client's event-action handler routes by it. |  | verified |
+| clan\_name | clanname | string | required | The name of the clan that holds the zone; empty while nobody holds it. |  | verified |
+| faction\_name | factionname | string | required | The display name of the nation that holds the zone (shown as it is, no lookup); empty while nobody holds it. The server writes the client's names Lunaskar and Protean. |  | verified |
+| faction\_color\_tag | factioncolortag | string | required | The rich-text colour tag the window writes the nation's name with (markup such as \`\<Red\>\`, not a hex colour); empty while nobody holds the zone. Which tag the official server names for each nation is not known: \`\<Red\>\` for Lunaskar and \`\<Blue\>\` for Protean are ours. |  | guessed |
+| first\_interval | firstinterval | string | required | The first door, the minutes after the fall only the holder's clan enters, as display text (the window parses nothing). The form \`0-5 min\` is ours. |  | guessed |
+| second\_interval | secondinterval | string | required | The second door, the minutes the holder's nation enters, as display text. The form \`5-10 min\` is ours. |  | guessed |
+| third\_interval | thirdinterval | string | required | The third door, everybody until the occurrence ends, as display text. The form \`10-120 min\` (\`10 min-\` without an end) is ours. |  | guessed |
 
 ## clan s2c shout\_item (`shout-iteminfo`)
 
@@ -862,12 +997,41 @@ The client asks which items a buy order may not name; the payload is an empty ob
 
 No payload keys.
 
+## clan c2s castle\_tax\_window (`cdw`)
+
+The castle tax window (CDW\_MainTaxMenu, P11-104): \`stats\` (SendStats) and \`history\` (SendHistory) ask for the castle's tax balance and its history; \`manage\` with \`q\` \`withdraw\` (SendGold, the take button btnTakeItem) takes \`value\` gold of the balance. Only the leader of the clan that owns the castle takes gold, judged on the server; the gold waits in the leader's My Orders box (as a king's gift, \`guessed\`). Answered with castle\_tax\_window\_reply.
+- Source: client Blueprint CDW\_MainTaxMenu of the build of 2026-12-23, kismet (SendGold, SendStats, SendHistory, ExecuteUbergraph): docs/phase-11/re-p11-tranche-091-093-104-105-111.md P11-104 (RE ed81c7d1b, on phase-4-item) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | \`stats\`, \`history\` or \`manage\`; any other value is refused as malformed. |  | verified |
+| operation | q | string | optional | With \`manage\`: \`withdraw\`, the only value the window sends; any other \`manage\` is refused as malformed. |  | verified |
+| value | value | string\_or\_number | optional | With \`manage\` \`withdraw\`: the gold to take, a whole number above 0 (the window's text field; a number or a text of digits is read). |  | verified |
+| marker | self | string | optional | \`stats\` with \`stats\`, \`history\` with \`history\`: the page of the window that asks. Only these two words are written back. |  | verified |
+
 ## clan c2s character\_shortcuts (`character-shortcuts`)
 
-Shortcuts of the character; what it is for is not known. The keys are not known: the payload is not read, the event is logged by name and refused.
-- Source: client Blueprint bytecode: the event name only (docs/phase-6/re-clan.md P6-R2; Phase 6 plan Task 2) Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (status `guessed`)
+The H menu's Save/Load window (F 20690): the four skill bar profiles 1\# to 4\# of the socket's verified character, kept by the server (RE-3.1). \`action\` \`skillbar\` with \`type\` \`save\` stores \`data\` as the profile \`index\`, \`load\` answers every saved profile (the window applies the one the player picks; a load is refused within 10 minutes of the last one, F 20690), \`delete\` removes the profile \`slot\`. The same event carries the four stat presets (\`action\` \`stats\`, RE A3 and af8fe7df3; K415 (3)): \`save\` stores the one allocation of \`data\` as the preset \`index\`, \`loads\` answers every saved preset, \`delete\` removes the preset \`slot\`.
+- Source: client Blueprint bytecode of SaveSkillProfil\_C, SaveSkillLoadInfo\_C and SaveSkillSaveSystem\_C, build 2026-12-23 (docs/phase-11/re-p11-re31-skillbar-emit-chains.md and re-p11-re31-part2-payloads.md on phase-4-item, c64ae57ca and f3c3dbe73); the stat presets: SaveLoadProfil\_C, SaveLoadInfo\_C and KarakterMenusuUI\_C.LoadType (re-p11-a3-stats-preset-form.md, 629f3ae50; re-p11-batch17b-shortcuts-reply-shape.md, af8fe7df3, which corrects the keys of re-p11-sweep-stats-preset-levelnamegroup-tax.md, 9210edc7e; re-p11-019-character-shortcuts-emit.md) Owning phase 9 (K383: moved from phase 6, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). (status `verified`)
 
-No payload keys.
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | The window: \`skillbar\` (the skill bar profiles); \`stats\` (the stat presets). Any other value is refused. |  | verified |
+| operation | type | string | required | What the window asks: \`save\`, \`load\` (the skill bar) or \`loads\` (the stat presets), \`delete\`. |  | verified |
+| route | self | string | required | The client's handler of the answer, written back in the answer's \`self\`: the skill bar's \`saveskillbar\` with save, \`loadskillbar\` with load, \`skillbarremove\` with delete; the stat presets' \`save\` with save, and with \`loads\` and delete a value of the caller that the answer echoes. |  | verified |
+| index | index | string | optional | With save: the profile, \`1\` to \`4\`, as text (\`Conv\_IntToString(Slot\_Number)\`). |  | verified |
+| slot | slot | string | optional | With delete: the profile, \`1\` to \`4\`, as text (\`Conv\_IntToString(Slot\_Number)\`). |  | verified |
+| shortcuts | data | json\_list | optional | With save. The skill bar: the bar, one object per filled shortcut (\`CreateShortCutObject\`), each with three texts: \`Colum\` the bar (0 to 7), \`slot\` the place in the bar (0 to 9), \`SkillID\` the skill (0 for an empty place). The stat presets: one object of five texts, \`str\`, \`sta\`, \`dex\`, \`cha\`, \`int\` (\`SetArrayField\`). |  | verified |
+
+## clan c2s clan\_bank (`clan-bank`)
+
+The Clan Bank log window (WBP\_ClanBankLog) asks for its page: \`logs\` lists the moves of the Clan Bank (clan\_bank\_log\_reply), \`get\` its header (clan\_bank\_info\_reply). The moves themselves go over the zone, not this socket.
+- Source: client Blueprints WBP\_ClanBankLog and WBP\_ClanBankLogRow of the build of 2026-12-23, kismet (CBL\_Emit, CBL\_SetFilter, CBL\_OnData, CBL\_FillLogs, CBL\_FillInfo): docs/phase-11/re-p11-b19-shapes-corrections.md P11-034 (RE e4d362403) and docs/phase-11/sweep-r1-r8-client-expected-shapes.md R3 (on phase-4-item); the reply rides \`message\` with \`event\` = the request, as every clan answer (docs/phase-6/re-clan.md) (status `verified`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| action | action | string | required | \`logs\`: the moves; \`get\`: the header of the window. The window compares the answer's action with these two. |  | verified |
+| filter | filter | string | optional | \`put\`: the deposits alone, \`take\`: the withdrawals alone; absent or anything else: every move. |  | verified |
 
 ## clan c2s clan\_capes (`clan-capes`)
 
@@ -938,7 +1102,7 @@ The player founds a clan. The server checks every value; the clan costs 1,000,00
 | clan\_name | name | string | required | Name of the clan, 3 to 21 letters. |  | verified |
 | symbol | symbol | string\_or\_number | required | Number of the emblem. |  | verified |
 | description | description | string | required | What the clan says about itself. |  | verified |
-| application\_type | application\_type | string\_or\_number | required | The join rule chosen in the combo box of the window; which value names which rule is not known. |  | verified |
+| application\_type | application\_type | string\_or\_number | required | The join rule chosen in the combo box of the window: its selected index as text, "0" Join (an applicant who meets the level and battle points joins at once), "1" Request (the leader accepts; the default), "2" Decline (no applications) (RE-2.2; the facts socketio.clan.application\_type). |  | verified |
 | minimum\_points | min\_point | string\_or\_number | required | Fewest battle points a character needs to apply. |  | verified |
 | minimum\_level | min\_level | string\_or\_number | required | Lowest level a character needs to apply. |  | verified |
 
@@ -952,6 +1116,16 @@ A member gives something to the clan; there is no way back.
 | kind | type | string | required | What is given: \`GOLD\`, \`BP\`, \`CASH\`, \`ACP\` (action points), or \`ITEM\` for a building material. |  | verified |
 | value | value | string\_or\_number | optional | The item number of a material; absent for the others. |  | verified |
 | quantity | quantity | string\_or\_number | required | How much. |  | verified |
+
+## clan c2s event\_action (`event-action`)
+
+The Sevenfold gate window (WBP\_SevenFoldGate): \`event\_name\` \`sevenfold\` with \`action\` \`get\_info\` when the window opens (SevenFoldGateRequest) or \`travel\_request\` from its travel button (SevenFoldTravelRequest, at most once a second by the client, with no distance check: RE 9ec40555f). The travel request names no gate and no slot: the server takes the player by a gate-style zone change to its nation's arrival in the Sevenfold zone while the director lets it in; a refusal is a line of the system channel, not a reply. \`get\_info\` is answered with sevenfold\_gate\_info (ro-social clan/sevenfold.rs).
+- Source: client Blueprint bytecode of UserInterface/Gate/WBP\_SevenFoldGate, build 2026-12-23 (docs/phase-11/re-p11-batch18e-sevenfold-gate-travel.md, RE 15cb255dc; docs/phase-7/re-dungeons.md, The Sevenfold gate) (status `guessed`)
+
+| Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| event\_name | event\_name | string | required | The event the window acts on: \`sevenfold\`, the only value any asset sends (docs/phase-7/re-dungeons.md). Any other value is refused as malformed. |  | verified |
+| action | action | string | required | \`get\_info\`: the window opened and asks for the gate's state; \`travel\_request\`: the player asks to be taken into the Sevenfold zone. Any other value is refused as malformed. |  | verified |
 
 ## clan c2s friends\_request (`friends`)
 
@@ -1100,7 +1274,7 @@ A character asks to join a clan, answers an application, or accepts an invitatio
 
 ## clan c2s kingdom (`kingdom`)
 
-The king, the election and the titles of the king: \`action\` and \`self\` choose the page, the answer is \`king-message\` (ro-social clan/king.rs). A candidate's \`note\` comes with \`join\` and \`applicant\_note\` and is kept (K258 (1)). The treasury, the tax, the notices and the bonus events are refused.
+The king, the election, the titles and the kingdom of the king: \`action\` and \`self\` choose the page, the answer is \`king-message\` (ro-social clan/king.rs). A candidate's \`note\` comes with \`join\` and \`applicant\_note\` and is kept (K258 (1)). \`options\` shows the treasury and the tax, \`buffs\` the king's events; \`manage\` sets the tax, sends gold and starts an event (WP-2.2, K412 (5)); the notices are refused.
 - Source: client Blueprint bytecode of King/KingWD and KingTitleDialog (docs/phase-7/re-events.md, the kingdom window's own code) (status `guessed`)
 
 | Name | JSON key | Type | Presence | Meaning | Ignored because | Status |
@@ -1109,9 +1283,10 @@ The king, the election and the titles of the king: \`action\` and \`self\` choos
 | marker | self | json | optional | The window part that sends it (\`activite\`, \`voting\`, \`allvoting\`, \`titles\` and the rest); the answer repeats it when it is one of the client's, else an empty text. Read as JSON: only a known text is repeated. |  | guessed |
 | member\_id | member\_id | string\_or\_number | optional | \`join\` and \`vote\`: the character named as candidate or voted for; text of digits. |  | guessed |
 | note | note | string | optional | \`join\`: the leader's note for the candidate; \`applicant\_note\`: the candidate's or the king's own note. Absent or null = empty; at most 1,020 bytes. |  | guessed |
-| operation | do | string | optional | \`manage\`: \`add\_title\` or \`remove\_title\`; \`buff\_active\`, \`send\_gold\`, \`notice\` and \`tax\` are refused. |  | guessed |
-| id | id | string\_or\_number | optional | \`manage\`: the title (\`EExternalTitleTag\`); text of digits. |  | guessed |
-| nick | nick | string | optional | \`manage\` with \`add\_title\`: the name of the character that gets the title; at most 64 bytes. |  | guessed |
+| operation | do | string | optional | \`manage\`: \`add\_title\`, \`remove\_title\`, \`tax\`, \`send\_gold\` or \`buff\_active\` (WP-2.2); \`notice\` is refused. |  | guessed |
+| id | id | string\_or\_number | optional | \`manage\`: the title (\`EExternalTitleTag\`) for \`add\_title\` and \`remove\_title\`, the event (the kind's code, 1 to 5) for \`buff\_active\`; text of digits. |  | guessed |
+| nick | nick | string | optional | \`manage\` with \`add\_title\` or \`send\_gold\`: the name of the character that gets the title or the gold; at most 64 bytes. |  | guessed |
+| value | value | string\_or\_number | optional | \`manage\`: the tax in percent (\`tax\`), the gold (\`send\_gold\`) or the rate the slider chose (\`buff\_active\`); text of digits (RE 7-29). |  | guessed |
 
 ## clan c2s lucky (`lucky`)
 
@@ -1123,7 +1298,7 @@ The lucky draw window: \`action\` asks for the list, one draw's details, its par
 | action | action | string | required | \`list\`, \`detail\`, \`participants\`, \`winners\`, \`joined\` or \`join\`; another is refused. |  | guessed |
 | status | status | string | optional | \`list\`: \`active\`, the running draws (no other value is served). |  | guessed |
 | id | id | string\_or\_number | optional | \`detail\`, \`participants\`, \`winners\` and \`join\`: the running draw (the \`id\` of a draw); text of at most 19 digits, above 0. |  | guessed |
-| items | items | json | optional | \`join\`: the items the client lists for the price; never read, the price is the server's own (R-PROTO-7). |  | guessed |
+| items | items | json | optional | \`join\`: the one entry option the player chose (RE E8, docs/phase-11/re-p11-e8-luckydraw-join-items-chosen-only.md): an array of exactly one object {type: GOLD or ITEM, item\_id, quantity}, all text; read by ro-social clan/lucky.rs (JoinChoice) only to name which of the draw's own options pays, checked against the server's table (R-PROTO-7). |  | guessed |
 
 ## clan c2s nation\_change (`nation-change`)
 

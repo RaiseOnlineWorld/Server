@@ -391,6 +391,10 @@ pub enum TxnError {
     /// [`Self::NoCandidate`].
     #[error("the drawn lot of chest {} gives no item", .0.0)]
     NoReward(ItemId),
+    /// The item asked to be opened as a chest has no lot (no exchange group): it is no chest. Reply:
+    /// `ResultCode` 4 (the official answer to an equipment piece, recording of 2026-12-25, P11-053).
+    #[error("item {} is no chest", .0.0)]
+    NotAChest(ItemId),
 }
 
 /// A count as the client sends it (`i32`) as a piece count.

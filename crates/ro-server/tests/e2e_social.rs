@@ -795,7 +795,7 @@ async fn market(running: &Running, tls: &Arc<rustls::ClientConfig>, b: &Client, 
     let claim = json!({
         "character_id": b.character.0.to_string(),
         "session_key": b.key.as_str(),
-        "hash": ro_social::registration_hash(b.character.0, b.key.as_str()),
+        "hash": ro_social::registration_hash(&common::chat_salt(), b.character.0, b.key.as_str()),
     });
     window.emit(PazarItems::EVENT, claim);
     let ask = |list: i32| {

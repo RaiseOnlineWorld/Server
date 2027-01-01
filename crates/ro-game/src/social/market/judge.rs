@@ -134,7 +134,12 @@ impl<R: MarketRepo + 'static> Market<R> {
         let total = unit_price
             .checked_mul(i64::from(amount))
             .ok_or(SocialRefusal::PriceLimit)?;
-        let percent = self.rules.percent(row.in_stall);
+        // Who gets the price pays the tax: the owner of goods on sale, the giver of goods to a buy order.
+        let seller = match kind {
+            ListingKind::Sale => row.owner,
+            ListingKind::BuyOrder => by,
+        };
+        let percent = self.seller_percent(seller, row.in_stall);
         let tax = MarketRules::tax(total, percent).ok_or(SocialRefusal::PriceLimit)?;
         let price = Price {
             unit_price,
@@ -405,6 +410,15 @@ impl<R: MarketRepo + 'static> Market<R> {
                 let held = ItemInstance::from_stored(item).map_err(|_| SocialRefusal::Invalid)?;
                 let reason = match entry.reason {
                     ClaimReason::Bought => EconomyReason::ItemGain(EGiveItemType::AuctionHouse),
+                    // K409 (9): the prize or the refund of a lucky draw, under the client's own names.
+                    ClaimReason::LuckyDraw => {
+                        EconomyReason::ItemGain(EGiveItemType::LuckyDrawWinner)
+                    }
+                    ClaimReason::LuckyDrawRefund => {
+                        EconomyReason::ItemGain(EGiveItemType::LuckyDrawCancelled)
+                    }
+                    // A recovered item (F 31073): its price was paid with the claim.
+                    ClaimReason::Recovered => crate::item_recovery::REASON,
                     _ => returned,
                 };
                 // Whole, under its own serial.
@@ -414,6 +428,18 @@ impl<R: MarketRepo + 'static> Market<R> {
                 let reason = match entry.reason {
                     ClaimReason::Sold => EconomyReason::MarketSold { tax: *tax },
                     ClaimReason::ClanRefund => EconomyReason::Gold(EGoldLossType::ClanRefund),
+                    ClaimReason::LuckyDraw => EconomyReason::Gold(EGoldLossType::LuckyDrawWinner),
+                    ClaimReason::LuckyDrawRefund => {
+                        EconomyReason::Gold(EGoldLossType::LuckyDrawCancelled)
+                    }
+                    // Gold a king sent from the treasury (WP-2.2).
+                    ClaimReason::KingdomGift => {
+                        EconomyReason::Server(ServerEconomyReason::KingdomGift)
+                    }
+                    // Castle tax the owner clan's leader took (P11-104).
+                    ClaimReason::CastleTax => {
+                        EconomyReason::Server(ServerEconomyReason::CastleTaxWithdrawn)
+                    }
                     _ => returned,
                 };
                 (*gold, Vec::new(), reason)
@@ -426,6 +452,9 @@ impl<R: MarketRepo + 'static> Market<R> {
             reason,
             counterpart: match entry.reason {
                 ClaimReason::ClanRefund => Counterpart::Clan(None),
+                ClaimReason::LuckyDraw | ClaimReason::LuckyDrawRefund => Counterpart::None,
+                // As the claim that paid for it (K319).
+                ClaimReason::Recovered => Counterpart::None,
                 _ => Counterpart::Market(entry.listing.map(|listing| listing.0)),
             },
         };

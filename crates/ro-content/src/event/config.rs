@@ -134,6 +134,29 @@ pub struct TeamWarConfig {
     pub is_surrender_allowed: bool,
     /// `None` = leaving has no penalty.
     pub leave_ban: Option<LeaveBan>,
+    /// Whoever leaves the game so many times during the fight is put out of it (PN 5.0.0: more than twice in
+    /// Crystal Fortress War and Blood Valley); `None` = no limit.
+    pub expelled_after_logouts: Option<NonZeroU8>,
+    /// A player with a punishment that forbids attacks may not register (PN 2.0.9).
+    pub refuses_attack_restricted: bool,
+    /// The places go by the season battle-point ranking, not by the order of registration (PN 3.3.1).
+    pub admits_by_ranking: bool,
+    /// Parties are matched with parties and players alone with players alone (Blood Valley, F 13020).
+    pub parties_apart: bool,
+    /// [`Self::reward_minimum_share_percent`] measures the battle points a member gained in the room, not its event
+    /// points (Blood Valley, F 13020).
+    pub share_by_battle_points: bool,
+    /// The rooms of Inferno Temple ([`super::temple`]); `None` = the war has no such rooms.
+    pub temple: Option<super::temple::TempleConfig>,
+    /// The server makes the parties by level (official for Inferno Temple, F 18698): the party rule is the target of
+    /// the teams it makes, not a condition of a registration, and two teams are evened out by level, not by gear score.
+    pub parties_by_level: bool,
+    /// A registrant may not use the market until it enters the room (K410 (8): Inferno Temple, F 18698); trade is
+    /// refused to every registrant anyway.
+    pub locks_market: bool,
+    /// The server forms one party of each team in the room (Crystal Fortress War: PN 9.2.0 and the official guide
+    /// F 12820, automatic mixed-nation parties; RE E3: the client takes a server-formed party as it is).
+    pub forms_room_parties: bool,
 }
 
 /// `mount_race` (Phase 7 Task 18, K390 (3)).
@@ -218,6 +241,15 @@ pub struct DeathmatchConfig {
     /// The kills a player needs for the draw of the pool; `None` = every player inside draws.
     #[serde(default)]
     pub pool_minimum_kills: Option<NonZeroU32>,
+    /// Every room of prepared characters draws one class family at its start, and every character of it is of that
+    /// class (PN 11.0.0; PN 10.0.6 began it at 17:00); `false` = any class.
+    #[serde(default)]
+    pub one_class: bool,
+    /// The death match is a mode of the open zone the event is attached to, not a room (Death Valley's Deathmatch
+    /// mode, official guide F 20151): whoever enters plays a prepared character, the zone's monsters are gone, and the
+    /// players already there when it begins, and everybody when it ends, are sent out.
+    #[serde(default)]
+    pub open_zone: bool,
 }
 
 /// `seasonal`.
@@ -256,8 +288,10 @@ pub enum DungeonEntryRule {
     Key {
         /// The key. `None` = its number is not known: players cannot enter.
         item_id: Option<i32>,
-        /// What the key costs at the merchant, gold.
-        price_gold: NonZeroU64,
+        /// What the key costs at the merchant, gold. `None` = no merchant sells it: Kaleb's Dungeon Pass comes from
+        /// a quest (F 18270, F 3398).
+        #[serde(default)]
+        price_gold: Option<NonZeroU64>,
     },
 }
 
@@ -283,8 +317,13 @@ pub struct CastleWarConfig {
     pub clan_seats: NonZeroU16,
     /// Seats of the war.
     pub maximum_players: NonZeroU16,
-    /// The owner's share of the tax collected in Dorion, percent (K229 (3)).
+    /// The owner's share of the tax collected in Dorion, percent, assigned weekly (PN 10.0.6, K409 (7): 3).
     pub tax_share_percent: u8,
+    /// The Dorion tax the castle window shows (`CDWOptions` `MinTaxPercent`, `MaxTaxPercent`, `LunaskarTaxPercent`,
+    /// `ProteanTaxPercent`), percent: 5 (PN 10.0.6, K409 (7); the official window showed 5 in every recorded session);
+    /// `None` = the share.
+    #[serde(default)]
+    pub tax_percent: Option<u8>,
     /// The most gold the tax balance of the castle grows to; `None` = no limit.
     #[serde(default)]
     pub maximum_tax_balance: Option<NonZeroU64>,
@@ -292,6 +331,13 @@ pub struct CastleWarConfig {
     /// zone 5000, whose default level is Narungard); `None` = the zone's default level.
     #[serde(default)]
     pub level_path: Option<String>,
+    /// Skills nobody uses on the war's map while the war runs, by magic id (PN 10.0.6: the Stealth Potion).
+    #[serde(default)]
+    pub refused_skills: Vec<i32>,
+    /// Skills nobody casts on the castle's gates and its monument, by magic id (PN 10.0.6: Bloodlust, Curse and Great
+    /// Cause).
+    #[serde(default)]
+    pub refused_on_war_objects: Vec<i32>,
 }
 
 /// `hunting_race`. The prizes are the placement rows of the event in `content.event_completion_reward`.
@@ -315,16 +361,22 @@ pub struct CollectionRaceConfig {
     pub scenario_id: i32,
 }
 
-/// `five_clan`: the fight for the boss of Titan's Arena (official patch notes 10.0.0 item 32 and 10.0.4; K394 with the
-/// controller note of 2026-12-28; `docs/phase-9/world-events-plan.md`). The first clans of the ranking take a base and
-/// a crystal each; a destroyed crystal kills the players of its clan on the map; so many crystal losses put the clan
-/// out for so many hours, and so many deaths a character; below one share of the boss's health nobody enters any
-/// more, below a second one only the clan with the most players stays; the boss's death to that clan wins.
+/// `five_clan`: the fight for the boss of Titan's Arena (official patch notes 10.0.0 item 32, 10.0.4 and 12.0.1, the
+/// official forum post F20957 edited 27 Mar 2025; K394 with the controller note of 2026-12-28; K409 (8);
+/// `docs/phase-9/world-events-plan.md`, `docs/research/guide/events-2026-12-29.md` section 7). The first clans of each
+/// nation's ranking take a base and a crystal each; the boss appears a while after the map opens; a destroyed crystal
+/// kills the players of its clan on the map; so many crystal losses put the clan out for so many hours (a death limit
+/// for a character is optional: the official rules have none since F20957); below one share of the boss's health
+/// nobody enters any more, below a second one only the clan with the most players stays; the boss's death to that
+/// clan wins, and the slain boss stays away for so many hours.
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct FiveClanConfig {
-    /// The first clans of the ranking that take part, one base each (official: 5).
+    /// The bases of the arena, one clan each (official: 5, PN 10.0.0; the level places five).
     pub maximum_clans: NonZeroU8,
+    /// The places of its own nation's clan ranking a clan needs to enter (PN 12.0.1, 2 Jan 2026: the first clan of
+    /// the Lunaskar ranking and the first of the Protean ranking, so 1; PN 10.0.0's first 5 of one ranking is older).
+    pub nation_places: NonZeroU8,
     /// Seats of one clan (`DungeonsInfoDT` of the arena: 5 clan players).
     pub clan_seats: NonZeroU16,
     /// The crystal losses that put a clan out (official: 3).
@@ -333,8 +385,10 @@ pub struct FiveClanConfig {
     pub out_hours: NonZeroU16,
     /// The NPC of the crystals (4317: the `SpawnSSid` of the five `ATeam_Kristal_C` placed in `L_ClanBoss_5v5`).
     pub crystal_npc_id: i32,
-    /// The deaths a character has before it is out (official: 5).
-    pub death_rights: NonZeroU8,
+    /// The deaths a character has before it is out; `None` = no limit, the official rule: F20957 (edited 27 Mar 2025)
+    /// removed the 5 deaths of PN 10.0.0.
+    #[serde(default)]
+    pub death_rights: Option<NonZeroU8>,
     /// The boss of the arena (the level's one boss point: Balrog 21005).
     pub boss_npc_id: i32,
     /// Below this share of its health, percent, nobody enters any more (official: 50).
@@ -343,6 +397,17 @@ pub struct FiveClanConfig {
     pub last_clan_below_percent: u8,
     /// A player dead longer than this, seconds, is put out and may enter again (official: 2 minutes).
     pub dead_out_seconds: NonZeroU16,
+    /// When the boss appears and the bases' doors open after the map opens, seconds: the shortest and the longest
+    /// (F20957: between 5 and 7 minutes, so 300 and 420; the moment is drawn evenly between them, `guessed`).
+    pub boss_delay_seconds: [u16; 2],
+    /// How long the slain boss stays away, hours (PN 10.0.4: 72; K409 (8)).
+    pub boss_respawn_hours: NonZeroU16,
+    /// The spawn group of the boss, which no zone holds: the fight brings it when the boss is due (content 0985).
+    pub boss_spawn_group: String,
+    /// Skills nobody uses on the arena while the fight runs, by magic id (official forum thread 20957: Bloodlust; PN
+    /// 10.0.6: the Stealth Potion; content 1045). Without the key, none.
+    #[serde(default)]
+    pub refused_skills: Vec<i32>,
     /// The bases in their order, base 1 first: each the placed `FiveClansTownArena_C` whose box is the base area
     /// and the `PlayerTown_C` it belongs to (level export v11).
     pub bases: Vec<FiveClanBase>,
@@ -385,6 +450,17 @@ impl FiveClanConfig {
                 "bases: the box of {} has no positive half extent",
                 base.arena
             )));
+        }
+        let [shortest, longest] = self.boss_delay_seconds;
+        if shortest > longest {
+            return Err(EventProblem::Configuration(format!(
+                "boss_delay_seconds: the shortest {shortest} is above the longest {longest}"
+            )));
+        }
+        if self.boss_spawn_group.is_empty() {
+            return Err(EventProblem::Configuration(
+                "boss_spawn_group: empty".to_owned(),
+            ));
         }
         if self.last_clan_below_percent > self.closed_below_percent {
             return Err(EventProblem::Configuration(format!(
@@ -445,6 +521,9 @@ impl EventConfig {
             EventModuleKind::CastleWar => {
                 let config: CastleWarConfig = read(text)?;
                 percent("tax_share_percent", config.tax_share_percent)?;
+                if let Some(window) = config.tax_percent {
+                    percent("tax_percent", window)?;
+                }
                 Self::CastleWar(config)
             }
             EventModuleKind::Seasonal => Self::Seasonal(read(text)?),
@@ -585,6 +664,10 @@ impl TeamWarConfig {
                 )));
             }
         }
-        Ok(self)
+        let temple = self
+            .temple
+            .map(super::temple::TempleConfig::checked)
+            .transpose()?;
+        Ok(Self { temple, ..self })
     }
 }

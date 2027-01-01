@@ -82,7 +82,22 @@ async fn change(repo: &EventStateRepo, from: Option<ClanId>, to: Option<ClanId>)
     repo.change_owner(CASTLE, &change, at(1)).await.unwrap()
 }
 
+/// The weeks the helpers assign, one more each time: every [`collect`] is followed by its own weekly assignment.
+static WEEK: std::sync::atomic::AtomicI64 = std::sync::atomic::AtomicI64::new(1);
+
+/// A collection and the weekly assignment after it (K409 (7)): the balance then; `None` = nothing was collected.
 async fn collect(repo: &EventStateRepo, owner: ClanId, gold: i64, cap: Option<i64>) -> Option<i64> {
+    share(repo, owner, gold, cap).await?;
+    let week = WEEK.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let balance = repo
+        .assign_tax(CASTLE, week, cap.map(Gold), at(2))
+        .await
+        .unwrap();
+    Some(balance.expect("a new week is assigned").0)
+}
+
+/// A collection alone: the share not yet assigned then.
+async fn share(repo: &EventStateRepo, owner: ClanId, gold: i64, cap: Option<i64>) -> Option<i64> {
     let deposit = TaxDeposit {
         owner,
         gold: Gold(gold),
@@ -91,7 +106,7 @@ async fn collect(repo: &EventStateRepo, owner: ClanId, gold: i64, cap: Option<i6
     repo.collect_tax(CASTLE, &deposit, at(2))
         .await
         .unwrap()
-        .map(|balance| balance.0)
+        .map(|pending| pending.0)
 }
 
 /// A withdrawal in a transaction of its own.
@@ -131,6 +146,50 @@ async fn a_castle_begins_without_an_owner_and_keeps_its_row() {
             alliance: None,
             balance: Gold(70),
         })
+    );
+}
+
+/// K409 (7), PN 10.0.6: the share is assigned to the balance once a week: a second assignment of the same week moves
+/// nothing, the next week moves what came since; balance and share never pass the cap together.
+#[tokio::test]
+async fn the_share_reaches_the_balance_once_a_week() {
+    let db = TestDb::tx().await;
+    let repo = owned(db.pool()).await;
+    const MONDAY: i64 = 1_797_800_400;
+    const NEXT_MONDAY: i64 = MONDAY + 7 * 24 * 3600;
+    let cap = Some(Gold(1000));
+    assert_eq!(share(&repo, OWNER, 600, Some(1000)).await, Some(600));
+    assert_eq!(balance(&repo).await, 0, "not assigned yet");
+    assert_eq!(
+        repo.assign_tax(CASTLE, MONDAY, cap, at(3)).await.unwrap(),
+        Some(Gold(600))
+    );
+    assert_eq!(share(&repo, OWNER, 300, Some(1000)).await, Some(300));
+    assert_eq!(
+        repo.assign_tax(CASTLE, MONDAY, cap, at(4)).await.unwrap(),
+        None,
+        "the week is assigned already"
+    );
+    assert_eq!(
+        repo.assign_tax(CASTLE, MONDAY - 1, cap, at(4))
+            .await
+            .unwrap(),
+        None,
+        "an older week neither"
+    );
+    assert_eq!(balance(&repo).await, 600);
+    // 600 assigned and 300 waiting: only 100 more fit under the cap.
+    assert_eq!(share(&repo, OWNER, 500, Some(1000)).await, Some(400));
+    assert_eq!(
+        repo.assign_tax(CASTLE, NEXT_MONDAY, cap, at(5))
+            .await
+            .unwrap(),
+        Some(Gold(1000))
+    );
+    assert_eq!(
+        share(&repo, OWNER, 1, Some(1000)).await,
+        Some(0),
+        "at the cap"
     );
 }
 

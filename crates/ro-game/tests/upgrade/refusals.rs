@@ -392,3 +392,39 @@ async fn a_dead_player_upgrades_nothing() {
     s.player_mut().activity.posture = PlayerResHpType::PlayerUserDead;
     refused(&mut s, &anvil(1, 0, &[1]), Code::UpgradeTrading);
 }
+
+/// WP-5.9 (maintenance notes F 21019, 2025-01-03): after Join for an event (Inferno Temple in the notes) the
+/// item upgrade cannot be used, until the registration is over.
+#[tokio::test]
+async fn a_player_registered_for_an_event_upgrades_nothing() {
+    let mut s = smith().await;
+    s.set_items(&pair(held(1, BRACERS_6, 1)));
+    let character = s.player().character;
+    let registration = |notice| {
+        ro_game::instance::InstanceInput::Event(ro_game::event::message::EventInput::Registration {
+            character,
+            notice,
+        })
+    };
+    s.h.input(registration(
+        ro_game::event::registration::RegistrationNotice::Registered {
+            event: "inferno".to_owned(),
+            starts_in: 600,
+            is_squad: false,
+            // Inferno Temple closes the market to its registrants (K410 (8)).
+            locks_market: true,
+        },
+    ));
+    s.h.ack();
+    s.rest();
+    refused(&mut s, &anvil(1, 0, &[1]), Code::UpgradeTrading);
+    s.h.input(registration(
+        ro_game::event::registration::RegistrationNotice::Over(
+            ro_game::event::registration::RegistrationEnd::Own,
+        ),
+    ));
+    s.h.ack();
+    s.rest();
+    // Vacuum guard: the same request starts once the registration is over.
+    let _job = s.attempt(&anvil(1, 0, &[1]), 0);
+}

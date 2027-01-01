@@ -238,6 +238,8 @@ pub(crate) struct Inner {
     pub gm_networks: AllowedNetworks,
     /// What checks the `secret` of `/pre-login`.
     pub pre_login_salt: Option<crate::PreLoginSalt>,
+    /// The 2FA of the login and the sessions that wait for their code (K414 (4)).
+    pub two_factor: crate::two_factor::TwoFactorGate,
 }
 
 /// The shared state of the login API's handlers. Cheap to clone.
@@ -302,7 +304,18 @@ impl LoginState {
             password_changes: PasswordChanges::default(),
             gm_networks: cfg.gm_networks.clone(),
             pre_login_salt: cfg.pre_login_salt.clone(),
+            two_factor: crate::two_factor::TwoFactorGate::default(),
         })))
+    }
+
+    /// The login that asks the 2FA code of the accounts that have it on, judged by `desk` (K414 (4)). Without it
+    /// no login asks a code. A second desk is ignored.
+    #[must_use]
+    pub fn with_two_factor(self, desk: Arc<dyn crate::two_factor::LoginTwoFactor>) -> Self {
+        if !self.0.two_factor.set_desk(desk) {
+            tracing::warn!("a second 2fa desk of the login was ignored");
+        }
+        self
     }
 
     /// The token signing keys of this process. For tests that issue or read tokens as the server

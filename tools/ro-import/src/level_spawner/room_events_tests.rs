@@ -9,11 +9,16 @@ use serde_json::json;
 use super::events::RUN_MODE_ATTACH;
 use super::export::LevelSpawners;
 use super::rewards::{RewardOutcome, rewards};
-use super::room_events::{BASE, CalendarRow, EVENTS, EventSpec, room_events};
+use super::room_events::{
+    BASE, CASTLE_WAR_EVERY_TWO_WEEKS, CalendarRow, DAY_CORRECTIONS, DEATH_VALLEY_DEATHMATCH_EVENT,
+    DEATHMATCH_LEVEL_85_ROUND, DEATHMATCH_LEVEL_85_START_MINUTE, EVENTS, EventSpec,
+    OFFICIAL_SCHEDULES_ON, REGISTRATION_LEAD, REGISTRATION_LEAD_K409, SCHEDULES_ON_K409,
+    room_events,
+};
 use super::rooms::{EventRoom, GearGifts, Gift, GiftList, LevelGifts};
 use super::rows::{EventReward, RowStatus};
 use super::seed::Context;
-use super::settings::{self, Settings};
+use super::settings::{self, LaterSettings, Settings};
 
 const VALLEY: &str = "/Game/Maps/BloodValley/L_BloodValley";
 
@@ -652,6 +657,10 @@ fn the_migration_holds_the_settings_of_the_seed() {
     const MIGRATION: &str = include_str!("../../../../migrations/content/0321_event_settings.sql");
     let mut compared = 0;
     for spec in &EVENTS {
+        // K410 (16): content 0971 writes the whole row of this later event (`the_death_valley_mode_migration_holds_the_seed_row`).
+        if spec.event_id == DEATH_VALLEY_DEATHMATCH_EVENT {
+            continue;
+        }
         let Some(settings) = spec.settings else {
             assert!(
                 !MIGRATION.contains(&format!("WHERE code = '{}';", spec.code)),
@@ -739,6 +748,34 @@ fn the_later_migration_holds_the_level_of_the_castle_war() {
         ),
         "the settings name the spec's level, and the war runs in rooms"
     );
+}
+
+/// P11-055, content 0926: the cap of the castle's tax balance the official window shows; the migration holds the seed's
+/// text, so a database seeded before and a new one say the same, and an operator's own cap is kept.
+#[test]
+fn the_later_migration_holds_the_cap_of_the_castle_tax() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/0926_castle_tax_cap_observed.sql");
+    let later = &settings::CASTLE_TAX_CAP;
+    assert!(
+        settings::CASTLE_DEFENCE_WAR
+            .later
+            .iter()
+            .any(|l| std::ptr::eq(*l, later))
+    );
+    assert!(MIGRATION.contains(&format!(
+        "configuration = '{}'::jsonb || configuration",
+        later.configuration
+    )));
+    assert!(MIGRATION.contains(&format!(
+        "row_basis = row_basis || '; {}'",
+        later.basis.replace('\'', "''")
+    )));
+    assert!(MIGRATION.contains(
+        "WHERE code = 'castle_defence_war' AND NOT configuration ? 'maximum_tax_balance'"
+    ));
+    let cap: serde_json::Value = serde_json::from_str(later.configuration).unwrap();
+    assert_eq!(cap["maximum_tax_balance"].as_u64(), Some(4_000_000_000));
 }
 
 /// The settings a later migration brought (K390 (3): the course of the mount race, content 0911): the migration
@@ -864,6 +901,73 @@ fn the_later_migration_holds_the_check_points_of_the_mount_race() {
     );
 }
 
+/// WP-5.1 (K411 (19)), content 1020: the official dungeon entries; the migration holds the seed's text, so a database
+/// seeded before and a new one say the same (the migration merges over the entry, as the seed's later settings do).
+#[test]
+fn the_later_migration_holds_the_official_dungeon_entries() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/1020_dungeon_entries_official.sql");
+    let cases: [(&Settings, &LaterSettings, &str); 3] = [
+        (
+            &settings::SOLO_DUNGEON,
+            &settings::SOLO_DUNGEON_TWICE,
+            "solo_dungeon",
+        ),
+        (
+            &settings::SVALAND,
+            &settings::SVALAND_OFFICIAL,
+            "svaland_dungeon",
+        ),
+        (
+            &settings::KALEBS_DUNGEON,
+            &settings::KALEB_PASS,
+            "kaleb_dungeon",
+        ),
+    ];
+    for (owner, later, code) in cases {
+        assert!(
+            owner.later.iter().any(|l| std::ptr::eq(*l, later)),
+            "{code}"
+        );
+        assert!(
+            MIGRATION.contains(&format!("WHERE code = '{code}'")),
+            "{code}"
+        );
+        assert!(
+            MIGRATION.contains(&format!(
+                "row_basis = row_basis || '; {}'",
+                later.basis.replace('\'', "''")
+            )),
+            "{code}"
+        );
+        if later.configuration != "{}" {
+            assert!(
+                MIGRATION.contains(&format!(
+                    "configuration = configuration || '{}'::jsonb",
+                    later.configuration
+                )),
+                "{code}"
+            );
+        }
+    }
+    let entry = |later: &LaterSettings| -> serde_json::Value {
+        serde_json::from_str::<serde_json::Value>(later.configuration).unwrap()["entry"].clone()
+    };
+    assert_eq!(
+        entry(&settings::SOLO_DUNGEON_TWICE),
+        serde_json::json!({"daily": 2})
+    );
+    assert_eq!(
+        entry(&settings::KALEB_PASS),
+        serde_json::json!({"key": {"item_id": 509_110_002}}),
+        "vacuum guard: the pass is read"
+    );
+    assert_eq!(
+        MIGRATION.matches("UPDATE content.event_definition").count(),
+        3
+    );
+}
+
 /// The Snowball War is the death match in snowball mode (C8 sweep; content 0923): the migration holds the seed's text.
 #[test]
 fn the_later_migration_holds_the_snow_war_mode() {
@@ -891,4 +995,679 @@ fn the_later_migration_holds_the_snow_war_mode() {
         serde_json::json!(true),
         "vacuum guard: the mode is read"
     );
+}
+
+/// A later migration that takes a key out and names a lowest level (Phase 11 events sweep, content 0950).
+static OFFICIAL_LATER: LaterSettings = LaterSettings {
+    configuration: "{}",
+    basis: "official: a test",
+    removes: &["leave_ban"],
+    minimum_level: Some(84),
+};
+
+static OFFICIAL_SETTINGS: Settings = Settings {
+    configuration: r#"{"leave_ban": {"leaves": 2, "window_days": 7, "barred_events": 3}, "draw_minimum_score": 375}"#,
+    winning_score: None,
+    minimum_battle_point: None,
+    duration_minutes: None,
+    preparation_minutes: None,
+    basis: "settings: a test",
+    later: &[&OFFICIAL_LATER],
+};
+
+static WITH_OFFICIAL: [EventSpec; 2] = [
+    EventSpec {
+        event_id: -6,
+        code: "blood_valley",
+        module: "team_war",
+        level: Some(VALLEY),
+        has_room: true,
+        calendar_name: Some("Blood Valley"),
+        duration_from_room: true,
+        score_from_room: true,
+        settings: Some(&OFFICIAL_SETTINGS),
+        ..BASE
+    },
+    EventSpec {
+        event_id: -11,
+        code: "sevenfold",
+        name: "Sevenfold",
+        module: "sevenfold",
+        run_mode: RUN_MODE_ATTACH,
+        calendar_name: Some("Sevenfold"),
+        name_source: "DT_EventCalender EventName",
+        ..BASE
+    },
+];
+
+/// The official corrections of the events sweep reach the seed: a later key is taken out of the configuration, a
+/// later lowest level replaces the calendar's, and the client's Saturday Sevenfold runs on Sunday.
+#[test]
+fn later_removals_levels_and_day_corrections_reach_the_seed() {
+    let context = Context {
+        room_events: &WITH_OFFICIAL,
+        ..context(vec![
+            calendar("BloodValley", "Blood Valley", 3, "22", "00", "70-85"),
+            calendar("Sevenfold", "Sevenfold", 2, "22", "00", "84-85"),
+            calendar("Sevenfold2", "Sevenfold", 6, "00", "00", "84-85"),
+        ])
+    };
+    let (seed, errors) = room_events(&levels(vec![valley_room()]), &context);
+    assert!(errors.is_empty(), "{errors:?}");
+    let [valley, sevenfold] = seed.definitions.as_slice() else {
+        panic!("{:?}", seed.definitions)
+    };
+    assert_eq!(
+        (valley.minimum_level, valley.maximum_level),
+        (Some(84), Some(85)),
+        "the later level replaces the calendar's 70"
+    );
+    assert!(!valley.configuration.contains_key("leave_ban"));
+    assert_eq!(valley.configuration["draw_minimum_score"], json!(375));
+    assert!(
+        valley
+            .provenance
+            .basis
+            .ends_with("; settings: a test; official: a test")
+    );
+    // Without a later level the calendar's lowest level stands.
+    assert_eq!(sevenfold.minimum_level, Some(84));
+    let weekly: Vec<(Option<&str>, Option<i16>, Option<i16>)> = seed
+        .schedules
+        .iter()
+        .filter(|s| s.event_id == -11)
+        .map(|s| {
+            (
+                s.calendar_event_key.as_deref(),
+                s.weekday_mask,
+                s.start_minute_of_day,
+            )
+        })
+        .collect();
+    // Day 2 → Tuesday (bit 1); the client's day 6 (Saturday, bit 5) becomes Sunday (bit 6).
+    assert_eq!(
+        weekly,
+        [
+            (Some("Sevenfold"), Some(2), Some(1320)),
+            (Some("Sevenfold2"), Some(64), Some(0)),
+        ]
+    );
+    let corrected = seed
+        .schedules
+        .iter()
+        .find(|s| s.calendar_event_key.as_deref() == Some("Sevenfold2"))
+        .unwrap();
+    assert!(corrected.provenance.basis.contains("forum F 21627"));
+}
+
+/// Content 0950 holds the seed's official corrections: the mount race without its leave ban, the Crystal Fortress
+/// loser paid from 25 points, Inferno and the death match from level 84, the Sunday Sevenfold.
+#[test]
+fn the_official_rules_migration_holds_the_seed_text() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/0950_event_official_rules.sql");
+    let mut compared = 0;
+    for (owner, later, code) in [
+        (
+            &settings::MOUNT_RACE,
+            &settings::MOUNT_RACE_NO_LEAVE_BAN,
+            "mount_race",
+        ),
+        (
+            &settings::CRYSTAL_FORTRESS_WAR,
+            &settings::CRYSTAL_FORTRESS_LOSER,
+            "crystal_fortress_war",
+        ),
+        (
+            &settings::INFERNO_TEMPLE,
+            &settings::INFERNO_TEMPLE_LEVEL,
+            "inferno_temple",
+        ),
+        (
+            &settings::DEATHMATCH,
+            &settings::DEATHMATCH_LEVEL,
+            "deathmatch",
+        ),
+    ] {
+        assert!(
+            owner.later.iter().any(|l| std::ptr::eq(*l, later)),
+            "{code}"
+        );
+        let end = format!("WHERE code = '{code}'");
+        let statement = MIGRATION
+            .split_inclusive(";\n")
+            .find(|s| s.contains(&end))
+            .unwrap_or_else(|| panic!("{code} is not in the migration"));
+        assert!(
+            statement.contains(&format!(
+                "row_basis = row_basis || '; {}'",
+                later.basis.replace('\'', "''")
+            )),
+            "{code}"
+        );
+        if later.configuration != "{}" {
+            assert!(
+                statement.contains(&format!(
+                    "configuration = '{}'::jsonb || ",
+                    later.configuration
+                )),
+                "{code}"
+            );
+        }
+        for key in later.removes {
+            assert!(
+                statement.contains(&format!("configuration - '{key}'")),
+                "{code} {key}"
+            );
+        }
+        if let Some(level) = later.minimum_level {
+            assert!(
+                statement.contains(&format!("minimum_level = {level},")),
+                "{code}"
+            );
+        }
+        compared += 1;
+    }
+    assert_eq!(
+        compared, 4,
+        "vacuum guard: the four corrections are compared"
+    );
+    assert_eq!(settings::MOUNT_RACE_NO_LEAVE_BAN.removes, ["leave_ban"]);
+    assert_eq!(
+        settings::CRYSTAL_FORTRESS_LOSER.removes,
+        ["loser_minimum_winner_percent"]
+    );
+    assert_eq!(settings::INFERNO_TEMPLE_LEVEL.minimum_level, Some(84));
+    assert_eq!(settings::DEATHMATCH_LEVEL.minimum_level, Some(84));
+    let [(key, day, why)] = DAY_CORRECTIONS;
+    assert_eq!((key, day), ("Sevenfold2", 7));
+    assert!(MIGRATION.contains(&format!(
+        "row_basis = row_basis || '; {}'\nWHERE calendar_event_key = '{key}' AND weekday_mask = 32;",
+        why.replace('\'', "''")
+    )));
+    assert!(MIGRATION.contains("weekday_mask = 64,"));
+}
+
+/// Content 0960 holds the seed's official team-war rules (Phase 11 WP-A): the settings of Crystal Fortress War and
+/// Blood Valley, and their schedules on with the registration 4 minutes before the start (K409 (4), (10)).
+#[test]
+fn the_team_war_migration_holds_the_seed_text() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/0960_team_war_official_rules.sql");
+    let mut compared = 0;
+    for (owner, later, code) in [
+        (
+            &settings::CRYSTAL_FORTRESS_WAR,
+            &settings::CRYSTAL_FORTRESS_RULES,
+            "crystal_fortress_war",
+        ),
+        (
+            &settings::BLOOD_VALLEY,
+            &settings::BLOOD_VALLEY_RULES,
+            "blood_valley",
+        ),
+    ] {
+        assert!(
+            owner.later.iter().any(|l| std::ptr::eq(*l, later)),
+            "{code}"
+        );
+        let end = format!("WHERE code = '{code}' AND NOT configuration ? 'admits_by_ranking';");
+        let statement = MIGRATION
+            .split_inclusive(";\n")
+            .find(|s| s.contains(&end))
+            .unwrap_or_else(|| panic!("{code} is not in the migration"));
+        assert!(
+            statement.contains(&format!(
+                "configuration = '{}'::jsonb || configuration,",
+                later.configuration
+            )),
+            "{code}"
+        );
+        assert!(
+            statement.contains(&format!(
+                "row_basis = row_basis || '; {}'",
+                later.basis.replace('\'', "''")
+            )),
+            "{code}"
+        );
+        let keys: serde_json::Value = serde_json::from_str(later.configuration).unwrap();
+        assert_eq!(keys["admits_by_ranking"], json!(true), "{code}");
+        assert_eq!(keys["refuses_attack_restricted"], json!(true), "{code}");
+        assert_eq!(keys["expelled_after_logouts"], json!(3), "{code}");
+        let spec = EVENTS.iter().find(|spec| spec.code == code).unwrap();
+        assert_eq!(spec.schedules_on, Some(SCHEDULES_ON_K409), "{code}");
+        assert_eq!(
+            spec.registration_lead,
+            Some(REGISTRATION_LEAD_K409),
+            "{code}"
+        );
+        assert!(MIGRATION.contains(&format!("'{code}'")), "{code}");
+        compared += 1;
+    }
+    assert_eq!(compared, 2, "vacuum guard: both team wars are compared");
+    let valley: serde_json::Value =
+        serde_json::from_str(settings::BLOOD_VALLEY_RULES.configuration).unwrap();
+    assert_eq!(valley["team_size"], json!(160));
+    let (minutes, why) = REGISTRATION_LEAD_K409;
+    assert!(MIGRATION.contains(&format!("registration_lead_minutes = {minutes},")));
+    assert!(MIGRATION.contains(&format!(
+        "row_basis = s.row_basis || '; on ({SCHEDULES_ON_K409}); {}'",
+        why.replace('\'', "''")
+    )));
+    // Only these two events are switched on here: no other spec names this registration (the other events of K409 (4)
+    // come with migrations of their own).
+    let on: Vec<&str> = EVENTS
+        .iter()
+        .filter(|spec| {
+            spec.schedules_on == Some(SCHEDULES_ON_K409)
+                && spec.registration_lead == Some(REGISTRATION_LEAD_K409)
+        })
+        .map(|spec| spec.code)
+        .collect();
+    assert_eq!(on, ["crystal_fortress_war", "blood_valley"]);
+}
+
+/// K409 (4), (10): a spec that switches its schedules on and names a registration lead seeds them so, with the reason
+/// in the basis.
+#[test]
+fn a_registration_lead_reaches_the_seeded_schedules() {
+    static LEAD: [EventSpec; 1] = [EventSpec {
+        event_id: -6,
+        code: "blood_valley",
+        module: "team_war",
+        level: Some(VALLEY),
+        has_room: true,
+        calendar_name: Some("Blood Valley"),
+        duration_from_room: true,
+        score_from_room: true,
+        schedules_on: Some("K409 (4)"),
+        registration_lead: Some((4, "a test lead")),
+        ..BASE
+    }];
+    let context = Context {
+        room_events: &LEAD,
+        ..context(vec![calendar(
+            "BloodValley",
+            "Blood Valley",
+            3,
+            "22",
+            "00",
+            "70-85",
+        )])
+    };
+    let (seed, errors) = room_events(&levels(vec![valley_room()]), &context);
+    assert!(errors.is_empty(), "{errors:?}");
+    let [schedule] = seed.schedules.as_slice() else {
+        panic!("{:?}", seed.schedules)
+    };
+    assert!(schedule.is_enabled);
+    assert_eq!(schedule.registration_lead_minutes, Some(4));
+    assert!(
+        schedule
+            .provenance
+            .basis
+            .ends_with("on (K409 (4)); a test lead"),
+        "{}",
+        schedule.provenance.basis
+    );
+}
+/// K409 (4), (5) and (10): the official schedules of the Mount Race and the death match are on, each opening its
+/// registration 4 minutes before the start; the death match adds its level 85 round at 18:00 beside the calendar's
+/// level 65 round of 17:00 (schedule 2), and plays one class per room (PN 11.0.0).
+#[test]
+fn the_mount_race_and_death_match_schedules_are_on_with_two_death_match_profiles() {
+    // The real specs of both events, on the test level with its one room.
+    let on_valley = |code: &str| {
+        let spec = EVENTS.iter().find(|spec| spec.code == code).unwrap();
+        EventSpec {
+            level: Some(VALLEY),
+            ..*spec
+        }
+    };
+    let specs: &'static [EventSpec] =
+        Box::leak(vec![on_valley("mount_race"), on_valley("deathmatch")].into_boxed_slice());
+    let context = Context {
+        room_events: specs,
+        ..context(vec![
+            calendar("MountRun", "Mount Race", 0, "10", "00", "60-85"),
+            calendar("MountRun_0", "Mount Race", 0, "15", "00", "60-85"),
+            calendar("MountRun_1", "Mount Race", 0, "18", "00", "60-85"),
+            calendar("MountRun_2", "Mount Race", 0, "6", "00", "60-85"),
+            calendar("deathmacth", "Deathmatch", 0, "11", "00", "70-85"),
+            calendar("deathmacth_0", "Deathmatch", 0, "17", "00", "70-85"),
+            calendar("deathmacth_1", "Deathmatch", 0, "3", "00", "70-85"),
+        ])
+    };
+    let (seed, errors) = room_events(&levels(vec![valley_room()]), &context);
+    assert!(errors.is_empty(), "{errors:?}");
+    /// Event, number, start minute, calendar key, registration lead, switched on.
+    type Line<'a> = (i32, i16, Option<i16>, Option<&'a str>, Option<i32>, bool);
+    let schedules: Vec<Line<'_>> = seed
+        .schedules
+        .iter()
+        .map(|s| {
+            (
+                s.event_id,
+                s.schedule_number,
+                s.start_minute_of_day,
+                s.calendar_event_key.as_deref(),
+                s.registration_lead_minutes,
+                s.is_enabled,
+            )
+        })
+        .collect();
+    assert_eq!(
+        schedules,
+        [
+            (-8, 1, Some(600), Some("MountRun"), Some(4), true),
+            (-8, 2, Some(900), Some("MountRun_0"), Some(4), true),
+            (-8, 3, Some(1080), Some("MountRun_1"), Some(4), true),
+            (-8, 4, Some(360), Some("MountRun_2"), Some(4), true),
+            (-10, 1, Some(660), Some("deathmacth"), Some(4), true),
+            (-10, 2, Some(1020), Some("deathmacth_0"), Some(4), true),
+            (-10, 3, Some(180), Some("deathmacth_1"), Some(4), true),
+            // K409 (5): the level 85 round at 18:00
+            (
+                -10,
+                4,
+                Some(DEATHMATCH_LEVEL_85_START_MINUTE),
+                None,
+                Some(4),
+                true
+            ),
+        ]
+    );
+    assert!(seed.schedules.iter().all(|s| {
+        s.provenance
+            .basis
+            .contains(&format!("on ({OFFICIAL_SCHEDULES_ON})"))
+            && s.provenance.basis.ends_with(REGISTRATION_LEAD.1)
+    }));
+    let death_match = seed.definitions.iter().find(|d| d.event_id == -10).unwrap();
+    // Schedule 2 (17:00) keeps the level 65 set, every other round the event's level 85 set.
+    assert_eq!(
+        death_match.configuration["schedule_levels"],
+        json!([{"schedule_number": 2, "character_level": 65}])
+    );
+    assert_eq!(death_match.configuration["character_level"], json!(85));
+    assert_eq!(death_match.configuration["one_class"], json!(true));
+}
+
+/// Content 0970 holds the seed's text: the class rule of the death match, the schedules switched on with the
+/// registration of K409 (10), and the level 85 round of K409 (5).
+#[test]
+fn the_migration_holds_the_schedules_and_the_class_rule_of_the_seed() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/0970_events_mount_race_deathmatch.sql");
+    let later = &settings::DEATHMATCH_ONE_CLASS;
+    assert!(
+        settings::DEATHMATCH
+            .later
+            .iter()
+            .any(|l| std::ptr::eq(*l, later))
+    );
+    let quoted = |text: &str| text.replace('\'', "''");
+    for needle in [
+        format!(
+            "configuration = '{}'::jsonb || configuration",
+            later.configuration
+        ),
+        format!("row_basis = row_basis || '; {}'", quoted(later.basis)),
+        "WHERE code = 'deathmatch' AND NOT configuration ? 'one_class'".to_owned(),
+        format!(
+            "'on ({OFFICIAL_SCHEDULES_ON})') || '; {}'",
+            quoted(REGISTRATION_LEAD.1)
+        ),
+        format!("registration_lead_minutes = {}", REGISTRATION_LEAD.0),
+        "WHERE event_id IN (-8, -10) AND calendar_event_key IS NOT NULL".to_owned(),
+        format!(
+            "SELECT event_id, 4, 'daily', {DEATHMATCH_LEVEL_85_START_MINUTE}, {}, 'all', 'skip', true",
+            REGISTRATION_LEAD.0
+        ),
+        format!(
+            "'{}; on ({OFFICIAL_SCHEDULES_ON}); {}'",
+            quoted(DEATHMATCH_LEVEL_85_ROUND),
+            quoted(REGISTRATION_LEAD.1)
+        ),
+    ] {
+        assert!(MIGRATION.contains(&needle), "{needle}");
+    }
+    let rule: serde_json::Value = serde_json::from_str(later.configuration).unwrap();
+    assert_eq!(
+        rule["one_class"],
+        json!(true),
+        "vacuum guard: the rule is read"
+    );
+}
+
+/// K410 (16): Death Valley's Deathmatch mode is an attached death match of zone 6000 without a schedule (an operator
+/// starts it), and content 0971 writes the seed's row into a database seeded before.
+#[test]
+fn the_death_valley_mode_migration_holds_the_seed_row() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/0971_death_valley_deathmatch.sql");
+    let all: &'static [EventSpec; 20] = &EVENTS;
+    let specs = &all[all.len() - 1..];
+    let [spec] = specs else { panic!("one event") };
+    assert_eq!(
+        spec.event_id, DEATH_VALLEY_DEATHMATCH_EVENT,
+        "the last row of EVENTS"
+    );
+    let level = spec.level.unwrap();
+    let context = Context {
+        zone_levels: BTreeMap::from([(level.to_owned(), BTreeSet::from([6000]))]),
+        room_events: specs,
+        ..context(vec![])
+    };
+    let (seed, errors) = room_events(&levels(vec![]), &context);
+    assert!(errors.is_empty(), "{errors:?}");
+    let [mode] = seed.definitions.as_slice() else {
+        panic!("{:?}", seed.definitions)
+    };
+    assert_eq!(
+        (
+            mode.event_id,
+            mode.code.as_str(),
+            mode.module.as_str(),
+            mode.run_mode.as_str(),
+            mode.zone_id,
+            mode.room_type,
+            mode.duration_minutes,
+        ),
+        (
+            -110,
+            "death_valley_deathmatch",
+            "deathmatch",
+            "attach",
+            Some(6000),
+            None,
+            None
+        )
+    );
+    assert_eq!(mode.configuration["open_zone"], json!(true));
+    assert!(
+        seed.schedules.is_empty(),
+        "no fixed hour: an operator starts it"
+    );
+    let settings = spec.settings.unwrap();
+    for needle in [
+        "SELECT -110, 'death_valley_deathmatch', 'Death Valley Deathmatch', 'deathmatch', 6000, 'attach', 0, '{}',"
+            .to_owned(),
+        format!("'{}', 1, true, 'guessed',", settings.configuration),
+        format!("'{}'", mode.provenance.basis.replace('\'', "''")),
+        "WHERE EXISTS (SELECT 1 FROM content.event_definition WHERE event_id = -10)".to_owned(),
+    ] {
+        assert!(MIGRATION.contains(&needle), "{needle}");
+    }
+    let written: serde_json::Map<String, serde_json::Value> =
+        serde_json::from_str(settings.configuration).unwrap();
+    assert_eq!(written, mode.configuration, "the configuration of the seed");
+}
+
+/// K409 (6): the castle war every two weeks from Saturday 9 Jan 2027 21:30 (UTC+3), an `interval` schedule that is
+/// switched on beside the disabled dated start; content 0980 holds the seed's text.
+#[test]
+fn the_castle_war_runs_every_two_weeks_from_the_guides_week() {
+    static CASTLE: [EventSpec; 1] = [EventSpec {
+        event_id: -23,
+        code: "castle_defence_war",
+        name: "Castle Defence War",
+        module: "castle_war",
+        run_mode: RUN_MODE_ATTACH,
+        room_type: Some("CastleDefenseWar"),
+        level: Some(VALLEY),
+        name_source: "EEVTRoomType::CastleDefenseWar",
+        duration_minutes: Some(60),
+        preparation_minutes: Some(10),
+        minimum_level: Some(80),
+        once_start: Some("2026-01-03T21:30:00+03:00"),
+        interval_start: Some(CASTLE_WAR_EVERY_TWO_WEEKS),
+        research_source: "https://example.invalid/page",
+        ..BASE
+    }];
+    let context = Context {
+        room_events: &CASTLE,
+        ..context(vec![])
+    };
+    let (seed, errors) = room_events(&levels(vec![]), &context);
+    assert!(errors.is_empty(), "{errors:?}");
+    let rows: Vec<_> = seed
+        .schedules
+        .iter()
+        .map(|s| {
+            (
+                s.schedule_number,
+                s.kind.as_str(),
+                s.start_at_seconds,
+                s.valid_from_seconds,
+                s.interval_minutes,
+                s.is_enabled,
+            )
+        })
+        .collect();
+    // 2027-01-09 21:30 at UTC+3 = 18:30 UTC, a Saturday; two weeks = 20,160 minutes
+    assert_eq!(
+        rows,
+        [
+            (1, "once", Some(1_767_465_000), None, None, false),
+            (2, "interval", None, Some(1_799_519_400), Some(20_160), true),
+        ]
+    );
+    let interval = &seed.schedules[1];
+    assert_eq!(interval.provenance.status, RowStatus::Guessed);
+    assert_eq!(interval.provenance.basis, CASTLE_WAR_EVERY_TWO_WEEKS.basis);
+    let spec = EVENTS
+        .iter()
+        .find(|spec| spec.code == "castle_defence_war")
+        .unwrap();
+    assert_eq!(
+        spec.interval_start.map(|start| start.first),
+        Some(CASTLE_WAR_EVERY_TWO_WEEKS.first),
+        "the seed's castle war has it"
+    );
+
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/0980_castle_war_every_two_weeks.sql");
+    assert!(MIGRATION.contains(&format!(
+        "'{}'",
+        CASTLE_WAR_EVERY_TWO_WEEKS.basis.replace('\'', "''")
+    )));
+    assert!(
+        MIGRATION.contains(
+            "'interval', to_timestamp(1799519400), 20160, 'all', 'skip', true, 'guessed'"
+        )
+    );
+    assert!(MIGRATION.contains("WHERE d.code = 'castle_defence_war'"));
+}
+
+/// PN 10.0.6 item 11, content 0981: the castle war's combat limits; the migration holds the seed's text.
+#[test]
+fn the_later_migration_holds_the_combat_limits_of_the_castle_war() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/0981_castle_war_combat_limits.sql");
+    let later = &settings::CASTLE_WAR_COMBAT_LIMITS;
+    assert!(
+        settings::CASTLE_DEFENCE_WAR
+            .later
+            .iter()
+            .any(|l| std::ptr::eq(*l, later))
+    );
+    assert!(MIGRATION.contains(&format!(
+        "configuration = '{}'::jsonb || configuration",
+        later.configuration
+    )));
+    assert!(MIGRATION.contains(&format!(
+        "row_basis = row_basis || '; {}'",
+        later.basis.replace('\'', "''")
+    )));
+    assert!(
+        MIGRATION
+            .contains("WHERE code = 'castle_defence_war' AND NOT configuration ? 'refused_skills'")
+    );
+    let lists: serde_json::Value = serde_json::from_str(later.configuration).unwrap();
+    assert_eq!(
+        lists["refused_skills"],
+        json!([30_075_636]),
+        "the Stealth Potion"
+    );
+    assert_eq!(
+        lists["refused_on_war_objects"].as_array().map(Vec::len),
+        Some(10),
+        "four Bloodlust, four Curse, two Great Cause"
+    );
+}
+
+/// K409 (7), content 0982: the castle window's Dorion tax of 5 %; the migration holds the seed's text.
+#[test]
+fn the_later_migration_holds_the_castle_tax() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/0982_castle_tax_weekly.sql");
+    let later = &settings::CASTLE_WAR_TAX;
+    assert!(
+        settings::CASTLE_DEFENCE_WAR
+            .later
+            .iter()
+            .any(|l| std::ptr::eq(*l, later))
+    );
+    assert!(MIGRATION.contains(&format!(
+        "configuration = '{}'::jsonb || configuration",
+        later.configuration
+    )));
+    assert!(MIGRATION.contains(&format!(
+        "row_basis = row_basis || '; {}'",
+        later.basis.replace('\'', "''")
+    )));
+    assert!(
+        MIGRATION
+            .contains("WHERE code = 'castle_defence_war' AND NOT configuration ? 'tax_percent'")
+    );
+    let tax: serde_json::Value = serde_json::from_str(later.configuration).unwrap();
+    assert_eq!(tax["tax_percent"], json!(5));
+}
+
+/// RE E3 (BATCH17-A): content 1031 carries the seed's `forms_room_parties` of Crystal Fortress War, word for word.
+#[test]
+fn the_room_party_migration_holds_the_seed_text() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/1031_crystal_fortress_room_parties.sql");
+    let later = &settings::CRYSTAL_FORTRESS_PARTIES;
+    assert!(
+        settings::CRYSTAL_FORTRESS_WAR
+            .later
+            .iter()
+            .any(|l| std::ptr::eq(*l, later))
+    );
+    assert!(MIGRATION.contains(&format!(
+        "configuration = '{}'::jsonb || configuration,",
+        later.configuration
+    )));
+    assert!(MIGRATION.contains(&format!(
+        "row_basis = row_basis || '; {}'",
+        later.basis.replace('\'', "''")
+    )));
+    assert!(MIGRATION.contains(
+        "WHERE code = 'crystal_fortress_war' AND NOT configuration ? 'forms_room_parties';"
+    ));
+    let keys: serde_json::Value = serde_json::from_str(later.configuration).unwrap();
+    assert_eq!(keys["forms_room_parties"], json!(true));
 }

@@ -30,6 +30,11 @@
 //! that never respawns (removed after its corpse time) was not captured; its channel closes with
 //! `Relevancy` too, the only reason seen on the class (guessed, `docs/phase-3/guessed-values.md`).
 //!
+//! **A portal gate** (BATCH21-L) is a spawned NPC's body whose actor is of the class its spawn point names
+//! (`crate::npc::replicated::BodyClass`): its open names that class's archetype ([`DynamicActor::class`]), its interest
+//! radius is that class's, and its RPCs carry the class's cache size; its state is a spawned NPC's
+//! ([`DynamicRep::Npc`]). The archetypes are kept by class, so each gate class has its own.
+//!
 //! **A castle gate** (CW-DOOR) is a spawned NPC's body whose actor the level places: its entry here is
 //! [`DynamicActor::is_placed`], opened by its path without spawn information, with the door's class and its state
 //! ([`DynamicRep::Gate`]). Its channel closes as a spawned NPC's does: the client keeps the door it loaded with the
@@ -53,7 +58,7 @@ use crate::instance::DisappearReason;
 use crate::loot::{LootBox, LootBoxId};
 use crate::npc::NpcArena;
 use crate::npc::replicated::{
-    GATE_ACTOR_CLASS, GATE_RPC_NET_CACHE_CLASS, NPC_ACTOR_CLASS, RPC_NET_CACHE_CLASS,
+    BodyClass, GATE_ACTOR_CLASS, GATE_RPC_NET_CACHE_CLASS, NPC_ACTOR_CLASS,
 };
 use crate::pet::Pets;
 use crate::social::market::{MerchantKey, MerchantKind};
@@ -183,6 +188,9 @@ impl DynamicRep {
 #[derive(Debug)]
 pub(crate) struct DynamicActor {
     pub(crate) kind: DynamicKind,
+    /// The class of the actor, whose archetype its open names and whose relevancy gives its interest radius: its
+    /// kind's ([`DynamicKind::class`]), or the class a spawned NPC's point names (a portal gate, BATCH21-L).
+    pub(crate) class: &'static ClassInfo,
     /// The actor's NetGUID (the entity's own).
     pub(crate) guid: NetGuid,
     pub(crate) rep: DynamicRep,
@@ -199,17 +207,30 @@ pub(crate) struct DynamicActor {
     /// Its actor is placed in the level and loaded by the client with it (a castle gate, CW-DOOR): opened by its path,
     /// without spawn information.
     pub(crate) is_placed: bool,
+    /// The `InitNpcClinet` a spawned body's actor gets right after its open (a guard tower, Phase 11 BATCH21-M:
+    /// [`crate::npc::Npc::init`]); `None` for every other actor.
+    pub(crate) init: Option<crate::npc::NpcInit>,
 }
 
 impl DynamicActor {
     /// The class whose records an RPC on the actor's channel is written with: `NPC_C`'s records with the cache size of
-    /// a spawned NPC's or a castle gate's class (G-P3-36); `None` for an actor that is no NPC body.
+    /// a spawned NPC's, a portal gate's or a castle gate's class (G-P3-36); `None` for an actor that is no NPC body.
     pub(crate) fn npc_rpc_class(&self) -> Option<&'static ClassInfo> {
         match self.rep {
-            DynamicRep::Npc(_) => Some(RPC_NET_CACHE_CLASS),
+            DynamicRep::Npc(_) => Some(self.body_class().rpc),
             DynamicRep::Gate(_) => Some(GATE_RPC_NET_CACHE_CLASS),
             DynamicRep::LootBox(_) | DynamicRep::Hired(_) | DynamicRep::Orders(_) => None,
         }
+    }
+
+    /// Whether the actor is a portal gate (BATCH21-L), whose FX need its `SpawnInit` after the open.
+    pub(crate) fn is_portal_gate(&self) -> bool {
+        matches!(self.rep, DynamicRep::Npc(_)) && self.body_class().portal_gate
+    }
+
+    /// The body class of a spawned NPC's or a pet's actor: the portal gate its class is, else `BP_NPC_Base_C`'s.
+    fn body_class(&self) -> BodyClass {
+        crate::npc::replicated::named_body_class(self.class.name).unwrap_or(BodyClass::SPAWNED_NPC)
     }
 }
 
@@ -218,8 +239,8 @@ impl DynamicActor {
 #[derive(Debug, Default)]
 pub(crate) struct DynamicActors {
     actors: BTreeMap<UnitRef, DynamicActor>,
-    /// The archetype (`Default__<Class>`) NetGUID of each kind that has had an actor.
-    archetypes: Vec<(DynamicKind, NetGuid)>,
+    /// The archetype (`Default__<Class>`) NetGUID of each class that has had an actor, by class name.
+    archetypes: Vec<(&'static str, NetGuid)>,
 }
 
 impl DynamicActors {
@@ -233,19 +254,32 @@ impl DynamicActors {
         kind: DynamicKind,
         cache: &mut NetGuidCache,
     ) -> Result<NetGuid, ZoneSetupError> {
-        if let Some(guid) = self.archetype(kind) {
+        self.ensure_class_archetype(kind.class(), cache)
+    }
+
+    /// The archetype NetGUID of `class` from the instance's cache, assigned at the class's first actor (a portal gate's
+    /// class, BATCH21-L, as a kind's).
+    ///
+    /// # Errors
+    /// [`ZoneSetupError`] when the class path is not a package path or the cache refuses it.
+    pub(crate) fn ensure_class_archetype(
+        &mut self,
+        class: &'static ClassInfo,
+        cache: &mut NetGuidCache,
+    ) -> Result<NetGuid, ZoneSetupError> {
+        if let Some(guid) = self.class_archetype(class) {
             return Ok(guid);
         }
-        let guid = cache.assign_static(&archetype(kind.class())?)?;
-        self.archetypes.push((kind, guid));
+        let guid = cache.assign_static(&archetype(class)?)?;
+        self.archetypes.push((class.name, guid));
         Ok(guid)
     }
 
-    /// The archetype NetGUID of `kind`.
-    pub(crate) fn archetype(&self, kind: DynamicKind) -> Option<NetGuid> {
+    /// The archetype NetGUID of `class`.
+    pub(crate) fn class_archetype(&self, class: &ClassInfo) -> Option<NetGuid> {
         self.archetypes
             .iter()
-            .find(|(k, _)| *k == kind)
+            .find(|(name, _)| *name == class.name)
             .map(|(_, guid)| *guid)
     }
 
@@ -288,6 +322,7 @@ impl DynamicActors {
                 .entry(UnitRef::LootBox(*id))
                 .or_insert_with(|| DynamicActor {
                     kind: DynamicKind::LootBox,
+                    class: DynamicKind::LootBox.class(),
                     guid: bx.net_guid,
                     rep: DynamicRep::LootBox(Box::default()),
                     versions: ChangeVersions::new(DynamicKind::LootBox.class()),
@@ -297,6 +332,7 @@ impl DynamicActors {
                     velocity: None,
                     after: None,
                     is_placed: false,
+                    init: None,
                 });
             if let DynamicRep::LootBox(rep) = &mut actor.rep {
                 bx.replicate(rep);
@@ -322,6 +358,7 @@ impl DynamicActors {
                     };
                     DynamicActor {
                         kind,
+                        class: kind.class(),
                         guid: standing.net_guid(),
                         rep,
                         versions: ChangeVersions::new(kind.class()),
@@ -331,6 +368,7 @@ impl DynamicActors {
                         velocity: None,
                         after: None,
                         is_placed: false,
+                        init: None,
                     }
                 });
             match &mut actor.rep {
@@ -345,6 +383,7 @@ impl DynamicActors {
                 .entry(UnitRef::Pet(pet.id))
                 .or_insert_with(|| DynamicActor {
                     kind: DynamicKind::Pet,
+                    class: DynamicKind::Pet.class(),
                     guid: pet.net.net_guid,
                     rep: DynamicRep::Npc(Box::default()),
                     versions: ChangeVersions::new(NPC_ACTOR_CLASS),
@@ -354,6 +393,7 @@ impl DynamicActors {
                     velocity: None,
                     after: None,
                     is_placed: false,
+                    init: None,
                 });
             if let DynamicRep::Npc(rep) = &mut actor.rep {
                 pet.replicate(rep);
@@ -368,32 +408,38 @@ impl DynamicActors {
                 continue;
             }
             let actor = self.actors.entry(UnitRef::Npc(key)).or_insert_with(|| {
-                // CW-DOOR: a castle gate replicates on its placed door, with the door's class.
-                let (rep, class, sub_objects) = match npc.net.gate {
+                // CW-DOOR: a castle gate replicates on its placed door, with the door's class. A portal gate
+                // (BATCH21-L) is its point's class, with a spawned NPC's state.
+                let (rep, class, rep_class, sub_objects) = match npc.net.gate {
                     Some(_) => (
                         DynamicRep::Gate(Box::default()),
+                        GATE_ACTOR_CLASS,
                         GATE_ACTOR_CLASS,
                         Vec::new(),
                     ),
                     None => (
                         DynamicRep::Npc(Box::default()),
+                        npc.net.class.actor,
                         DynamicKind::Npc.class(),
                         vec![npc.net.behavior],
                     ),
                 };
                 DynamicActor {
                     kind: DynamicKind::Npc,
+                    class,
                     guid: npc.net.net_guid,
                     rep,
-                    versions: ChangeVersions::new(class),
+                    versions: ChangeVersions::new(rep_class),
                     sub_objects,
                     location: npc.unit.position,
                     yaw_deg: npc.unit.yaw_deg,
                     velocity: None,
                     after: None,
                     is_placed: npc.net.gate.is_some(),
+                    init: None,
                 }
             });
+            actor.init.clone_from(&npc.init);
             match &mut actor.rep {
                 DynamicRep::Npc(rep) => npc.replicate(rep),
                 DynamicRep::Gate(rep) => npc.replicate_gate(rep),

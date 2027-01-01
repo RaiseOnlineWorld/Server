@@ -24,14 +24,21 @@ impl Instance {
             return;
         }
         for character in std::mem::take(&mut self.parties.unasked) {
-            let by = self
+            let placed = self
                 .player_id(character)
-                .and_then(|id| self.players.get(id))
-                .map(|placed| PartyMember::of(&placed.player));
+                .and_then(|id| self.players.get(id));
+            let by = placed.map(|placed| PartyMember::of(&placed.player));
+            let room_team = placed
+                .and_then(|placed| room_party_team(&self.session.content, placed.player.room));
             // A character whose id fits no wire is in no party.
-            if let Some(Ok(by)) = by
-                && !self.send_party_command(by, PartyCommand::Resync)
-            {
+            let Some(Ok(by)) = by else {
+                continue;
+            };
+            // RE E3: in a room whose event forms the parties, the member joins its team's first (World does it).
+            let joined = room_team.is_none_or(|team| {
+                self.send_party_command(by.clone(), PartyCommand::JoinRoomParty { team })
+            });
+            if !joined || !self.send_party_command(by, PartyCommand::Resync) {
                 self.parties.unasked.insert(character);
             }
         }
@@ -172,5 +179,22 @@ impl Instance {
                 "party leave of a logout not taken: the place is kept for its time"
             );
         }
+    }
+}
+
+/// The team whose room party a member of `seat` joins (RE E3): its team in a room of a team war whose settings say the
+/// server forms the parties (`forms_room_parties`, Crystal Fortress War); `None` elsewhere.
+fn room_party_team(
+    content: &ro_content::Content,
+    seat: Option<crate::world::RoomSeat>,
+) -> Option<u8> {
+    let seat = seat?;
+    let team = seat.team?;
+    let definition = content.events.definition(seat.event)?;
+    match &definition.config {
+        ro_content::event::config::EventConfig::TeamWar(config) if config.forms_room_parties => {
+            Some(team.get())
+        }
+        _ => None,
     }
 }

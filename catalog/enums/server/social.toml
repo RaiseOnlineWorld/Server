@@ -16,7 +16,7 @@ values = [
 
 [[enum]]
 name = "MarketClaimReason"
-source = "docs/data/tables/market_claim.md, column reason: why an entry waits in the My Orders box; for the audit, never sent (docs/phase-6/re-market.md P6-R7: the client's record has no reason)"
+source = "docs/data/tables/market_claim.md, column reason: why an entry waits in the My Orders box; for the audit, never sent (docs/phase-6/re-market.md P6-R7: the client's record has no reason). LuckyDraw and LuckyDrawRefund: the prizes and the refunds of a lucky draw round, which officially wait in the Auction House inbox (F19479, K409 (9)). Recovered: an item bought back from the item recovery, which officially arrives through the Auction House inbox (F 31073, K411). KingdomGift: gold a king sent from the treasury (F 18550, K412 (5)). CastleTax: castle tax gold the leader of the owner clan took in the castle tax window (P11-104; that it waits in the box as a king's gift does is guessed)"
 status = "guessed"
 values = [
     { name = "MarketClaimReason::Sold", value = 1 },
@@ -24,6 +24,11 @@ values = [
     { name = "MarketClaimReason::Cancelled", value = 3 },
     { name = "MarketClaimReason::Expired", value = 4 },
     { name = "MarketClaimReason::ClanRefund", value = 5 },
+    { name = "MarketClaimReason::LuckyDraw", value = 6 },
+    { name = "MarketClaimReason::LuckyDrawRefund", value = 7 },
+    { name = "MarketClaimReason::Recovered", value = 8 },
+    { name = "MarketClaimReason::KingdomGift", value = 9 },
+    { name = "MarketClaimReason::CastleTax", value = 10 },
 ]
 
 [[enum]]
@@ -71,6 +76,7 @@ values = [
     { name = "ClanLogEvent::SpedUp", value = 26 },
     { name = "ClanLogEvent::NationChanged", value = 27 },
     { name = "ClanLogEvent::NameShown", value = 28 },
+    { name = "ClanLogEvent::MaterialDestroyed", value = 29 },
 ]
 
 [[enum]]

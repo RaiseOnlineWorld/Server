@@ -235,7 +235,8 @@ fn towers_and_event_room_actors_have_one_spawn_and_their_parameters() {
         1,
         "AICharacter_ChildKule_C",
         "Kule",
-        json!({"RootComponent": reference(2), "SSid": 100000, "Kulessid": 100000, "KuleNation": "Nation::KARUS", "TargetAlan": 2359.994141}),
+        json!({"RootComponent": reference(2), "SSid": 100000, "Kulessid": 100000, "KuleNation": "Nation::KARUS", "TargetAlan": 2359.994141,
+            "RespawnTime": 20.0, "OnDeathDisappearTime": 60.0}),
     );
     let room_actor = actor(
         3,
@@ -254,7 +255,14 @@ fn towers_and_event_room_actors_have_one_spawn_and_their_parameters() {
     let [tower, room_actor] = level.spawners.as_slice() else {
         panic!("{level:?}")
     };
-    assert_eq!(tower.spawns, Spawns::Tower { npc_id: 100_000 });
+    assert_eq!(
+        tower.spawns,
+        Spawns::Tower {
+            npc_id: 100_000,
+            respawn_time_seconds: 20.0,
+            disappear_time_seconds: 60.0,
+        }
+    );
     assert!(tower.slot.is_none());
     // 2359.994141 is written for the f32 2359.994140625
     assert_eq!(

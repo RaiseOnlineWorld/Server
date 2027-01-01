@@ -2,10 +2,24 @@
 //! one request locks an open item and unlocks a protected one ([`crate::item::protection`]). No fee, no
 //! second item.
 //!
+//! **A premium is required** to lock and to unlock (official: F 17945, 2025-04-01, "Character > Item
+//! Locking"; K411): the player's active premium is looked at before the password is checked and again when
+//! the desk answers. Locking and unlocking are free (the same text; the 2023 English one said 1,000,000 to
+//! lock).
+//!
+//! **The 2FA code** (K411 (5), K412 (2)): once the account has switched its two-factor authentication on in
+//! the account web panel, the lock code is its current 6-digit 2FA code instead of the seal password
+//! ([`super::two_factor`]). The desk reads that state itself, so the request is the same for both: the
+//! checks here do not know whether the account has 2FA. With 2FA on, a lock never creates a seal password,
+//! and an account may lock and unlock with it before it ever had one; so whether an unlock has anything to
+//! be judged by is the desk's answer ([`SealVerdict::NoPassword`]), not a check here. The chat lines then
+//! speak of the code, and give no extra-digit hint (a code takes none; the client sends no value twice in a
+//! row, so the next operation waits for the next code).
+//!
 //! **The password** belongs to the account. The first protection creates it: its hash is stored in the
 //! transaction that locks that item, so both exist or neither does. Then it stays; nothing in the game
-//! changes it (the account web panel does, Phase 8 Task 12). A protected item of an account without a password (nothing makes one today) is not
-//! unlocked by a new password.
+//! changes it (the account web panel does, Phase 8 Task 12). A protected item of an account with neither a
+//! password nor 2FA (locked with 2FA that was switched off later) is not unlocked by a new password.
 //!
 //! **Two steps.** The request is checked here ([`ProtectRequest::check`]) and the password by the desk off
 //! the tick ([`super::desk`]). When the desk answers, [`SealRequest::judged`] looks at the item again, by
@@ -27,7 +41,8 @@ use ro_util::{ItemId, ItemSerial};
 
 use super::password::SealPassword;
 use super::{
-    NotNow, PROTECTION_INTERVAL, SealVerdict, admitted_after, is_kept_busy, named, planned,
+    NotNow, PROTECTION_INTERVAL, SealPurpose, SealVerdict, admitted_after, is_kept_busy, named,
+    planned,
 };
 use crate::instance::InstancePlayer;
 use crate::item::protection::{is_protected, toggled};
@@ -82,14 +97,18 @@ pub enum ProtectRefusal {
     NoItem,
     /// The item's flag has no counterpart.
     NotProtectable,
+    /// The player has no active premium (F 17945).
+    NoPremium,
     /// The password is not 4 to 10 digits.
     BadPassword,
     /// A new password of 10 digits: it has 4 to 9.
     NewPasswordTooLong,
-    /// A protected item in an account without a password.
+    /// A protected item in an account with neither a password nor 2FA (the desk's answer).
     NoPassword,
     /// The password is wrong; the wait before the next attempt is judged.
     WrongPassword(Duration),
+    /// The 2FA code is wrong or was used already (K412 (2)); the wait as for a wrong password.
+    WrongCode(Duration),
     /// Too many wrong passwords: the wait left.
     Wait(Duration),
     /// The check or the database is not available.
@@ -105,7 +124,7 @@ impl ProtectRequest {
         &self,
         who: &InstancePlayer,
         now: Instant,
-    ) -> Result<(SealRequest, SealPassword), ProtectRefusal> {
+    ) -> Result<(SealRequest, SealPassword, SealPurpose), ProtectRefusal> {
         let player = &who.player;
         admitted_after(who, now, PROTECTION_INTERVAL).map_err(|not_now| match not_now {
             NotNow::Busy => ProtectRefusal::Busy,
@@ -115,14 +134,22 @@ impl ProtectRequest {
         if toggled(item.flag).is_none() {
             return Err(ProtectRefusal::NotProtectable);
         }
+        if player.premiums.active().is_none() {
+            return Err(ProtectRefusal::NoPremium);
+        }
         let password = self.password.clone().ok_or(ProtectRefusal::BadPassword)?;
-        if player.seal_password.is_none() {
-            if is_protected(item.flag) {
-                return Err(ProtectRefusal::NoPassword);
-            }
-            if password.as_new().is_none() {
-                return Err(ProtectRefusal::NewPasswordTooLong);
-            }
+        let purpose = if is_protected(item.flag) {
+            SealPurpose::Unlock
+        } else {
+            SealPurpose::Lock
+        };
+        // A lock that may create the password: ten digits are none (a 2FA code has six, so this refuses no
+        // code). Whether an unlock has anything to be judged by, the desk answers (module documentation).
+        if player.seal_password.is_none()
+            && purpose == SealPurpose::Lock
+            && password.as_new().is_none()
+        {
+            return Err(ProtectRefusal::NewPasswordTooLong);
         }
         let request = SealRequest {
             slot: self.slot,
@@ -130,7 +157,7 @@ impl ProtectRequest {
             serial: item.serial,
             flag: item.flag,
         };
-        Ok((request, password))
+        Ok((request, password, purpose))
     }
 }
 
@@ -147,6 +174,8 @@ pub struct ProtectNotice {
     pub to: ItemFlag,
     /// The account's password was created with it.
     pub is_first: bool,
+    /// It was carried out with the account's 2FA code, not the seal password (K412 (2)).
+    pub is_by_code: bool,
 }
 
 impl SealRequest {
@@ -161,10 +190,21 @@ impl SealRequest {
         verdict: SealVerdict,
         now: Instant,
     ) -> Result<(ItemTxn, ProtectNotice), ProtectRefusal> {
-        let new_password: Option<PasswordHash> = match verdict {
-            SealVerdict::Correct => None,
-            SealVerdict::New(hash) => Some(hash),
+        let (new_password, is_by_code): (Option<PasswordHash>, bool) = match verdict {
+            SealVerdict::Correct => (None, false),
+            SealVerdict::CodeCorrect => (None, true),
+            // An unlock never makes a password; the desk gives none for one.
+            SealVerdict::New(_) if is_protected(self.flag) => {
+                tracing::error!(
+                    character_id = who.player.character.0,
+                    "a new protection password for an unlock"
+                );
+                return Err(ProtectRefusal::Unavailable);
+            }
+            SealVerdict::New(hash) => (Some(hash), false),
             SealVerdict::Wrong(wait) => return Err(ProtectRefusal::WrongPassword(wait)),
+            SealVerdict::WrongCode(wait) => return Err(ProtectRefusal::WrongCode(wait)),
+            SealVerdict::NoPassword => return Err(ProtectRefusal::NoPassword),
             SealVerdict::Wait(left) => return Err(ProtectRefusal::Wait(left)),
             SealVerdict::Unavailable => return Err(ProtectRefusal::Unavailable),
         };
@@ -172,6 +212,10 @@ impl SealRequest {
             return Err(ProtectRefusal::Busy);
         }
         let player = &who.player;
+        // The premium may have ended while the desk checked the password.
+        if player.premiums.active().is_none() {
+            return Err(ProtectRefusal::NoPremium);
+        }
         let at = player
             .inventory
             .find_serial(self.serial)
@@ -190,6 +234,7 @@ impl SealRequest {
             from: self.flag,
             to,
             is_first: new_password.is_some(),
+            is_by_code,
         };
         let action = TxnAction::Protect {
             at,
@@ -224,6 +269,9 @@ pub fn refusal_text(refusal: ProtectRefusal) -> String {
         ProtectRefusal::TooSoon => "Please wait a moment and try again.".to_owned(),
         ProtectRefusal::NoItem => "The item is no longer in that slot.".to_owned(),
         ProtectRefusal::NotProtectable => "This item cannot be protected.".to_owned(),
+        ProtectRefusal::NoPremium => {
+            "Locking and unlocking an item needs an active premium.".to_owned()
+        }
         ProtectRefusal::BadPassword | ProtectRefusal::NewPasswordTooLong => {
             "The item protection password has 4 to 9 digits.".to_owned()
         }
@@ -237,8 +285,15 @@ pub fn refusal_text(refusal: ProtectRefusal) -> String {
         ProtectRefusal::WrongPassword(left) => {
             format!("Wrong item protection password. {}", wait(left))
         }
+        ProtectRefusal::WrongCode(left) if left.is_zero() => {
+            "Wrong or already used 2FA code. Type the current code of your authenticator app."
+                .to_owned()
+        }
+        ProtectRefusal::WrongCode(left) => {
+            format!("Wrong or already used 2FA code. {}", wait(left))
+        }
         ProtectRefusal::Wait(left) => {
-            format!("Too many wrong item protection passwords. {}", wait(left))
+            format!("Too many wrong item protection attempts. {}", wait(left))
         }
         ProtectRefusal::Unavailable => "The item protection is not available right now.".to_owned(),
     }
@@ -246,6 +301,14 @@ pub fn refusal_text(refusal: ProtectRefusal) -> String {
 
 /// The chat line of a carried-out protection (our own text, `guessed`; K194: told after every operation).
 pub fn done_text(notice: &ProtectNotice) -> &'static str {
+    if notice.is_by_code {
+        // K412 (2): a code takes no extra digit; the client sends no value twice in a row.
+        return if is_protected(notice.to) {
+            "Your item is protected with your 2FA code. For the next lock or unlock, wait for a new code."
+        } else {
+            "Your item is no longer protected. For the next lock or unlock, wait for a new code."
+        };
+    }
     match (notice.is_first, is_protected(notice.to)) {
         (true, _) => {
             "Your item is protected. The password you typed is now your account's item protection \

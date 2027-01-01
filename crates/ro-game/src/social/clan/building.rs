@@ -5,8 +5,9 @@
 //!   ([`super::sweep`]), also for what ended while the server was down.
 //! - **A bonus** counts only while it runs: a leader or an assistant activates it, it lasts 3 hours, may
 //!   be activated again a day later, and after three times the building wants a repair (recorded clan
-//!   socket). A building whose official page names no repair (Main Hall, Warehouse, Marketplace) is never
-//!   damaged and always on. The instance of a member drops a bonus at its last second by itself
+//!   socket). Only [`super::ClanRules::bonus_active_max`] activated bonuses run at once (F 17332, `guessed`).
+//!   A building whose official page names no repair (Main Hall, Warehouse, Marketplace) is never damaged and
+//!   always on. The instance of a member drops a bonus at its last second by itself
 //!   ([`crate::player::stats::RunningBonus`]).
 //! - **The Warehouse** takes what the chosen price list uses, and the blueprints; nothing comes out again
 //!   but as a price (client text C14).
@@ -191,6 +192,17 @@ impl<R> Clans<R> {
             .is_some_and(|price| price.repair.is_empty())
     }
 
+    /// How many activated bonuses of `state` still run at `at`: a bonus ends at its end, as the instance drops it
+    /// then. A building whose effect is always on is not counted.
+    fn bonuses_running(&self, state: &ClanState, at: Timestamp) -> usize {
+        state
+            .buildings
+            .iter()
+            .filter(|row| row.bonus_ends_at.is_some_and(|end| end > at))
+            .filter(|row| !self.is_passive(row.building_id, row.level))
+            .count()
+    }
+
     /// Activates the bonus `kind`: the client names it, not its building.
     pub(super) fn activate(
         &self,
@@ -213,6 +225,9 @@ impl<R> Clans<R> {
         }
         if row.bonus_available_at.is_some_and(|again| again > at) {
             return Err(SocialRefusal::BonusWaits);
+        }
+        if self.bonuses_running(state, at) >= self.rules.bonus_active_max {
+            return Err(SocialRefusal::ActiveBonusLimit);
         }
         let after = |wait| at.checked_add(wait).map_err(|_| SocialRefusal::Invalid);
         let change = ClanChange::ActivateBonus {
@@ -317,6 +332,31 @@ impl<R> Clans<R> {
         Ok(alone(change, at))
     }
 
+    /// The leader or an assistant destroys a material of the Warehouse with all its pieces (official, F 17974: a
+    /// wrongly donated material is never given back, it can only be destroyed; WP-2.9).
+    pub(super) fn destroy_material(
+        &self,
+        by: CharacterId,
+        item: ItemId,
+        at: Timestamp,
+    ) -> Result<Judged, SocialRefusal> {
+        let state = self.with_right(by, ClanRight::Buildings)?;
+        let held = state
+            .materials
+            .iter()
+            .find(|m| m.item_id == item.0)
+            .map(|m| m.amount)
+            .filter(|amount| *amount > 0)
+            .ok_or(SocialRefusal::ClanLacksMaterials)?;
+        let change = ClanChange::DestroyMaterial {
+            clan: state.clan.id,
+            by,
+            item_id: item.0,
+            held,
+        };
+        Ok(alone(change, at))
+    }
+
     pub(super) fn donate_material(
         &self,
         by: CharacterId,
@@ -412,6 +452,17 @@ impl<R> Clans<R> {
                 let state = self.state(clan)?;
                 pay(state, price)?;
                 put_in(state, item_id, amount)?;
+                Some(Vec::new())
+            }
+            ClanChange::DestroyMaterial {
+                clan,
+                item_id,
+                held,
+                ..
+            } => {
+                let state = self.state(clan)?;
+                let all = i32::try_from(held).ok()?;
+                use_up(state, &[(item_id, all)])?;
                 Some(Vec::new())
             }
             ClanChange::StartUpgrade {

@@ -7,7 +7,7 @@ use super::identity::{self, IdentityChange, IdentityError};
 use super::item::ItemRepoError;
 use super::violated_constraint;
 use jiff::Timestamp;
-use ro_util::CharacterId;
+use ro_util::{AccountId, CharacterId};
 
 /// The identity the server read before it planned a change.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -38,12 +38,38 @@ pub enum ServiceChange {
         /// The change.
         change: IdentityChange,
     },
+    /// A paid nation change of the owner's account (K163): [`Self::Identity`] with an
+    /// [`IdentityChange::Nation`], after which every living character of the account that stands on a map of the
+    /// nation it left is put at `exit` (K411 (12), F 31136). Any other change is refused as a conflict.
+    Nation {
+        /// The owner's identity as the server read it; another stored one is a conflict.
+        from: StoredIdentity,
+        /// The change.
+        change: IdentityChange,
+        /// Where the characters on the old nation's maps go.
+        exit: NationMapExit,
+    },
     /// The premiums of the owner's account, as a save writes them.
     Premium(AccountPremiumSave),
     /// That many battle points (`loyalty`) for an owner that has none (K220 (1)); another stored number
     /// is a conflict.
     BattlePoints(i64),
 }
+
+/// Where a paid nation change puts the characters of the account that stand on a map of the nation they leave
+/// (K411 (12)): the user's choice over the official refusal of F 31136 ("move them to Dorion first").
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NationMapExit {
+    /// The maps of the nation left (`content.zone_definition`): its kingdom and its castle.
+    pub zones: Vec<i32>,
+    /// The zone they go to.
+    pub zone: i32,
+    /// The point there, whole centimetres.
+    pub position: [i32; 3],
+}
+
+/// The conflict of a nation change carrying another change than the account's nation.
+pub(crate) const NOT_A_NATION_CHANGE: &str = "a nation change carries another identity change";
 
 /// The conflict of a service whose character is another by now.
 pub(crate) const SERVICE_STALE: &str = "the character's name or identity is another by now";
@@ -102,38 +128,14 @@ pub(super) async fn apply(
             }
         }
         ServiceChange::Identity { from, change } => {
-            if let IdentityChange::Nation { account, .. } = change {
-                identity::lock_account(tx, *account).await?;
-                // A clan holds one nation (Phase 6 Task 10).
-                if identity::lock_out_of_clans(tx, *account).await?.is_some() {
-                    return Err(ItemRepoError::Conflict(IN_A_CLAN));
-                }
-            }
-            let stored = sqlx::query!(
-                "SELECT nation, race, class FROM game.character
-                 WHERE character_id = $1 AND deleted_at IS NULL FOR UPDATE",
-                character.0,
-            )
-            .fetch_optional(&mut *tx)
-            .await?;
-            let same = stored.is_some_and(|row| {
-                *from
-                    == StoredIdentity {
-                        nation: row.nation,
-                        race: row.race,
-                        class: row.class,
-                    }
-            });
-            if !same {
-                return Err(ItemRepoError::Conflict(SERVICE_STALE));
-            }
-            // A quest belongs to one nation (K252 (2)). The player's own quests were judged in memory.
-            if let IdentityChange::Nation { account, .. } = change
-                && super::quest::others_have_open(tx, *account, character, at).await?
-            {
-                return Err(ItemRepoError::AccountQuests);
-            }
-            identity::change_in(tx, change).await?;
+            change_identity(tx, character, from, change, at).await
+        }
+        ServiceChange::Nation { from, change, exit } => {
+            let IdentityChange::Nation { account, .. } = change else {
+                return Err(ItemRepoError::Conflict(NOT_A_NATION_CHANGE));
+            };
+            change_identity(tx, character, from, change, at).await?;
+            leave_nation_maps(tx, *account, exit).await?;
             Ok(())
         }
         ServiceChange::Premium(save) => {
@@ -156,4 +158,73 @@ pub(super) async fn apply(
             }
         }
     }
+}
+
+/// [`ServiceChange::Identity`]: the stored identity is the one the server read, a nation change locks the account and
+/// finds no character of it in a clan nor another one's open quest, then `change` is written.
+async fn change_identity(
+    tx: &mut sqlx::PgConnection,
+    character: CharacterId,
+    from: &StoredIdentity,
+    change: &IdentityChange,
+    at: Timestamp,
+) -> Result<(), ItemRepoError> {
+    if let IdentityChange::Nation { account, .. } = change {
+        identity::lock_account(tx, *account).await?;
+        // A clan holds one nation (Phase 6 Task 10).
+        if identity::lock_out_of_clans(tx, *account).await?.is_some() {
+            return Err(ItemRepoError::Conflict(IN_A_CLAN));
+        }
+    }
+    let stored = sqlx::query!(
+        "SELECT nation, race, class FROM game.character
+         WHERE character_id = $1 AND deleted_at IS NULL FOR UPDATE",
+        character.0,
+    )
+    .fetch_optional(&mut *tx)
+    .await?;
+    let same = stored.is_some_and(|row| {
+        *from
+            == StoredIdentity {
+                nation: row.nation,
+                race: row.race,
+                class: row.class,
+            }
+    });
+    if !same {
+        return Err(ItemRepoError::Conflict(SERVICE_STALE));
+    }
+    // A quest belongs to one nation (K252 (2)). The player's own quests were judged in memory.
+    if let IdentityChange::Nation { account, .. } = change
+        && super::quest::others_have_open(tx, *account, character, at).await?
+    {
+        return Err(ItemRepoError::AccountQuests);
+    }
+    identity::change_in(tx, change).await?;
+    Ok(())
+}
+
+/// Puts every living character of `account` that stands on one of `exit.zones` at `exit` (K411 (12)); its channel is
+/// forgotten, so its next login takes one (as the jail stores a character). Runs after the nation change, in its
+/// transaction, which holds the account and its characters.
+async fn leave_nation_maps(
+    tx: &mut sqlx::PgConnection,
+    account: AccountId,
+    exit: &NationMapExit,
+) -> Result<(), ItemRepoError> {
+    let [x, y, z] = exit.position;
+    sqlx::query!(
+        "UPDATE game.character
+         SET zone_id = $2, channel = NULL, position_x = $3, position_y = $4, position_z = $5
+         WHERE account_id = $1 AND deleted_at IS NULL AND zone_id = ANY($6)",
+        account.0,
+        exit.zone,
+        x,
+        y,
+        z,
+        &exit.zones[..],
+    )
+    .execute(&mut *tx)
+    .await?;
+    Ok(())
 }

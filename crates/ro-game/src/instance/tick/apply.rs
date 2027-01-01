@@ -36,12 +36,21 @@ impl Instance {
     /// visibility changes to the appear sinks (Task 14). The only place that changes instance state
     /// (R-ARCH-2).
     pub fn apply(&mut self, effects: &mut Vec<Effect>) {
+        let now = self.tick_at;
+        // First the rates of this moment on every player, so everything the tick gives counts with them.
+        self.refresh_area_rates(now);
+        // Then the Sevenfold slots as they stand now, so that this tick's hits meet them (WP-5.7, RE A7): planned from
+        // the state before the effects, written here.
+        let slots = self.plan_sevenfold_slots();
+        self.apply_sevenfold_slots(slots, now);
         self.spawns.begin_apply();
         self.recount_after_content();
         self.policy_pass();
         self.take_test_shop();
         // The answers of the password desk first (Phase 4 Task 11c): they belong to earlier ticks.
         self.settle_seal_checks();
+        // And the reads of the New Year pool for the present boxes (K412 (3)).
+        self.settle_pool_draws();
         // The same for the quest jobs (Phase 5 Task 8).
         self.settle_quest_jobs();
         // Then the script time of the tick, first for what waited for it: the accepts and turn-ins, the
@@ -213,6 +222,7 @@ impl Instance {
             | Effect::ChangeWalkStyle { .. }
             | Effect::SwitchPremium { .. }
             | Effect::HelperRan { .. }
+            | Effect::Recalled { .. }
             | Effect::SetMount { .. }
             | Effect::SetPet { .. }
             | Effect::PetStep { .. }

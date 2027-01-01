@@ -16,11 +16,24 @@
 //! the database holds it ([`SealChanged`]). A player in the game still carries the hash it was loaded
 //! with; the desk judges by the new one from then on, for every instance and every later entry alike, so
 //! no message has to reach the player and none can come too late.
+//!
+//! **The 2FA code** (K412 (2), K411 (5)). A desk started with a [`TotpSource`]
+//! ([`spawn_seal_desk_with_totp`]) reads the account's two-factor state itself at every check of the game
+//! ([`SealPurpose::Lock`], [`SealPurpose::Unlock`]): with 2FA on, the typed digits must be the current
+//! 6-digit code (no extra digit, K194 does not apply), and its wrong ones count in the same attempts as wrong
+//! passwords (K198 (1)); a failed read or a secret the server cannot open is [`SealVerdict::Unavailable`];
+//! without 2FA the seal password is judged as before. A code is taken once: the step of the last code taken
+//! is kept for each account, and that step or an older one is wrong (RFC 6238 section 5.2). With 2FA on no
+//! seal password is ever made. Whether an unlock has anything to be judged by (2FA or a seal password) is
+//! decided here too ([`SealVerdict::NoPassword`]), since only the desk knows the 2FA state. The panel asks
+//! the desk for the old seal password ([`SealPurpose::SealPassword`], never the code) and for the code that
+//! switches 2FA off ([`SealPurpose::TwoFactorCode`], never the seal password).
 
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
+use ro_db::totp::DRIFT_STEPS;
 use ro_db::{PasswordError, PasswordHash, PasswordHasher};
 use ro_util::{AccountId, Clock};
 use tokio::sync::{mpsc, oneshot};
@@ -28,6 +41,7 @@ use tokio::task::JoinSet;
 
 use super::attempts::Attempts;
 use super::password::SealPassword;
+use super::two_factor::{CodeCheck, TotpSource};
 
 /// Checks that wait for the desk: a player has one at a time, so a full queue means a flood. One that
 /// finds it full is answered "not available" at once instead of waiting for seconds.
@@ -43,10 +57,27 @@ pub struct SealCheck {
     pub account: AccountId,
     /// The password as typed.
     pub password: SealPassword,
-    /// The stored password; `None` asks for the hash of a new one.
+    /// The stored password; `None` asks for the hash of a new one (for [`SealPurpose::Lock`]).
     pub stored: Option<PasswordHash>,
+    /// What the digits are checked for: it decides whether the 2FA code or the seal password is asked.
+    pub purpose: SealPurpose,
     /// Where the answer goes.
     pub reply: oneshot::Sender<SealVerdict>,
+}
+
+/// What a check is for (K412 (2)).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SealPurpose {
+    /// The game locks an open item: the 2FA code while it is on, else the seal password; an account without
+    /// either makes the typed digits its seal password (K193 (2)).
+    Lock,
+    /// The game unlocks a protected item: as [`SealPurpose::Lock`], but nothing is made: an account without
+    /// either is [`SealVerdict::NoPassword`].
+    Unlock,
+    /// The panel judges the old seal password of a change: never the 2FA code.
+    SealPassword,
+    /// The panel judges the 2FA code that switches it off: never the seal password.
+    TwoFactorCode,
 }
 
 /// The desk's answer.
@@ -54,10 +85,18 @@ pub struct SealCheck {
 pub enum SealVerdict {
     /// The password is the stored one, or the stored one and one more digit.
     Correct,
+    /// The account has 2FA on and the digits are its current code, not used before (K412 (2)).
+    CodeCorrect,
     /// The hash of the new password.
     New(PasswordHash),
     /// The password is wrong; the account waits this long before its next attempt is judged.
     Wrong(Duration),
+    /// The account has 2FA on and the digits are no code of it now, or one used already; the wait as
+    /// [`SealVerdict::Wrong`]'s.
+    WrongCode(Duration),
+    /// Nothing to judge the digits by: an unlock of an account with neither 2FA nor a seal password, or the
+    /// panel's 2FA check of an account without 2FA.
+    NoPassword,
     /// Not judged: the account still waits this long.
     Wait(Duration),
     /// The check could not be made.
@@ -91,37 +130,126 @@ pub fn spawn_seal_desk_with_changes(
     hasher: PasswordHasher,
     clock: Arc<dyn Clock>,
 ) -> (SealDesk, SealChanges) {
+    spawn(hasher, clock, None)
+}
+
+/// [`spawn_seal_desk_with_changes`] that asks the 2FA code of the accounts that have it on (K412 (2)).
+pub fn spawn_seal_desk_with_totp(
+    hasher: PasswordHasher,
+    clock: Arc<dyn Clock>,
+    totp: TotpSource,
+) -> (SealDesk, SealChanges) {
+    spawn(hasher, clock, Some(totp))
+}
+
+fn spawn(
+    hasher: PasswordHasher,
+    clock: Arc<dyn Clock>,
+    totp: Option<TotpSource>,
+) -> (SealDesk, SealChanges) {
     let (tx, rx) = mpsc::channel(QUEUE);
     let (changes, changed) = mpsc::channel(QUEUE);
-    tokio::spawn(run(rx, changed, hasher, clock));
+    tokio::spawn(run(rx, changed, hasher, clock, totp));
     (tx, changes)
+}
+
+/// What the digits came to before the replay of a code is ruled out.
+#[derive(Debug)]
+enum Judgement {
+    /// Settled as it is.
+    Verdict(SealVerdict),
+    /// The 2FA code of this step.
+    Code(i64),
 }
 
 /// What a check came to, before the account's count is settled.
 type Judged = (
     AccountId,
-    Result<SealVerdict, PasswordError>,
+    Result<Judgement, PasswordError>,
     oneshot::Sender<SealVerdict>,
 );
 
-/// The hash of the new password, or whether the typed digits hold the stored one.
+/// A check as it is judged, off the desk's loop.
+struct Asked {
+    account: AccountId,
+    password: SealPassword,
+    stored: Option<PasswordHash>,
+    purpose: SealPurpose,
+    /// The Unix time of the check, in seconds.
+    unix_s: i64,
+}
+
+/// The 2FA code while the account has it on, else the hash of the new password or whether the typed
+/// digits hold the stored one (module documentation).
 async fn judge(
     hasher: &PasswordHasher,
-    password: &SealPassword,
-    stored: Option<&PasswordHash>,
-) -> Result<SealVerdict, PasswordError> {
-    let Some(stored) = stored else {
-        return Ok(match password.as_new() {
+    totp: Option<&TotpSource>,
+    asked: &Asked,
+) -> Result<Judgement, PasswordError> {
+    if asked.purpose != SealPurpose::SealPassword {
+        let checked = match totp {
+            Some(totp) => {
+                totp.check(asked.account, asked.password.typed(), asked.unix_s)
+                    .await
+            }
+            None => CodeCheck::NotSet,
+        };
+        let verdict = match checked {
+            CodeCheck::Matched(step) => return Ok(Judgement::Code(step)),
+            CodeCheck::Wrong => SealVerdict::WrongCode(Duration::ZERO),
+            CodeCheck::Unavailable => SealVerdict::Unavailable,
+            CodeCheck::NotSet => return judge_password(hasher, totp.is_some(), asked).await,
+        };
+        return Ok(Judgement::Verdict(verdict));
+    }
+    judge_password(hasher, totp.is_some(), asked).await
+}
+
+/// The seal password of an account without 2FA on (`has_totp`: whether the desk can read the 2FA state).
+async fn judge_password(
+    hasher: &PasswordHasher,
+    has_totp: bool,
+    asked: &Asked,
+) -> Result<Judgement, PasswordError> {
+    let verdict = match (asked.purpose, asked.stored.as_ref()) {
+        (SealPurpose::TwoFactorCode, _) if has_totp => SealVerdict::NoPassword,
+        (SealPurpose::TwoFactorCode, _) => SealVerdict::Unavailable,
+        (SealPurpose::Lock, None) => match asked.password.as_new() {
             Some(new) => SealVerdict::New(hasher.hash(new).await?),
             None => SealVerdict::Unavailable,
-        });
-    };
-    for candidate in password.candidates() {
-        if hasher.verify(candidate, stored).await? {
-            return Ok(SealVerdict::Correct);
+        },
+        (SealPurpose::Unlock, None) => SealVerdict::NoPassword,
+        (SealPurpose::SealPassword, None) => SealVerdict::Unavailable,
+        (SealPurpose::Lock | SealPurpose::Unlock | SealPurpose::SealPassword, Some(stored)) => {
+            let mut verdict = SealVerdict::Wrong(Duration::ZERO);
+            for candidate in asked.password.candidates() {
+                if hasher.verify(candidate, stored).await? {
+                    verdict = SealVerdict::Correct;
+                    break;
+                }
+            }
+            verdict
         }
+    };
+    Ok(Judgement::Verdict(verdict))
+}
+
+/// The steps of the last code taken, by account; a step this far behind the newest one taken can no longer
+/// be typed in time, so it is forgotten.
+#[derive(Debug, Default)]
+struct UsedCodes(HashMap<AccountId, i64>);
+
+impl UsedCodes {
+    /// Takes the code of `step` for `account`; `false` when that step or a later one was taken already.
+    fn take(&mut self, account: AccountId, step: i64) -> bool {
+        if self.0.get(&account).is_some_and(|last| *last >= step) {
+            return false;
+        }
+        let oldest = step.saturating_sub(DRIFT_STEPS.saturating_mul(2));
+        self.0.retain(|_, last| *last >= oldest);
+        self.0.insert(account, step);
+        true
     }
-    Ok(SealVerdict::Wrong(Duration::ZERO))
 }
 
 async fn run(
@@ -129,8 +257,10 @@ async fn run(
     mut changes: mpsc::Receiver<SealChanged>,
     hasher: PasswordHasher,
     clock: Arc<dyn Clock>,
+    totp: Option<TotpSource>,
 ) {
     let mut attempts = Attempts::default();
+    let mut used = UsedCodes::default();
     // The passwords changed since the start: one hash for each account that changed its own.
     let mut current: HashMap<AccountId, PasswordHash> = HashMap::new();
     let mut running: JoinSet<Judged> = JoinSet::new();
@@ -152,15 +282,18 @@ async fn run(
                     continue;
                 }
                 let hasher = hasher.clone();
+                let totp = totp.clone();
+                let unix_s = clock.unix_millis().div_euclid(1000);
                 running.spawn(async move {
-                    let SealCheck { account, password, stored, reply } = check;
-                    let judged = judge(&hasher, &password, stored.as_ref()).await;
+                    let SealCheck { account, password, stored, purpose, reply } = check;
+                    let asked = Asked { account, password, stored, purpose, unix_s };
+                    let judged = judge(&hasher, totp.as_ref(), &asked).await;
                     (account, judged, reply)
                 });
             }
             Some(done) = running.join_next() => {
                 match done {
-                    Ok(judged) => settle(&mut attempts, judged, clock.as_ref()),
+                    Ok(judged) => settle(&mut attempts, &mut used, judged, clock.as_ref()),
                     // The attempt stays counted; the player hears that no answer came.
                     Err(error) => tracing::error!(%error, "protection password check failed"),
                 }
@@ -171,10 +304,22 @@ async fn run(
 
 /// Settles the count of a finished check and answers it. An answer nobody waits for is dropped: the
 /// player left, and its attempt counts all the same.
-fn settle(attempts: &mut Attempts, (account, judged, reply): Judged, clock: &dyn Clock) {
-    let verdict = match judged {
-        Ok(SealVerdict::Wrong(_)) => {
-            let wait = attempts.wait_left(account, clock.now());
+fn settle(
+    attempts: &mut Attempts,
+    used: &mut UsedCodes,
+    (account, judged, reply): Judged,
+    clock: &dyn Clock,
+) {
+    let wrong = |attempts: &Attempts, is_code: bool| {
+        let wait = attempts.wait_left(account, clock.now());
+        if is_code {
+            tracing::info!(
+                account_id = account.0,
+                wait_s = wait.as_secs(),
+                "wrong 2fa code"
+            );
+            SealVerdict::WrongCode(wait)
+        } else {
             tracing::info!(
                 account_id = account.0,
                 wait_s = wait.as_secs(),
@@ -182,11 +327,22 @@ fn settle(attempts: &mut Attempts, (account, judged, reply): Judged, clock: &dyn
             );
             SealVerdict::Wrong(wait)
         }
-        Ok(SealVerdict::Correct) => {
+    };
+    let verdict = match judged {
+        Ok(Judgement::Code(step)) if used.take(account, step) => {
+            attempts.correct(account);
+            SealVerdict::CodeCorrect
+        }
+        // A code taken once already: as a wrong one.
+        Ok(Judgement::Code(_) | Judgement::Verdict(SealVerdict::WrongCode(_))) => {
+            wrong(&*attempts, true)
+        }
+        Ok(Judgement::Verdict(SealVerdict::Wrong(_))) => wrong(&*attempts, false),
+        Ok(Judgement::Verdict(SealVerdict::Correct)) => {
             attempts.correct(account);
             SealVerdict::Correct
         }
-        Ok(verdict) => {
+        Ok(Judgement::Verdict(verdict)) => {
             attempts.undone(account);
             verdict
         }
@@ -200,193 +356,7 @@ fn settle(attempts: &mut Attempts, (account, judged, reply): Judged, clock: &dyn
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use ro_protocol::FString;
-    use ro_util::ManualClock;
+mod two_factor_tests;
 
-    const ACCOUNT: AccountId = AccountId(3);
-
-    fn typed(text: &str) -> SealPassword {
-        SealPassword::from_wire(Some(FString::new(text))).unwrap()
-    }
-
-    async fn ask(
-        desk: &SealDesk,
-        account: AccountId,
-        password: &str,
-        stored: Option<&PasswordHash>,
-    ) -> SealVerdict {
-        let (reply, answer) = oneshot::channel();
-        let check = SealCheck {
-            account,
-            password: typed(password),
-            stored: stored.cloned(),
-            reply,
-        };
-        desk.send(check).await.unwrap();
-        answer.await.unwrap()
-    }
-
-    fn desk() -> (SealDesk, Arc<ManualClock>) {
-        let clock = Arc::new(ManualClock::new(0));
-        let desk = spawn_seal_desk(PasswordHasher::for_tests(2), Arc::clone(&clock) as _);
-        (desk, clock)
-    }
-
-    #[tokio::test]
-    async fn the_password_passes_alone_and_with_one_more_digit() {
-        let (desk, _clock) = desk();
-        let SealVerdict::New(stored) = ask(&desk, ACCOUNT, "1234", None).await else {
-            panic!("the hash of a new password");
-        };
-        let hasher = PasswordHasher::for_tests(1);
-        assert!(hasher.verify("1234", &stored).await.unwrap());
-        for right in ["1234", "12340", "12349", "1234"] {
-            let verdict = ask(&desk, ACCOUNT, right, Some(&stored)).await;
-            assert_eq!(verdict, SealVerdict::Correct, "{right}");
-        }
-        for wrong in ["1235", "123400", "01234"] {
-            let verdict = ask(&desk, ACCOUNT, wrong, Some(&stored)).await;
-            assert_eq!(verdict, SealVerdict::Wrong(Duration::ZERO), "{wrong}");
-        }
-        assert_eq!(
-            ask(&desk, ACCOUNT, "1234567890", None).await,
-            SealVerdict::Unavailable,
-            "ten digits are no new password"
-        );
-    }
-
-    /// The count is the account's: whoever asks, and however often it comes back.
-    #[tokio::test]
-    async fn wrong_passwords_make_the_account_wait_and_a_right_one_is_not_heard_meanwhile() {
-        let (desk, clock) = desk();
-        let stored = PasswordHasher::for_tests(1).hash("1234").await.unwrap();
-        for _ in 0..5 {
-            let verdict = ask(&desk, ACCOUNT, "9999", Some(&stored)).await;
-            assert_eq!(verdict, SealVerdict::Wrong(Duration::ZERO));
-        }
-        let minute = Duration::from_secs(60);
-        let sixth = ask(&desk, ACCOUNT, "9999", Some(&stored)).await;
-        assert_eq!(sixth, SealVerdict::Wrong(minute));
-        clock.advance(Duration::from_secs(59));
-        assert_eq!(
-            ask(&desk, ACCOUNT, "1234", Some(&stored)).await,
-            SealVerdict::Wait(Duration::from_secs(1))
-        );
-        let other = ask(&desk, AccountId(4), "1234", Some(&stored)).await;
-        assert_eq!(other, SealVerdict::Correct, "another account");
-        clock.advance(Duration::from_secs(1));
-        let right = ask(&desk, ACCOUNT, "1234", Some(&stored)).await;
-        assert_eq!(right, SealVerdict::Correct);
-        let again = ask(&desk, ACCOUNT, "9999", Some(&stored)).await;
-        assert_eq!(again, SealVerdict::Wrong(Duration::ZERO), "counted from 0");
-    }
-
-    /// Phase 8 Task 12: the player in the game carries the hash it was loaded with; after a change in
-    /// the web panel only the new password passes, and the wait of the wrong ones is over.
-    #[tokio::test]
-    async fn a_password_changed_outside_the_game_counts_at_once() {
-        let clock = Arc::new(ManualClock::new(0));
-        let (desk, changes) =
-            spawn_seal_desk_with_changes(PasswordHasher::for_tests(2), Arc::clone(&clock) as _);
-        let hasher = PasswordHasher::for_tests(1);
-        let loaded = hasher.hash("1234").await.unwrap();
-        for _ in 0..6 {
-            let verdict = ask(&desk, ACCOUNT, "9999", Some(&loaded)).await;
-            assert!(matches!(verdict, SealVerdict::Wrong(_)), "{verdict:?}");
-        }
-        let waits = ask(&desk, ACCOUNT, "1234", Some(&loaded)).await;
-        assert!(
-            matches!(waits, SealVerdict::Wait(_)),
-            "vacuum guard: {waits:?}"
-        );
-        let (taken, done) = oneshot::channel();
-        let changed = SealChanged {
-            account: ACCOUNT,
-            stored: hasher.hash("5678").await.unwrap(),
-            taken,
-        };
-        changes.send(changed).await.unwrap();
-        done.await.unwrap();
-        let old = ask(&desk, ACCOUNT, "1234", Some(&loaded)).await;
-        assert_eq!(old, SealVerdict::Wrong(Duration::ZERO), "the old password");
-        let new = ask(&desk, ACCOUNT, "5678", Some(&loaded)).await;
-        assert_eq!(new, SealVerdict::Correct, "the new password");
-        // Another account is judged by what it brings.
-        let other = ask(&desk, AccountId(4), "1234", Some(&loaded)).await;
-        assert_eq!(other, SealVerdict::Correct);
-        // The desk goes on without a panel.
-        drop(changes);
-        let later = ask(&desk, ACCOUNT, "5678", Some(&loaded)).await;
-        assert_eq!(later, SealVerdict::Correct);
-    }
-
-    /// A desk whose checks never end: no hash may run.
-    fn stuck_desk() -> SealDesk {
-        let permits = Arc::new(tokio::sync::Semaphore::new(0));
-        spawn_seal_desk(
-            PasswordHasher::with_limiter(permits),
-            Arc::new(ManualClock::new(0)),
-        )
-    }
-
-    /// Asks without waiting for the answer.
-    fn queue(desk: &SealDesk, account: AccountId) -> Option<oneshot::Receiver<SealVerdict>> {
-        let (reply, answer) = oneshot::channel();
-        let check = SealCheck {
-            account,
-            password: typed("9999"),
-            stored: Some(PasswordHash::new("$argon2id$garbage").unwrap()),
-            reply,
-        };
-        desk.try_send(check).ok().map(|()| answer)
-    }
-
-    /// Checks that wait are bounded: a flood fills the queue, and the next one is turned away.
-    #[tokio::test]
-    async fn a_flood_fills_the_queue() {
-        let desk = stuck_desk();
-        let mut waiting = Vec::new();
-        for account in 0..1_000 {
-            let Some(answer) = queue(&desk, AccountId(account)) else {
-                break;
-            };
-            waiting.push(answer);
-            tokio::task::yield_now().await;
-        }
-        assert!(waiting.len() < 100, "{} checks were taken", waiting.len());
-        assert!(waiting.len() > 20, "vacuum guard: {}", waiting.len());
-    }
-
-    /// Attempts under way at the same time count each other: five are free and the sixth starts the
-    /// wait, so the next ones are not judged, whatever the ones before them come to.
-    #[tokio::test]
-    async fn attempts_under_way_count_each_other() {
-        let desk = stuck_desk();
-        let mut waiting: Vec<_> = (0..8).map(|_| queue(&desk, ACCOUNT).unwrap()).collect();
-        for _ in 0..50 {
-            tokio::task::yield_now().await;
-        }
-        let answers: Vec<Option<SealVerdict>> = waiting
-            .iter_mut()
-            .map(|answer| answer.try_recv().ok())
-            .collect();
-        let minute = Some(SealVerdict::Wait(Duration::from_secs(60)));
-        assert_eq!(answers[..6], [const { None }; 6], "under way");
-        assert_eq!(answers[6..], [minute.clone(), minute]);
-    }
-
-    /// A stored hash nobody can read is a fault, not a wrong password.
-    #[tokio::test]
-    async fn an_unreadable_hash_costs_no_attempt() {
-        let (desk, _clock) = desk();
-        let bad = PasswordHash::new("$argon2id$garbage").unwrap();
-        for _ in 0..8 {
-            assert_eq!(
-                ask(&desk, ACCOUNT, "1234", Some(&bad)).await,
-                SealVerdict::Unavailable
-            );
-        }
-    }
-}
+#[cfg(test)]
+mod tests;

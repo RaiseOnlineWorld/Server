@@ -1,0 +1,27 @@
+drop_group_id,member_number,item_id,stone,copy_weight,weight,status,recorded_on,source
+15001,1,650007320,Bloodstone,1250,1667,guessed,,K412 (4): an S+A draw is S or A evenly (guessed); forum F 17980 (2023-06-01) tier image: the stones of a tier share it evenly; K411 (6)
+15001,2,650007330,Manastone,1250,1667,guessed,,K412 (4): an S+A draw is S or A evenly (guessed); forum F 17980 (2023-06-01) tier image: the stones of a tier share it evenly; K411 (6)
+15001,3,650007340,Soulstone,1250,1666,guessed,,K412 (4): an S+A draw is S or A evenly (guessed); forum F 17980 (2023-06-01) tier image: the stones of a tier share it evenly; K411 (6)
+15001,4,650007400,Stone of Glory,1250,1000,guessed,,K412 (4): an S+A draw is S or A evenly (guessed); forum F 17980 (2023-06-01) tier image: the stones of a tier share it evenly; K411 (6)
+15001,5,650007160,Agility Stone,1250,1000,guessed,,K412 (4): an S+A draw is S or A evenly (guessed); forum F 17980 (2023-06-01) tier image: the stones of a tier share it evenly; K411 (6)
+15001,6,650007170,Stone of Might,1250,1000,guessed,,K412 (4): an S+A draw is S or A evenly (guessed); forum F 17980 (2023-06-01) tier image: the stones of a tier share it evenly; K411 (6)
+15001,7,650007180,Stone of Magic,1250,1000,guessed,,K412 (4): an S+A draw is S or A evenly (guessed); forum F 17980 (2023-06-01) tier image: the stones of a tier share it evenly; K411 (6)
+15001,8,650007200,Stone of Life,1250,1000,guessed,,K412 (4): an S+A draw is S or A evenly (guessed); forum F 17980 (2023-06-01) tier image: the stones of a tier share it evenly; K411 (6)
+15002,1,650007160,Agility Stone,2000,2000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15002,2,650007170,Stone of Might,2000,2000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15002,3,650007180,Stone of Magic,2000,2000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15002,4,650007200,Stone of Life,2000,2000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15002,5,650007400,Stone of Glory,2000,2000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15003,1,650007350,Lunas Tear,1429,2000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15003,2,650007360,Stone of Valor,1429,2000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15003,3,650007370,Unbroken Fortitude,1429,2000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15003,4,650007190,Stone of Faith,1429,1000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15003,5,650007210,Stone of Focus,1428,1000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15003,6,650007300,Aegis Stone,1428,1000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15003,7,650007310,Piercing Stone,1428,1000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15004,1,650007280,Stone of Protection,3334,5000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15004,2,650007380,Stone of XP,3333,2500,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15004,3,650007390,Stone of Fortune,3333,2500,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15005,1,650007260,Purifying Stone,3334,4000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15005,2,650007270,Stone of Grace,3333,4000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source
+15005,3,650007290,Fury of Goliath,3333,2000,guessed,,forum F 17980 (2023-06-01) tier image: the stone's share in its tier; K411 (6) research value with its source

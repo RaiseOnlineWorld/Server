@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM game.character_stat_preset WHERE character_id = $1 AND profile = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7d8eb3947bcc061d0bf324776d2c1c2dfd2b702f9347c667f9fd6bbb989431f2"
+}

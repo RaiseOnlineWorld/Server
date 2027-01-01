@@ -24,7 +24,7 @@ type Place = (String, String);
 pub(super) async fn read_gathering(
     conn: &mut PgConnection,
 ) -> Result<GatheringTable, ContentError> {
-    Ok(GatheringTable::new(GatheringRows {
+    let mut rows = GatheringRows {
         tools: read_tools(conn).await?,
         nodes: read_nodes(conn).await?,
         points: read_points(conn).await?,
@@ -33,7 +33,10 @@ pub(super) async fn read_gathering(
         tool_bonuses: read_tool_bonuses(conn).await?,
         // They come from the quests, recipes and shops: `load` sets them.
         quest_items: Vec::new(),
-    }))
+    };
+    // The official values the levels do not carry (forum F 30893, F 30986; Phase 11 forum work package 4).
+    crate::gathering::official::apply(&mut rows);
+    Ok(GatheringTable::new(rows))
 }
 
 /// `content.gathering_tool_bonus`, keyed by the tool's item since content 0173 (K265 (1); its rows come

@@ -8,10 +8,11 @@ use std::time::Duration;
 
 use glam::Vec3;
 use ro_content::{MechanicKey, Nation};
-use ro_game::death::pvp::KillStreak;
+use ro_game::death::pvp::{KillStreak, party_share};
 use ro_game::effect::Effect;
 use ro_game::event::message::EventInput;
 use ro_game::instance::{EventRpc, InstanceInput};
+use ro_game::party::{PartyCause, PartyId, PartyInput, PartyMember, PartyUpdate, PartyView};
 use ro_game::unit::{Life, PlayerId, UnitRef};
 use ro_game::world::ranking::RankingPeriodId;
 use ro_game::world::ranking::message::{RankingInput, RankingReport, RankingReporter, SeasonReset};
@@ -439,4 +440,60 @@ async fn a_killer_punished_in_battle_points_gains_none() {
         }
     }
     assert_eq!(stopped, 2, "vacuum guard");
+}
+
+/// WP-5.5, K413 (6): the killer's whole party shares the kill whatever the distance, each [`party_share`] of the
+/// zone's 50 (KO's division, guessed); a dead member gets nothing and does not count.
+#[tokio::test]
+async fn the_whole_party_of_the_killer_shares_the_kill() {
+    let (mut h, _npc, _jobs) = harness(content(1500)).await;
+    let victim = other_player(&mut h, VIEWER + Vec3::X * 200.0, Nation::Elmorad);
+    h.instance.player_mut(victim).unwrap().loyalty = 120;
+    let near = other_player(&mut h, VIEWER + Vec3::Y * 9_900.0, Nation::Karus);
+    let far = other_player(&mut h, VIEWER + Vec3::Y * 90_000.0, Nation::Karus);
+    let dead = other_player(&mut h, VIEWER + Vec3::Y * 500.0, Nation::Karus);
+    let party = [h.viewer, near, far, dead];
+    let members: Vec<PartyMember> = party
+        .iter()
+        .map(|id| PartyMember::of(&h.instance.player(*id).unwrap().player).unwrap())
+        .collect();
+    let who = members.last().unwrap().character;
+    let view = PartyView {
+        id: PartyId(77),
+        leader: members[0].character,
+        members,
+        version: 1,
+    };
+    h.input(InstanceInput::Party(PartyInput::Update(
+        PartyUpdate::Changed {
+            view,
+            cause: PartyCause::Joined,
+            who,
+        },
+    )));
+    let viewer = h.instance.player(h.viewer).unwrap().player.character;
+    assert_eq!(
+        h.instance.party_members_here(viewer),
+        party,
+        "vacuum guard: the party is here"
+    );
+    h.update();
+    let hp = h.instance.player(dead).unwrap().player.unit.health;
+    apply(
+        &mut h,
+        vec![hit(UnitRef::Player(victim), UnitRef::Player(dead), hp)],
+    );
+    assert!(matches!(
+        h.instance.player(dead).unwrap().player.unit.life,
+        Life::Dead { .. }
+    ));
+    let loyalty = |h: &Harness, id: PlayerId| h.instance.player(id).unwrap().player.loyalty;
+    let before = loyalty(&h, h.viewer);
+    kill(&mut h, victim);
+    let share = party_share(50, 3);
+    assert_eq!(share, 27);
+    assert_eq!(loyalty(&h, h.viewer) - before, share, "the killer");
+    assert_eq!(loyalty(&h, near), share, "99 m away");
+    assert_eq!(loyalty(&h, far), share, "900 m away");
+    assert_eq!(loyalty(&h, dead), 0, "dead");
 }

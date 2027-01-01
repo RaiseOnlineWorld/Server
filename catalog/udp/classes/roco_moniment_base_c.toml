@@ -1,0 +1,11 @@
+# The Monument of Fate (BATCH21-L): the actor of the Nation Crystal 65001 of Death Valley and Arden Valley, which the
+# official monomentSpawner_C spawns and which its npc_template row names (`actor_class_path`). It owns no net field: its
+# class net cache, RepLayout and checksum are those of BP_NPC_Base_C (classes/bp_npc_base_c.toml), whose rep struct writes
+# its state; the record here names the archetype. Maintained by hand.
+
+[[class]]
+name = "RocoMoniment_Base_C"
+path = "/Game/MMO/AI/AIBehaviorToolkit/Blueprints/RocoMoniment_Base.RocoMoniment_Base_C"
+phase = 11
+source = "RE c3ed68fb5 and 1f25af5a5 (docs/phase-11/re-p11-batch21l-portal-spawn-fx.md (d) and re-p11-batch21m-npctype-writer-rocomoniment.md (2) on phase-4-item): monomentSpawner_C.GetSpawnClass -> BeginDeferredActorSpawnFromClass(RocoMoniment_Base_C); the class (cue4parse export) has super BP_NPC_Base_C and NumReplicatedProperties 0: its own properties (Sphere, MonimentType, ItemID, GiveRadius, Maxgive, maxRegTime_0, BossPointLocationArray) are ExposeOnSpawn configuration without CPF_Net. Read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31, BATCH21-L): none of its ten functions has FUNC_Net. The client's monster table (MonsterInfoDb `class`, content npc_template.actor_class_path) names it for the 12 RocoMoniment rows, 65001 among them"
+status = "observed"

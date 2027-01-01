@@ -42,6 +42,10 @@ enum Use {
     /// `/Teleport <name>`: the GM goes to the player, as the panel's `Server_GmTeleport` without
     /// `isSummon` (guessed: the usage names no direction).
     Teleport,
+    /// `/ch <name>`: the player comes to the GM, as the panel's `Server_GmTeleport` with `isSummon` (P11-024,
+    /// guessed: RE be6a1728c and 7b6631e44 read the GM actions "Teleport" and "Summon" over that one call and
+    /// pair `/ch` with "Summon"; the native command parser that binds it is not read).
+    Bring,
     /// `/GiveItem <ItemID>`: one piece.
     GiveItem,
     /// `/RobItem <Slot>` ("Item Silme", item deletion): the item in that slot of the GM's own inventory is
@@ -154,13 +158,7 @@ const COMMANDS: [(&str, Use); 37] = [
     ("Goto", Use::GoTo),
     ("zonechange", Use::Zone),
     ("Teleport", Use::Teleport),
-    (
-        "ch",
-        Use::No(
-            Args::Name,
-            "what it does with the named player is not known",
-        ),
-    ),
+    ("ch", Use::Bring),
     ("PartyTeleport", Use::PartyTeleport),
     ("Mute", Use::Sanction(Sanction::Mute, true)),
     ("UnMute", Use::Sanction(Sanction::Mute, false)),
@@ -291,6 +289,8 @@ pub enum Typed {
     Online(String),
     /// The GM goes to the player of this name.
     GoTo(String),
+    /// The player of this name comes to the GM (`/ch`, guessed).
+    Bring(String),
     /// The player of this name leaves the game (a leave with its final save).
     Disconnect(String),
     /// The character of this name is hidden (`hide`) or shown again.
@@ -438,6 +438,7 @@ pub fn read(gm: CharacterId, name: &str, message: &str) -> Result<Typed, GmError
         Use::MapCount => return Ok(Typed::MapCount(message.trim().to_owned())),
         Use::Where => return player(message).map(Typed::Where),
         Use::Teleport => return player(message).map(Typed::GoTo),
+        Use::Bring => return player(message).map(Typed::Bring),
         Use::Cutoff => return player(message).map(Typed::Disconnect),
         Use::PartyTeleport => return player(message).map(Typed::PartyTeleport),
         Use::Sanction(sanction, give) => {
@@ -615,10 +616,10 @@ mod tests {
                 );
             }
         }
-        // K291: 34 served (the five of an event room since the join of Phase 7, `/spy` since K368 and
-        // `/ReLoadMagic` since K371), `/ch` and `/zblock` have an effect nobody knows (G-P8-56), and where `/zcpvp`
-        // leads is open (P8-G3-1).
-        assert_eq!(refused, 3);
+        // K291: 35 served (the five of an event room since the join of Phase 7, `/spy` since K368,
+        // `/ReLoadMagic` since K371 and `/ch` since P11-024), `/zblock` has an effect nobody knows (G-P8-56), and
+        // where `/zcpvp` leads is open (P8-G3-1).
+        assert_eq!(refused, 2);
         assert_eq!(known("CUTOFF"), Some("Cutoff"));
         assert_eq!(
             read(GM, "cutoff", " Ali "),
@@ -793,6 +794,19 @@ mod tests {
             read(GM, "PartyTeleport", "Ali"),
             Ok(Typed::PartyTeleport("Ali".to_owned()))
         );
+    }
+
+    /// P11-024: `/Teleport <name>` takes the GM to the player and `/ch <name>` brings the player to the GM, the
+    /// two directions of `Server_GmTeleport.isSummon` (guessed for `/ch`); both need the name.
+    #[test]
+    fn teleport_goes_to_the_player_and_ch_brings_it() {
+        assert_eq!(
+            read(GM, "Teleport", " Ali "),
+            Ok(Typed::GoTo("Ali".to_owned()))
+        );
+        assert_eq!(read(GM, "CH", "Ali"), Ok(Typed::Bring("Ali".to_owned())));
+        assert_eq!(read(GM, "ch", "  "), Err(GmError::OutOfRange("name")));
+        assert_eq!(read(GM, "Teleport", ""), Err(GmError::OutOfRange("name")));
     }
 
     #[test]

@@ -21,7 +21,7 @@ use ro_db::{
     NewEventRun, OpenEventRun, OpenRunError, RunMemory,
 };
 use ro_game::event::bonus::{BonusCommand, BonusOrder, BonusUpdate};
-use ro_game::event::message::{EventInput, EventReport, EventReporter, RoomResult};
+use ro_game::event::message::{EventInput, EventReport, EventReporter, NoticeKind, RoomResult};
 use ro_game::event::registration::{
     PlayerFacts, RegistrationEnd, RegistrationLine, RegistrationNotice, RegistrationRpc, Squad,
 };
@@ -68,12 +68,21 @@ struct Runs {
     rates: Mutex<BTreeMap<EventId, u16>>,
     memory: Mutex<BTreeMap<EventRunId, RunMemory>>,
     leaves: Mutex<BTreeMap<CharacterId, EventLeaves>>,
+    /// The GM's event bans counted in events, with the events left (K413 (3)).
+    banned: Mutex<BTreeMap<CharacterId, u8>>,
     /// The next `open` writes its row and loses the answer.
     loses_answer: Mutex<bool>,
     /// The rows of the castles (`game.event_state`).
     castles: Mutex<Vec<(EventStateKey, ro_db::CastleState)>>,
-    /// The deposits of the tax share that reached a castle's balance (P9-491).
+    /// The deposits of the tax share that reached a castle (P9-491). The fake books them straight into the balance;
+    /// the weekly move of the share into the balance is the database's (K409 (7), `ro-db` tests).
     deposits: Mutex<Vec<(EventStateKey, ro_db::TaxDeposit)>>,
+    /// The weeks the service asked to assign, by castle (K409 (7)).
+    assigned: Mutex<Vec<(EventStateKey, i64)>>,
+    /// The castle tax the window's withdrawals put into a box, by castle (P11-104): clan, leader and gold.
+    withdrawn: Mutex<Vec<(EventStateKey, ro_util::ClanId, CharacterId, ro_util::Gold)>>,
+    /// The castles' tax histories, the newest first (K418 (1); written by the database in `ro-db`).
+    tax_history: Mutex<Vec<(EventStateKey, ro_db::CastleTaxEntry)>>,
 }
 
 struct Row {
@@ -113,6 +122,21 @@ impl Runs {
     /// The deposits the balances took, in their order.
     fn deposits(&self) -> Vec<(EventStateKey, ro_db::TaxDeposit)> {
         self.deposits.lock().unwrap().clone()
+    }
+
+    /// The weeks the service asked to assign, in their order.
+    fn assigned(&self) -> Vec<(EventStateKey, i64)> {
+        self.assigned.lock().unwrap().clone()
+    }
+
+    /// The withdrawals that reached a box, in their order.
+    fn withdrawn(&self) -> Vec<(EventStateKey, ro_util::ClanId, CharacterId, ro_util::Gold)> {
+        self.withdrawn.lock().unwrap().clone()
+    }
+
+    /// An entry of the tax history of the castle of `key`, after (older than) those given before.
+    fn tax_entry(&self, key: EventStateKey, entry: ro_db::CastleTaxEntry) {
+        self.tax_history.lock().unwrap().push((key, entry));
     }
 
     /// The balance of the castle of `key`.
@@ -260,6 +284,17 @@ impl RunLedger for Runs {
         ready(Ok(characters.iter().filter_map(of).collect()))
     }
 
+    fn banned_by_count<'a>(
+        &'a self,
+        characters: &'a [CharacterId],
+    ) -> RunFuture<'a, Result<Vec<(CharacterId, u8)>, DbError>> {
+        let banned = self.banned.lock().unwrap();
+        ready(Ok(characters
+            .iter()
+            .filter_map(|character| Some((*character, *banned.get(character)?)))
+            .collect()))
+    }
+
     fn count_leave<'a>(
         &'a self,
         character: CharacterId,
@@ -343,6 +378,66 @@ impl RunLedger for Runs {
         self.deposits.lock().unwrap().push((key, *deposit));
         ready(Ok(Some(state.balance)))
     }
+
+    /// As `EventStateRepo::assign_tax`: each week once; the balance is the fake's own.
+    fn assign_tax(
+        &self,
+        key: EventStateKey,
+        week_start: i64,
+        _: Option<ro_util::Gold>,
+        _: Timestamp,
+    ) -> RunFuture<'_, Result<Option<ro_util::Gold>, DbError>> {
+        let mut assigned = self.assigned.lock().unwrap();
+        if assigned
+            .iter()
+            .any(|(at, week)| *at == key && *week >= week_start)
+        {
+            return ready(Ok(None));
+        }
+        assigned.push((key, week_start));
+        ready(Ok(self.balance(key)))
+    }
+
+    /// As `EventStateRepo::withdraw_tax_to_box`: only for the owner of the row, never below 0.
+    fn withdraw_tax(
+        &self,
+        key: EventStateKey,
+        owner: ro_util::ClanId,
+        to: CharacterId,
+        gold: ro_util::Gold,
+        _: Timestamp,
+    ) -> RunFuture<'_, Result<Option<ro_util::Gold>, DbError>> {
+        let mut castles = self.castles.lock().unwrap();
+        let row = castles
+            .iter_mut()
+            .find(|(at, state)| *at == key && state.owner == Some(owner));
+        let Some((_, state)) = row else {
+            return ready(Ok(None));
+        };
+        if gold.0 <= 0 || gold > state.balance {
+            return ready(Ok(None));
+        }
+        state.balance = ro_util::Gold(state.balance.0 - gold.0);
+        self.withdrawn.lock().unwrap().push((key, owner, to, gold));
+        ready(Ok(Some(state.balance)))
+    }
+
+    /// As `EventStateRepo::tax_history`: the castle's own entries, at most `limit`.
+    fn tax_history(
+        &self,
+        key: EventStateKey,
+        limit: i64,
+    ) -> RunFuture<'_, Result<Vec<ro_db::CastleTaxEntry>, DbError>> {
+        let room = usize::try_from(limit).unwrap_or(0);
+        let history = self.tax_history.lock().unwrap();
+        let page = history
+            .iter()
+            .filter(|(at, _)| *at == key)
+            .map(|(_, entry)| entry.clone())
+            .take(room)
+            .collect();
+        ready(Ok(page))
+    }
 }
 
 /// The instances of the test answer the questions of the service while the test waits.
@@ -368,6 +463,8 @@ fn facts() -> PlayerFacts {
         is_in_pool: false,
         has_given_up: false,
         has_mount: true,
+        season_battle_points: 0,
+        is_attack_restricted: false,
     }
 }
 
@@ -597,6 +694,7 @@ async fn scene_taxed(
             castle_war_news: None,
             taxes,
             seeds: Box::new(StdRng::seed_from_u64(6)),
+            boxes: None,
             scripts: Arc::new(DataOnlyEvents),
             zone: EventZone::parse("Etc/GMT-3").unwrap(),
             closed: BTreeSet::new(),
@@ -659,6 +757,10 @@ struct Told {
     status: Vec<Vec<EventId>>,
     bonuses: Vec<BonusUpdate>,
     notices: Vec<(CharacterId, RegistrationNotice)>,
+    /// The notices before an event: the event, the join window or a line, and whom it names.
+    announced: Vec<(EventId, NoticeKind, Option<CharacterId>)>,
+    /// The closes of the join windows (K419): the event and whose windows stay.
+    closed: Vec<(EventId, Vec<CharacterId>)>,
 }
 
 fn told(queue: &mut mpsc::Receiver<InstanceInput>) -> Told {
@@ -677,6 +779,12 @@ fn told(queue: &mut mpsc::Receiver<InstanceInput>) -> Told {
             }
             InstanceInput::Event(EventInput::Registration { character, notice }) => {
                 told.notices.push((character, notice));
+            }
+            InstanceInput::Event(EventInput::Announce(notice)) => {
+                told.announced.push((notice.event, notice.kind, notice.to));
+            }
+            InstanceInput::Event(EventInput::CloseWindows { event, spare, .. }) => {
+                told.closed.push((event, spare));
             }
             InstanceInput::Bonuses(update) => told.bonuses.push(update),
             _ => {}
@@ -1183,6 +1291,31 @@ async fn disconnect_frees_the_queue_seat() {
     drop(held);
 }
 
+/// User 2026-12-31: whoever comes into the game while a registration is open hears of it as the others did when it
+/// opened (its instance tells it only if it may enter); before the opening nobody is told anything.
+#[tokio::test(start_paused = true)]
+async fn an_arrival_hears_of_the_open_registration() {
+    let s = scene().await;
+    let mut dorion = s.dorion().await;
+    let early = s.ready("Ali").await;
+    pass().await;
+    assert_eq!(told(&mut dorion).announced, [], "nothing is open yet");
+    s.events.start("war", "tester").await.unwrap();
+    pass().await;
+    assert_eq!(
+        told(&mut dorion).announced,
+        [(WAR, NoticeKind::JoinWindow, None)],
+        "vacuum guard: the opening is told to every channel"
+    );
+    let late = s.ready("Deniz").await;
+    pass().await;
+    assert_eq!(
+        told(&mut dorion).announced,
+        [(WAR, NoticeKind::JoinWindow, Some(late.character))]
+    );
+    drop(early);
+}
+
 #[tokio::test(start_paused = true)]
 async fn who_is_not_ready_at_the_start_keeps_nobody_out() {
     let s = scene().await;
@@ -1295,15 +1428,24 @@ async fn an_event_that_is_called_off_tells_everybody_and_can_start_again() {
     s.events.stop("war").await.unwrap();
     pass().await;
     let cancelled = (ali.character, over(RegistrationEnd::Cancelled));
-    assert_eq!(told(&mut dorion).notices, [cancelled]);
+    let after_stop = told(&mut dorion);
+    assert_eq!(after_stop.notices, [cancelled]);
+    // K419: the join windows close with the call-off.
+    assert_eq!(after_stop.closed, [(WAR, vec![])]);
     s.register("war", WAR, &[&ali]).await;
     assert_eq!(s.registered().await, 1);
     // Alone it makes no team.
     told(&mut dorion);
     s.past_the_registration().await;
     let no_place = (ali.character, over(RegistrationEnd::NoPlace));
-    assert_eq!(told(&mut dorion).notices, [no_place]);
+    let after_start = told(&mut dorion);
+    assert_eq!(after_start.notices, [no_place]);
     assert_eq!(s.runs.ends(), [(WAR, Some(EndReason::Cancelled))]);
+    // K419: the registration's close spares the registered window; the cancel closes it too.
+    assert_eq!(
+        after_start.closed,
+        [(WAR, vec![ali.character]), (WAR, vec![])]
+    );
 }
 
 #[tokio::test(start_paused = true)]
@@ -1351,6 +1493,22 @@ async fn a_barred_player_is_refused() {
         told(&mut dorion).notices,
         [(ali.character, lacks(&ali, MemberRefusal::Barred))]
     );
+}
+
+/// K413 (3): a GM's ban counted in events bars from the registration of every event while events are left, the
+/// leaves of the event aside.
+#[tokio::test(start_paused = true)]
+async fn a_player_with_events_left_of_a_gm_ban_is_refused() {
+    let s = scene().await;
+    let mut dorion = s.dorion().await;
+    let ali = s.ready("Ali").await;
+    s.runs.banned.lock().unwrap().insert(ali.character, 3);
+    s.register("war", WAR, &[&ali]).await;
+    assert_eq!(
+        told(&mut dorion).notices,
+        [(ali.character, lacks(&ali, MemberRefusal::Barred))]
+    );
+    assert!(s.runs.leaves.lock().unwrap().is_empty(), "no leave stood");
 }
 
 #[tokio::test(start_paused = true)]

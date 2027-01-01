@@ -14,11 +14,22 @@
 //!
 //! The caller runs [`PartyBook::sweep`] before every command, so a command never meets a member or an
 //! invite whose time is over.
+//!
+//! **Room parties** (Crystal Fortress War; RE E3, `docs/phase-11/re-p11-e3-cfw-server-formed-party.md` on
+//! phase-4-item; WP-A 10): the server forms the party of each team of a room. Party membership is wholly the server's
+//! (the client only shows what `MMOPlayerState` replicates), so a room party needs no invite. A member that enters
+//! the room leaves its own party and joins its team's ([`PartyBook::join_room_party`]): the first one waits, the
+//! second makes the party with the first as its leader, the next ones join while there is room. The nations are not
+//! asked (PN 9.2.0: a room party may mix them; `chat_party_message` names each member's nation). A member that comes
+//! back from the room into a channel leaves the room party. Who leads (the first in), that a member's party of
+//! before is not given back, and that a member who left the room party joins it again at its next entry are
+//! `guessed` (official texts name none of it).
 
 use super::{
     PartyCause, PartyCommand, PartyEnd, PartyId, PartyInvite, PartyMember, PartyRefusal,
     PartyRules, PartyState, PartyUpdate, PartyView, PartyVitals,
 };
+use crate::instance::InstanceId;
 use crate::world::ChannelKey;
 use ro_util::CharacterId;
 use std::collections::{BTreeMap, BTreeSet};
@@ -38,6 +49,22 @@ struct Forming {
     party: PartyId,
     inviter: PartyMember,
     absent_since: Option<Instant>,
+}
+
+/// One team of one room: the place of a room party.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub struct RoomTeam {
+    /// The room's instance.
+    pub instance: InstanceId,
+    /// The team (1 or 2).
+    pub team: u8,
+}
+
+/// The party of a room's team: its first member waits for the second, or the party stands.
+#[derive(Debug, Clone)]
+enum RoomParty {
+    Waiting(PartyMember),
+    Formed(PartyId),
 }
 
 /// An invite that was neither accepted nor declined.
@@ -67,6 +94,8 @@ pub struct PartyBook {
     last_channel: BTreeMap<CharacterId, ChannelKey>,
     /// The members in a room of an event or a dungeon ([`Self::entered_room`]): a room is no change of channel.
     in_room: BTreeSet<CharacterId>,
+    /// The parties the server forms for the teams of rooms ([`Self::join_room_party`]).
+    room_parties: BTreeMap<RoomTeam, RoomParty>,
 }
 
 impl PartyBook {
@@ -154,7 +183,8 @@ impl PartyBook {
                 self.set_vitals(me, vitals);
                 Ok(Vec::new())
             }
-            PartyCommand::Resync => Ok(Vec::new()),
+            // World carries it out with the room it knows ([`Self::join_room_party`]).
+            PartyCommand::Resync | PartyCommand::JoinRoomParty { .. } => Ok(Vec::new()),
         }
     }
 
@@ -204,12 +234,96 @@ impl PartyBook {
     pub fn entered(&mut self, character: CharacterId, channel: ChannelKey) -> Vec<PartyUpdate> {
         self.in_room.remove(&character);
         let came_from = self.last_channel.remove(&character);
+        self.room_parties.retain(
+            |_, party| !matches!(party, RoomParty::Waiting(first) if first.character == character),
+        );
         if let Some(id) = self.party_of.get(&character).copied()
-            && came_from.is_some_and(|from| from != channel)
+            && (came_from.is_some_and(|from| from != channel) || self.is_room_party(id))
         {
+            // Out of the room, a room party is left (module documentation).
             return self.remove(id, character, PartyCause::Left);
         }
         self.enter(character, channel)
+    }
+
+    /// Whether `party` is one the server formed for a room's team.
+    fn is_room_party(&self, party: PartyId) -> bool {
+        self.room_parties
+            .values()
+            .any(|room| matches!(room, RoomParty::Formed(id) if *id == party))
+    }
+
+    /// `by`, which entered the room of `room` (World checked it is a room and gave `by` its channel), joins the party
+    /// of its team there (module documentation): it leaves its own party and stops forming one; the first of a team
+    /// waits, the second makes the party with the first as its leader, the next ones join while the party has room. A
+    /// member of the team's party already changes nothing.
+    pub fn join_room_party(&mut self, room: RoomTeam, by: &PartyMember) -> Vec<PartyUpdate> {
+        let me = by.character;
+        let standing = match self.room_parties.get(&room) {
+            Some(RoomParty::Formed(id)) if self.parties.contains_key(id) => Some(*id),
+            _ => None,
+        };
+        if standing.is_some() && self.party_of.get(&me).copied() == standing {
+            return Vec::new();
+        }
+        let mut updates = Vec::new();
+        if let Some(own) = self.party_of.get(&me).copied() {
+            updates.extend(self.remove(own, me, PartyCause::Left));
+        }
+        self.stop_forming(me);
+        self.invites.remove(&me);
+        self.drop_idle_forming();
+        if let Some(party) = standing {
+            let is_full = self
+                .parties
+                .get(&party)
+                .is_some_and(|p| p.view.members.len() >= self.rules.maximum_members);
+            if !is_full {
+                self.party_of.insert(me, party);
+                updates.extend(self.change(party, PartyCause::Joined, me, |view| {
+                    view.members.push(by.clone());
+                }));
+            }
+            return updates;
+        }
+        let first = match self.room_parties.get(&room) {
+            Some(RoomParty::Waiting(first))
+                if first.character != me && !self.party_of.contains_key(&first.character) =>
+            {
+                Some(first.clone())
+            }
+            _ => None,
+        };
+        let Some(first) = first else {
+            self.room_parties
+                .insert(room, RoomParty::Waiting(by.clone()));
+            return updates;
+        };
+        let Some(id) = self.last_id.checked_add(1) else {
+            return updates;
+        };
+        self.last_id = id;
+        let party = PartyId(id);
+        let leader = first.character;
+        self.parties.insert(
+            party,
+            Party {
+                view: PartyView {
+                    id: party,
+                    leader,
+                    members: vec![first],
+                    version: 0,
+                },
+                absent: BTreeMap::new(),
+            },
+        );
+        self.party_of.insert(leader, party);
+        self.party_of.insert(me, party);
+        self.room_parties.insert(room, RoomParty::Formed(party));
+        updates.extend(self.change(party, PartyCause::Joined, me, |view| {
+            view.members.push(by.clone());
+        }));
+        updates
     }
 
     /// `character` entered a room of an event or a dungeon (Phase 7 Task 4a) at `channel`: the party goes in with
@@ -579,6 +693,8 @@ impl PartyBook {
     /// Ends `party` with its open invites.
     fn end(&mut self, party: PartyId, end: PartyEnd) -> Option<PartyUpdate> {
         let ended = self.parties.remove(&party)?;
+        self.room_parties
+            .retain(|_, room| !matches!(room, RoomParty::Formed(id) if *id == party));
         let members: Vec<CharacterId> = ended.view.members.iter().map(|m| m.character).collect();
         for member in &members {
             self.party_of.remove(member);

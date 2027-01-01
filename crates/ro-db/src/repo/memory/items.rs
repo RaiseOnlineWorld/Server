@@ -15,23 +15,32 @@ use std::future::Future;
 use jiff::Timestamp;
 use ro_util::{AccountId, CharacterId};
 
+use super::item_ops::new_item;
 pub(super) use super::item_ops::{slots_shared, step, store, stored};
-use super::{Characters, MemCharacterRepo, locked};
+use super::{BoxedGoods, Characters, MemCharacterRepo, locked};
 use crate::DbError;
 use crate::repo::bingo::BINGO_REFUSED;
-use crate::repo::character::{BANK_CONTAINER, CharacterItem};
+use crate::repo::character::{BANK_CONTAINER, CharacterItem, MARKET_CLAIM_CONTAINER};
 use crate::repo::economy_log::{
     EconomyLogEntry, EconomyLogRow, KIND_GOLD, KIND_ITEM, LogCounterpart,
 };
+use crate::repo::event_broken_item::{
+    BrokenItemPool, BrokenPoolWrite, POOL_ITEM_TAKEN, PoolRow, PooledItem,
+};
+use crate::repo::event_run::EventRunId;
 use crate::repo::identity::IdentityChange;
 use crate::repo::item::{
     AWAKE_REFUSED, BANK_GOLD_REFUSED, GOLD_REFUSED, ItemRepo, ItemRepoError, ItemTxnRecord,
-    NO_CHARACTER, SEAL_PASSWORD_EXISTS, SERVER_PLACE,
+    NO_CHARACTER, NewItemRow, Place, SEAL_PASSWORD_EXISTS, SERVER_PLACE,
 };
+use crate::repo::market::ClaimReason;
 use crate::repo::recoverable_item::{
-    RECOVERY_NOT_CLAIMABLE, RecoverableItem, RecoverableItems, RecoverableSource, RecoveryWrite,
+    RECOVERY_BOX_FULL, RECOVERY_NOT_CLAIMABLE, RecoverableItem, RecoverableItems,
+    RecoverableSource, RecoveryWrite,
 };
-use crate::repo::service::{BATTLE_POINTS_HELD, SERVICE_STALE, ServiceChange, StoredIdentity};
+use crate::repo::service::{
+    BATTLE_POINTS_HELD, NOT_A_NATION_CHANGE, SERVICE_STALE, ServiceChange, StoredIdentity,
+};
 use crate::repo::sign_in::SIGN_IN_REFUSED;
 
 /// A fault the in-memory repository injects into one item transaction (test support for the
@@ -55,6 +64,48 @@ pub(super) const INJECTED_REFUSAL: &str = "injected refusal before the commit";
 /// The connection error of an injected lost answer.
 pub(super) const INJECTED_LOST_ANSWER: &str =
     "injected: the answer was lost after the commit was sent";
+
+/// The My Orders box of `character` with the recovered `item` in its lowest free slot (K319, F 31073), as the
+/// claim of Postgres writes it. `items` are the character's items as the transaction left them.
+///
+/// # Errors
+/// [`ItemRepoError::SerialTaken`] for a serial that exists anywhere; [`RECOVERY_BOX_FULL`] for a full box.
+fn boxed_after(
+    state: &Characters,
+    items: &[CharacterItem],
+    character: CharacterId,
+    item: &NewItemRow,
+) -> Result<Vec<CharacterItem>, ItemRepoError> {
+    let serial = item.serial;
+    let carried = state.held.iter().chain(&state.escrowed);
+    let exists = items.iter().any(|held| held.serial == serial)
+        || carried
+            .flat_map(|(_, held)| held)
+            .any(|held| held.serial == serial)
+        || state
+            .banked
+            .iter()
+            .flat_map(|(_, held)| held)
+            .any(|held| held.serial == serial);
+    if exists {
+        return Err(ItemRepoError::SerialTaken(serial));
+    }
+    let mut boxed = stored(&state.escrowed, &character);
+    let (container, slots) = MARKET_CLAIM_CONTAINER;
+    let slot_number = (0..slots)
+        .find(|slot| {
+            !boxed
+                .iter()
+                .any(|held| held.container == container && held.slot_number == *slot)
+        })
+        .ok_or(ItemRepoError::Conflict(RECOVERY_BOX_FULL))?;
+    let at = Place {
+        container,
+        slot_number,
+    };
+    boxed.push(new_item(at, item));
+    Ok(boxed)
+}
 
 /// The balance `gold` after `change`: a loss never below 0, a gain never above the cap (as in Postgres).
 pub(super) fn gold_after(
@@ -375,21 +426,42 @@ impl MemCharacterRepo {
             ),
             None => None,
         };
-        // K319: a claim marks an unclaimed row of the character that is not too old, as Postgres does.
+        // K319: a claim marks an unclaimed row of the character kept in the month served and puts the item into
+        // the lowest free slot of the character's My Orders box (F 31073), as Postgres does.
         let claimed = match &txn.recovery {
-            Some(RecoveryWrite::Claim { id, kept_after }) => Some(
-                state
+            Some(RecoveryWrite::Claim {
+                id,
+                kept_since,
+                item,
+            }) => {
+                let index = state
                     .recoverable
                     .iter()
                     .position(|(owner, row)| {
                         *owner == txn.character
                             && row.id == *id
                             && row.claimed_at.is_none()
-                            && row.kept_at > *kept_after
+                            && row.kept_at >= *kept_since
                     })
-                    .ok_or(ItemRepoError::Conflict(RECOVERY_NOT_CLAIMABLE))?,
-            ),
+                    .ok_or(ItemRepoError::Conflict(RECOVERY_NOT_CLAIMABLE))?;
+                Some((
+                    index,
+                    boxed_after(state, &items, txn.character, item)?,
+                    item.serial,
+                ))
+            }
             Some(RecoveryWrite::Keep(_)) | None => None,
+        };
+        // K412 (3): a draw marks an undrawn pooled item once, as Postgres does.
+        let drawn = match txn.broken_pool {
+            Some(BrokenPoolWrite::Draw { id }) => Some(
+                state
+                    .broken_pool
+                    .iter()
+                    .position(|row| row.id == id && row.drawn.is_none())
+                    .ok_or(ItemRepoError::Conflict(POOL_ITEM_TAKEN))?,
+            ),
+            Some(BrokenPoolWrite::Pool(_)) | None => None,
         };
         // The last check, and at once its change: an identity change checks before it changes.
         let service = txn.service.as_deref();
@@ -404,7 +476,15 @@ impl MemCharacterRepo {
                     return Err(ItemRepoError::NameTaken);
                 }
             }
-            Some(ServiceChange::Identity { from, change }) => {
+            Some(
+                ServiceChange::Identity { from, change }
+                | ServiceChange::Nation { from, change, .. },
+            ) => {
+                if matches!(service, Some(ServiceChange::Nation { .. }))
+                    && !matches!(change, IdentityChange::Nation { .. })
+                {
+                    return Err(ItemRepoError::Conflict(NOT_A_NATION_CHANGE));
+                }
                 let stored = state.rows.get(row_index).map(|(row, _)| StoredIdentity {
                     nation: row.nation,
                     race: row.race,
@@ -483,8 +563,17 @@ impl MemCharacterRepo {
         if let (Some(gold), Some((row, _))) = (gold, state.rows.get_mut(row_index)) {
             row.gold = gold;
         }
-        if let Some((_, row)) = claimed.and_then(|index| state.recoverable.get_mut(index)) {
-            row.claimed_at = Some(txn.occurred_at);
+        if let Some((index, boxed, serial)) = claimed {
+            if let Some((_, row)) = state.recoverable.get_mut(index) {
+                row.claimed_at = Some(txn.occurred_at);
+            }
+            store(&mut state.escrowed, txn.character, boxed);
+            state.boxed.push(BoxedGoods {
+                owner: txn.character,
+                reason: ClaimReason::Recovered,
+                serial,
+                at: txn.occurred_at,
+            });
         }
         if let Some(RecoveryWrite::Keep(items)) = &txn.recovery {
             for kept in items {
@@ -499,6 +588,26 @@ impl MemCharacterRepo {
                 };
                 state.recoverable.push((txn.character, row));
             }
+        }
+        match (txn.broken_pool, drawn) {
+            (Some(BrokenPoolWrite::Pool(item)), _) => {
+                let id = i64::try_from(state.broken_pool.len())
+                    .unwrap_or(i64::MAX)
+                    .saturating_add(1);
+                state.broken_pool.push(PoolRow {
+                    id,
+                    character: txn.character,
+                    item,
+                    broken_at: txn.occurred_at,
+                    drawn: None,
+                });
+            }
+            (_, Some(index)) => {
+                if let Some(row) = state.broken_pool.get_mut(index) {
+                    row.drawn = Some((txn.occurred_at, txn.character));
+                }
+            }
+            _ => {}
         }
         super::rewards::write(state, txn);
         if let (Some(points), Some((row, _))) = (reward_points, state.rows.get_mut(row_index)) {
@@ -549,10 +658,50 @@ impl MemCharacterRepo {
             Some(ServiceChange::Premium(save)) => {
                 super::store_premiums(&mut state.premiums, account, save);
             }
-            Some(ServiceChange::Identity { .. }) | None => {}
+            // K411 (12): the account's characters on a map of the nation it left go to the exit, as Postgres does.
+            Some(ServiceChange::Nation {
+                change: IdentityChange::Nation { account, .. },
+                exit,
+                ..
+            }) => {
+                for (row, deleted) in &mut state.rows {
+                    if !*deleted && row.account == *account && exit.zones.contains(&row.zone_id) {
+                        row.zone_id = exit.zone;
+                        row.channel = None;
+                        row.position = glam::IVec3::from_array(exit.position);
+                    }
+                }
+            }
+            Some(ServiceChange::Identity { .. } | ServiceChange::Nation { .. }) | None => {}
         }
         write_log(&mut state.economy_log, txn);
         Ok(())
+    }
+}
+
+impl MemCharacterRepo {
+    /// Every row of the New Year pool of broken items, in the order they were written (K412 (3)).
+    pub fn broken_items(&self) -> Vec<PoolRow> {
+        locked(&self.state).broken_pool.clone()
+    }
+}
+
+impl BrokenItemPool for MemCharacterRepo {
+    fn oldest_undrawn(
+        &self,
+        run: EventRunId,
+    ) -> impl Future<Output = Result<Option<PooledItem>, DbError>> + Send {
+        // The order of Postgres: the time it broke, then its number.
+        let oldest = locked(&self.state)
+            .broken_pool
+            .iter()
+            .filter(|row| row.item.run == run && row.drawn.is_none())
+            .min_by_key(|row| (row.broken_at, row.id))
+            .map(|row| PooledItem {
+                id: row.id,
+                pool_item_id: row.item.pool_item_id,
+            });
+        std::future::ready(Ok(oldest))
     }
 }
 
@@ -561,14 +710,14 @@ impl RecoverableItems for MemCharacterRepo {
         &self,
         character: CharacterId,
         source: RecoverableSource,
-        kept_after: Timestamp,
+        kept_since: Timestamp,
         limit: i64,
     ) -> impl Future<Output = Result<Vec<RecoverableItem>, DbError>> + Send {
         let mut rows: Vec<RecoverableItem> = locked(&self.state)
             .recoverable
             .iter()
             .filter(|(owner, row)| {
-                *owner == character && row.kept.source == source && row.kept_at > kept_after
+                *owner == character && row.kept.source == source && row.kept_at >= kept_since
             })
             .map(|(_, row)| row.clone())
             .collect();

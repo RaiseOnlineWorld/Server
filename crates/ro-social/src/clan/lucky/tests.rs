@@ -91,16 +91,49 @@ fn recorded_requests_are_read() {
     }
 }
 
+/// RE E8: the `items` of a join hold the one entry option the player chose, `{type, item_id, quantity}` as text; a
+/// number is taken as well. Without `items` the join names no option.
 #[test]
-fn join_ignores_the_items_of_the_client() {
+fn join_reads_the_one_chosen_entry_option() {
     let payload = json!({
         "action": "join",
         "id": "479",
-        "items": [{ "item_id": 900_000_000, "quantity": 1 }]
+        "items": [{ "type": "ITEM", "item_id": "508210007", "quantity": "50" }]
     });
+    let coins = JoinChoice {
+        kind: RequirementKind::Item,
+        item_id: 508_210_007,
+        quantity: 50,
+    };
     assert_eq!(
         LuckyRequest::read(&payload),
-        Ok(LuckyRequest::Join { id: 479 })
+        Ok(LuckyRequest::Join {
+            id: 479,
+            choice: Some(coins)
+        })
+    );
+    let gold = json!({
+        "action": "join",
+        "id": 479,
+        "items": [{ "type": "GOLD", "item_id": 900_000_000, "quantity": 500_000 }]
+    });
+    assert_eq!(
+        LuckyRequest::read(&gold),
+        Ok(LuckyRequest::Join {
+            id: 479,
+            choice: Some(JoinChoice {
+                kind: RequirementKind::Gold,
+                item_id: 900_000_000,
+                quantity: 500_000,
+            })
+        })
+    );
+    assert_eq!(
+        LuckyRequest::read(&json!({ "action": "join", "id": "479" })),
+        Ok(LuckyRequest::Join {
+            id: 479,
+            choice: None
+        })
     );
 }
 
@@ -265,7 +298,8 @@ fn the_answers_are_their_catalog_records() {
     );
 }
 
-/// P9-495: a key of the wrong type refuses the request; the items of a `join` may have any form.
+/// P9-495: a key of the wrong type refuses the request. RE E8: the `items` of a `join` are one entry option or absent
+/// (`null` counts as absent); any other form refuses the join (R-PROTO-7).
 #[test]
 fn keys_of_the_wrong_type_are_refused() {
     for (payload, refused) in [
@@ -284,12 +318,35 @@ fn keys_of_the_wrong_type_are_refused() {
     ] {
         assert_eq!(LuckyRequest::read(&payload), Err(refused), "{payload}");
     }
-    for items in [json!(null), json!("x"), json!(5), json!({ "a": 1 })] {
+    let absent = json!({ "action": "join", "id": 479, "items": null });
+    assert_eq!(
+        LuckyRequest::read(&absent),
+        Ok(LuckyRequest::Join {
+            id: 479,
+            choice: None
+        })
+    );
+    let option = |kind: &str, item: &str, quantity: &str| json!({ "type": kind, "item_id": item, "quantity": quantity });
+    let mut refused = 0;
+    for items in [
+        json!("x"),
+        json!(5),
+        json!({ "a": 1 }),
+        json!([]),
+        json!([option("ITEM", "1", "1"), option("ITEM", "2", "1")]),
+        json!([option("COIN", "900000000", "1")]),
+        json!([option("ITEM", "-5", "1")]),
+        json!([option("ITEM", "5", "0")]),
+        json!([option("ITEM", "99999999999", "1")]),
+        json!([{ "type": "ITEM", "item_id": "5" }]),
+    ] {
         let payload = json!({ "action": "join", "id": 479, "items": items });
         assert_eq!(
             LuckyRequest::read(&payload),
-            Ok(LuckyRequest::Join { id: 479 }),
+            Err(LuckyRequestError::BadChoice),
             "{payload}"
         );
+        refused += 1;
     }
+    assert_eq!(refused, 10, "vacuum guard");
 }

@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.king_event (king_election_id, kind, value, price, starts_at, ends_at) VALUES ($1, $2, $3, $4, TIMESTAMPTZ 'epoch' + $5::int8 * INTERVAL '1 microsecond', TIMESTAMPTZ 'epoch' + $6::int8 * INTERVAL '1 microsecond')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2",
+        "Int4",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f42e59af266c44245d5cb70f26a1511ce816d73a2620847e4f4f65f4dfd85b1d"
+}

@@ -100,7 +100,7 @@ impl Instance {
             _ => None,
         };
         if let Some(answer) = answer
-            && self.is_refused(id, Forbidden::Merchant)
+            && (self.market_closed_by_event(id) || self.is_refused(id, Forbidden::Merchant))
         {
             if let Some(answer) = answer {
                 self.stall_call(id, answer);
@@ -160,6 +160,24 @@ impl Instance {
                 },
             ),
         }
+    }
+
+    /// Whether the market is closed to the player `id` because its registration locks it: the official guide of
+    /// Inferno Temple (F 18698) closes trade and market from the Join until the move into the room, and opens them
+    /// again with Cancel; only an event with `locks_market` does so (K410 (8): Inferno Temple alone). Looking, closing
+    /// and taking back stay open, as for a punished player.
+    fn market_closed_by_event(&self, id: PlayerId) -> bool {
+        let closed = self
+            .players
+            .get(id)
+            .is_some_and(|placed| placed.is_registered && placed.is_market_locked);
+        if closed {
+            tracing::debug!(
+                ?id,
+                "market request of a player registered for an event: refused"
+            );
+        }
+        closed
     }
 
     /// A stall request of the player `id` between ticks, as if its client sent it. Test support only (a

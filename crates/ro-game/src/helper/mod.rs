@@ -18,7 +18,8 @@
 //! left. Captured in 2026: a player without a premium still gets the numbers of its last period.
 //!
 //! **The official rules** ([`rules`], P9-185): no crafting while it runs, a stop below half the health on
-//! a PvP map and on damage of the other nation in Death Valley, and 10 s between two starts or stops.
+//! a PvP map and on damage of the other nation in Death Valley, 10 s between two starts or stops, and a
+//! start in a dungeon taken and stopped at once (K409 (3)).
 //!
 //! **A party leader's target** (`SetParytTargetServer`): the official body (`0x1456B6B80`) sends a living target
 //! of a party leader to the members of its party as s2c 0x08/0x07 (writer `0x1457C4AE0`, which returns for a
@@ -97,6 +98,12 @@ pub enum HelperRefusal {
     LowHealth,
     /// The other nation dealt damage in Death Valley ([`rules::stop_on_hit`]).
     EnemyHit,
+    /// Started in a dungeon: taken and stopped at once ([`rules::stops_at_once`], K409 (3)).
+    Dungeon,
+    /// The character was sent to town ([`rules::TEXT_SENT_TO_TOWN`]).
+    SentToTown,
+    /// A start in the Death Valley centre ([`rules::in_the_centre`], K421 (2)): refused.
+    CentreZone,
 }
 
 impl HelperRefusal {
@@ -109,6 +116,9 @@ impl HelperRefusal {
             Self::Cooldown => rules::TEXT_COOLDOWN,
             Self::LowHealth => rules::TEXT_LOW_HEALTH,
             Self::EnemyHit => rules::TEXT_ENEMY_HIT,
+            Self::Dungeon => rules::TEXT_DUNGEON,
+            Self::SentToTown => rules::TEXT_SENT_TO_TOWN,
+            Self::CentreZone => rules::TEXT_CENTRE,
         }
     }
 }

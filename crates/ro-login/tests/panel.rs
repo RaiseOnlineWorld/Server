@@ -27,7 +27,7 @@ use ro_db::character_export::{ExportCode, OpenExport, OwnCharacter};
 use ro_db::{
     AccountEventKind, AccountEventRow, AccountRepo, AccountRow, AddressPrefix, MemAccountRepo,
     MemCharacterRepo, MemServerSettings, OrderState, PanelAccount, PanelCharacter, PanelGift,
-    PanelOrder, PasswordHash, PasswordHasher, SealReset,
+    PanelOrder, PasswordHash, PasswordHasher, SealReset, TwoFactor,
 };
 use ro_login::panel::{
     Mail, MailFuture, MailSender, OrderPage, PanelDeps, PanelFailure, PanelFuture, PanelGateway,
@@ -62,12 +62,16 @@ mod register;
 mod sessions;
 #[path = "panel/transfer.rs"]
 mod transfer;
+#[path = "panel/two_factor.rs"]
+mod two_factor;
 
 const START_MILLIS: i64 = 1_800_000_000_000;
 const HOST: &str = "account.example.org";
 const ORIGIN: &str = "https://account.example.org";
 const PEER: &str = "203.0.113.7:54321";
 const PASSWORD: &str = "right-password";
+/// The panel's TOTP key in the tests (K412 (2)): 32 bytes that protect nothing.
+const TEST_TOTP_KEY: &str = "tttttttttttttttttttttttttttttttt";
 /// A name, message and product that would run as a script or end an attribute.
 const HOSTILE: &str = r#"<script>alert("x")</script>'&"#;
 const ESCAPED: &str = "&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;&#39;&amp;";
@@ -116,6 +120,12 @@ enum Asked {
     TakeCharacter(AccountId, ExportCode),
     /// K309 (4): a confirmed address.
     AddEmail(AccountId, String),
+    /// K412 (2): a new pending 2FA secret (its bytes are random).
+    StartTwoFactor(AccountId),
+    /// The verified pending secret switched on.
+    EnableTwoFactor(AccountId, Vec<u8>),
+    /// Switching off with the typed code.
+    DisableTwoFactor(AccountId, String),
 }
 
 struct FakeGateway {
@@ -134,6 +144,8 @@ struct FakeGateway {
     emails_in_use: Mutex<Vec<String>>,
     /// The answer of an address added (K309 (4)).
     adding: Mutex<Result<EmailAdding, PanelFailure>>,
+    /// The account's 2FA as the database would keep it (K412 (2)).
+    two_factor: Mutex<TwoFactor>,
 }
 
 /// The account a registration makes in the fake.
@@ -287,6 +299,31 @@ impl PanelGateway for FakeGateway {
     fn take_character(&self, account: AccountId, code: ExportCode) -> PanelFuture<'_, ()> {
         self.change(Asked::TakeCharacter(account, code))
     }
+    fn two_factor(&self, _: AccountId) -> PanelFuture<'_, TwoFactor> {
+        Box::pin(std::future::ready(Ok(self
+            .two_factor
+            .lock()
+            .unwrap()
+            .clone())))
+    }
+    fn start_two_factor(&self, account: AccountId, sealed: Vec<u8>) -> PanelFuture<'_, ()> {
+        if self.answer.lock().unwrap().is_ok() {
+            *self.two_factor.lock().unwrap() = TwoFactor::Pending(sealed);
+        }
+        self.change(Asked::StartTwoFactor(account))
+    }
+    fn enable_two_factor(&self, account: AccountId, verified: Vec<u8>) -> PanelFuture<'_, ()> {
+        if self.answer.lock().unwrap().is_ok() {
+            *self.two_factor.lock().unwrap() = TwoFactor::Enabled(verified.clone());
+        }
+        self.change(Asked::EnableTwoFactor(account, verified))
+    }
+    fn disable_two_factor(&self, account: AccountId, code: String) -> PanelFuture<'_, ()> {
+        if self.answer.lock().unwrap().is_ok() {
+            *self.two_factor.lock().unwrap() = TwoFactor::Off;
+        }
+        self.change(Asked::DisableTwoFactor(account, code))
+    }
 }
 
 fn now() -> Timestamp {
@@ -325,6 +362,29 @@ async fn fixture_with(gm_networks: ro_util::source_limit::AllowedNetworks) -> Fi
 async fn fixture_of(
     gm_networks: ro_util::source_limit::AllowedNetworks,
     registration: bool,
+) -> Fixture {
+    build(
+        gm_networks,
+        registration,
+        ro_db::totp::TotpKey::new(TEST_TOTP_KEY),
+    )
+    .await
+}
+
+/// The fixture whose panel has the TOTP key `totp` (K412 (2)); `None`: the server has none.
+async fn fixture_with_totp(totp: Option<ro_db::totp::TotpKey>) -> Fixture {
+    build(
+        ro_util::source_limit::AllowedNetworks::EVERYWHERE,
+        true,
+        totp,
+    )
+    .await
+}
+
+async fn build(
+    gm_networks: ro_util::source_limit::AllowedNetworks,
+    registration: bool,
+    totp: Option<ro_db::totp::TotpKey>,
 ) -> Fixture {
     let clock = Arc::new(ManualClock::new(START_MILLIS));
     let accounts = Arc::new(MemAccountRepo::new(clock.clone()));
@@ -386,6 +446,7 @@ async fn fixture_of(
         registration: Mutex::new(Ok(Registration::Created(REGISTERED))),
         emails_in_use: Mutex::default(),
         adding: Mutex::new(Ok(EmailAdding::Added)),
+        two_factor: Mutex::new(TwoFactor::Off),
     });
     let passwords = PasswordHasher::for_tests(2);
     let mail = Arc::new(FakeMail::default());
@@ -397,6 +458,7 @@ async fn fixture_of(
         origin: PanelOrigin::parse(ORIGIN).unwrap(),
         registration,
         mail: mail.clone(),
+        totp,
     }));
     Fixture {
         panel,

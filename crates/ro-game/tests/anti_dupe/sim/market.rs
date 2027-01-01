@@ -239,6 +239,7 @@ impl AntiDupeSim {
             skill_unlock: None,
             quest: None,
             recovery: None,
+            broken_pool: None,
         };
         let stall = StallRow {
             owner,

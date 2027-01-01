@@ -126,7 +126,7 @@ Every FK is `ON DELETE RESTRICT` (R-DATA-2). Each content table has an index on 
 
 ## 4. The seeded first scenario (all guessed; K391 (1))
 
-Migration content 0910 seeds scenario 1 "Dorion Hunt" and the event that runs it (`content.event_definition` -104 `dorion_collection_race`, module `collection_race`, configuration `{"scenario_id": 1}`, weekly from Monday 00:00 like the weekly hunting race). The header: 7 days (604 800 s), 500 completions in all, 1 per player, 1 per completion, level 60..85, awake level 0..100, every authority (0..255), every gear score, a completion notice.
+Migration content 0910 seeds scenario 1 "Dorion Hunt" and the event that runs it (`content.event_definition` -104 `dorion_collection_race`, module `collection_race`, configuration `{"scenario_id": 1}`, weekly from Monday 00:00 like the weekly hunting race). The header: 7 days (604 800 s), 500 completions in all, 1 per player (since content 1016 as many as the total: the same character may finish it more than once, F 31119, 2026-11-06), 1 per completion, level 60..85, awake level 0..100, every authority (0..255), every gear score, a completion notice.
 
 | Table | Rows | Note |
 |---|---|---|

@@ -153,18 +153,22 @@ async fn every_gathering_node_is_loaded_and_can_be_worked() {
     let (_db, c) = content().await;
     let gathering = &c.gathering;
     assert_eq!(gathering.tools().count(), 979);
-    // the 4,519 placed nodes of build 2026-12-23 (12-04: 3,387), their 22,775 tool entries and 130,831 drops
+    // the 4,519 placed nodes of build 2026-12-23 (12-04: 3,387), their 22,775 tool entries and 130,831 drops,
+    // plus the official overlay (`ro_content::gathering::official`): two Legendary entries (8,972 in all) at
+    // each of the 4,486 nodes that list a tool, each with the drops of its best entry (62,576), and the Ancient
+    // pools of 100 in place of the 13 Ancient nodes' lists (828 more).
     let nodes: Vec<_> = gathering.all_nodes().collect();
     assert_eq!(nodes.len(), 4_519);
     let entries = || nodes.iter().flat_map(|(_, node)| &node.tools);
-    assert_eq!(entries().count(), 22_775);
+    assert_eq!(entries().count(), 22_775 + 8_972);
     assert_eq!(
         entries().map(|entry| entry.drops.len()).sum::<usize>(),
-        130_831
+        130_831 + 62_576 + 828
     );
     // Level 1 trees and one boss tree take the bare hands (262 entries in build 2026-12-23, 172 in 12-04).
     assert_eq!(entries().filter(|entry| entry.tool.is_none()).count(), 262);
-    // Trees and ore of level 50 list no tool: nobody can gather them (`InvalidDropData`).
+    // Trees and ore of level 50 list no tool: nobody can gather them (`InvalidDropData`); no source gives their
+    // drops, so the overlay adds no Legendary entry there.
     assert_eq!(nodes.iter().filter(|(_, n)| n.tools.is_empty()).count(), 33);
     for (level, node) in &nodes {
         let name = &node.actor_name;

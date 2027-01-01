@@ -211,9 +211,10 @@ fn monster_without_stats_is_never_spawned() {
 }
 
 #[test]
-fn time_bosses_towers_monuments_and_portals_are_not_spawned() {
-    // D-10 as ruled: the time bosses stand in event groups (no zone_spawn_group row); towers,
-    // monuments, portals and hour-window bosses are Phase 7; dungeon slots are listed only.
+fn time_bosses_and_hour_windows_are_not_spawned_but_monuments_portals_and_towers_are() {
+    // D-10 as ruled: the time bosses stand in event groups (no zone_spawn_group row); hour-window bosses are Phase 7;
+    // dungeon slots are listed only. K415 (10): a monument and a portal stand with their level like a field slot of
+    // one body; Phase 11 BATCH21-M: so does a guard tower.
     let event_group = SpawnGroupRef {
         code: "L_Dorion/time_boss_09".to_owned(),
         is_enabled: true,
@@ -247,12 +248,23 @@ fn time_bosses_towers_monuments_and_portals_are_not_spawned() {
     let mut w = World::of(content(points, &[MONSTER, BOSS]));
     w.tick_at(FIRST_DELAY);
     w.tick_at(secs(48 * 3600));
-    let names: Vec<String> = w
+    let names: std::collections::BTreeSet<String> = w
         .npcs()
         .iter()
         .map(|(_, n)| n.spawn.point.slot_object_name.clone())
         .collect();
-    assert_eq!(names, ["Field"], "only the field slot spawns");
+    assert_eq!(
+        names,
+        [
+            "AICharacter_ChildKule_C_1",
+            "Field",
+            "monomentSpawner_C_2",
+            "PortalTimeSpawner_C_3"
+        ]
+        .map(str::to_owned)
+        .into(),
+        "the field slot, the tower, the monument and the portal spawn"
+    );
 }
 
 #[test]

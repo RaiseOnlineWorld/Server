@@ -1,6 +1,9 @@
 //! The desk's side of the clan boss (Phase 7 Task 11c, zone 8000): the leader opens the room and goes in first, the
 //! others follow while it is open.
 //!
+//! Everybody who enters needs a premium on its account (official: one entry a day with a premium, F 17971 edited
+//! 2025-10-09; `EntryRefusal::NoPremium`, WP-2.7).
+//!
 //! The rights come with the request: whoever sends one ([`ClanStep`]) has asked the owner of the clans. Whoever leaves
 //! the clan inside goes home after the same notice as somebody that leaves its party.
 //!

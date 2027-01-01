@@ -12,6 +12,9 @@
 //! - **Check points** (`GiftBox_C`, RE c1cc5c485 and fcd31dc66: the official server sees the overlap itself): a
 //!   step that comes within a box's radius gives the rider one of its items ([`EventAction::Gift`]), once per box
 //!   and rider in a race (guessed); every box is back for the next race (guessed).
+//! - **Who may cast and be hit** ([`EventModule::side_of`]): nobody at the gate before it opens (PN 3.2.2), every rider
+//!   on its way against every other one whatever the nation (PN 11.0.4), nobody through the finish, who is no target
+//!   either (PN 5.0.3).
 
 use std::collections::BTreeSet;
 use std::time::{Duration, Instant};
@@ -25,6 +28,7 @@ use super::{Race, RaceCourse, RaceProgress, RaceStep, TriggerBox};
 use crate::event::module::{EventAction, EventModule};
 use crate::event::run::{EventRun, RunPlayer};
 use crate::event::script::Winner;
+use crate::event::side::EventSide;
 use crate::reward::choice::Participant;
 
 /// How often the ranking may go out at most (guessed: no recording of a race; the death match's board goes out
@@ -166,6 +170,25 @@ impl EventModule for Racing {
         if let Some(race) = &mut self.race {
             race.leave(player.character);
         }
+    }
+
+    /// At the gate before it opens nobody casts (PN 3.2.2); on the way every rider may hit every other one, of its own
+    /// nation too (PN 11.0.4); a rider through the finish neither casts nor can be targeted (PN 5.0.3). After the end
+    /// nobody fights.
+    fn side_of(&self, run: &EventRun, player: &RunPlayer, _now: Instant) -> Option<EventSide> {
+        let state = run.state();
+        if state.is_over() {
+            return Some(EventSide::Peace);
+        }
+        let is_through = self
+            .race
+            .as_ref()
+            .is_some_and(|race| race.has_finished(player.character));
+        Some(if !state.is_running() || is_through {
+            EventSide::Out
+        } else {
+            EventSide::Free
+        })
     }
 
     fn on_player_step(

@@ -140,7 +140,7 @@ pub enum TitleRefusal {
 }
 
 /// The book of the king's titles, both nations.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct KingTitles {
     /// By the number of the nation and the title.
     holders: BTreeMap<(u8, KingTitleId), CharacterId>,

@@ -17,7 +17,7 @@
 //! `ItemRuinSlot` is ignored in favour of the server's item. An equipment slot cannot be named:
 //! `SellinPacket.slot` is an inventory index.
 
-use ro_content::Content;
+use ro_content::{Content, ItemTable};
 use ro_protocol::enums::{EItemDeleteOperationType, ItemFlag};
 use ro_protocol::facts;
 use ro_protocol::rpcs::modular_player_character_c as pawn;
@@ -85,7 +85,7 @@ pub fn check(player: &Player, lines: &[SellLine], content: &Content) -> Result<i
 /// One sold line as [`check_lines`] prices it: the slot, the pieces and the gold they pay.
 type PricedLine = (SlotRef, u32, i64);
 
-/// [`check`], with the price of every line it sells (K319: each line is kept for a buy-back).
+/// [`check`], with the price of every line it sells (K319: each line of a single item is kept for a buy-back).
 fn check_lines(
     player: &Player,
     lines: &[SellLine],
@@ -200,16 +200,18 @@ pub fn sell(
         },
     )
     .map_err(ShopRefusal::of_planner)
-    .map(|txn| keep_sold(txn, player, &priced))
+    .map(|txn| keep_sold(txn, player, &content.items, &priced))
 }
 
-/// The sale `txn`, which also keeps every line of `priced` for a buy-back (K319, [`item_recovery::sold`]).
-fn keep_sold(txn: ItemTxn, player: &Player, priced: &[PricedLine]) -> ItemTxn {
+/// The sale `txn`, which also keeps every line of `priced` for a buy-back (K319, [`item_recovery::sold`]); a
+/// stackable item is never kept (official forum F 31073).
+fn keep_sold(txn: ItemTxn, player: &Player, items: &ItemTable, priced: &[PricedLine]) -> ItemTxn {
     let kept: Vec<_> = priced
         .iter()
         .filter_map(|(at, pieces, paid)| {
             let held = player.inventory.get(*at)?;
-            item_recovery::sold(held, *pieces, *paid)
+            let def = items.get(held.item)?;
+            item_recovery::sold(held, def, *pieces, *paid)
         })
         .collect();
     if kept.is_empty() {

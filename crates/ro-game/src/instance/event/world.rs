@@ -21,6 +21,19 @@ use crate::event::sevenfold::{Owner, SevenfoldView};
 use crate::npc::NpcKey;
 use crate::unit::{PlayerId, UnitRef};
 
+/// Whether the castle changed hands between two statuses of a running fight: another clan holds it now (a capture, or
+/// the owner's side taking it back).
+fn hands_changed(before: Option<&CastleWarView>, after: Option<&CastleWarView>) -> bool {
+    use ro_protocol::enums::ECastleDefenseWarStatement;
+
+    let (Some(before), Some(after)) = (before, after) else {
+        return false;
+    };
+    let fights =
+        |view: &CastleWarView| view.status.statement == ECastleDefenseWarStatement::Running;
+    fights(before) && fights(after) && before.status.holder != after.status.holder
+}
+
 /// Where a player put out of a fight outside a room goes (the Five Clan arena's channels): Narungard (`guessed`). A room
 /// sends its players home instead.
 const PUT_OUT_ZONE: ZoneId = ZoneId(5000);
@@ -41,6 +54,8 @@ impl Instance {
         if let Some(zone) = &mut self.zone {
             zone.sevenfold = view;
         }
+        // In the Sevenfold zone every player asks for its place (P11-098, `sevenfold_entry.rs`).
+        self.sevenfold_status_changed();
     }
 
     /// Apply of a death: a Sevenfold monument that `killer` felled while the occurrence waits for it is reported to
@@ -93,13 +108,17 @@ impl Instance {
                 self.tell(character, EventCall::CastleWar(Box::new(call.clone())));
             }
         }
-        let was_running_here = {
-            let before = self.zone.as_ref().and_then(|zone| zone.castle_war.clone());
-            self.war_running_here_of(before.as_ref())
-        };
+        let before = self.zone.as_ref().and_then(|zone| zone.castle_war.clone());
+        let was_running_here = self.war_running_here_of(before.as_ref());
         let is_running_here = self.war_running_here_of(view.as_ref());
+        let changes_hands =
+            was_running_here && is_running_here && hands_changed(before.as_ref(), view.as_ref());
         if let Some(zone) = &mut self.zone {
             zone.castle_war = view;
+        }
+        if changes_hands {
+            // PN 12.0.1: when the castle changes hands, everybody is sent to its base.
+            self.send_everybody_to_the_base();
         }
         if !is_running_here {
             self.events.war_seats.clear();
@@ -113,6 +132,68 @@ impl Instance {
         for id in players {
             self.seat_in_the_war(id);
         }
+    }
+
+    /// Apply: every living player here lands at its own revive points ([`crate::teleport::town::points_of`]): the
+    /// side that holds the castle inside it, everybody else at the base outside (PN 12.0.1: "when the castle changes
+    /// hands, you are automatically sent to the base area"). A dead player revives there anyway; a player without a
+    /// point stays where it is.
+    fn send_everybody_to_the_base(&mut self) {
+        let content = std::sync::Arc::clone(&self.session.content);
+        let level = self.player_level().map(str::to_owned);
+        let at = self.tick_at;
+        let players: Vec<PlayerId> = self.by_character.values().copied().collect();
+        for id in players {
+            let Some(placed) = self.players.get(id) else {
+                continue;
+            };
+            if placed.player.is_dead() {
+                continue;
+            }
+            let points = crate::teleport::town::points_of(self, &placed.player);
+            let ground = (&content.ground, level.as_deref());
+            let landing = crate::teleport::town::landing(
+                UnitRef::Player(id),
+                &points,
+                ground,
+                self.nav.as_ref(),
+                at,
+                &mut self.rng,
+            );
+            let Some(effects) = landing else {
+                tracing::warn!(player = ?id, "no base point for a player of the castle war");
+                continue;
+            };
+            for effect in effects {
+                self.apply_effect(effect);
+            }
+        }
+    }
+
+    /// Apply, once a tick: where the castle war runs here, every player stands on its side of the war
+    /// ([`CastleWarView::side_of`], PN 12.0.0 and PN 12.0.1), over what the room's module said. The target rule reads it
+    /// ([`crate::combat::target::validate`]); a side of a war that ended is cleared with the other event sides.
+    pub(in crate::instance) fn write_war_sides(&mut self) {
+        let view = self.zone.as_ref().and_then(|zone| zone.castle_war.clone());
+        if !self.war_running_here_of(view.as_ref()) {
+            return;
+        }
+        let Some(view) = view else {
+            return;
+        };
+        let mut has_sides = false;
+        for placed in self.players.values_mut() {
+            let clan = placed
+                .player
+                .clan
+                .as_ref()
+                .map(|tag| (tag.id, tag.alliance));
+            if let Some(side) = view.side_of(clan) {
+                placed.player.unit.combat.event_side = Some(side);
+                has_sides = true;
+            }
+        }
+        self.events.has_sides |= has_sides;
     }
 
     /// Whether the war of `view` runs in this instance: its zone and its level (K399 (1)).
@@ -180,10 +261,12 @@ impl Instance {
         }
     }
 
-    /// Apply of the director's refusal: `character` leaves the war's zone, or the Five Clan fight's (K394).
+    /// Apply of the director's refusal: `character` leaves the war's zone, the Five Clan fight's (K394) or Sevenfold's
+    /// (P11-098).
     pub(super) fn put_out_of_the_war(&mut self, character: CharacterId) {
         self.events.war_seats.remove(&character);
         self.events.five_clan_seats.remove(&character);
+        self.events.sevenfold_seats.remove(&character);
         if let Some(id) = self.by_character.get(&character).copied() {
             self.put_out(id);
         }
@@ -191,7 +274,7 @@ impl Instance {
 
     /// Sends player `id` out: home from a room (World's way back, as a player that leaves it; it counts as no leave of
     /// its own), else to the town of its nation in [`PUT_OUT_ZONE`].
-    fn put_out(&mut self, id: PlayerId) {
+    pub(super) fn put_out(&mut self, id: PlayerId) {
         let Some(placed) = self.players.get(id) else {
             return;
         };
@@ -220,7 +303,7 @@ impl Instance {
             })
             .unwrap_or_default();
         if points.is_empty() {
-            tracing::warn!(player = ?id, "no town point to put a player out of the castle war");
+            tracing::warn!(player = ?id, "no town point to put a player out of an event");
             return;
         }
         let now = self.clock.now();
@@ -315,5 +398,63 @@ impl Instance {
         let state = npc.net.gate.as_mut().ok_or(GateRefusal::NoGate)?;
         state.is_open = !state.is_open;
         Ok(state.is_open)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use ro_protocol::enums::ECastleDefenseWarStatement;
+
+    use super::*;
+    use crate::event::castle_war::war::WarStatus;
+
+    fn view(statement: ECastleDefenseWarStatement, holder: Option<i32>) -> CastleWarView {
+        CastleWarView {
+            status: WarStatus {
+                statement,
+                next_change: None,
+                holder: holder.map(ClanId),
+            },
+            owner_clan_name: String::new(),
+            zone: None,
+            level_path: None,
+            holder_alliance: None,
+        }
+    }
+
+    /// PN 12.0.1: a capture and a taking back change hands; the start of the fight and a status without a new holder
+    /// do not.
+    #[test]
+    fn the_castle_changes_hands_with_its_holder_in_the_fight() {
+        use ECastleDefenseWarStatement::{Finished, Running, WaitingPrepare};
+
+        let changed = |before: CastleWarView, after: CastleWarView| {
+            hands_changed(Some(&before), Some(&after))
+        };
+        assert!(
+            changed(view(Running, Some(1)), view(Running, Some(2))),
+            "a capture"
+        );
+        assert!(
+            changed(view(Running, Some(2)), view(Running, Some(1))),
+            "taken back"
+        );
+        assert!(
+            changed(view(Running, None), view(Running, Some(2))),
+            "a free castle taken"
+        );
+        assert!(
+            !changed(view(Running, Some(1)), view(Running, Some(1))),
+            "the same holder"
+        );
+        assert!(
+            !changed(view(WaitingPrepare, Some(1)), view(Running, Some(1))),
+            "the fight begins"
+        );
+        assert!(
+            !changed(view(Running, Some(1)), view(Finished, Some(2))),
+            "the end"
+        );
+        assert!(!hands_changed(None, Some(&view(Running, Some(1)))));
     }
 }

@@ -240,6 +240,28 @@ pub(super) async fn change(
             let row = (item_id, i64::from(amount), after);
             note_material(tx, clan, by, event, row, at).await
         }
+        &ClanChange::DestroyMaterial {
+            clan,
+            by,
+            item_id,
+            held,
+        } => {
+            lock_clan(tx, clan).await?;
+            let lying = sqlx::query_scalar!(
+                "SELECT amount FROM game.clan_material WHERE clan_id = $1 AND item_id = $2 FOR UPDATE",
+                clan.0,
+                item_id,
+            )
+            .fetch_optional(&mut *tx)
+            .await?
+            .ok_or(ClanError::Conflict(refusal::MATERIALS))?;
+            let all = i32::try_from(held)
+                .ok()
+                .filter(|_| lying == held)
+                .ok_or(ClanError::Conflict(refusal::STALE))?;
+            let event = ClanLogEvent::MaterialDestroyed;
+            use_material(tx, clan, by, event, (item_id, all), at).await
+        }
         ClanChange::Cape {
             clan,
             by,

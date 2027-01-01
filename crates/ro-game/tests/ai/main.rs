@@ -1,7 +1,7 @@
 //! The monster AI (plan Phase 3 Task 21): aggression, the reaction to a hit (fight back, flee),
 //! give-up and leash, the return with its heal, the struck interrupt, keep or switch, the damage
 //! ledger, the attack and skill cadence, the pack stagger, the Family assist, the activity gate, the
-//! think clock's random phase and the seeded repeatability.
+//! think clock's random phase and the seeded repeatability; the guard towers (Phase 11 BATCH21-M).
 //!
 //! In-memory content built with each test's AI profiles and stat rows (the real snapshot's
 //! `npc_stat` holds only the town NPC seeds until Task 35), a hand-ticked instance at 20 Hz with an
@@ -34,6 +34,7 @@ mod real_turns;
 mod rules;
 mod skills;
 mod swing_skills;
+mod towers;
 mod world;
 
 pub use world::*;

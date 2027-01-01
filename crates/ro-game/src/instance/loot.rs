@@ -29,7 +29,7 @@ use crate::loot::box_type::{self, BoxTypeRoll};
 use crate::loot::container::{BoxContents, LootEntry, deadline};
 use crate::loot::group::LooterTraits;
 use crate::loot::limits::DropCounts;
-use crate::loot::owner::{Damager, OwnerNpc, select};
+use crate::loot::owner::{Damager, OwnerNpc, select, select_random};
 use crate::loot::roll::{
     self, ChannelDrops, DropContent, DropLooter, DropNpc, LootStreams, LooterPremium,
 };
@@ -152,7 +152,8 @@ impl Instance {
     /// The loot owner of the monster `key` dying now by `killer` (`fpl` §5.1, D-4): the port of the
     /// owner selection over its damage list ([`crate::loot::owner::select`]), drawing from the
     /// monster's stream A in the modes that draw. Players of one party count together, by the party of this
-    /// moment (Phase 5 Task 10); the owner also earns the kill for its quests.
+    /// moment (Phase 5 Task 10); the owner also earns the kill for its quests. A time boss draws its owner among
+    /// the attackers in range ([`select_random`], K411 (22)).
     pub(super) fn loot_owner(&mut self, key: NpcKey, killer: Option<UnitRef>) -> Option<PlayerId> {
         let flag_on =
             LootSettings::from_mechanics(&self.session.content.mechanics).box_drop_type_on;
@@ -192,7 +193,18 @@ impl Instance {
             Some(UnitRef::Player(p)) => Some(p),
             _ => None,
         };
+        // K411 (22): a time boss (Thunderbreath) unlocks its loot to a random attacker or party; every other
+        // monster keeps the table (K140).
+        let is_time_boss = self.spawns.point_of(&npc.spawn.point).is_some_and(|point| {
+            self.session
+                .content
+                .events
+                .is_time_boss_group(&point.group.code)
+        });
         let npc = self.npcs.get_mut(key)?;
+        if is_time_boss {
+            return select_random(&list, solo_key_base, &mut npc.unit.streams.a);
+        }
         select(
             &list,
             &owner_npc,

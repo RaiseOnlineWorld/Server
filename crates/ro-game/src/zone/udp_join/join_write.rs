@@ -292,7 +292,8 @@ impl UdpSession {
                 let Some(social) = social else {
                     return Ok(());
                 };
-                let message = player.zone_entry_message(&zone.zone_name, zone.channel);
+                let message =
+                    player.zone_entry_message(&zone.zone_name, zone.wire_zone, zone.channel);
                 let social = ContentObject::StablyNamed(social);
                 self.write_calls(ActorKey::Controller, true, zone, |ctx, w| {
                     rpc_block(

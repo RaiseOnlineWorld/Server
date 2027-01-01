@@ -191,8 +191,9 @@ async fn the_group_tables_are_created_empty(pool: &PgPool) {
         let migrated = match name {
             // Death Valley's level group of content 0037, the event NPCs' group of 0240, the New Year's of 0542
             // (no zone link: only its event brings it), the skill book bosses' of 0547 (K302 (4)) and Narungard's
-            // 23:00 group of 0552 (K331; no zone link either)
-            "spawn_group" => 1 + 1 + 1 + 1 + 1,
+            // 23:00 group of 0552 (K331; no zone link either), and Titan's Arena boss group of 0985 (P11-101; no zone
+            // link: only the fight brings it)
+            "spawn_group" => 1 + 1 + 1 + 1 + 1 + 1,
             "zone_spawn_group" => 1 + 1 + 1,
             // the two event NPCs of 0240 (Ayaz Ata has no point of 0542, K308 (3))
             "spawn_point" | "spawn_point_entry" => 2,

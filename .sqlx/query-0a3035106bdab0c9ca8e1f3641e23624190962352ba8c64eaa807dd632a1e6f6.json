@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.kingdom_treasury SET gold = gold + $2, updated_at = TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond' WHERE king_election_id = $1 AND gold + $2 >= 0 RETURNING gold",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "gold",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.kingdom_treasury",
+            "name": "gold"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0a3035106bdab0c9ca8e1f3641e23624190962352ba8c64eaa807dd632a1e6f6"
+}

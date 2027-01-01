@@ -315,6 +315,8 @@ impl KingElectionRepo {
             return Ok(false);
         };
         KingTitleRepo::crown(&mut tx, nation, king, at).await?;
+        // Every reign starts with a full treasury and no tax (WP-2.2, K412 (5)).
+        super::kingdom::open_reign(&mut tx, election, nation, at).await?;
         if let Some(next) = next {
             insert(&mut tx, nation, next).await?;
         }

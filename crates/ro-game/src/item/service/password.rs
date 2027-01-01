@@ -62,6 +62,12 @@ impl SealPassword {
             .then(|| self.text(digits))?
     }
 
+    /// The digits exactly as typed: the 2FA code of an account that has it on (K412 (2)), which takes no
+    /// extra digit.
+    pub fn typed(&self) -> Option<&str> {
+        self.text(self.0.len())
+    }
+
     /// What the typed digits may mean, in the order they are checked: the password itself, or the
     /// password and one more digit at its end (K194).
     pub fn candidates(&self) -> impl Iterator<Item = &str> {
@@ -121,6 +127,13 @@ mod tests {
         assert_eq!(typed("1234").unwrap().as_new(), Some("1234"));
         assert_eq!(typed("123456789").unwrap().as_new(), Some("123456789"));
         assert_eq!(typed("1234567890").unwrap().as_new(), None);
+    }
+
+    /// K412 (2): a 2FA code is checked exactly as typed, without the extra digit of K194.
+    #[test]
+    fn the_digits_as_typed_are_kept_for_a_2fa_code() {
+        assert_eq!(typed("050471").unwrap().typed(), Some("050471"));
+        assert_eq!(typed("1234567890").unwrap().typed(), Some("1234567890"));
     }
 
     #[test]

@@ -34,7 +34,7 @@ const TITANS_ARENA_ZONE: ZoneId = ZoneId(2500);
 /// Every served zone whose level has points that spawn ([`spawned_points`]), each with their number:
 /// the level it loaded with build 2026-12-04 ([`served_level`]). The counts are the field slots and
 /// boss points of the level group in the level export, a vacuum guard of the ground check.
-const SPAWNING: [(ZoneId, usize); 10] = [
+const SPAWNING: [(ZoneId, usize); 9] = [
     (DORION_ZONE, 325),
     (LUNASKAR_ZONE, 192),
     (PROTEAN_ZONE, 192),
@@ -46,8 +46,6 @@ const SPAWNING: [(ZoneId, usize); 10] = [
     (NARUN_TOWER_ZONE, 61),
     (ARDEN_VALLEY_ZONE, 7),
     (SEVENFOLD_ZONE, 47),
-    // Balrog 21005 (content 0311)
-    (TITANS_ARENA_ZONE, 1),
 ];
 // Dragon's Lair 15500 serves L_ClanDungeon since K316 (content 0550): its ten boss points were placed for zone 9000
 // (`IsLoadDB` false), up to 11 m above the ground, and their Scared Rae 90027 and 90028 have no stat row, so they never
@@ -55,9 +53,11 @@ const SPAWNING: [(ZoneId, usize); 10] = [
 
 /// The served zones of Phase 5 Task 5b whose level has no point that spawns: Exile Island, the
 /// dungeons and the arenas (`docs/phase-5/maps.md` sections 6 and 8). Their spawners are Phase 7's. Narungard's one
-/// boss point waits in the group of its 23:00 event (K331, content 0552).
-const WITHOUT_SPAWNS: [ZoneId; 14] = [
+/// boss point waits in the group of its 23:00 event (K331, content 0552), and Titan's Arena's Balrog 21005 in the group
+/// its fight brings (content 0985; F20957: it appears 5 to 7 minutes after the map opens).
+const WITHOUT_SPAWNS: [ZoneId; 15] = [
     NARUNGARD_ZONE,
+    TITANS_ARENA_ZONE,
     ZoneId(5500),
     ZoneId(8000),
     ZoneId(8500),

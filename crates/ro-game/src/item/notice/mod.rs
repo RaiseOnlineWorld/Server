@@ -116,10 +116,12 @@ pub enum TxnNotice {
     /// A purchase from an NPC (Task 23): `cost` gold paid; the gold record never carries a value
     /// below 0 or above the carry cap `cap` (pre-flight m8).
     Bought {
-        /// The price paid.
+        /// The price paid, the kingdom's tax included.
         cost: Gold,
         /// `GoldCarryCap`.
         cap: Gold,
+        /// The kingdom's tax in it and the buyer's nation, reported to its king's treasury once committed (WP-2.2).
+        kingdom_tax: Option<(ro_content::Nation, Gold)>,
     },
     /// A sale to an NPC (Task 23): `gain` gold paid to the player.
     Sold {
@@ -449,7 +451,7 @@ impl TxnNotice {
                 )?));
             }
             Self::Rob | Self::Registered(_) => robbed(player, changes, &mut out)?,
-            Self::Bought { cost, cap } => {
+            Self::Bought { cost, cap, .. } => {
                 out.calls.push(ItemCall::ChangeGold(player.gold_change(
                     GoldChangeKind::Spent,
                     *cost,

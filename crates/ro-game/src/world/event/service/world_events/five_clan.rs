@@ -31,8 +31,9 @@ fn minutes(minutes: Option<u32>) -> Duration {
 }
 
 impl WorldEvents {
-    /// The run `ticket` of a Five Clan `definition` begins at `now`: the preparation, then the fight of
-    /// `duration_minutes`. Another event changes nothing.
+    /// The run `ticket` of a Five Clan `definition` begins at `now`: the map opens, the boss appears after the shortest
+    /// of its delays until [`Self::draw_five_clan_boss`] draws its moment (F20957: 5 to 7 minutes), and the run lasts
+    /// its `duration_minutes`. A boss slain in the fight before stays slain (PN 10.0.4). Another event changes nothing.
     pub(super) fn begin_five_clan(
         &mut self,
         ticket: RunTicket,
@@ -42,14 +43,35 @@ impl WorldEvents {
         let EventConfig::FiveClan(config) = &definition.config else {
             return;
         };
-        let preparation = minutes(definition.preparation_minutes);
-        let length = preparation.saturating_add(minutes(definition.duration_minutes));
+        let [shortest, longest] = config.boss_delay_seconds;
+        let preparation = Duration::from_secs(u64::from(shortest.min(longest)));
+        let length = minutes(definition.duration_minutes);
+        let slain = self
+            .five_clan
+            .as_ref()
+            .and_then(|running| running.machine.boss_slain_at());
         self.five_clan = Some(RunningFiveClan {
             ticket,
             event: definition.id,
             zone: definition.zone,
-            machine: FiveClan::begin(config.clone(), preparation, length, now),
+            machine: FiveClan::begin(config.clone(), preparation, length, now).after_slain(slain),
         });
+    }
+
+    /// Draws when the boss of the Five Clan run `ticket` appears (F20957: between 5 and 7 minutes after the map
+    /// opens; the even draw is `guessed`). Another run changes nothing.
+    pub(in super::super) fn draw_five_clan_boss(
+        &mut self,
+        ticket: RunTicket,
+        rng: &mut impl rand::Rng,
+    ) {
+        if let Some(running) = self
+            .five_clan
+            .as_mut()
+            .filter(|running| running.ticket == ticket)
+        {
+            running.machine.draw_boss_delay(rng);
+        }
     }
 
     /// The player `character` of `clan` enters the fight's zone at `now`; `is_punished` = a punishment keeps it out. `Ok`

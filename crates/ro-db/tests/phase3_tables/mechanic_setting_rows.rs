@@ -902,6 +902,16 @@ pub(super) fn expected() -> Vec<ExpectedRow> {
             Some("how long an order stands with the Craft premium or a Complete one, in hours"),
         ),
         (
+            "MarketRoomMerchantTaxPercent",
+            "3",
+            Some("percent"),
+            "observed",
+            "GameShopTax 3.0 on the official room servers of Land of Despair (zone 15000, recording of 2026-12-26) and the Snowball War (zone 18501, recording of 2026-12-25); 2.0 on every other zone server",
+            Some(
+                "the hired-merchant tax a room's server replicates as GameShopTax, in percent; the tax a sale at a hired merchant pays stays MarketMerchantTaxPercent",
+            ),
+        ),
+        (
             "MarketSalesLimitComplete",
             "15",
             Some("count"),

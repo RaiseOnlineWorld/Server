@@ -15,6 +15,7 @@ fn rules() -> MatchRules {
         winning_points: Some(1000),
         points_per_kill: 1,
         expelled_after_leaves: NonZeroU8::new(3),
+        class: None,
     }
 }
 
@@ -174,26 +175,42 @@ fn a_living_fighter_keeps_its_character() {
     );
 }
 
-/// PN 10.0.0 (122): a dead fighter must choose another class than the one it died with; before the fight the
-/// same class may be picked again, and after the new choice the rule follows the new class.
+/// PN 11.0.0: a room of one class takes only characters of it, before the fight and after every death; another
+/// job of the same family is the player's own choice. The old rule of PN 10.0.0 (another class after a death) is no
+/// longer held: a room without a class takes any class after a death, the one died with too.
 #[test]
-fn a_dead_fighter_must_choose_another_class() {
-    let (mut game, now) = fight(rules());
+fn every_character_of_a_room_is_of_its_class() {
+    let (mut game, now) = fight(MatchRules {
+        class: Some(WARRIOR),
+        ..rules()
+    });
+    assert_eq!(game.class(), Some(WARRIOR));
     let before = now - Duration::from_secs(1);
     assert_eq!(game.may_choose(ALI, WARRIOR, false, before), Ok(()));
+    assert_eq!(
+        game.may_choose(ALI, ROGUE, false, before),
+        Err(ChoiceRefusal::OtherClass(WARRIOR))
+    );
     game.died(ALI, Some(BORA), now);
     assert_eq!(
         game.may_choose(ALI, WARRIOR, true, now),
-        Err(ChoiceRefusal::SameClass)
+        Ok(()),
+        "the same class again"
     );
-    assert_eq!(game.may_choose(ALI, ROGUE, true, now), Ok(()));
-    game.chose(ALI, ROGUE);
-    game.died(ALI, Some(BORA), after(now, 10));
     assert_eq!(
-        game.may_choose(ALI, ROGUE, true, after(now, 10)),
-        Err(ChoiceRefusal::SameClass)
+        game.may_choose(ALI, ROGUE, true, now),
+        Err(ChoiceRefusal::OtherClass(WARRIOR))
     );
-    assert_eq!(game.may_choose(ALI, WARRIOR, true, after(now, 10)), Ok(()));
+
+    let (mut free, now) = fight(rules());
+    assert_eq!(free.class(), None);
+    free.died(ALI, Some(BORA), now);
+    assert_eq!(
+        free.may_choose(ALI, WARRIOR, true, now),
+        Ok(()),
+        "PN 10.0.0 is older"
+    );
+    assert_eq!(free.may_choose(ALI, ROGUE, true, now), Ok(()));
 }
 
 #[test]
@@ -240,4 +257,28 @@ fn many_kills_of_one_victim_count_and_are_named() {
             .kills
     };
     assert_eq!((kills(ALI), kills(CEM)), (10, 28));
+}
+
+/// A player that plays no prepared character yet (who enters Death Valley's mode lies dead until it chose one, F
+/// 20151) dies without a count: no death for it, no kill for anybody.
+#[test]
+fn a_death_before_the_choice_counts_nothing() {
+    let (mut game, now) = fight(rules());
+    let eren = CharacterId(5);
+    game.enter(eren, now).unwrap();
+    assert!(!game.died(eren, Some(ALI), now));
+    let line = |game: &Match, who| {
+        game.board()
+            .into_iter()
+            .find(|l| l.character == who)
+            .unwrap()
+    };
+    assert_eq!((line(&game, eren).deaths, line(&game, ALI).kills), (0, 0));
+    game.chose(eren, WARRIOR);
+    game.died(eren, Some(ALI), now);
+    assert_eq!(
+        (line(&game, eren).deaths, line(&game, ALI).kills),
+        (1, 1),
+        "vacuum guard: it counts now"
+    );
 }

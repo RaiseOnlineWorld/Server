@@ -11,11 +11,21 @@
 //! spawn point of class `ATeam_Kristal_C` that names its base's `PlayerTown_C` (level export v10,
 //! `PlayerTown_C.FiveClanCrystal`); one that names none belongs to the base whose box holds it.
 //!
+//! **The boss** (F20957: it appears, and the doors open, 5 to 7 minutes after the map opens; PN 10.0.4: back 72 hours
+//! after its death) is no spawn of the zone: its group (the setting `boss_spawn_group`, content 0985) comes for the
+//! fight's attached run here once the director says it is due, every body at once and without respawn, and goes with
+//! the run. Until the fight begins the bases' doors (their firewalls) stay shut and no base timer runs (that the doors
+//! are the firewalls is `guessed`).
+//!
+//! **The Summoning Scroll** is allowed in the fight (F20957 rule 9), the other teleports stay off; a player in a base,
+//! the safe zone, cannot be teleported (rule 7), and ours keeps a caster in a base from the scroll too (`guessed`).
+//!
 //! **The crystal's class** (RE FC-CLASS e4c3a5d56): a player whose clan has a base is told once per fight, by
 //! `SetFiveClanCrystalClass` on its pawn, the class of the arena's crystals ([`crate::event::five_clan::CRYSTAL_CLASS`]).
 //! When the official server sends it (the game mode's start or the match's) is not known; ours sends it at the
 //! fight's set-up, as soon as the clan has its base (`guessed`).
 
+use ro_content::event::definition::EventModuleKind;
 use ro_util::{CharacterId, ClanId};
 
 use super::super::Instance;
@@ -23,7 +33,7 @@ use crate::effect::Effect;
 use crate::event::five_clan::{CRYSTAL_CLASS, FiveClanEntrant, FiveClanView};
 use crate::event::message::EventReport;
 use crate::event::notice::EventCall;
-use crate::npc::NpcKey;
+use crate::npc::{AttachMode, NpcKey};
 use crate::unit::{PlayerId, UnitRef};
 
 impl Instance {
@@ -35,6 +45,7 @@ impl Instance {
             self.events.five_clan_seats.clear();
             self.events.five_clan_told.clear();
             self.events.five_clan_boss_percent = None;
+            self.events.five_clan_boss_brought = false;
             if self.events.five_clan_bases.take().is_some() {
                 // The fight is over here: every firewall comes down.
                 for base in 1..=u8::try_from(self.five_clan_bases().len()).unwrap_or(u8::MAX) {
@@ -229,24 +240,26 @@ impl Instance {
         }
     }
 
+    /// The settings of the Five Clan event fought in this zone; `None` in another zone.
+    fn five_clan_config(&self) -> Option<&ro_content::event::config::FiveClanConfig> {
+        let zone = self.zone.as_ref().map(|zone| zone.zone)?;
+        crate::event::titan_combat::config_in(&self.session.content, zone)
+    }
+
+    /// Whether the Five Clan fight running in this zone refuses the skill `magic` (P11-101: Bloodlust and the Stealth
+    /// Potion, [`crate::event::titan_combat`]); `false` while no fight runs here.
+    pub(in crate::instance) fn five_clan_refuses(&self, magic: ro_content::MagicId) -> bool {
+        self.five_clan_runs_here()
+            && self
+                .five_clan_config()
+                .is_some_and(|config| crate::event::titan_combat::refuses(config, magic))
+    }
+
     /// The bases of the Five Clan event fought in this zone, base 1 first (its settings, level export v11); none in
     /// another zone.
     fn five_clan_bases(&self) -> &[ro_content::event::config::FiveClanBase] {
-        let Some(zone) = self.zone.as_ref().map(|zone| zone.zone) else {
-            return &[];
-        };
-        self.session
-            .content
-            .events
-            .definitions()
-            .find_map(|definition| match &definition.config {
-                ro_content::event::config::EventConfig::FiveClan(config)
-                    if definition.zone == Some(zone) =>
-                {
-                    Some(config.bases.as_slice())
-                }
-                _ => None,
-            })
+        self.five_clan_config()
+            .map(|config| config.bases.as_slice())
             .unwrap_or(&[])
     }
 
@@ -299,9 +312,21 @@ impl Instance {
 
     /// Whether the player `id` may not teleport of its own wish: the official rules switch teleports off in the event
     /// (RE-TA-4 bffa5cb65: teleport-off is the server's refusal, no client flag; ours stops every teleport the teleport
-    /// punishment stops while the fight runs in this zone).
+    /// punishment stops while the fight runs in this zone). The Summoning Scroll is judged apart
+    /// ([`Self::five_clan_forbids_party_summon`]).
     pub(in crate::instance) fn five_clan_forbids_teleport(&self, id: PlayerId) -> bool {
         self.players.get(id).is_some() && self.five_clan_runs_here()
+    }
+
+    /// Whether the fight keeps the player `id` out of a Summoning Scroll (warp 35, every other party member to the
+    /// caster): the scroll is allowed (F20957 rule 9), but a player standing in a base, the safe zone, cannot be
+    /// teleported (rule 7); ours keeps a caster in a base from it too (`guessed`).
+    pub(in crate::instance) fn five_clan_forbids_party_summon(&self, id: PlayerId) -> bool {
+        self.five_clan_runs_here()
+            && self.players.get(id).is_some_and(|placed| {
+                self.five_clan_base_area(placed.player.unit.position)
+                    .is_some()
+            })
     }
 
     /// A player of this instance died: on the fight's map it costs a death right.
@@ -384,28 +409,89 @@ impl Instance {
             );
             self.put_out_of_the_war(character);
         }
-        self.five_clan_bases_look(percent.is_some(), now);
+        self.bring_five_clan_boss();
+        self.five_clan_bases_look(percent.is_some(), view.is_fighting, now);
+    }
+
+    /// Brings the fight's boss once the director says it is due: its group comes for the fight's attached run here,
+    /// every body at once, without respawn, and is the run's (it goes with it). Once per fight; without the run here
+    /// (it is not attached yet) it waits for the next tick.
+    fn bring_five_clan_boss(&mut self) {
+        let is_due = self
+            .events
+            .five_clan
+            .as_ref()
+            .is_some_and(|view| view.boss_due);
+        if !is_due || self.events.five_clan_boss_brought {
+            return;
+        }
+        let Some(group) = self
+            .five_clan_config()
+            .map(|config| config.boss_spawn_group.clone())
+        else {
+            return;
+        };
+        let Some((place, key, corpse_ms)) = self
+            .events
+            .runs
+            .iter()
+            .position(|running| running.run.setup().module == EventModuleKind::FiveClan)
+            .and_then(|place| {
+                let setup = self.events.runs.get(place)?.run.setup();
+                Some((place, setup.key, setup.rules.boss_corpse_ms))
+            })
+        else {
+            return;
+        };
+        self.events.five_clan_boss_brought = true;
+        let brought = self
+            .attach_spawn_group(&group, super::owner_of(key), AttachMode::Once { corpse_ms })
+            .is_ok();
+        tracing::info!(group = %group, brought, "the titan's arena boss is due");
+        if let Some(running) = self.events.runs.get_mut(place) {
+            running.groups.insert(group, brought);
+        }
     }
 
     /// The bases' look (`event::titan_base`): who stands in which base, the gates, and the base timer, whose expiry
     /// kills the players still inside. A gate's change is kept for the clients (`FiveClansTownArena_C.CurrentGateState`,
-    /// sent once the class is known, RE-TA-6).
-    fn five_clan_bases_look(&mut self, boss_alive: bool, now: std::time::Instant) {
+    /// sent once the class is known, RE-TA-6). The gates stand from the fight's set-up on (they are told so then);
+    /// before the fight begins (`is_fighting` false: the boss has not appeared, F20957) nobody counts in a base, so the
+    /// doors stay shut and no timer runs.
+    fn five_clan_bases_look(
+        &mut self,
+        boss_alive: bool,
+        is_fighting: bool,
+        now: std::time::Instant,
+    ) {
         let count = self.five_clan_bases().len();
         let numbers = 1..=u8::try_from(count).unwrap_or(u8::MAX);
-        let standing: Vec<(CharacterId, u8)> = self
-            .players
-            .iter()
-            .filter(|(_, placed)| !placed.player.is_dead())
-            .filter_map(|(_, placed)| {
-                self.five_clan_base_area(placed.player.unit.position)
-                    .map(|base| (placed.player.character, base))
-            })
-            .collect();
+        let standing: Vec<(CharacterId, u8)> = if is_fighting {
+            self.players
+                .iter()
+                .filter(|(_, placed)| !placed.player.is_dead())
+                .filter_map(|(_, placed)| {
+                    self.five_clan_base_area(placed.player.unit.position)
+                        .map(|base| (placed.player.character, base))
+                })
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let is_new = self.events.five_clan_bases.is_none();
         let bases = self.events.five_clan_bases.get_or_insert_with(|| {
-            crate::event::titan_base::Bases::new(crate::event::titan_base::OFFICIAL_RULES, numbers)
+            crate::event::titan_base::Bases::new(
+                crate::event::titan_base::OFFICIAL_RULES,
+                numbers.clone(),
+            )
         });
-        let changes = bases.look(standing, boss_alive, now);
+        let changes = bases.look(standing, boss_alive || !is_fighting, now);
+        if is_new {
+            // A new set of bases starts with every gate standing: the clients hear it.
+            for base in numbers {
+                self.set_arena_gate(base, true);
+            }
+        }
         for (base, gate_up) in changes.gates {
             tracing::debug!(base, gate_up, "titan's arena gate");
             self.set_arena_gate(base, gate_up);

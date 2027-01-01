@@ -172,6 +172,7 @@ Keys seeded by the migration (value, status, source):
 | `ClanBankSlots` | 160 | observed | PN 17.0.0 picture 71: 5 pages of 32; migration `content/0900` (Phase 9, K351); unit `count`: the slots of the Clan Bank; never more than the 256 its container holds |
 | `MarketTaxPercent` | 3 | observed | PN 9.5.0; GameAHTax 3.0 in the official recording of 2026-12-22; migration `content/0900` (Phase 9, K351); unit `percent`: what the seller does not get of a sale in the marketplace, in percent of the price |
 | `MarketMerchantTaxPercent` | 2 | observed | GameShopTax 2.0 in the official recording of 2026-12-22 (build 2026-12-17); migration `content/0900` (Phase 9, K351); unit `percent`: what the seller does not get of a sale at a hired merchant, in percent of the price |
+| `MarketRoomMerchantTaxPercent` | 3 | observed | GameShopTax 3.0 on the official room servers of Land of Despair (zone 15000, recording of 2026-12-26) and the Snowball War (zone 18501, recording of 2026-12-25); 2.0 on every other zone server; migration `content/0990` (Phase 11 follow-ups); unit `percent`: the hired-merchant tax a room's server replicates as GameShopTax, in percent; the tax a sale at a hired merchant pays stays MarketMerchantTaxPercent |
 | `MarketTotalMax` | 2100000000 | observed | the client's text C9 (docs/phase-6/client-texts.md); migration `content/0900` (Phase 9, K351); unit `gold`: the most gold the open orders of one kind of a character ask for together |
 | `MarketSellerLevelMin` | 40 | observed | PN 3.1.1 (old); migration `content/0900` (Phase 9, K351); unit `count`: the level from which a player may offer goods in the marketplace |
 | `MarketOrderHours` | 24 | observed | PN 4.3.0; migration `content/0900` (Phase 9, K351); unit `count`: how long an order of the marketplace stands, in hours |
@@ -235,7 +236,7 @@ Keys of the events and duels (Phase 7, migration `content/0540`; the code enum i
 | `EventResumeCountdownMs` | 5000 | `ms` | guessed | The countdown before a paused fight goes on | ours: no source names a value |
 | `EventPlayerKillPoints` | 1 | `count` | verified | The points of a killed player in a team war | ours: no source names a value |
 | `EventBossCorpseMs` | 60000 | `ms` | guessed | How long the corpse of an event's boss lies that has no time of its own | ours: no source names a value |
-| `EventRegistrationLeadMinutes` | 10 | `count` | guessed | The registration of an event with rooms opens so long before its start | ours: no source names a value |
+| `EventRegistrationLeadMinutes` | 4 | `count` | guessed | The registration of an event with rooms opens so long before its start | user decision K409 (10) (2026-12-29): the guide's 4-minute join window (riserehberi.com event pages, read 2026-12-29); no official text names one (content 0965; was 10, ours) |
 | `EventTeamSize` | 8 | `count` | guessed | The most players of a team where the event names no number | ours (Phase 7): no source names a value |
 | `EventMinimumTeamSize` | 2 | `count` | guessed | The fewest players of a team where the event names no number; with fewer the event is cancelled | user decision K303 (3) (no official source names a value; content 0548) |
 | `EventFreeForAllPlayers` | 50 | `count` | guessed | The most players of a room of everybody against everybody where the event names no number | ours (Phase 7): no source names a value |
@@ -243,13 +244,17 @@ Keys of the events and duels (Phase 7, migration `content/0540`; the code enum i
 | `EventCloseWaitMs` | 60000 | `ms` | guessed | A start waits so long for the run before it to be closed | ours: no source names a value |
 | `EventDungeonResetMinuteUtc` | 540 | `count` | verified | The dungeon entries renew at this minute of the day in UTC: 12:00 Turkish time (K226 (1)) | user decision K226 (1): 12:00 Turkish time, like the official game |
 | `EventDungeonEntryNeedsPremium` | 1 | `count` | verified | 1 = a dungeon entry needs an active premium (official) | official dungeon text (docs/research/web) |
-| `EventDungeonLingerMs` | 120000 | `ms` | guessed | How long a finished dungeon stays open for the loot; never shorter than the time a player without a connection has to come back | ours: no source names a value |
-| `EventSurrenderEarliestMs` | 300000 | `ms` | guessed | The first vote to give up comes so long after the start of the fight | ours: no source names a value |
+| `EventDungeonLingerMs` | 30000 | `ms` | verified | How long the players stay in a finished dungeon before they go to town; the room waits longer for a player without a connection (`LATE_GRACE`, K226 (3)) | official guide F 16764 (2023-02-03), K411; content 1020 (was 120000, guessed) |
+| `EventSevenfoldContestMs` | 60000 | `ms` | verified | Sevenfold: a monster stops taking damage when living players of both nations stand in its slot for longer than this | official staff post F 22130 (2025-12-04); content 1022; `ro_game::event::sevenfold::slot` (not wired yet, as Sevenfold) |
+| `EventSurrenderEarliestMs` | 300000 | `ms` | observed | The first vote to give up comes so long after the start of the fight | official forum F 30904 (2026-07-17): no vote in the first 5 minutes after entering (content/1006) |
 | `EventSurrenderVoteMs` | 30000 | `ms` | guessed | How long a vote to give up is open | the client draws the bar of the window for 30 seconds |
 | `EventSurrenderAgainMs` | 180000 | `ms` | guessed | The next vote to give up comes so long after a lost one | ours: no source names a value |
 | `EventInactiveAfterMs` | 60000 | `ms` | guessed | A player without input for so long may be voted out | ours: no source names a value |
 | `EventInactiveVoteMs` | 30000 | `ms` | guessed | How long a vote against an inactive player is open | ours: no source names a value |
 | `EventInactiveAgainMs` | 180000 | `ms` | guessed | No new vote against the same player for so long | ours: no source names a value |
+| `EventKillCoinItem` | 508210007 | `count` | verified | The Kill Coin of the lucky draw: the item a kill of the enemy nation gives while a draw sells tickets; 0 = none | client item 508210007 "Kill coin" (ITEMEXT_22); PN 10.0.6 (17 May 2025) (content 0975) |
+| `EventKillCoinZone` | 6000 | `count` | verified | The zone whose kills give the Kill Coin | PN 10.0.6 (17 May 2025): Death Valley (content 0975) |
+| `EventKillCoinsPerKill` | 1 | `count` | verified | Kill Coins of one kill for each taker | PN 10.0.6 (17 May 2025): each kill drops 1 (content 0975) |
 | `DuelMinimumHealth` | 100 | `count` | verified | The HP each side of a duel needs ("You need to have at least 100 hp to duel.", client text) | client text of PvpDualHPLimit (docs/phase-7/re-duel.md) |
 | `DuelRingRadiusCm` | 2600 | `cm` | guessed | The radius of the ring of a duel, as the client draws it | client: DualFxActor_C.Radius 52 as the scale of a sphere of 50 cm (docs/phase-7/re-duel.md) |
 | `DuelAskRangeCm` | 1000 | `cm` | guessed | How far apart the two may stand until the duel starts | ours: no source names a value |

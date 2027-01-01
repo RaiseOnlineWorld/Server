@@ -106,6 +106,14 @@ struct GatedLoads {
 }
 
 impl CharacterRepo for GatedLoads {
+    fn add_points(
+        &self,
+        character: CharacterId,
+        points: &ro_db::PointDelta,
+    ) -> impl Future<Output = Result<(), DbError>> + Send {
+        self.inner.add_points(character, points)
+    }
+
     fn list(
         &self,
         account: AccountId,

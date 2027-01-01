@@ -14,8 +14,8 @@ use futures::future::BoxFuture;
 use futures::{SinkExt, StreamExt};
 use ro_protocol::socketio::Service;
 use ro_social::{
-    ActorDirectory, ChatDirectory, ChatGroup, ChatHandshake, ChatIdentity, ChatLimits, ChatScope,
-    ClanCharacter, ClanSockets, CompanionSockets, IdentityKey, MarketSlot, MuteSink,
+    ActorDirectory, ChatDirectory, ChatGroup, ChatHandshake, ChatIdentity, ChatLimits, ChatSalt,
+    ChatScope, ClanCharacter, ClanSockets, CompanionSockets, IdentityKey, MarketSlot, MuteSink,
     NoChatDirectory, NoticeSink, PresenceSink, RecoveryWindows, SessionKey, SessionSockets,
     SocialConfig, SocialServer, TicketDesk, TlsConfig,
 };
@@ -37,6 +37,15 @@ pub const QUIET: Duration = Duration::from_millis(400);
 
 /// The shard name the test server answers `get-server` with.
 pub const SHARD: &str = "TestShard";
+
+/// The salt of the test server's auction registration hash: made up, not the client's (K417: the real one is
+/// the operator's `RO_CHAT_SALT` alone, R-SEC-1).
+pub const CHAT_SALT: &str = "made-up-chat-salt";
+
+/// [`CHAT_SALT`] as the server takes it.
+pub fn chat_salt() -> ChatSalt {
+    ChatSalt::new(CHAT_SALT).unwrap()
+}
 
 // ---------------------------------------------------------------------------------------------
 // Log capture
@@ -509,6 +518,7 @@ pub fn test_config() -> SocialConfig {
         players_per_address: 100,
         sources: Sources::default(),
         chat_limits: ChatLimits::DEVELOPMENT,
+        chat_salt: Some(chat_salt()),
     }
 }
 

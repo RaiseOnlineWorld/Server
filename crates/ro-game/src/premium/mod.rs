@@ -268,6 +268,43 @@ impl Premiums {
         Ok(())
     }
 
+    /// A coupon of the premium `kind` is used (WP-6.2; official premium cards F 20749, 2026-07-17): a new kind
+    /// ends every other premium of the account, the running one included, whose time is lost; the kind it already
+    /// holds unexpired gets `seconds` more ([`Self::give`]). That the held but inactive ones (a Complete's other two)
+    /// end with it is ours (guessed, registered).
+    ///
+    /// # Errors
+    /// [`GiveError`]; nothing changed.
+    pub fn use_coupon(
+        &mut self,
+        kind: PremiumKind,
+        seconds: i64,
+        now_s: i64,
+        table: &PremiumTable,
+    ) -> Result<(), GiveError> {
+        let is_held = self
+            .entries
+            .iter()
+            .any(|entry| entry.kind == kind && !entry.has_ended(now_s));
+        let mut after = self.clone();
+        if !is_held {
+            let mut others: Vec<PremiumKind> = after
+                .entries
+                .iter()
+                .map(|entry| entry.kind)
+                .filter(|other| *other != kind)
+                .collect();
+            others.sort_unstable();
+            others.dedup();
+            for other in others {
+                after.remove(other, now_s);
+            }
+        }
+        after.give(kind, seconds, now_s, table)?;
+        *self = after;
+        Ok(())
+    }
+
     /// Takes every premium of the kind `kind` from the account; an active one gives its place as an
     /// ended one does. Whether the account had one.
     pub fn remove(&mut self, kind: PremiumKind, now_s: i64) -> bool {

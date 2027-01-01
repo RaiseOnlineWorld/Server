@@ -36,12 +36,12 @@ None.
 | `tier` | `N of LevelNDrop` | smallint | N of LevelNDrop (1..4; 5 and 6 since build 2026-12-17, empty in every area, K264); what selects the tier (rod or profession level) is unresolved | — | — | no | guessed | 1 .. 4, 4 distinct, 0 NULL |
 | `position` | `array position` | smallint | 0-based position in the array | — | — | no | verified | 0 .. 15, 16 distinct, 0 NULL |
 | `fish_asset` | `FishInfo` | text | catch (FK fish) | — | — | no | verified | 41 distinct, 0 NULL |
-| `drop_count` | `DropCount` | integer | weight of the catch in the draw (1..) | — | — | no | guessed | 1 .. 40, 14 distinct, 0 NULL |
+| `drop_count` | `DropCount` | integer | weight of the catch in the draw (1..) | — | — | no | verified (Dorion, Lunaskar, Protean: equal to the official shares, forum F 31235 2026-12-23 and F 20948 2024-12-24); elsewhere guessed | 1 .. 40, 14 distinct, 0 NULL |
 
 ### 2a. Guessed columns
 
 - `tier`: number from the Rise field name; meaning of the tier unresolved
-- `drop_count`: name DropCount; weight meaning guessed
+- `drop_count`: the weight meaning is verified for the Dorion and kingdom areas (their lists equal the official percentages, F 31235, F 20948); the Haddar, Hagard and Death Valley weights differ from the official ones and the loader lays the official values over them (decision 1)
 
 ### 2b. Source columns not imported
 
@@ -62,7 +62,7 @@ None.
 
 | # | Decision | Reason | Source |
 |---|---|---|---|
-| — | none beyond the column table | | |
+| 1 | The official weights of Haddar, Hagard (8 fish) and Death Valley (9 fish), and the Elite rod's catch of every Death Valley tier, are laid over the imported rows by the content loader (`ro_content::fishing::official`); the rows themselves stay the client's | the import keeps the client's data; K411 applies the forum's fishing weights with their source | forum F 31235 (2026-12-23), F 20948 (2024-12-24); K411 |
 
 ## 5. Open questions
 

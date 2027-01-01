@@ -605,6 +605,9 @@ fn full_counts() {
         "EClanBankaPortalResult",
         "EPlayerEquipmentInfoReason",
         "EClanBankaLogOpType",
+        // The server's portal operations and bank log events, read in Ghidra (P11-034, RE 39f6597cc).
+        "EClanBankaPortalOp",
+        "EClanBankaEventType",
     ];
     // The server's own kinds of an account's violations (catalog/enums/server/moderation.toml, Phase 8) and the
     // events of the quest log (catalog/enums/server/quest_log.toml, P9-356, K388).

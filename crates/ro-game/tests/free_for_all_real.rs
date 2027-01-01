@@ -121,3 +121,31 @@ async fn every_prepared_character_can_be_played() {
     // level 85 (deathmatch_character_data.md, decision 6).
     assert_eq!(fitting_bars, [3, 3]);
 }
+
+/// PN 9.3.1 (30 May 2024): in the Deathmatch the HP scroll holds 2 uses and waits 60 s between them. Both are the
+/// client's data, which the room's item and cast rules apply as they are: every character of the sets 1 (level 85) and
+/// 2 (level 65) carries one "2500 Max HP Increase" with `duration` 2, an item whose pieces are counted off its duration
+/// (kind 255), and the scroll's skill has a cooldown of 60 s.
+#[tokio::test]
+async fn the_death_match_hp_scroll_has_two_uses_and_a_minute_of_cooldown() {
+    const HP_SCROLL: ro_util::ItemId = ro_util::ItemId(800_016_000);
+    const HP_SCROLL_SKILL: MagicId = MagicId(30_028_187);
+    let (_db, content) = content().await;
+    let skill = content.magic.get(HP_SCROLL_SKILL).unwrap();
+    assert_eq!(skill.base.required_item, Some(HP_SCROLL));
+    assert_eq!(skill.base.cooldown, std::time::Duration::from_secs(60));
+    assert!(content.items.get(HP_SCROLL).unwrap().counts_uses());
+    let mut carried = 0;
+    for character in content.deathmatch.iter().filter(|c| matches!(c.set, 1 | 2)) {
+        let scrolls: Vec<_> = character
+            .inventory
+            .iter()
+            .filter(|item| item.item == HP_SCROLL)
+            .collect();
+        let name = (character.set, character.job, character.level);
+        assert_eq!(scrolls.len(), 1, "{name:?}");
+        assert_eq!((scrolls[0].amount, scrolls[0].duration), (1, 2), "{name:?}");
+        carried += 1;
+    }
+    assert_eq!(carried, 28, "vacuum guard: the 14 characters of each set");
+}

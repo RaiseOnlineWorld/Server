@@ -83,8 +83,10 @@ pub struct ClanRules {
     /// The most percent of its whole time all speed-ups together may take off a construction: 50 (guessed,
     /// K242 (2); no source names it).
     pub speed_up_percent: i64,
-    /// The kinds of material a clan stores without a Warehouse: 4 (guessed). The first Main Hall needs four
-    /// and so does the first Warehouse, so with fewer nothing could ever be built.
+    /// The kinds of material a clan stores before its Warehouse has a level: 6 (official, F 17974, 2023-06-01; K411).
+    /// The levels' "Item slot +N" effects are read as the total (guessed): the client holds neither the 6 nor the
+    /// +N and shows the `warehouse_slot` count the server sends (RE-2.3, A9), so the rule is the server's: the user
+    /// kept this reading (K415 (7), P11-108).
     pub material_places: i64,
     /// How long a bonus lasts: 10,800 s (recorded clan socket).
     pub bonus_time: SignedDuration,
@@ -92,6 +94,8 @@ pub struct ClanRules {
     pub bonus_wait: SignedDuration,
     /// How often before a repair: 3 (the same).
     pub bonus_uses: i32,
+    /// How many activated bonuses of a clan run at once: [`ACTIVE_BONUS_MAX`] (`guessed`, RE-2.5, K412).
+    pub bonus_active_max: usize,
     /// Clan Premium.
     pub premium: PremiumRules,
     /// The Clan Bank.
@@ -103,11 +107,19 @@ pub struct ClanRules {
     /// How long after its purchase a new name shows: 15 minutes (official 15 to 20, the exact delay guessed;
     /// the setting `social.clan_rename_delay_s`).
     pub rename_delay: SignedDuration,
-    /// Rise Cash of the clan for the move of the whole clan to the other nation: 24,000 (guessed, K384 (5)).
+    /// Rise Cash of the clan for the move of the whole clan to the other nation: 38,000 (official window picture,
+    /// F 18278; K411).
     pub nation_cash: i64,
     /// How long the member accounts cannot log in after that move: 10 minutes (official forum guide).
     pub nation_pause: SignedDuration,
 }
+
+/// The most activated building bonuses of a clan that run at the same time: 3 (`guessed`). The only source is a GM's
+/// answer on the official forum, F 17332 (2023-03-29): "only 2 or 3 bonuses could be active at once, to be decided";
+/// no later word settled it. We take the upper of the two, so no official clan is held to less than it may have had.
+/// RE-2.5 (K412) found no such gate in the client: the server enforces it. Buildings whose effect is always on count
+/// not, as nobody activates them.
+pub const ACTIVE_BONUS_MAX: usize = 3;
 
 /// The pause of the logins after a clan nation change: 10 minutes (official forum guide, K391 (2)).
 pub const NATION_PAUSE: SignedDuration = SignedDuration::from_mins(10);
@@ -139,10 +151,11 @@ impl Default for ClanRules {
             blueprint: ItemId(607_010_000),
             blueprint_cash: 1_000,
             speed_up_percent: 50,
-            material_places: 4,
+            material_places: 6,
             bonus_time: SignedDuration::from_secs(10_800),
             bonus_wait: SignedDuration::from_secs(86_400),
             bonus_uses: 3,
+            bonus_active_max: ACTIVE_BONUS_MAX,
             premium: PremiumRules {
                 cash: 10_000,
                 time: SignedDuration::from_hours(30 * 24),
@@ -357,6 +370,9 @@ pub enum ClanCommand {
         /// Pieces, above 0.
         count: u32,
     },
+    /// Destroy this material of the Warehouse with all its pieces; nothing comes back (official, F 17974; WP-2.9).
+    /// The leader's and the assistants' ([`super::rights::ClanRight::Buildings`]).
+    DestroyMaterial(ItemId),
     /// Start the next level of this building.
     Upgrade(i32),
     /// Repair this building.
@@ -543,5 +559,19 @@ impl ClanTag {
     pub fn looks_like(&self, other: &Self) -> bool {
         let look = |tag: &Self| (tag.id, tag.authority, tag.grade, tag.cape, tag.alliance);
         look(self) == look(other) && self.name == other.name
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The Warehouse holds 6 kinds of material before its first level (official, F 17974, 2023-06-01; K411); the
+    /// faction change of the clan costs 38,000 of its Rise Cash (official window picture, F 18278; K411).
+    #[test]
+    fn official_clan_numbers_are_the_defaults() {
+        let rules = ClanRules::default();
+        assert_eq!(rules.material_places, 6);
+        assert_eq!(rules.nation_cash, 38_000);
     }
 }

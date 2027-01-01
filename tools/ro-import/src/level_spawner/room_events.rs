@@ -39,6 +39,7 @@ const ROOM_TYPE_ENUM: &str = "EEVTRoomType";
 const KIND_DAILY: &str = "daily";
 const KIND_WEEKLY: &str = "weekly";
 const KIND_ONCE: &str = "once";
+const KIND_INTERVAL: &str = "interval";
 const CHANNEL_SCOPE_ALL: &str = "all";
 /// `EventDay` 0 = every day; 1..7 = one weekday (1 = Monday assumed, event_schedule.md open question 2).
 const EVERY_DAY: i32 = 0;
@@ -67,6 +68,9 @@ pub struct EventSpec {
     pub calendar_name: Option<&'static str>,
     /// Its calendar schedules are switched on: the decision that says so. `None` = seeded disabled.
     pub schedules_on: Option<&'static str>,
+    /// Its calendar schedules open the registration so many minutes before the start, with the reason; `None` = the
+    /// server's `EventRegistrationLeadMinutes`.
+    pub registration_lead: Option<(i32, &'static str)>,
     /// `duration_minutes` from the room's `EventEndTime`.
     pub duration_from_room: bool,
     /// `winning_score` from the room's `WinningScore`.
@@ -80,8 +84,11 @@ pub struct EventSpec {
     pub preparation_minutes: Option<i32>,
     /// A single dated start (`once` schedule, seeded disabled), RFC 3339 with offset.
     pub once_start: Option<&'static str>,
-    /// A daily start the calendar does not have, minutes after midnight, with its source (seeded disabled).
+    /// A daily start the calendar does not have, minutes after midnight, with its source (seeded disabled unless
+    /// [`Self::schedules_on`] switches the event's schedules on).
     pub daily_start: Option<(i16, &'static str)>,
+    /// A start that repeats every so many minutes from a first one (an `interval` schedule), switched on by a decision.
+    pub interval_start: Option<IntervalStart>,
     /// The source of these values, for `row_basis`; empty when there are none.
     pub research_source: &'static str,
     /// What the room does not say (`settings.rs`); `None` = nothing is known beyond the room.
@@ -97,6 +104,11 @@ const SOURCE_SVALAND: &str =
     "the lowest level of its difficulties in the client (DT_DungeonInfoDB, zone 8500)";
 const SOURCE_CASTLE: &str = "official patch notes 12.0.1 (https://www.riseonlineworld.com/en/patch-notes/12-0-1-patch-notes): 60 minutes, first war of the new form on 2026-01-03, the defender holds the Monument for 30 minutes (no column holds it); the hour 21:30 from the official event calendar, 10 minutes of preparation from the official event thread F 20959";
 
+/// The provisional number of Death Valley's Deathmatch mode (K410 (16)).
+pub(super) const DEATH_VALLEY_DEATHMATCH_EVENT: i32 = -110;
+/// Where the rules of Death Valley's Deathmatch mode stand (K410 (16)).
+const SOURCE_DEATH_VALLEY: &str = "the official guide F 20151 (forum.riseonlineworld.com, Deathmatch, 2026 layout): no fixed hour, announced when it opens; entry by the teleport gate; the first spawn lies dead and a class is chosen in the Deathmatch menu; prepared builds; no monsters or gathering; quest turn-in, bank, trade, the AH inbox, deleting, shop purchases, resets and dismantling closed; premium effects off";
+
 /// The fields every event of the K77 list leaves at their default.
 pub const BASE: EventSpec = EventSpec {
     event_id: 0,
@@ -109,6 +121,7 @@ pub const BASE: EventSpec = EventSpec {
     has_room: false,
     calendar_name: None,
     schedules_on: None,
+    registration_lead: None,
     duration_from_room: false,
     score_from_room: false,
     name_source: "",
@@ -117,20 +130,58 @@ pub const BASE: EventSpec = EventSpec {
     preparation_minutes: None,
     once_start: None,
     daily_start: None,
+    interval_start: None,
     research_source: "",
     settings: None,
 };
 
+/// A start that repeats from a first one (`interval` schedule, `valid_from` its anchor), switched on.
+#[derive(Debug, Clone, Copy)]
+pub struct IntervalStart {
+    /// The first start, RFC 3339 with offset.
+    pub first: &'static str,
+    /// Between two starts, minutes.
+    pub interval_minutes: i32,
+    /// The decision that switches it on, with its source, for `row_basis`.
+    pub basis: &'static str,
+}
+
+/// K409 (6): the castle war every two weeks at the official 21:30 (UTC+3); the week of the first war is guessed.
+pub const CASTLE_WAR_EVERY_TWO_WEEKS: IntervalStart = IntervalStart {
+    first: "2027-01-09T21:30:00+03:00",
+    interval_minutes: 14 * 24 * 60,
+    basis: "K409 (6) (user, 2026-12-29): every two weeks at the official 21:30 (official events page and forum thread 20959: Saturday 21:30 every two weeks; PN 10.0.6: every two weeks); the week of the first war, Saturday 9 Jan 2027, is guessed",
+};
+
 const CALENDAR: &str = "DT_EventCalender EventName";
+/// K409 (4): the verified official schedules of the team wars are switched on (supersedes K64 D6 for them).
+pub(super) const SCHEDULES_ON_K409: &str = "K409 (4)";
+/// K409 (10): the registration opens 4 minutes before the start (replaces our 10; `guessed`, no official text).
+pub(super) const REGISTRATION_LEAD_K409: (i32, &str) = (
+    4,
+    "registration 4 minutes before the start (K409 (10), the user's decision; no official text gives it, guessed)",
+);
 /// 19:00.
 const SNOWBALL_START_MINUTE: i16 = 1140;
+/// The decision that switches the official schedules of the room events on.
+pub(super) const OFFICIAL_SCHEDULES_ON: &str = "K409 (4)";
+/// K409 (10): the registration of an event opens 4 minutes before its start (the guide's join window, guessed).
+pub(super) const REGISTRATION_LEAD: (i32, &str) = (
+    4,
+    "K409 (10): the registration opens 4 minutes before the start (the guide's join window; no official text gives it)",
+);
+/// 18:00: the second death match profile of K409 (5).
+pub(super) const DEATHMATCH_LEVEL_85_START_MINUTE: i16 = 1080;
+/// The source of the death match's 18:00 round; migration content/0970 writes the same row into a database that was
+/// seeded before.
+pub(super) const DEATHMATCH_LEVEL_85_ROUND: &str = "K409 (5): the death match keeps two profiles, the level 65 set at 17:00 (the calendar's round, schedule_levels) and the level 85 set at 18:00 (this round, the event's character_level); either may be switched off";
 /// The source of the snowball mode's hour; migration content/0542 writes the same row into a database that was
 /// seeded before.
 const NEW_YEAR_2027: &str = "patch 17.0.0: Death Match in snowball mode, daily at 19:00 during the New Year event; seeded disabled";
 
 /// The approved lists: K77/K82 (task-14h-seed-report.md section 1) and the researched rooms of K83
 /// (every value guessed, the source in `research_source`).
-pub const EVENTS: [EventSpec; 19] = [
+pub const EVENTS: [EventSpec; 20] = [
     EventSpec {
         event_id: -5,
         code: "crystal_fortress_war",
@@ -141,6 +192,9 @@ pub const EVENTS: [EventSpec; 19] = [
         level: Some("/Game/Maps/CrystalFortress/L_CrystalFortress"),
         has_room: true,
         calendar_name: Some("Crystal Fortress War"),
+        // Migration content/0960 does the same in a database that was seeded before.
+        schedules_on: Some(SCHEDULES_ON_K409),
+        registration_lead: Some(REGISTRATION_LEAD_K409),
         duration_from_room: true,
         score_from_room: true,
         name_source: CALENDAR,
@@ -157,6 +211,9 @@ pub const EVENTS: [EventSpec; 19] = [
         level: Some("/Game/Maps/BloodValley/L_BloodValley"),
         has_room: true,
         calendar_name: Some("Blood Valley"),
+        // Migration content/0960 does the same in a database that was seeded before.
+        schedules_on: Some(SCHEDULES_ON_K409),
+        registration_lead: Some(REGISTRATION_LEAD_K409),
         duration_from_room: true,
         score_from_room: true,
         name_source: CALENDAR,
@@ -190,6 +247,9 @@ pub const EVENTS: [EventSpec; 19] = [
         level: Some("/Game/Maps/MountRace/L_MountRace"),
         has_room: true,
         calendar_name: Some("Mount Race"),
+        // Migration content/0970 does the same in a database that was seeded before.
+        schedules_on: Some(OFFICIAL_SCHEDULES_ON),
+        registration_lead: Some(REGISTRATION_LEAD),
         // K88: the client class default `EventEndTime(DK)` = 30 minutes
         duration_from_room: true,
         score_from_room: false,
@@ -207,6 +267,9 @@ pub const EVENTS: [EventSpec; 19] = [
         level: Some("/Game/Maps/Inferno/L_InfernoTemple"),
         has_room: true,
         calendar_name: Some("Inferno Temple"),
+        // K409 (4): the official 08:00 and 20:30 (EV, GL, F 18698); migration content/0966 does the same in a database
+        // that was seeded before.
+        schedules_on: Some("K409 (4)"),
         duration_from_room: true,
         score_from_room: true,
         name_source: CALENDAR,
@@ -223,6 +286,10 @@ pub const EVENTS: [EventSpec; 19] = [
         level: Some("/Game/Maps/Deathmatch/MAP/L_DeathMatch"),
         has_room: true,
         calendar_name: Some("Deathmatch"),
+        // Migration content/0970 does the same in a database that was seeded before.
+        schedules_on: Some(OFFICIAL_SCHEDULES_ON),
+        registration_lead: Some(REGISTRATION_LEAD),
+        daily_start: Some((DEATHMATCH_LEVEL_85_START_MINUTE, DEATHMATCH_LEVEL_85_ROUND)),
         duration_from_room: true,
         score_from_room: true,
         name_source: CALENDAR,
@@ -418,8 +485,23 @@ pub const EVENTS: [EventSpec; 19] = [
         duration_minutes: Some(60),
         preparation_minutes: Some(10),
         once_start: Some("2026-01-03T21:30:00+03:00"),
+        interval_start: Some(CASTLE_WAR_EVERY_TWO_WEEKS),
         research_source: SOURCE_CASTLE,
         settings: Some(&settings::CASTLE_DEFENCE_WAR),
+        ..BASE
+    },
+    // K410 (16): Death Valley's Deathmatch mode, an operator's event without a schedule; migration content/0971 writes
+    // the same row into a database that was seeded before.
+    EventSpec {
+        event_id: DEATH_VALLEY_DEATHMATCH_EVENT,
+        code: "death_valley_deathmatch",
+        name: "Death Valley Deathmatch",
+        module: "deathmatch",
+        run_mode: RUN_MODE_ATTACH,
+        level: Some("/Game/Maps/DeathValley/L_IsleOfConquest_Revize"),
+        name_source: "the official guide F 20151 (the Death Valley mode of the Deathmatch)",
+        research_source: SOURCE_DEATH_VALLEY,
+        settings: Some(&settings::DEATH_VALLEY_DEATHMATCH),
         ..BASE
     },
 ];
@@ -577,6 +659,9 @@ fn event<'l>(
         let added: Map<String, Value> =
             serde_json::from_str(later.configuration).map_err(|e| format!("settings.rs: {e}"))?;
         configuration.extend(added);
+        for key in later.removes {
+            configuration.remove(*key);
+        }
     }
     if let Some((_, room)) = room
         && let (Some(pool), Some(draws)) = (&room.pool, room.pool_draws)
@@ -602,7 +687,9 @@ fn event<'l>(
         room_type,
         zone_id,
         run_mode: spec.run_mode.to_owned(),
-        minimum_level: levels_range.map_or(spec.minimum_level, |(minimum, _)| Some(minimum)),
+        minimum_level: settings
+            .and_then(|s| s.later.iter().rev().find_map(|l| l.minimum_level))
+            .or(levels_range.map_or(spec.minimum_level, |(minimum, _)| Some(minimum))),
         maximum_level: levels_range.map(|(_, maximum)| maximum),
         minimum_battle_point: settings.and_then(|s| s.minimum_battle_point),
         duration_minutes: room
@@ -655,17 +742,26 @@ fn event<'l>(
     if let Some(start) = spec.once_start {
         schedules.push(once(spec, schedules.len(), start)?);
     }
+    if let Some(interval) = spec.interval_start {
+        schedules.push(interval_schedule(spec, schedules.len(), interval)?);
+    }
     if let Some((minute, source)) = spec.daily_start {
         let number = i16::try_from(schedules.len().saturating_add(1)).map_err(|e| e.to_string())?;
+        let basis = match (spec.schedules_on, spec.registration_lead) {
+            (Some(decision), Some((_, lead))) => format!("{source}; on ({decision}); {lead}"),
+            (Some(decision), None) => format!("{source}; on ({decision})"),
+            (None, _) => source.to_owned(),
+        };
         schedules.push(EventSchedule {
             event_id: spec.event_id,
             schedule_number: number,
             kind: KIND_DAILY.to_owned(),
             start_minute_of_day: Some(minute),
+            registration_lead_minutes: spec.registration_lead.map(|(minutes, _)| minutes),
             channel_scope: CHANNEL_SCOPE_ALL.to_owned(),
             missed_start: MISSED_SKIP.to_owned(),
-            is_enabled: false,
-            ..empty_schedule(Provenance::new(RowStatus::Guessed, source))
+            is_enabled: spec.schedules_on.is_some(),
+            ..empty_schedule(Provenance::new(RowStatus::Guessed, basis))
         });
     }
     Ok((definition, schedules, room))
@@ -692,6 +788,30 @@ fn once(spec: &EventSpec, index: usize, start: &str) -> Result<EventSchedule, St
                 spec.research_source
             ),
         ))
+    })
+}
+
+/// A repeating start of a researched event as an `interval` schedule, switched on by its decision.
+fn interval_schedule(
+    spec: &EventSpec,
+    index: usize,
+    interval: IntervalStart,
+) -> Result<EventSchedule, String> {
+    let first = interval
+        .first
+        .parse::<jiff::Timestamp>()
+        .map_err(|e| format!("first start {}: {e}", interval.first))?;
+    let number = i16::try_from(index.saturating_add(1)).map_err(|e| e.to_string())?;
+    Ok(EventSchedule {
+        event_id: spec.event_id,
+        schedule_number: number,
+        kind: KIND_INTERVAL.to_owned(),
+        valid_from_seconds: Some(first.as_second()),
+        interval_minutes: Some(interval.interval_minutes),
+        channel_scope: CHANNEL_SCOPE_ALL.to_owned(),
+        missed_start: MISSED_SKIP.to_owned(),
+        is_enabled: true,
+        ..empty_schedule(Provenance::new(RowStatus::Guessed, interval.basis))
     })
 }
 
@@ -730,6 +850,14 @@ const HOUR_CORRECTIONS: [(&str, i32, i32, &str); 1] = [(
     "K302 (4): the first Lucky Draw is at 14:00 (PN 3.2.3 and the official events page); the client's 14:30 has no official support",
 )];
 
+/// Calendar rows whose weekday the official texts correct: (row key, `EventDay` 1 = Monday .. 7 = Sunday, why). The
+/// second Sevenfold of the client (day 6, Saturday 00:00) runs on Sunday 00:00, after Saturday's Global Death Valley.
+pub(super) const DAY_CORRECTIONS: [(&str, i32, &str); 1] = [(
+    "Sevenfold2",
+    7,
+    "official: the second Sevenfold starts on Sunday 00:00, after Saturday's Global Death Valley (forum F 21627, edited 15 Dec 2026); the client's day 6 (Saturday) is older",
+)];
+
 /// One calendar row as a schedule, disabled unless a decision switched the event on. A start missed while the
 /// server was down is skipped (K299 (1): a war that fell due during an outage is not held after it, the week's
 /// run is lost).
@@ -756,7 +884,14 @@ fn schedule(spec: &EventSpec, index: usize, row: &CalendarRow) -> Result<EventSc
     };
     let start = i16::try_from(hour.saturating_mul(MINUTES_PER_HOUR).saturating_add(minute))
         .map_err(|e| at(&e.to_string()))?;
-    let (kind, weekday_mask) = match row.event_day {
+    let (event_day, corrected) = match DAY_CORRECTIONS
+        .iter()
+        .find(|(key, ..)| *key == row.event_key)
+    {
+        Some((_, day, why)) => (*day, format!("{corrected}; {why}")),
+        None => (row.event_day, corrected),
+    };
+    let (kind, weekday_mask) = match event_day {
         EVERY_DAY => (KIND_DAILY, None),
         day if (1..=DAYS_PER_WEEK).contains(&day) => (KIND_WEEKLY, Some(1_i16 << (day - 1))),
         day => {
@@ -770,6 +905,9 @@ fn schedule(spec: &EventSpec, index: usize, row: &CalendarRow) -> Result<EventSc
         || "seeded disabled (decision 6)".to_owned(),
         |decision| format!("on ({decision})"),
     );
+    let lead = spec
+        .registration_lead
+        .map_or_else(String::new, |(_, why)| format!("; {why}"));
     Ok(EventSchedule {
         event_id: spec.event_id,
         schedule_number: number,
@@ -778,12 +916,13 @@ fn schedule(spec: &EventSpec, index: usize, row: &CalendarRow) -> Result<EventSc
         start_minute_of_day: Some(start),
         channel_scope: CHANNEL_SCOPE_ALL.to_owned(),
         missed_start: MISSED_SKIP.to_owned(),
+        registration_lead_minutes: spec.registration_lead.map(|(minutes, _)| minutes),
         is_enabled: spec.schedules_on.is_some(),
         calendar_event_key: Some(row.event_key.clone()),
         ..empty_schedule(Provenance::new(
             RowStatus::Guessed,
             format!(
-                "content.event_calendar {} (DT_EventCalender, shown as GMT+3): EventDay {}, EventHour {}, EventMinute {}; EventDay 1 = Monday assumed; {state}{corrected}",
+                "content.event_calendar {} (DT_EventCalender, shown as GMT+3): EventDay {}, EventHour {}, EventMinute {}; EventDay 1 = Monday assumed; {state}{corrected}{lead}",
                 row.event_key, row.event_day, row.event_hour, row.event_minute
             ),
         ))

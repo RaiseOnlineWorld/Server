@@ -278,23 +278,62 @@ async fn skill_points_and_presets_are_answered() {
     assert_eq!(all[0].by_str, Some(u16::try_from(s.strength + 4).unwrap()));
 }
 
-/// K403 (2) (matrix-86 #54, #55): after a spent stat point the client gets `SendMyInfo` with its five stats,
-/// the counter and the level's maximum as decimal texts and the free stat points; after a spent skill point
-/// `SendSkillPoint` with every skill point column as a byte and its class. A refused stat point sends neither.
+/// K403 (2) (matrix-86 #54, #55) as measured (P11-042, P11-059): a single spent point is answered by its own
+/// record only. The official recording of 2026-12-22 holds 97 answered stat points (`PointChangeClinet`) and
+/// 91 skill point requests (20 spent, `SkillPointChangeClinet`), 41 level-ups and no `SendMyInfo` or
+/// `SendSkillPoint` at all (nor do the recordings of 2026-12-12, -25 and -26). A preset still sends them
+/// (the moment `guessed`): `SendMyInfo` with the five stats, the counter and the level's maximum as decimal
+/// texts and the free stat points; `SendSkillPoint` with every skill point column as a byte and the class.
 // covers: rpc:ModularPlayerCharacter_C.SendMyInfo rpc:ModularPlayerCharacter_C.SendSkillPoint
 #[tokio::test]
-async fn a_point_change_sends_the_own_values() {
+async fn a_spent_point_sends_no_own_values_and_a_preset_does() {
     let mut w = wire().await;
     w.set(30, 1234);
     w.player_mut().stat_points = 1;
     w.player_mut().skill_points[0] = 6;
-    let mark = w.mark();
+    // A spent stat point: its answer, no SendMyInfo.
+    let (mark, strength) = (w.mark(), w.player().stats.strength);
     w.pawn_rpc(&pawn::PointChangeServerParams {
         type_value: Some(0),
     });
+    assert_eq!(w.calls::<pawn::PointChangeClinetParams>(mark).len(), 1);
+    assert_eq!(
+        w.player().stats.strength,
+        strength + 1,
+        "vacuum guard: the stat point was spent"
+    );
+    assert!(w.calls::<pawn::SendMyInfoParams>(mark).is_empty());
+    // A spent skill point: its answer, no SendSkillPoint.
+    let mark = w.mark();
+    w.pawn_rpc(&pawn::SkillPointChangeServerParams {
+        type_value: Some(5),
+    });
+    assert_eq!(w.calls::<pawn::SkillPointChangeClinetParams>(mark).len(), 1);
+    assert_eq!(
+        (w.player().skill_points[0], w.player().skill_points[5]),
+        (5, 1),
+        "vacuum guard: the skill point was spent"
+    );
+    assert!(w.calls::<pawn::SendSkillPointParams>(mark).is_empty());
+    // A stat preset: SendMyInfo with the values after it.
+    w.player_mut().stat_points = 2;
+    let s = w.player().stats;
+    let mark = w.mark();
+    w.pawn_rpc(&pawn::AllStatPointPresetParams {
+        by_str: Some(s.strength + 2),
+        by_sta: Some(s.stamina),
+        by_dex: Some(s.dexterity),
+        by_int: Some(s.intelligence),
+        by_cha: Some(s.charisma),
+    });
     let info = w.calls::<pawn::SendMyInfoParams>(mark);
-    assert_eq!(info.len(), 1, "one after the spent point");
+    assert_eq!(info.len(), 1, "one after the preset");
     let stats = w.player().stats;
+    assert_eq!(
+        stats.strength,
+        s.strength + 2,
+        "vacuum guard: the preset applied"
+    );
     let byte = |value: i32| Some(u8::try_from(value).unwrap());
     assert_eq!(
         (
@@ -319,16 +358,13 @@ async fn a_point_change_sends_the_own_values() {
         info[0].max_exp.as_ref().unwrap().to_text().unwrap(),
         max_exp(30).to_string()
     );
-    // No free point now: refused, nothing sent.
+    // A skill preset: SendSkillPoint with every column and the class.
     let mark = w.mark();
-    w.pawn_rpc(&pawn::PointChangeServerParams {
-        type_value: Some(1),
-    });
-    assert!(w.calls::<pawn::SendMyInfoParams>(mark).is_empty());
-    // A skill point.
-    let mark = w.mark();
-    w.pawn_rpc(&pawn::SkillPointChangeServerParams {
-        type_value: Some(5),
+    w.pawn_rpc(&pawn::AllSkillPointPresetParams {
+        point_page1: Some(2),
+        point_page2: None,
+        point_page3: None,
+        point_page4: None,
     });
     let skills = w.calls::<pawn::SendSkillPointParams>(mark);
     assert_eq!(skills.len(), 1);
@@ -342,8 +378,8 @@ async fn a_point_change_sends_the_own_values() {
     assert_eq!(skills[0].class, Some(u8::from(w.player().class)));
     assert_eq!(
         (columns[0], columns[5]),
-        (5, 1),
-        "vacuum guard: the point moved"
+        (4, 2),
+        "vacuum guard: the preset added the point"
     );
 }
 

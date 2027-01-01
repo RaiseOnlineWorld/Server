@@ -253,21 +253,23 @@ async fn insert_schedules(
              start_minute_of_day, end_minute_of_day, interval_minutes, interval_maximum_minutes, \
              random_delay_maximum_minutes, duration_minutes, registration_lead_minutes, \
              announcement_minutes_before_start, zone_id, channel_scope, channel_number, missed_start, \
-             missed_grace_minutes, is_enabled, calendar_event_key, row_status, row_basis, start_at) \
+             missed_grace_minutes, is_enabled, calendar_event_key, row_status, row_basis, start_at, \
+             valid_from) \
          SELECT event_id, schedule_number, kind, weekday_mask, start_minute_of_day, end_minute_of_day, \
              interval_minutes, interval_maximum_minutes, random_delay_maximum_minutes, duration_minutes, \
              registration_lead_minutes, announcement::jsonb, zone_id, channel_scope, channel_number, \
              missed_start, missed_grace_minutes, is_enabled, calendar_event_key, row_status, row_basis, \
-             to_timestamp(start_at_seconds) \
+             to_timestamp(start_at_seconds), to_timestamp(valid_from_seconds) \
          FROM UNNEST($1::integer[], $2::smallint[], $3::text[], $4::smallint[], $5::smallint[], \
              $6::smallint[], $7::integer[], $8::integer[], $9::integer[], $10::integer[], \
              $11::integer[], $12::text[], $13::integer[], $14::text[], $15::smallint[], $16::text[], \
-             $17::integer[], $18::boolean[], $19::text[], $20::text[], $21::text[], $22::bigint[]) \
+             $17::integer[], $18::boolean[], $19::text[], $20::text[], $21::text[], $22::bigint[], \
+             $23::bigint[]) \
              AS t(event_id, schedule_number, kind, weekday_mask, start_minute_of_day, \
              end_minute_of_day, interval_minutes, interval_maximum_minutes, \
              random_delay_maximum_minutes, duration_minutes, registration_lead_minutes, announcement, \
              zone_id, channel_scope, channel_number, missed_start, missed_grace_minutes, is_enabled, \
-             calendar_event_key, row_status, row_basis, start_at_seconds)",
+             calendar_event_key, row_status, row_basis, start_at_seconds, valid_from_seconds)",
         &column(rows, |r| r.event_id),
         &column(rows, |r| r.schedule_number),
         &column(rows, |r| r.kind.clone()),
@@ -290,6 +292,7 @@ async fn insert_schedules(
         &column(rows, |r| r.provenance.status.as_str().to_owned()),
         &column(rows, |r| r.provenance.basis.clone()),
         &column(rows, |r| r.start_at_seconds)[..] as _,
+        &column(rows, |r| r.valid_from_seconds)[..] as _,
     )
     .execute(&mut *conn)
     .await?;

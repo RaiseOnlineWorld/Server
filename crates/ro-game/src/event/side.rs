@@ -11,6 +11,9 @@ pub enum EventSide {
     Team(u8),
     /// Fights everybody else.
     Free,
+    /// Fights nobody, helps nobody, is nobody's target and casts nothing: a rider of the mount race at the gate
+    /// before it opens (PN 3.2.2) or through the finish (PN 5.0.3).
+    Out,
 }
 
 /// Whether two players of these sides may fight; `None` = no event decides, the zone does. A player without
@@ -28,14 +31,15 @@ pub const fn may_fight(attacker: Option<EventSide>, target: Option<EventSide>) -
 pub const fn may_help_in_event(helper: Option<EventSide>, helped: Option<EventSide>) -> bool {
     match (helper, helped) {
         (Some(EventSide::Team(one)), Some(EventSide::Team(two))) => one == two,
-        (Some(EventSide::Free), _) | (_, Some(EventSide::Free)) => false,
+        (Some(EventSide::Free | EventSide::Out), _)
+        | (_, Some(EventSide::Free | EventSide::Out)) => false,
         _ => true,
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::EventSide::{Free, Peace, Team};
+    use super::EventSide::{Free, Out, Peace, Team};
     use super::*;
 
     #[test]
@@ -47,6 +51,10 @@ mod tests {
             (Some(Free), Some(Free), false),
             (Some(Free), Some(Peace), false),
             (Some(Peace), Some(Peace), true),
+            // A rider through the finish is helped by nobody and helps nobody (PN 5.0.3).
+            (Some(Free), Some(Out), false),
+            (Some(Out), Some(Out), false),
+            (Some(Out), None, false),
         ] {
             assert_eq!(
                 may_help_in_event(helper, helped),
@@ -67,6 +75,10 @@ mod tests {
             (Some(Peace), Some(Team(1)), Some(false)),
             (None, Some(Free), Some(false)),
             (Some(Team(2)), None, Some(false)),
+            // Nobody hurts a rider through the finish, and it hurts nobody (PN 5.0.3).
+            (Some(Free), Some(Out), Some(false)),
+            (Some(Out), Some(Free), Some(false)),
+            (Some(Out), Some(Out), Some(false)),
         ] {
             assert_eq!(
                 may_fight(attacker, target),

@@ -460,6 +460,96 @@ async fn an_applicant_meets_what_the_clan_asks() {
     assert_eq!(f.ranks().await.len(), 3);
 }
 
+/// WP-2.4 (RE-2.2, official guide F 16730): the join rule is the index of the window's combo box. Request (the
+/// default) queues an application, Join lets an applicant who meets the requirements in at once, Decline refuses
+/// every application; a value the window never sends is refused.
+#[tokio::test(start_paused = true)]
+async fn the_join_rule_decides_an_application() {
+    use ro_protocol::facts;
+    assert_eq!(
+        i64::from(Recruitment::default().application_type),
+        facts::SOCKETIO_CLAN_APPLICATION_TYPE_REQUEST,
+        "ro-db's default is the catalog's Request"
+    );
+    let rule = |application_type: i64| {
+        ClanCommand::Recruit(Recruitment {
+            description: "we".to_owned(),
+            application_type: i16::try_from(application_type).unwrap(),
+            minimum_level: 10,
+            minimum_points: 0,
+        })
+    };
+    let ask = |f: &Fixture, level| ClanCommand::Apply {
+        clan: f.clan,
+        applicant: Box::new(Newcomer {
+            level,
+            ..newcomer(f.stranger, "stranger")
+        }),
+    };
+
+    let f = Fixture::new().await;
+    f.done(
+        f.leader,
+        rule(facts::SOCKETIO_CLAN_APPLICATION_TYPE_DECLINE),
+    )
+    .await;
+    assert_eq!(
+        f.refused(f.stranger, ask(&f, 10)).await,
+        SocialRefusal::ClanClosed
+    );
+    assert!(f.look().await.unwrap().applications.is_empty());
+    assert_eq!(
+        f.refused(f.leader, rule(3)).await,
+        SocialRefusal::Invalid,
+        "no window sends 3"
+    );
+
+    // The repository reads a member's level from the stored character (level 1), so the stranger joins at its
+    // stored level and the requirement it must meet here is the battle points (the level is the Request case's).
+    let f = Fixture::new().await;
+    f.done(
+        f.leader,
+        ClanCommand::Recruit(Recruitment {
+            description: "we".to_owned(),
+            application_type: i16::try_from(facts::SOCKETIO_CLAN_APPLICATION_TYPE_JOIN).unwrap(),
+            minimum_level: 1,
+            minimum_points: START_POINTS,
+        }),
+    )
+    .await;
+    let with_points = |f: &Fixture, battle_points| ClanCommand::Apply {
+        clan: f.clan,
+        applicant: Box::new(Newcomer {
+            battle_points,
+            ..newcomer(f.stranger, "stranger")
+        }),
+    };
+    assert_eq!(
+        f.refused(f.stranger, with_points(&f, START_POINTS - 1))
+            .await,
+        SocialRefusal::BelowRequirements
+    );
+    f.done(f.stranger, with_points(&f, START_POINTS)).await;
+    let ranks = f.ranks().await;
+    assert_eq!(ranks.len(), 4, "joined without the leader");
+    assert!(ranks.contains(&(f.stranger, ClanAuthority::Member)));
+    assert!(f.look().await.unwrap().applications.is_empty());
+
+    let f = Fixture::new().await;
+    f.done(
+        f.leader,
+        rule(facts::SOCKETIO_CLAN_APPLICATION_TYPE_REQUEST),
+    )
+    .await;
+    assert_eq!(
+        f.refused(f.stranger, ask(&f, 9)).await,
+        SocialRefusal::BelowRequirements
+    );
+    f.done(f.stranger, ask(&f, 10)).await;
+    assert_eq!(f.ranks().await.len(), 3, "it waits for the leader");
+    assert_eq!(f.look().await.unwrap().applications.len(), 1);
+}
+
 /// `disband_with_an_ally_is_refused`; the alliance is made behind the owner's back, so it reads the clan.
 #[tokio::test(start_paused = true)]
 async fn a_clan_with_an_ally_does_not_end() {

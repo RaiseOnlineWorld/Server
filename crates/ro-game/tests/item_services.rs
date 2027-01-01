@@ -65,6 +65,8 @@ mod lucky_request;
 mod profession_rows;
 #[path = "item_services/protection.rs"]
 mod protection;
+#[path = "item_services/protection_2fa.rs"]
+mod protection_2fa;
 #[path = "item_services/recovery.rs"]
 mod recovery;
 #[path = "item_services/refusals.rs"]

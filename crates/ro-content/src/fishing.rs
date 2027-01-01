@@ -1,6 +1,10 @@
 //! Fishing (group 14i, Phase 4 Task 32; `docs/phase-4/re-professions-server.md`): the fish
 //! (`content.fish`), the rods (`content.fishing_rod`) and the fishing areas of the levels
-//! (`content.map_fishing_area` with its fish, rods and spline).
+//! (`content.map_fishing_area` with its fish, rods and spline). The official values the levels do not carry (the
+//! Elite rod, the Haddar, Hagard and Death Valley weights, the Shrimp's experience) are laid over the imported rows
+//! by [`official::apply`].
+
+pub mod official;
 
 use std::collections::BTreeMap;
 

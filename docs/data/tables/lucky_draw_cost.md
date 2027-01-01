@@ -1,5 +1,11 @@
 # `content.lucky_draw_cost` — what one ticket costs: gold and items together
 
+**How the lines pay** (K410 (5), RE E8, 2026-12-29): the lines are entry options, and a ticket is paid by exactly
+**one** of them: the gold line, or one item line (the user from official play; F17418, 6 Apr 2023). The client's
+`join` names the chosen option (`items: [{type, item_id, quantity}]`, RE E8); the server pays with it when the draw
+lists it for one ticket, and refuses it otherwise (`TicketPrice::lists`, `TicketPrice::option`). A request that names
+none pays only in a draw with a single option. The ticket keeps what was taken, so a refund gives back exactly that.
+
 Mapping: [`../mapping/lucky_draw_cost.toml`](../mapping/lucky_draw_cost.toml). Rules and tests: the pure parts of Phase 7 Task 30a.
 
 | Field | Value |

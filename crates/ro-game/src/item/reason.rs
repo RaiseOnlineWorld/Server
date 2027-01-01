@@ -134,10 +134,11 @@ pub enum EconomyReason {
     /// pays (gold, Rise Cash, Action Points) `ServerEconomyReason::CashShopPurchase` (no member of
     /// `EGoldLossType` names the shop).
     CashShop,
-    /// A kept item bought back (K319, [`crate::item_recovery`]): the item is received
-    /// (`EGiveItemType::ItemRecoveryModule`), its price paid (`EGoldLossType::ItemRecoveryModule`); nothing is
-    /// removed. Both codes are client enums that name the item recovery; that the official window writes them
-    /// is guessed.
+    /// A kept item bought back (K319, [`crate::item_recovery`]): its price is paid
+    /// (`EGoldLossType::ItemRecoveryModule`) when it is claimed, and the item is received
+    /// (`EGiveItemType::ItemRecoveryModule`) when it is taken out of the Auction House box it arrives in
+    /// (official forum F 31073); nothing is removed. Both codes are client enums that name the item recovery;
+    /// that the official window writes them is guessed.
     ItemRecovery,
     /// A reward of an event or a daily system (Phase 7 Task 7, [`crate::reward`]): items and gold received,
     /// nothing given. Its action points are logged under the gold's reason.
@@ -169,6 +170,13 @@ pub enum EconomyReason {
     /// `EGoldLossType::Pazar` and what was taken of it as `ServerEconomyReason::MarketTax`.
     MarketSold {
         /// The tax, not negative.
+        tax: i64,
+    },
+    /// A purchase from an NPC that paid the kingdom's tax on top of the price (WP-2.2, K412 (7)): the items are
+    /// `EGiveItemType::NpcShop`; two gold rows, the price as `EGoldLossType::NpcBuy` and the tax as
+    /// `ServerEconomyReason::KingdomTax`. A purchase without the tax stays [`Self::ItemGain`] of `NpcShop`.
+    NpcPurchase {
+        /// The kingdom's tax, above 0.
         tax: i64,
     },
 }
@@ -228,7 +236,9 @@ impl EconomyReason {
     /// other item reason moves gold in Phase 3.
     fn paired_gold(self) -> Option<EGoldLossType> {
         match self {
-            Self::ItemGain(EGiveItemType::NpcShop) => Some(EGoldLossType::NpcBuy),
+            Self::ItemGain(EGiveItemType::NpcShop) | Self::NpcPurchase { .. } => {
+                Some(EGoldLossType::NpcBuy)
+            }
             Self::ItemGain(EGiveItemType::SpinBoardEvent) => Some(EGoldLossType::SpinBoardEvent),
             Self::ItemRemoval(EItemDeleteOperationType::DeleteOperationNpcSelling) => {
                 Some(EGoldLossType::NpcSell)
@@ -286,7 +296,8 @@ impl EconomyReason {
             Self::Awakening | Self::SkillQuest | Self::LuckyTicket => {
                 !gained && gold_delta <= 0 && (removed || gold_delta < 0)
             }
-            Self::ItemRecovery => gained && !removed && gold_delta <= 0,
+            // The claim pays (or costs nothing) and receives nothing; the box gives the item later.
+            Self::ItemRecovery => !removed && gold_delta <= 0,
             Self::Reward { .. } => !removed && gold_delta >= 0 && (gained || gold_delta > 0),
             Self::Server(ServerEconomyReason::BankDeposit) => removed && !gained && gold_delta == 0,
             Self::Server(
@@ -307,6 +318,20 @@ impl EconomyReason {
             Self::Server(ServerEconomyReason::MarketTax) => false,
             Self::MarketPurchase => gained && !removed && gold_delta < 0,
             Self::MarketSold { tax } => !gained && !removed && gold_delta > 0 && tax >= 0,
+            // The whole payment holds the tax, so it is more than the tax.
+            Self::NpcPurchase { tax } => {
+                gained
+                    && !removed
+                    && tax > 0
+                    && gold_delta.checked_add(tax).is_some_and(|price| price < 0)
+            }
+            // Only a row of a taxed purchase carries it ([`Self::NpcPurchase`]).
+            Self::Server(ServerEconomyReason::KingdomTax) => false,
+            // Gold a king sent, or castle tax the owner clan's leader took (P11-104), collected from the box: gold
+            // only.
+            Self::Server(
+                ServerEconomyReason::KingdomGift | ServerEconomyReason::CastleTaxWithdrawn,
+            ) => !gained && !removed && gold_delta > 0,
             Self::Server(ServerEconomyReason::CharacterService) => {
                 // Its item, or the gold of battle points (K220 (1)), never both.
                 !gained && ((removed && gold_delta == 0) || (!removed && gold_delta < 0))
@@ -374,6 +399,7 @@ impl EconomyReason {
             ))),
             Self::Reward { gain, .. } => Some(u16::from(u8::from(gain))),
             Self::MarketPurchase => Some(u16::from(u8::from(EGiveItemType::AuctionHouse))),
+            Self::NpcPurchase { .. } => Some(u16::from(u8::from(EGiveItemType::NpcShop))),
             Self::MarketSold { .. } => None,
         }
     }
@@ -395,9 +421,15 @@ impl EconomyReason {
         {
             return Some(u16::from(reason));
         }
-        // The deposit of a buy order that came back.
-        if self == Self::Server(ServerEconomyReason::MarketReturned) {
-            return Some(u16::from(ServerEconomyReason::MarketReturned));
+        // The deposit of a buy order that came back; gold a king sent; castle tax taken (P11-104): no
+        // `EGoldLossType` names them.
+        if let Self::Server(
+            reason @ (ServerEconomyReason::MarketReturned
+            | ServerEconomyReason::KingdomGift
+            | ServerEconomyReason::CastleTaxWithdrawn),
+        ) = self
+        {
+            return Some(u16::from(reason));
         }
         self.gold_reason().map(|reason| u16::from(u8::from(reason)))
     }
@@ -416,13 +448,13 @@ impl EconomyReason {
     }
 
     pub(super) fn withheld(self) -> Option<(NonZeroI64, u16)> {
-        let Self::MarketSold { tax } = self else {
-            return None;
+        let (tax, code) = match self {
+            Self::MarketSold { tax } => (tax, ServerEconomyReason::MarketTax),
+            // The kingdom's tax of a purchase (WP-2.2): the price row names the payment without it.
+            Self::NpcPurchase { tax } => (tax, ServerEconomyReason::KingdomTax),
+            _ => return None,
         };
-        Some((
-            NonZeroI64::new(tax)?,
-            u16::from(ServerEconomyReason::MarketTax),
-        ))
+        Some((NonZeroI64::new(tax)?, u16::from(code)))
     }
 }
 
@@ -489,11 +521,16 @@ mod tests {
         );
         assert_eq!(reason.gold_code(), Some(24));
         for (gained, removed, gold, fits) in [
-            (true, false, -5, true),
+            // The claim: the price, the item into the box (F 31073).
+            (false, false, -5, true),
+            (false, false, 0, true),
+            // Taking the item out of the box.
             (true, false, 0, true),
+            (true, false, -5, true),
             (true, false, 5, false),
-            (false, false, -5, false),
+            (false, false, 5, false),
             (true, true, -5, false),
+            (false, true, 0, false),
         ] {
             assert_eq!(
                 reason.fits(gained, removed, gold),
@@ -579,6 +616,38 @@ mod tests {
             Some((3, 1022))
         );
         assert_eq!(EconomyReason::MarketSold { tax: 0 }.withheld(), None);
+        // WP-2.2: a taxed NPC purchase books the tax apart, as KingdomTax; the items stay NpcShop's.
+        let taxed = EconomyReason::NpcPurchase { tax: 30 };
+        assert_eq!(
+            taxed.withheld().map(|(tax, code)| (tax.get(), code)),
+            Some((30, u16::from(ServerEconomyReason::KingdomTax)))
+        );
+        assert_eq!(
+            taxed.gold_code(),
+            EconomyReason::ItemGain(EGiveItemType::NpcShop).gold_code()
+        );
+        assert_eq!(
+            taxed.item_code(1),
+            Some(u16::from(u8::from(EGiveItemType::NpcShop)))
+        );
+        assert!(taxed.fits(true, false, -1_030));
+        assert!(!taxed.fits(true, false, -30), "the price is above 0");
+        assert!(!EconomyReason::NpcPurchase { tax: 0 }.fits(true, false, -1_000));
+        let gift = EconomyReason::Server(ServerEconomyReason::KingdomGift);
+        assert!(gift.fits(false, false, 500) && !gift.fits(true, false, 500));
+        assert_eq!(
+            gift.gold_code(),
+            Some(u16::from(ServerEconomyReason::KingdomGift))
+        );
+        // P11-104: castle tax taken out of the box is gold only, under its own code.
+        let castle_tax = EconomyReason::Server(ServerEconomyReason::CastleTaxWithdrawn);
+        assert!(castle_tax.fits(false, false, 500));
+        assert!(!castle_tax.fits(true, false, 500) && !castle_tax.fits(false, false, 0));
+        assert!(!castle_tax.fits(false, false, -500));
+        assert_eq!(
+            castle_tax.gold_code(),
+            Some(u16::from(ServerEconomyReason::CastleTaxWithdrawn))
+        );
         assert_eq!(EconomyReason::MarketPurchase.withheld(), None);
         assert_eq!(EconomyReason::MarketPurchase.item_code(2), Some(20));
     }

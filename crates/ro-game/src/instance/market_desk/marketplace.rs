@@ -190,7 +190,12 @@ impl Instance {
             seen,
             is_paying: false,
         };
-        if !self.ask(id, command, Asked::Deal(paying)) {
+        let asked = if deal.gives {
+            Asked::Fill(paying)
+        } else {
+            Asked::Deal(paying)
+        };
+        if !self.ask(id, command, asked) {
             return Err(Code::UpdatePazar);
         }
         Ok(())
@@ -214,15 +219,28 @@ impl Instance {
             .ok_or(Code::ItemAlreadySolid)
     }
 
-    /// A deal of the player `id` is done, in the order of the official server half of
-    /// `NotifyAuctionHouseUser`.
-    pub(super) fn deal_done(&mut self, id: PlayerId) {
-        self.show_own_orders(id);
+    /// A deal of the player `id` is done. A purchase (`gave` false) is answered as the official server answered
+    /// every recorded one (2026-12-10, 2026-12-25: `docs/phase-11/sweep-a-recorded-flows.md`): the gold change
+    /// (the payment's), the line, `ClientRefreshAuctionHouse`, and no own orders, as the buyer's orders did not
+    /// change. Goods given to a buy order also show the own orders first, as the server half of
+    /// `NotifyAuctionHouseUser` does (`guessed`: no such deal was recorded).
+    pub(super) fn deal_done(&mut self, id: PlayerId, gave: bool) {
+        if gave {
+            self.show_own_orders(id);
+        }
         if let Some(placed) = self.players.get(id) {
             let line = placed.player.deal_done_line();
             self.queue_tcp(id, TcpMessage::WriteLogFromServer(line));
         }
         self.stall_call(id, StallCall::Refresh);
+    }
+
+    /// The buyer `id`'s gold did not cover a purchase in the marketplace: the official line alone.
+    pub(super) fn balance_short(&mut self, id: PlayerId) {
+        if let Some(placed) = self.players.get(id) {
+            let line = placed.player.balance_short_line();
+            self.queue_tcp(id, TcpMessage::WriteLogFromServer(line));
+        }
     }
 
     /// The stall the player `id` stands behind has `lines` now; `None`: it is closed. The market lists it.

@@ -19,6 +19,7 @@ Phase 8, Tasks 22a and 22b (K52, K132 Q9). A page in the browser where a full GM
 | What it does | Old and new value of each change, what players will and will not notice, and whether the rules hold. **Nothing is written yet** |
 | History | Every edit with who, when, what and why. **Take back** undoes one; the form below undoes everything since a time, of everybody or of one GM, in all tables or in one |
 | Tickets | The players' support tickets (K308 (6)): the list by state, one ticket with its messages, **Answer** and **Close**; each is a line in the account's history. [support-tickets.md](support-tickets.md) |
+| 2FA | A player who lost the phone of the authenticator app (K414 (3)): the player's account name and a reason switch the 2FA of the item lock off. The rank is asked again in the write's own transaction; the player's history gets "Two-factor authentication switched off" (kind 25) with the GM and the reason; the player's sessions of the game end. Refused for an unknown account and for one without 2FA. Ask for proof that the account is the player's first. [web-panel.md](web-panel.md) section 10 |
 
 An undo is shown first as well, and stands in the history like an edit.
 

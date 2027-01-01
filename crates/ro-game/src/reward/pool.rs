@@ -1,8 +1,10 @@
 //! The pool of a finished room (G-P7-03, RE 7-04): the count belongs to the room, "0 to 3 players per room"
-//! as the official text says. The room draws that often; each draw takes one participant and one line.
+//! as the official text says (PN 11.0.0, guide F 21668: a room may give none). The room draws a number of rounds up to
+//! its count ([`rounds`]); each round takes one participant and one line.
 //!
-//! `guessed`, all in [`draw`]: `Droprate` is a weight, every participant is equally likely, and a
-//! participant hit twice is paid once (the second hit gives nothing to anybody).
+//! `guessed`, all in [`rounds`] and [`draw`]: every number of rounds from 0 to the count is equally likely,
+//! `Droprate` is a weight, every participant is equally likely, and a participant hit twice is paid once (the second
+//! hit gives nothing to anybody).
 
 use rand::RngExt;
 use ro_content::event::reward::PoolLine;
@@ -22,6 +24,12 @@ fn weighted(weights: &[u32], rng: &mut dyn rand::Rng) -> Option<usize> {
         }
     }
     None
+}
+
+/// How many rounds a room with the count `most` draws: 0 to `most`, each equally likely, so that a room may give
+/// nothing (PN 11.0.0, F 21668).
+pub fn rounds(most: u8, rng: &mut dyn rand::Rng) -> u8 {
+    rng.random_range(0..=most)
 }
 
 /// Draws `draws` times from `pool` for the people in `inside`: at most that many of them get a line, nobody

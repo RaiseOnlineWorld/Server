@@ -400,6 +400,8 @@ impl Instance {
             self.show_anvil_effect(player, upgrade);
             // K309 (5): a success to +9 or higher is announced to everybody once it is committed.
             self.announce_upgrade(player, upgrade, changes);
+            // F 31048: an Epic or Unique attempt from +7 to +9 pays action points.
+            self.earn_upgrade_action_points(player, upgrade);
         }
         if let TxnNotice::Awakened { took_points, .. } = notice {
             self.awakened(player, *took_points);
@@ -424,6 +426,13 @@ impl Instance {
         }
         if let TxnNotice::SlotTeleport(trip) = notice {
             self.slot_trip(player, trip);
+        }
+        if let TxnNotice::Bought {
+            kingdom_tax: Some((nation, tax)),
+            ..
+        } = notice
+        {
+            self.report_kingdom_tax(*nation, *tax);
         }
     }
 

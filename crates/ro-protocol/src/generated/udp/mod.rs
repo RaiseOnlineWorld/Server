@@ -9,6 +9,14 @@ mod bp_castle_defense_war_interactable_door_c;
 pub use bp_castle_defense_war_interactable_door_c::BpCastleDefenseWarInteractableDoorCRep;
 mod bp_npc_base_c;
 pub use bp_npc_base_c::BpNpcBaseCRep;
+mod bp_portal_gate_c;
+pub use bp_portal_gate_c::BpPortalGateCRep;
+mod bp_portal_gate_lava01_c;
+pub use bp_portal_gate_lava01_c::BpPortalGateLava01CRep;
+mod bp_portal_gate_toxic_c;
+pub use bp_portal_gate_toxic_c::BpPortalGateToxicCRep;
+mod bp_portal_gate_void_c;
+pub use bp_portal_gate_void_c::BpPortalGateVoidCRep;
 mod bp_anvil_c;
 pub use bp_anvil_c::BpAnvilCRep;
 mod character_helper_component_c;
@@ -41,6 +49,8 @@ mod native_object_base_actor_c;
 pub use native_object_base_actor_c::NativeObjectBaseActorCRep;
 mod pet_c;
 pub use pet_c::PetCRep;
+mod roco_moniment_base_c;
+pub use roco_moniment_base_c::RocoMonimentBaseCRep;
 mod social_game_state_c;
 pub use social_game_state_c::SocialGameStateCRep;
 mod social_system_component_c;
@@ -1357,6 +1367,46 @@ pub const BP_NPC_BASE_C: crate::tables::ClassInfo = crate::tables::ClassInfo {
     checksum: Some(0x3d06ca97),
     net_field_count: Some(197),
     fields: BP_NPC_BASE_C_FIELDS,
+};
+/// Replicated fields of `BP_PortalGate_C`. Source: RE 4e1741f58 and c3ed68fb5 (on phase-4-item): super boss_NPC_Base_Child_C, NumReplicatedProperties 1 (MeteorLocation); read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31, BATCH21-L): MeteorLocation StructProperty Vector (CPF_Net | CPF_RepNotify), the net functions ServerDebug (flags 0x0C004040) and SpawnInit (0x0C0040C0), the other 29 functions without FUNC_Net; boss_NPC_Base_Child_C owns no net field (object dump of 17.0.1 by the tools/build-layer/make_cache.py rule) (observed). Build layer: BATCH21-L, read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31): BP_PortalGate_C owns MeteorLocation (CPF_Net, StructProperty Vector) and the net functions ServerDebug and SpawnInit, and boss_NPC_Base_Child_C above it owns no net field; so its class net cache is BP_NPC_Base_C's 197, then MeteorLocation, ServerDebug and SpawnInit: 200, the size of its element classes too, which own no net field. The checksum is computed, not captured: BP_NPC_Base_C's 0x3d06ca97 folded with MeteorLocation FVector and its struct's children (tools/build-layer/class_checksum.py); no actor of it is opened, its records are written on its element classes' channels (guessed).
+pub const BP_PORTAL_GATE_C_FIELDS: &[crate::tables::RepFieldInfo] = &[];
+/// The class `BP_PortalGate_C`.
+pub const BP_PORTAL_GATE_C: crate::tables::ClassInfo = crate::tables::ClassInfo {
+    name: "BP_PortalGate_C",
+    path: "/Game/MMO/MMOObje/Portal/BaseBP/BP_PortalGate.BP_PortalGate_C",
+    checksum: Some(0x9f944caa),
+    net_field_count: Some(200),
+    fields: BP_PORTAL_GATE_C_FIELDS,
+};
+/// Replicated fields of `BP_PortalGate_Lava01_C`. Source: RE e29279901 and 4e1741f58 (docs/phase-11/re-p11-void-portal-invisible-batch20.md on phase-4-item): the official PortalTimeSpawner_C spawns the gate class, a replicated NPC (super BP_PortalGate_C, super boss_NPC_Base_Child_C), which is both the target and the portal's visual; read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31, BATCH21-L): BP_PortalGate_Lava01_C owns no property (props_size 15152, its super's) and no function; BP_PortalGate_C owns one replicated property, MeteorLocation (StructProperty Vector, CPF_Net | CPF_RepNotify, OnRep_MeteorLocation; NumReplicatedProperties 1 of the RE), and two net functions, ServerDebug (FUNC_Net | FUNC_NetMulticast) and SpawnInit (FUNC_Net | FUNC_NetReliable | FUNC_NetMulticast); boss_NPC_Base_Child_C owns no net field (object dump of 17.0.1 by the tools/build-layer/make_cache.py rule: its cache is BP_NPC_Base_C's 197). The level export of build 2026-12-23 names this class in the PortalClass of Death Valley's PortalTimeSpawner_C_0 (SSid 65015) (observed). Build layer: BATCH21-L, read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31): BP_PortalGate_Lava01_C owns no net field, its super BP_PortalGate_C owns MeteorLocation (CPF_Net, StructProperty Vector) and the net functions ServerDebug and SpawnInit, and boss_NPC_Base_Child_C above it owns none (the object dump of 17.0.1 by the tools/build-layer/make_cache.py rule: its cache is BP_NPC_Base_C's 197); so the class net cache is BP_NPC_Base_C's 197 (tools/build-layer/cache-2026-12-23.json; cache-2026-12-17.json alike), then MeteorLocation, ServerDebug and SpawnInit (the property first, the functions by name; tools/build-layer/make_cache.py rule): 200. The checksum is computed, not captured: BP_NPC_Base_C's 0x3d06ca97 (which boss_NPC_Base_Child_C keeps) folded with MeteorLocation FVector and its struct's children (tools/build-layer/class_checksum.py, whose struct rule reproduces the captured MMOPlayerController_C 0xe4b6c635); no recording of a portal exists (guessed).
+pub const BP_PORTAL_GATE_LAVA01_C_FIELDS: &[crate::tables::RepFieldInfo] = &[];
+/// The class `BP_PortalGate_Lava01_C`.
+pub const BP_PORTAL_GATE_LAVA01_C: crate::tables::ClassInfo = crate::tables::ClassInfo {
+    name: "BP_PortalGate_Lava01_C",
+    path: "/Game/MMO/MMOObje/Portal/LavaPortal/BP_PortalGate_Lava01.BP_PortalGate_Lava01_C",
+    checksum: Some(0x9f944caa),
+    net_field_count: Some(200),
+    fields: BP_PORTAL_GATE_LAVA01_C_FIELDS,
+};
+/// Replicated fields of `BP_PortalGate_Toxic_C`. Source: RE e29279901 and 4e1741f58 (docs/phase-11/re-p11-void-portal-invisible-batch20.md on phase-4-item): the official PortalTimeSpawner_C spawns the gate class, a replicated NPC (super BP_PortalGate_C, super boss_NPC_Base_Child_C), which is both the target and the portal's visual; read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31, BATCH21-L): BP_PortalGate_Toxic_C owns no property (props_size 15152, its super's) and no function; BP_PortalGate_C owns one replicated property, MeteorLocation (StructProperty Vector, CPF_Net | CPF_RepNotify, OnRep_MeteorLocation; NumReplicatedProperties 1 of the RE), and two net functions, ServerDebug (FUNC_Net | FUNC_NetMulticast) and SpawnInit (FUNC_Net | FUNC_NetReliable | FUNC_NetMulticast); boss_NPC_Base_Child_C owns no net field (object dump of 17.0.1 by the tools/build-layer/make_cache.py rule: its cache is BP_NPC_Base_C's 197). The level export of build 2026-12-23 names this class in the PortalClass of Death Valley's PortalTimeSpawner_C_3 (SSid 65014) (observed). Build layer: BATCH21-L, read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31): BP_PortalGate_Toxic_C owns no net field, its super BP_PortalGate_C owns MeteorLocation (CPF_Net, StructProperty Vector) and the net functions ServerDebug and SpawnInit, and boss_NPC_Base_Child_C above it owns none (the object dump of 17.0.1 by the tools/build-layer/make_cache.py rule: its cache is BP_NPC_Base_C's 197); so the class net cache is BP_NPC_Base_C's 197 (tools/build-layer/cache-2026-12-23.json; cache-2026-12-17.json alike), then MeteorLocation, ServerDebug and SpawnInit (the property first, the functions by name; tools/build-layer/make_cache.py rule): 200. The checksum is computed, not captured: BP_NPC_Base_C's 0x3d06ca97 (which boss_NPC_Base_Child_C keeps) folded with MeteorLocation FVector and its struct's children (tools/build-layer/class_checksum.py, whose struct rule reproduces the captured MMOPlayerController_C 0xe4b6c635); no recording of a portal exists (guessed).
+pub const BP_PORTAL_GATE_TOXIC_C_FIELDS: &[crate::tables::RepFieldInfo] = &[];
+/// The class `BP_PortalGate_Toxic_C`.
+pub const BP_PORTAL_GATE_TOXIC_C: crate::tables::ClassInfo = crate::tables::ClassInfo {
+    name: "BP_PortalGate_Toxic_C",
+    path: "/Game/MMO/MMOObje/Portal/ToxicPortal/BP_PortalGate_Toxic.BP_PortalGate_Toxic_C",
+    checksum: Some(0x9f944caa),
+    net_field_count: Some(200),
+    fields: BP_PORTAL_GATE_TOXIC_C_FIELDS,
+};
+/// Replicated fields of `BP_PortalGate_Void_C`. Source: RE e29279901 and 4e1741f58 (docs/phase-11/re-p11-void-portal-invisible-batch20.md on phase-4-item): the official PortalTimeSpawner_C spawns the gate class, a replicated NPC (super BP_PortalGate_C, super boss_NPC_Base_Child_C), which is both the target and the portal's visual; read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31, BATCH21-L): BP_PortalGate_Void_C owns no property (props_size 15152, its super's) and no function; BP_PortalGate_C owns one replicated property, MeteorLocation (StructProperty Vector, CPF_Net | CPF_RepNotify, OnRep_MeteorLocation; NumReplicatedProperties 1 of the RE), and two net functions, ServerDebug (FUNC_Net | FUNC_NetMulticast) and SpawnInit (FUNC_Net | FUNC_NetReliable | FUNC_NetMulticast); boss_NPC_Base_Child_C owns no net field (object dump of 17.0.1 by the tools/build-layer/make_cache.py rule: its cache is BP_NPC_Base_C's 197). The level export of build 2026-12-23 names this class in the PortalClass of Death Valley's PortalTimeSpawner_C_2 (SSid 65016) (observed). Build layer: BATCH21-L, read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31): BP_PortalGate_Void_C owns no net field, its super BP_PortalGate_C owns MeteorLocation (CPF_Net, StructProperty Vector) and the net functions ServerDebug and SpawnInit, and boss_NPC_Base_Child_C above it owns none (the object dump of 17.0.1 by the tools/build-layer/make_cache.py rule: its cache is BP_NPC_Base_C's 197); so the class net cache is BP_NPC_Base_C's 197 (tools/build-layer/cache-2026-12-23.json; cache-2026-12-17.json alike), then MeteorLocation, ServerDebug and SpawnInit (the property first, the functions by name; tools/build-layer/make_cache.py rule): 200. The checksum is computed, not captured: BP_NPC_Base_C's 0x3d06ca97 (which boss_NPC_Base_Child_C keeps) folded with MeteorLocation FVector and its struct's children (tools/build-layer/class_checksum.py, whose struct rule reproduces the captured MMOPlayerController_C 0xe4b6c635); no recording of a portal exists (guessed).
+pub const BP_PORTAL_GATE_VOID_C_FIELDS: &[crate::tables::RepFieldInfo] = &[];
+/// The class `BP_PortalGate_Void_C`.
+pub const BP_PORTAL_GATE_VOID_C: crate::tables::ClassInfo = crate::tables::ClassInfo {
+    name: "BP_PortalGate_Void_C",
+    path: "/Game/MMO/MMOObje/Portal/VoidPortal/BP_PortalGate_Void.BP_PortalGate_Void_C",
+    checksum: Some(0x9f944caa),
+    net_field_count: Some(200),
+    fields: BP_PORTAL_GATE_VOID_C_FIELDS,
 };
 /// Replicated fields of `Bp_Anvil_C`. Source: cooked Blueprint /Game/MMO/Blueprints/AnvilActor/Bp_Anvil (super Actor; docs/phase-4/RE.md P4-RE-11): a placed level actor the server never opens; ShowAnvilFx names it by its path under the persistent level. DorionAnvil_C is a subclass with cosmetic parts only. It adds no replicated property: its checksum is that of every class with the properties of AActor alone (MMOGame_C, MMOHud_C) (verified). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there guessed: copied from the layer of 2026-12-04, not checked in this build (guessed).
 pub const BP_ANVIL_C_FIELDS: &[crate::tables::RepFieldInfo] = &[];
@@ -4482,6 +4532,16 @@ pub const PET_C: crate::tables::ClassInfo = crate::tables::ClassInfo {
     net_field_count: None,
     fields: PET_C_FIELDS,
 };
+/// Replicated fields of `RocoMoniment_Base_C`. Source: RE c3ed68fb5 and 1f25af5a5 (docs/phase-11/re-p11-batch21l-portal-spawn-fx.md (d) and re-p11-batch21m-npctype-writer-rocomoniment.md (2) on phase-4-item): monomentSpawner_C.GetSpawnClass -> BeginDeferredActorSpawnFromClass(RocoMoniment_Base_C); the class (cue4parse export) has super BP_NPC_Base_C and NumReplicatedProperties 0: its own properties (Sphere, MonimentType, ItemID, GiveRadius, Maxgive, maxRegTime_0, BossPointLocationArray) are ExposeOnSpawn configuration without CPF_Net. Read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31, BATCH21-L): none of its ten functions has FUNC_Net. The client's monster table (MonsterInfoDb `class`, content npc_template.actor_class_path) names it for the 12 RocoMoniment rows, 65001 among them (observed). Build layer: BATCH21-L, RE 1f25af5a5 (the class exported with cue4parse) and a live read of client build 2026-12-23 (UE5CEDumper, 2026-12-31): RocoMoniment_Base_C, super BP_NPC_Base_C, owns no replicated property (NumReplicatedProperties 0; its own properties are ExposeOnSpawn configuration without CPF_Net) and no net function, so its class net cache is BP_NPC_Base_C's (197 in this layer) and its checksum is BP_NPC_Base_C's 0x3d06ca97 (a class folds only the properties it owns, CoreNet.cpp:181-184). Not captured: no recording opens the monument (guessed).
+pub const ROCO_MONIMENT_BASE_C_FIELDS: &[crate::tables::RepFieldInfo] = &[];
+/// The class `RocoMoniment_Base_C`.
+pub const ROCO_MONIMENT_BASE_C: crate::tables::ClassInfo = crate::tables::ClassInfo {
+    name: "RocoMoniment_Base_C",
+    path: "/Game/MMO/AI/AIBehaviorToolkit/Blueprints/RocoMoniment_Base.RocoMoniment_Base_C",
+    checksum: Some(0x3d06ca97),
+    net_field_count: Some(197),
+    fields: ROCO_MONIMENT_BASE_C_FIELDS,
+};
 /// Replicated fields of `SocialGameState_C`. Source: class-net-field-tables.json: class net cache of the dump (28 entries); dump-20261204-193545-Ingame.jsonl: path; replayout-cmd-tables.json: the RepLayout of SocialGameState_C (handles verified on the capture walks); meanings from handle-value-matrix.json; replication conditions (`cond`; absent = COND_None): engine fields from the GetLifetimeReplicatedProps of AActor (UE 5.8.2 Engine/Source/Runtime/Engine/Private/ActorReplication.cpp:555-582), AGameStateBase (UE 5.8.2 Engine/Source/Runtime/Engine/Private/GameStateBase.cpp:250-263), AGameState (UE 5.8.2 Engine/Source/Runtime/Engine/Private/GameState.cpp:189-195), corroborated by the captured open handle sets (prototype data/world-actor-repstate.jsonl); fields declared by the game with no evidence of a condition carry none: the prototype writes them without one in 203/203 bit-exact open tapes and the live client accepted them without a kick (prototype docs/live-kick-investigation.md); G-P1-02 in docs/phase-1/blockers.md (verified). Build layer: copied from the layer of 2026-12-17, not checked in client build 2026-12-23 (no type list, memory dump or recording of 2026-12-23 yet); there observed: official recording of 2026-12-22: the export carries the checksum of 2026-12-04, so the class has the same replicated properties and handles; net_field_count: the class net cache from the object dump (tools/build-layer/cache-2026-12-17.json) (guessed).
 pub const SOCIAL_GAME_STATE_C_FIELDS: &[crate::tables::RepFieldInfo] = &[
     crate::tables::RepFieldInfo {
@@ -5363,6 +5423,10 @@ pub const CLASSES: &[crate::tables::ClassInfo] = &[
     BP_BEHAVIOR_COMPONENT_C,
     BP_CASTLE_DEFENSE_WAR_INTERACTABLE_DOOR_C,
     BP_NPC_BASE_C,
+    BP_PORTAL_GATE_C,
+    BP_PORTAL_GATE_LAVA01_C,
+    BP_PORTAL_GATE_TOXIC_C,
+    BP_PORTAL_GATE_VOID_C,
     BP_ANVIL_C,
     CHARACTER_HELPER_COMPONENT_C,
     CHAT_AREA_MARADON_C,
@@ -5379,6 +5443,7 @@ pub const CLASSES: &[crate::tables::ClassInfo] = &[
     NPC_C,
     NATIVE_OBJECT_BASE_ACTOR_C,
     PET_C,
+    ROCO_MONIMENT_BASE_C,
     SOCIAL_GAME_STATE_C,
     SOCIAL_SYSTEM_COMPONENT_C,
     SPECTATOR_PAWN,

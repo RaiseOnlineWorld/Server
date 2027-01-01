@@ -254,6 +254,15 @@ pub async fn boot_retrying(
 /// The admin token of a production test server (a fixture, not a credential).
 pub const ADMIN_TOKEN: &str = "test-admin-token";
 
+/// The salt of the test server's chat and auction hashes (`RO_CHAT_SALT`): made up, not the client's (K417,
+/// R-SEC-1).
+pub const CHAT_SALT: &str = "made-up-chat-salt";
+
+/// [`CHAT_SALT`] as the side services take it.
+pub fn chat_salt() -> ro_social::ChatSalt {
+    ro_social::ChatSalt::new(CHAT_SALT).unwrap()
+}
+
 pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Certs) -> Config {
     let tls = ro_login::TlsConfig {
         cert_path: certs.cert.clone(),
@@ -268,6 +277,7 @@ pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Cert
         gm_networks: None,
         pre_login_salt: None,
         hardware_key: None,
+        totp_key: None,
         server_id: SERVER_ID,
         tick_hz: 30,
         // No ground grids: the tests' working directory has no `data/zones` (the boot warns and the
@@ -308,7 +318,10 @@ pub fn config(db: &TestDb, mode: Mode, build: &str, log_dir: &Path, certs: &Cert
             smtp_password: None,
             from: None,
         },
-        chat: ChatConfig { identity_key: None },
+        chat: ChatConfig {
+            identity_key: None,
+            salt: Some(Secret::new(CHAT_SALT)),
+        },
         log: LogConfig {
             dir: log_dir.to_owned(),
             level: "info".to_owned(),

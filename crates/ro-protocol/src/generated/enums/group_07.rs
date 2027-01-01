@@ -6925,7 +6925,7 @@ impl From<MmoObjeSpawnType> for u8 {
         }
     }
 }
-/// `MarketClaimReason`. Source: docs/data/tables/market_claim.md, column reason: why an entry waits in the My Orders box; for the audit, never sent (docs/phase-6/re-market.md P6-R7: the client's record has no reason) (guessed).
+/// `MarketClaimReason`. Source: docs/data/tables/market_claim.md, column reason: why an entry waits in the My Orders box; for the audit, never sent (docs/phase-6/re-market.md P6-R7: the client's record has no reason). LuckyDraw and LuckyDrawRefund: the prizes and the refunds of a lucky draw round, which officially wait in the Auction House inbox (F19479, K409 (9)). Recovered: an item bought back from the item recovery, which officially arrives through the Auction House inbox (F 31073, K411). KingdomGift: gold a king sent from the treasury (F 18550, K412 (5)). CastleTax: castle tax gold the leader of the owner clan took in the castle tax window (P11-104; that it waits in the box as a king's gift does is guessed) (guessed).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum MarketClaimReason {
@@ -6939,6 +6939,16 @@ pub enum MarketClaimReason {
     Expired = 4,
     /// `MarketClaimReason::ClanRefund`
     ClanRefund = 5,
+    /// `MarketClaimReason::LuckyDraw`
+    LuckyDraw = 6,
+    /// `MarketClaimReason::LuckyDrawRefund`
+    LuckyDrawRefund = 7,
+    /// `MarketClaimReason::Recovered`
+    Recovered = 8,
+    /// `MarketClaimReason::KingdomGift`
+    KingdomGift = 9,
+    /// `MarketClaimReason::CastleTax`
+    CastleTax = 10,
 }
 impl TryFrom<u8> for MarketClaimReason {
     type Error = u8;
@@ -6949,6 +6959,11 @@ impl TryFrom<u8> for MarketClaimReason {
             3 => Ok(Self::Cancelled),
             4 => Ok(Self::Expired),
             5 => Ok(Self::ClanRefund),
+            6 => Ok(Self::LuckyDraw),
+            7 => Ok(Self::LuckyDrawRefund),
+            8 => Ok(Self::Recovered),
+            9 => Ok(Self::KingdomGift),
+            10 => Ok(Self::CastleTax),
             other => Err(other),
         }
     }
@@ -6961,6 +6976,11 @@ impl From<MarketClaimReason> for u8 {
             MarketClaimReason::Cancelled => 3,
             MarketClaimReason::Expired => 4,
             MarketClaimReason::ClanRefund => 5,
+            MarketClaimReason::LuckyDraw => 6,
+            MarketClaimReason::LuckyDrawRefund => 7,
+            MarketClaimReason::Recovered => 8,
+            MarketClaimReason::KingdomGift => 9,
+            MarketClaimReason::CastleTax => 10,
         }
     }
 }

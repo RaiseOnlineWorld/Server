@@ -308,6 +308,7 @@ pub fn txn(character: CharacterId, ops: Vec<ItemOpRecord>) -> ItemTxnRecord {
         skill_unlock: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     }
 }
 

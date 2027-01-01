@@ -178,7 +178,7 @@ type = "string"
 len = { prefix = "u16" }
 encoding = "ansi"
 meaning = "ServerZone.ZoneName FString (display name of the zone). Wire: u16 length + bytes, no NUL; reader 0x14562D820 reads a u16 count because archive byte +8 is 1, then FUN_141418080 converts UTF-8 to TCHAR and FUN_1412DD380 assigns the FString"
-value_source = "zone display name"
+value_source = "zone display name: on a channel \"<Zone> n\" (official \"Dorion 1\", \"Dorion 2\"); on a room's server \"<Name>-<zone>\", the zone name in one word and the zone number (official \"LandOfDespair-15000\" 2026-12-26, \"SnowWar-18501\" 2026-12-25; K409 (11); the one-word rule is guessed for other rooms)"
 note = "Encoding: handler 0x1456422A0: reader 0x14562D820, then ANSICHAR->TCHAR widening: 0x141418080 (TStringConversion ctor) -> 0x141320400, which sign-extends every byte (punpcklbw/psraw 8, movsx); no UTF-8 decoding. Evidence (captured values removed): MMOClient_Handle_0x35_ZoneInfo 0x1456422A0 stores it into 0x14BEEB440 = ServerZone+0x20 ZoneName."
 
 [[opcode.sub_opcodes.fields]]

@@ -17,8 +17,9 @@ notifier style/colour. So the set of styles = whatever `MsgType` strings the ser
 
 ## event_notify / event_score_update — the frame kind
 Both are **TCP opcode 0x37 (the "event" opcode), s2c**, handler `0x14563CEB0`:
-- **`event_notify` = 0x37 / sub 0x01** → `OnClientEventNotify(event_id:i32, finish_minutes:i32 (minutes
-  until the event ends/starts), event_name:string u16-len UTF-8)`.
+- **`event_notify` = 0x37 / sub 0x01** → `OnClientEventNotify(event_id:i32, finish_minutes:i32 (SECONDS
+  until the start, despite the name; corrected 2026-12-31, `docs/phase-11/re-event-notify-unit.md`),
+  event_name:string u16-len UTF-8)`.
 - **`event_score_update` = 0x37 / sub 0x02** → `OnClientEventCounterUpdate(event_id:i32, team_a_score:i32,
   team_b_score:i32)` — **14 bytes**, recorded 215× on the official server (2026-12-17 build, 2026-12-22).
 ⇒ the frame kind of both is the **0x37 event TCP opcode** (sub 0x01 notify, sub 0x02 score). (Siblings in

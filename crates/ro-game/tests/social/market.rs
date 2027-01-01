@@ -3,6 +3,8 @@
 //! faults is in the `anti_dupe` binary.
 
 use jiff::SignedDuration;
+use ro_content::king_title::KingTitleRow;
+use ro_content::{KingTitleId, KingTitleTable, Nation, TitleBonus};
 use ro_db::market::{
     ClaimContent, ClaimId, ClaimReason, ListingId, ListingRow, MarketCommitted, MarketError,
     MarketRecord, MarketRows,
@@ -14,6 +16,8 @@ use ro_game::social::market::{
     Shelf, Spot, spawn_sweep,
 };
 use ro_game::social::{MarketAnswer, MarketCommand, MarketHandle};
+use ro_game::world::ranking::title::KingTitles;
+use ro_protocol::enums::EExternalBonusTypes;
 
 use super::*;
 
@@ -72,6 +76,8 @@ struct Bazaar {
     merchants: watch::Receiver<Merchants>,
     /// What the owner tells the castle's ledger of the tax (P9-491).
     taxes: mpsc::UnboundedReceiver<CollectedTax>,
+    /// The book of the king's titles, as the ranking service publishes it to the owner (K412 (8)).
+    kings: watch::Sender<Arc<KingTitles>>,
     stages: Vec<Stage>,
     who: [CharacterId; 3],
 }
@@ -135,8 +141,9 @@ impl Bazaar {
             }
         }
         let reads = Arc::new(Semaphore::new(Semaphore::MAX_PERMITS));
+        let kings = watch::Sender::new(Arc::new(KingTitles::default()));
         let (handle, wire, merchants, taxes) =
-            open(&market, &reads, &commits, &clock, 100_000).await;
+            open(&market, &reads, &commits, &clock, 100_000, &kings).await;
         Self {
             clock,
             characters,
@@ -147,9 +154,18 @@ impl Bazaar {
             wire,
             merchants,
             taxes,
+            kings,
             stages,
             who,
         }
+    }
+
+    /// Who holds which king's title of Lunaskar from now on, as (character, title); nobody else holds one.
+    pub(super) fn titled(&self, holders: &[(usize, KingTitleId)]) {
+        let book = holders
+            .iter()
+            .map(|(who, title)| (Nation::Karus, *title, self.who[*who]));
+        self.kings.send_replace(Arc::new(KingTitles::new(book)));
     }
 
     /// The process starts again: the owner loads what the database holds.
@@ -160,6 +176,7 @@ impl Bazaar {
             &self.commits,
             &self.clock,
             200_000,
+            &self.kings,
         )
         .await;
         self.handle = handle;
@@ -295,6 +312,7 @@ async fn open(
     commits: &Arc<Gate>,
     clock: &Arc<ManualClock>,
     first_serial: i64,
+    kings: &watch::Sender<Arc<KingTitles>>,
 ) -> (
     MarketHandle,
     mpsc::UnboundedReceiver<Sent>,
@@ -308,11 +326,17 @@ async fn open(
     let (tx, wire) = mpsc::unbounded_channel();
     let serials = Box::new(CountingSerials::starting_at(first_serial));
     let (taxes, told) = mpsc::unbounded_channel();
-    let owner = Market::load(repo, Arc::new(content()), MarketRules::default(), serials)
-        .await
-        .unwrap()
-        .refusing_orders_for([NOT_ORDERED])
-        .reporting_tax(taxes);
+    let owner = Market::load(
+        repo,
+        Arc::new(with_titles(content())),
+        MarketRules::default(),
+        serials,
+    )
+    .await
+    .unwrap()
+    .refusing_orders_for([NOT_ORDERED])
+    .reporting_tax(taxes)
+    .sparing_tax_by_title(kings.subscribe());
     let deps = ActorDeps {
         route: Arc::new(Wire(tx)),
         commits: commits.clone(),
@@ -321,6 +345,57 @@ async fn open(
     };
     let merchants = owner.merchants();
     (spawn(owner, deps).0, wire, merchants, told)
+}
+
+/// The Trader, as content 1005 seeds it (K412 (8), F 18550): no tax in the marketplace nor at a hired merchant.
+pub(super) const TRADER: KingTitleId = match KingTitleId::new(13) {
+    Some(title) => title,
+    None => KingTitleId::KING,
+};
+/// A title of the test's own without a privilege.
+pub(super) const PLAIN: KingTitleId = match KingTitleId::new(2) {
+    Some(title) => title,
+    None => KingTitleId::KING,
+};
+/// A title of the test's own that spares the tax of the marketplace only.
+pub(super) const AUCTION_ONLY: KingTitleId = match KingTitleId::new(3) {
+    Some(title) => title,
+    None => KingTitleId::KING,
+};
+/// A title of the test's own that spares the tax of a hired merchant only.
+pub(super) const MERCHANT_ONLY: KingTitleId = match KingTitleId::new(4) {
+    Some(title) => title,
+    None => KingTitleId::KING,
+};
+
+/// `content` with the four titles above.
+fn with_titles(mut content: Content) -> Content {
+    let row = |title: KingTitleId| KingTitleRow {
+        title: i16::from(title.get()),
+        name: format!("Title {}", title.get()),
+        required_class: None,
+        required_gender: None,
+    };
+    let privilege = |title: KingTitleId, kind| {
+        let bonus = TitleBonus {
+            kind,
+            value: 1,
+            is_percent: false,
+        };
+        (i16::from(title.get()), bonus)
+    };
+    content.king_titles = KingTitleTable::new(
+        [TRADER, PLAIN, AUCTION_ONLY, MERCHANT_ONLY].map(row),
+        [
+            privilege(TRADER, EExternalBonusTypes::FreeAhTax),
+            privilege(TRADER, EExternalBonusTypes::FreeMerchantTax),
+            privilege(AUCTION_ONLY, EExternalBonusTypes::FreeAhTax),
+            privilege(MERCHANT_ONLY, EExternalBonusTypes::FreeMerchantTax),
+        ],
+        [],
+    )
+    .unwrap();
+    content
 }
 
 /// Orders made in the middle of the zone's second channel.
@@ -459,6 +534,56 @@ async fn a_committed_sale_tells_its_tax_once() {
     // 3 % of 150 rounded up.
     assert_eq!(b.taxes_told(), [tax(4), tax(5)]);
     b.is_whole(ALL_GOLD - 9, 60).await;
+}
+
+/// K412 (8) (official, F 18550): the Trader pays no tax in the marketplace, neither for goods bought from its listing
+/// nor for goods it gives to a buy order. Without a title, with a title without the privilege, or with the privilege
+/// of the hired merchant only, the seller pays the 3 % as before. Who ordered the goods holding the title spares the
+/// giver nothing: the seller pays the tax.
+#[tokio::test(start_paused = true)]
+async fn the_trader_sells_in_the_marketplace_without_tax() {
+    let stack = potions(1, 40);
+    let more = potions(2, 20);
+    let mut b = Bazaar::new([&[stack, more], &[], &[]], [true; 3]).await;
+    let listing = b.sells(stack, 30, 10).await;
+    let tax = |gold| CollectedTax::of_committed_sale(Gold(gold)).unwrap();
+    // 3 % of 50 rounded up, for each title but the Trader's.
+    let paying: [&[(usize, KingTitleId)]; 3] =
+        [&[], &[(SELLER, PLAIN)], &[(SELLER, MERCHANT_ONLY)]];
+    for holders in paying {
+        b.titled(holders);
+        b.does(BUYER, buy(listing, 5, 10)).await.unwrap();
+        assert_eq!(b.taxes_told(), [tax(2)], "{holders:?}");
+    }
+    b.titled(&[(SELLER, TRADER)]);
+    b.does(BUYER, buy(listing, 5, 10)).await.unwrap();
+    assert_eq!(b.taxes_told(), [], "the Trader's sale");
+    // K357 (6): the gold of one listing collects in its one open entry; the three taxed sales gave 48 and 2 of tax
+    // each, the Trader's adds the whole 50 and no tax.
+    assert_eq!(
+        b.in_box(SELLER).await,
+        [(ClaimReason::Sold, (3 * 48 + 50, 3 * 2))],
+        "the whole price"
+    );
+
+    b.does(OTHER, order_of("other", POTION, 20, 10))
+        .await
+        .unwrap();
+    let line = *b.own(OTHER).await.listings.keys().next().unwrap();
+    // The stack in the bag exactly as it is: 20 pieces, then the 10 left of them under the same serial.
+    let fill = |item, count| MarketCommand::Fill {
+        listing: line,
+        item,
+        count,
+        unit_price: 10,
+    };
+    b.does(SELLER, fill(more, 10)).await.unwrap();
+    assert_eq!(b.taxes_told(), [], "the Trader gives to a buy order");
+    b.titled(&[(OTHER, TRADER)]);
+    b.does(SELLER, fill(potions(2, 10), 5)).await.unwrap();
+    assert_eq!(b.taxes_told(), [tax(2)], "the order's owner is the Trader");
+    // Vacuum guard: four sales of the listing and two to the order, four of them taxed.
+    b.is_whole(ALL_GOLD - 8, 60).await;
 }
 
 /// Both see the last piece. One gets it; the other keeps the gold and hears that it is sold.
@@ -730,8 +855,19 @@ async fn a_new_owner_knows_what_the_database_holds() {
     tokio::time::sleep(SETTLED).await;
     b.restart_owner().await;
     assert!(!lost.await.unwrap().is_ok(), "its payment found nobody");
+    // The times of the last deal are held in memory only (Shelf::last_sold_at / last_filled_at, sweep A P11-029,
+    // docs/phase-3/guessed-values.md): a shelf read again from the database has none until the next deal.
+    assert!(
+        before[SELLER].last_sold_at.is_some(),
+        "vacuum guard: the sale set the seller's time"
+    );
     for (who, known) in before.iter().enumerate() {
-        assert_eq!(b.own(who).await, *known, "{who}");
+        let stored = Shelf {
+            last_sold_at: None,
+            last_filled_at: None,
+            ..Shelf::clone(known)
+        };
+        assert_eq!(*b.own(who).await, stored, "{who}");
     }
     b.is_whole(ALL_GOLD - 2, 40).await;
     b.does(BUYER, buy(listing, 36, 10)).await.unwrap();
@@ -1105,4 +1241,89 @@ async fn a_player_sees_what_arrives_in_the_box() {
         assert_eq!(seen, *b.own(who).await);
         assert_eq!(seen.claims.len(), 1, "vacuum guard");
     }
+}
+
+/// K319 and official forum F 31073: a claimed item of the item recovery arrives through the Auction House box. The
+/// claim's item transaction writes the entry (`RecoveryWrite::Claim`); the market hears of it (the instance's
+/// `Reread` after the commit) and the player takes it out like any entry, logged as item recovery
+/// (`EGiveItemType::ItemRecoveryModule` 24).
+#[tokio::test(start_paused = true)]
+async fn a_recovered_item_waits_in_the_box_and_is_collected() {
+    use ro_db::{
+        ItemTxnRecord, KeptItem, NewItemRow, RecoverableItems, RecoverableSource, RecoveryWrite,
+    };
+    let mut b = Bazaar::new([&[], &[], &[]], [true; 3]).await;
+    let who = b.who[BUYER];
+    let kept = sword(7).to_row().unwrap();
+    let txn = |recovery| ItemTxnRecord {
+        service: None,
+        bank_gold: None,
+        seal_password: None,
+        awake: None,
+        animal: None,
+        helper: None,
+        character: who,
+        carried: Vec::new(),
+        ops: Vec::new(),
+        gold: None,
+        log: Vec::new(),
+        counterpart: None,
+        shop_order: None,
+        recovery: Some(recovery),
+        broken_pool: None,
+        sign_in: None,
+        bingo: None,
+        reward: None,
+        skill_unlock: None,
+        quest: None,
+        occurred_at: at(),
+    };
+    let sale = RecoveryWrite::Keep(vec![KeptItem {
+        source: RecoverableSource::Sold,
+        item: kept.clone(),
+        sale_price: 0,
+        price: 0,
+    }]);
+    b.characters.apply_txn(&txn(sale)).await.unwrap();
+    let month = at().checked_sub(SignedDuration::from_hours(24)).unwrap();
+    let rows = b
+        .characters
+        .kept(who, RecoverableSource::Sold, month, 100)
+        .await
+        .unwrap();
+    let [row] = &rows[..] else {
+        panic!("one kept row: {rows:?}");
+    };
+    let claim = RecoveryWrite::Claim {
+        id: row.id,
+        kept_since: month,
+        item: Box::new(NewItemRow { serial: 70, ..kept }),
+    };
+    b.characters.apply_txn(&txn(claim)).await.unwrap();
+    assert!(
+        b.in_box(BUYER).await.is_empty(),
+        "not known before the word"
+    );
+    let told = b.does(OTHER, MarketCommand::Reread(who)).await;
+    assert_eq!(told, Ok(MarketAnswer::Done));
+    assert_eq!(b.in_box(BUYER).await, [(ClaimReason::Recovered, (70, 1))]);
+
+    let entry = b.first_entry(BUYER).await;
+    let took = b.does(BUYER, MarketCommand::Collect { claim: entry }).await;
+    assert_eq!(took, Ok(MarketAnswer::Done));
+    assert!(b.in_box(BUYER).await.is_empty());
+    let bag = b.stages[BUYER].state().1;
+    assert_eq!(
+        bag.iter()
+            .map(|(_, serial, pieces)| (*serial, *pieces))
+            .collect::<Vec<_>>(),
+        [(70, 1)],
+        "the sword in the bag, under the serial of the box"
+    );
+    let log = b.characters.economy_log(who);
+    let items: Vec<_> = log
+        .iter()
+        .filter_map(|r| Some((r.reason, r.item_serial?, r.amount?)))
+        .collect();
+    assert_eq!(items, [(24, 70, 1)]);
 }

@@ -7,9 +7,9 @@ Mapping: [`../mapping/upgrade_rate.toml`](../mapping/upgrade_rate.toml). Client 
 | Kind | server_owned |
 | Task group | 14e |
 | Table status | verified |
-| Approval | approved 2026-12-07 as an empty operator table (K61); the start values and the two status columns 2026-12-20 (K188; `_approvals.md`), migration content 0045 |
+| Approval | approved 2026-12-07 as an empty operator table (K61); the start values and the two status columns 2026-12-20 (K188; `_approvals.md`), migration content 0045; the official values of the forum guides 2026-12-29 (K411), migration content 1000 |
 | Extractor | none |
-| Rows | 888 start values, all `guessed` (section 7); an import never touches them |
+| Rows | 882: the 888 start values of content 0045 less six accessory degrades; 412 `observed` from the official guides and 470 `guessed` (section 7, 7f); an import never touches them |
 
 ## 1. Sources
 
@@ -115,7 +115,7 @@ Items without a number in the name count as grade 0. 9,500 items of classes 5 an
 
 ## 7. Start values (Phase 4 Task 11a, K188)
 
-**Every value of this section is `guessed`.** The official chances are not in the client: `RATE_INFO_UPGRADE` is empty in both memory dumps, no DataTable or asset holds them, and the executor (`ItemUprageServer`, vtable slot +0x1028) is an empty stub in the client. `docs/phase-4/re-upgrade.md` Q11-2 and Q11-4 say the opposite ("already in the extracted client DB"); the extracted database has the table without rows.
+**Every value of sections 7a to 7c was `guessed`; section 7f lists what the official guides replaced (content 1000).** The official chances are not in the client: `RATE_INFO_UPGRADE` is empty in both memory dumps, no DataTable or asset holds them, and the executor (`ItemUprageServer`, vtable slot +0x1028) is an empty stub in the client. `docs/phase-4/re-upgrade.md` Q11-2 and Q11-4 say the opposite ("already in the extracted client DB"); the extracted database has the table without rows.
 
 The numbers come from HDKO (K40, inspiration only): its `item_upgrade_settings` uses the same scroll numbers. They only have to be good enough to play with until the official server has been observed (`docs/phase-4/upgrade-parity.md`).
 
@@ -165,6 +165,32 @@ The client refuses the anvil boosters for the refined classes (`IsUpgradeBooster
 
 K188 approved 904 rows. 16 of them were the refinement of gathering tools; no gathering tool has a refined class, so they had no possible result and were removed (review I-1). Only combinations whose item exists are listed. Classes 36 and 39 exist as gathering tools only. The Elite Upgrade Scroll (379270000) gets no row until its fee and items are known.
 
+### 7f. Official values (content 1000; WP-1.2, K411, 2026-12-29)
+
+The forum guides (`docs/research/guide/forum-2026-12-29.md`, Part 1) settle these cells; the row carries the source in `row_basis`.
+
+| Rule | Rows | Status | Source |
+|---|---:|---|---|
+| To +2 and +3 Certain (100 %) for every quality of weapons and armour (classes 1, 2, 3, 33; grade before 1 and 2), booster 0. Epic +2 to +3 was 79.2 % | 72 | observed | F 11848 / F 11847 chart, redone for patch 4.0.0 on 2022-12-28 |
+| With the Arcana Scroll Certain to +2..+5 for every quality and to +6 for Common: `boosted_rate_basis_points` = 10000 − rate | 84 (grade 3, 4 and Common 5) | guessed (the rate), the total official | same chart |
+| Refinement Scroll 379256000: 100 % (unchanged value, now with its source) | 16 | observed | F 20468 (2024-07 text, edited 2026-10-05) |
+| Refined Item Upgrade Scroll 379257000: 25 % per step, 50 % with the Lucky Charm (+25 points) | 80 | observed | F 20468 / F 20484 (2024-07-19, edited 2026-10-05) |
+| Every enchant scroll: 100 % (Strength on classes 1 and 2 was 95 %) | 244 | observed | F 11847 chart (2022-12-28): adding stat points to armour always works |
+| Accessory degrade only for Epic (3) and Unique (34) at +4 and +5; the rows of Rare and of +2, +3 are deleted, so the server refuses those degrades (`NoUpgrade::Rate`) | −6 (4 stay) | the scope official, the 100 % guessed | F 21292 / F 21293 (2025-06-05) |
+
+**The cells below Certain (K411 (4)).** The chart names a category per cell (Certain, Very High, High, Medium, Low, Very Low) and no number. The HDKO numbers stay where they fit the official order: a cell below Certain is never 100 %, and a lower category is never above a higher one of the same step. Three cells broke it and were moved: Common +4 (Very High) and +5 (High) take the HDKO value of Rare at the same step, 95 %; Common +6 (Medium) Rare's 80 %; Unique +6 (Low, 60 %) is held at the Epic +6 Medium value, 39.6 %. With the Arcana Scroll the HDKO additions give Rare +6 90 % (High), Epic and Unique +6 49.6 % (Medium), every +7 Medium, +8 Low for Common and Rare and Very Low for Epic and Unique, as the chart orders them. All of these stay `guessed`.
+
+| Item class | +1 | +2 | +3 | +4 | +5 | +6 | +7 | +8 | +9 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 common | 100 | 100 | 95 | 95 | 80 | 75 | 5 | 2 | 1 |
+| 2 rare | 100 | 100 | 95 | 95 | 80 | 60 | 35 | 10 | 1 |
+| 3 epic | 100 | 100 | 52.8 | 39.6 | 39.6 | 30 | 5 | 2 | 1 |
+| 33 unique | 100 | 100 | 70 | 70 | 39.6 | 30 | 5 | 2 | 1 |
+
+(Success in percent by the grade before the upgrade, weapons and armour, content 0045 + 1000.) Gathering tools (item_type 4) are not in the chart and keep the values of section 7a.
+
+Still `guessed`: every non-certain cell, the accessory upgrade (46.2 %) and degrade (100 %), the restoration chance (100 %; the forum names no chance), the tool rows.
+
 ### 7d. What a success gives
 
 **No table is needed for an operation that changes the item number.** The client has no result table and no result column; the server sends the new number (RE peer, `docs/phase-4/RE-queue.md` Q-UP-6). What an item is stands in its name: `Sunshard (+7)`, `Sunshard (+7.1)`.
@@ -193,7 +219,7 @@ Measured on all items a row can take (`group_upgrade/results.rs`, heavy, on the 
 - `effect1` alone would be wrong: for 15 Mage Radiant pieces with Magic it names the Health variant. That is why the stats come first.
 - For the shortcuts the rule by name is not used: the number is exact for all items, also where the name rule leaves several (a few staffs and rods exist three times under one name).
 - **Never use `item_id + 1` for a refinement, a restoration or an enchant:** it is another grade of the same item.
-- Whether +7.4 goes on to +8.1 on the official server is open; the items are there.
+- +7.4 goes on to +8.1, +8.6 to +9.1 and +9.10 to +10 on the official server (ladder image of F 20468, 2026-10-05; F 20484).
 
 Task 11b builds the lookup when the content is loaded (`ro_content::upgrade`); `ro-content::phase3_items_real` pins its counts on the real import, the 130 accessories of grade 0 included, which `group_upgrade` does not count.
 

@@ -361,6 +361,18 @@ impl Instance {
                 return;
             }
         }
+        // BATCH19 (controller decision 2026-12-31): one line per landing skill hit, so a report of low hits comes
+        // with numbers (no account or character name: the unit references only).
+        tracing::debug!(
+            ?attacker,
+            ?target,
+            magic_id = magic.0,
+            target_npc = ?self.npc_id_of(target),
+            band = ?outcome.band,
+            damage = outcome.damage,
+            refusal = ?outcome.refusal,
+            "skill hit"
+        );
         if let Some(critical) = outcome.side.rune_critical
             && let Some(u) = self.unit_mut(attacker)
         {

@@ -599,7 +599,12 @@ fn reset_section(frame: &Frame<'_>) -> String {
 }
 
 /// The passwords, and the e-mail address while the account has none (K309 (4)).
-pub(super) fn security(frame: &Frame<'_>, has_seal_password: bool, has_email: bool) -> Response {
+pub(super) fn security(
+    frame: &Frame<'_>,
+    has_seal_password: bool,
+    has_email: bool,
+    two_factor: &super::two_factor::Shown,
+) -> Response {
     let lang = frame.lang;
     let title = lang.of("Item protection password", "Eşya koruma şifresi");
     let mut main = account_password_section(frame);
@@ -640,6 +645,7 @@ pub(super) fn security(frame: &Frame<'_>, has_seal_password: bool, has_email: bo
             )
         );
     }
+    main.push_str(&super::two_factor::section(frame, two_factor));
     page(frame, paths::SECURITY, &main)
 }
 
@@ -678,6 +684,18 @@ fn event_text(lang: Lang, kind: AccountEventKind) -> &'static str {
         AccountEventKind::CharacterCame => lang.of(
             "Character came from another account",
             "Başka bir hesaptan karakter geldi",
+        ),
+        AccountEventKind::TwoFactorSetupStarted => lang.of(
+            "Setup of two-factor authentication started",
+            "İki aşamalı doğrulama kurulumu başlatıldı",
+        ),
+        AccountEventKind::TwoFactorEnabled => lang.of(
+            "Two-factor authentication switched on",
+            "İki aşamalı doğrulama açıldı",
+        ),
+        AccountEventKind::TwoFactorDisabled => lang.of(
+            "Two-factor authentication switched off",
+            "İki aşamalı doğrulama kapatıldı",
         ),
         // The query leaves the others out (`AccountEventKind::FOR_OWNER`).
         _ => "",

@@ -1,0 +1,12 @@
+-- Phase 11 events WP-B (docs/research/guide/events-2026-12-29.md sections 5 and 9.2): Inferno Temple's rooms for a
+-- database whose events were seeded before; a new database gets the same from the seed (`ro-import level-spawner`,
+-- level_spawner/settings.rs INFERNO_TEMPLE_ROOMS; a test compares the two). Official guide F 18698 (edited
+-- 26 May 2026): two nations go through four rooms (rooms 1-3 of four monsters, one set per nation; room 4 the boss
+-- both share), a room's iron door opens when its monsters died and by itself every 10 minutes, the boss is worth 100
+-- points and the nation of its last hitter wins, the server makes the parties by level and not by gear score, and the
+-- extra room of one nation against itself stays closed (PN 10.0.0; PN 11.0.3 puts both races in a room). The points
+-- are the level's own actors (L_InfernoTemple, build 2026-12-23). A temple the operator has set already is kept.
+UPDATE content.event_definition SET
+    configuration = '{"is_nation_war": true, "parties_by_level": true, "temple": {"rooms": [{"team_a": "LunaskarRoom1", "team_b": "ProteanRoom1"}, {"team_a": "LunaskarRoom2", "team_b": "ProteanRoom2"}, {"team_a": "LunaskarRoom3", "team_b": "ProteanRoom3"}], "room_monsters": 4, "boss_point": "BossRoom", "boss_points": 100, "respawn_points": [{"room": 1, "team": 1, "center_cm": [19630, -51407, 20511]}, {"room": 2, "team": 1, "center_cm": [33026, -43182, 22190]}, {"room": 3, "team": 1, "center_cm": [24650, -29843, 23930]}, {"room": 1, "team": 2, "center_cm": [-12110, -8468, 20511]}, {"room": 2, "team": 2, "center_cm": [-25096, -16780, 22190]}, {"room": 3, "team": 2, "center_cm": [-16623, -29937, 23930]}]}}'::jsonb || configuration,
+    row_basis = row_basis || '; temple: two nations through four rooms, rooms 1-3 of four monsters one set per nation, the shared boss''s room 4; a room''s door opens when it is clear and by itself every 10 minutes; the boss is worth 100 and the last hitter''s nation wins; parties made by level, not by gear score; the rooms of one nation against itself closed (the official guide F 18698, edited 26 May 2026; PN 10.0.0; PN 11.0.3: both races in a room); the points are the level''s dungeonSpawner_C (LunaskarRoom1-3, ProteanRoom1-3, BossRoom) and the LocationPoint_C past each room (Juraid_DoorNum 1-3 per nation, L_InfernoTemple, build 2026-12-23); which clock the timed doors follow is guessed (docs/research/guide/events-2026-12-29.md)'
+WHERE code = 'inferno_temple' AND NOT configuration ? 'temple';

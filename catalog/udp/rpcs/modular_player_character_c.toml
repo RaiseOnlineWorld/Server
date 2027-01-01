@@ -621,7 +621,7 @@ impl = "implemented"
 direction = "c2s"
 kind = "server"
 reliable = true
-source = "class-net-field-tables.json: MMO_Native_Player.ChangeCapeSkinBonusType, flags 0x4220CC0, net NetReliable|NetServer; c2s-rpc-registry.json: MMO_Native_Player server RPC: client selects which bonus its cape uses (item, skin or king bonus); rpc-value-matrix.json: MMO_Native_Player server RPC: client selects which bonus its cape uses (item, skin or king bonus)"
+source = "class-net-field-tables.json: MMO_Native_Player.ChangeCapeSkinBonusType, flags 0x4220CC0, net NetReliable|NetServer; c2s-rpc-registry.json: MMO_Native_Player server RPC: client selects which bonus its cape uses (item, skin or king bonus); rpc-value-matrix.json: MMO_Native_Player server RPC: client selects which bonus its cape uses (item, skin or king bonus). Answer (P11-037, sweep C 2026-12-29, docs/phase-11/p11-037-cape-slot-answer.md): each call is answered with one s2c tcp:0x29:equip_item_visual_multicast of slot 22 (the worn cape), to the caller and its observers (official recording of 2026-12-26: 24 calls in the appearance burst of six zone entries, 24 answers 30 to 115 ms later)"
 status = "verified"
 
 [[rpc.params]]
@@ -3881,7 +3881,7 @@ type = "i32"
 meaning = "the slot of the taken entry in the loot box (the client removes that row from its loot popup)"
 range = "0 to the box's entries minus one"
 value_source = "server: the LootItem slot of the pick-up"
-note = "matrix-86 #50 (RE 10f0bc3de): NpcInvDropItemDelete(Slot) on the DialogPopup loot popup, not an inventory slot"
+note = "matrix-86 #50 (RE 10f0bc3de): NpcInvDropItemDelete(Slot) on the DialogPopup loot popup, not an inventory slot; P11-017 (docs/phase-11/re-p11-017-partyloot-slot-is-lootbox-slot.md, phase-4-item): the official MMOPlayerCharacter_C.ServerLootItemGet passes its own SlotIndex parameter (the clicked box slot) straight into PartyLootNotification.Slot"
 
 [[rpc]]
 class = "ModularPlayerCharacter_C"
@@ -4652,7 +4652,7 @@ impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOCharacter_C.SendMyInfo, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built). K403 (2) (2026-12-28): sent to the player after a change of its stats (a spent point, a preset, a reset; crates/ro-game/src/instance/points.rs tell_points); the moment and the decimal text of exp and MaxExp are guessed; matrix-86 #54 reads the handler (a flat writer of the stat fields, SetExpValue, SetMaxExpValue)."
+source = "class-net-field-tables.json: MMOCharacter_C.SendMyInfo, flags 0xD0000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built). K403 (2) (2026-12-28): sent to the player after a change of its stats (a spent point, a preset, a reset; crates/ro-game/src/instance/points.rs tell_points); the moment and the decimal text of exp and MaxExp are guessed; matrix-86 #54 reads the handler (a flat writer of the stat fields, SetExpValue, SetMaxExpValue). K409 (1) (2026-12-29) narrows it: not sent after a single spent point nor at a level-up (official recording of 2026-12-22: 97 answered stat points, 41 level-ups, no SendMyInfo; those carry their values in PointChangeClinet and ChangePlayerLvlClinet; docs/phase-11/p11-d-recordings-sweep.md P11-059); still sent after a preset and a reset (moment guessed; no recording holds a preset, a reset, a class change or an opened character window)."
 status = "verified"
 
 [[rpc.params]]
@@ -4840,7 +4840,7 @@ impl = "implemented"
 direction = "s2c"
 kind = "client"
 reliable = true
-source = "class-net-field-tables.json: MMOCharacter_C.SendSkillPoint, flags 0xD4000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built). K403 (2) (2026-12-28): sent to the player after a change of its skill points (a spent point, a preset, a reset; tell_points); the moment and the order of the columns are guessed; matrix-86 #55 reads the handler (PlayerClass from Class, then SetSkillPoint(index, value) per element)."
+source = "class-net-field-tables.json: MMOCharacter_C.SendSkillPoint, flags 0xD4000C0, net NetReliable|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never_sent; to be researched and built). K403 (2) (2026-12-28): sent to the player after a change of its skill points (a spent point, a preset, a reset; tell_points); the moment and the order of the columns are guessed; matrix-86 #55 reads the handler (PlayerClass from Class, then SetSkillPoint(index, value) per element). K409 (1) (2026-12-29) narrows it: not sent after a single spent skill point nor at a level-up (official recording of 2026-12-22: 91 skill point requests answered with SkillPointChangeClinet, 41 level-ups, no SendSkillPoint; docs/phase-11/p11-d-recordings-sweep.md P11-042); still sent after a preset and a reset (moment guessed)."
 status = "verified"
 
 [[rpc.params]]

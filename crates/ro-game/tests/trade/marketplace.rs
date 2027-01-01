@@ -10,9 +10,10 @@ use ro_game::premium::Premiums;
 use ro_game::social::market::{Merchant, NewLines};
 use ro_game::social::{CharacterSide, Handing, MarketCommand, SocialChange, SocialRefusal};
 use ro_game::stall::StallRpc;
+use ro_game::stall::wire::{BALANCE_SHORT_TEXT, DEAL_DONE_TEXT};
 use ro_protocol::enums::{
-    EAuctionHouseErrorCode as Code, EGoldLossType, EPazarOpType, EPlayerStateMessageType,
-    MerchantState, ServerEconomyReason,
+    EAuctionHouseErrorCode as Code, EGoldLossType, ELogWindowTypeGroup, EPazarOpType,
+    EPlayerStateMessageType, MerchantState, ServerEconomyReason,
 };
 use ro_protocol::structs::{InventorySlotInfo, PazarSlotInfo};
 use ro_util::CharacterId;
@@ -245,8 +246,9 @@ async fn orders_may_be_refused() {
     assert_eq!(refused(&mut f, vec![goods(POTION, 0, 0, 1, "4")]), 1);
 }
 
-/// A purchase from somebody who need not play: the goods wait in the box, and the window is told in the order
-/// of the server body.
+/// A purchase from somebody who need not play: the goods wait in the box, and the window is told as the official
+/// server told every recorded purchase (2026-12-10, 2026-12-25): the line in the window group `Item`, then
+/// `ClientRefreshAuctionHouse`, and no own orders, as the buyer's did not change.
 // covers: rpc:ModularPlayerCharacter_C.AuctionHouse_Buy_Items rpc:ModularPlayerCharacter_C.ClientRefreshAuctionHouse
 #[tokio::test(flavor = "current_thread", start_paused = true)]
 async fn a_purchase_in_the_marketplace_is_told() {
@@ -280,9 +282,12 @@ async fn a_purchase_in_the_marketplace_is_told() {
     f.pays(side.unwrap(), SocialChange::Market(change));
     f.commits();
     f.tell(|_| {});
-    assert_eq!(f.own_orders(mark), [(EPazarOpType::SellPazar, vec![])]);
     let refreshed = f.t.calls::<pawn::ClientRefreshAuctionHouseParams>(mark);
-    assert_eq!(refreshed.len(), 1);
+    assert_eq!(refreshed.len(), 1, "vacuum guard: the deal was told");
+    assert!(
+        f.own_orders(mark).is_empty(),
+        "no own orders after a purchase"
+    );
     assert!(f.failures(mark).is_empty());
     let lines: Vec<_> =
         f.t.h
@@ -296,8 +301,14 @@ async fn a_purchase_in_the_marketplace_is_told() {
             })
             .collect();
     assert_eq!(lines.len(), 1);
-    let kind = (lines[0].message_type, lines[0].system_message_type);
-    assert_eq!(kind, (EPlayerStateMessageType::ErrorMsg, 6));
+    let kind = (
+        lines[0].message_type,
+        lines[0].system_message_type,
+        lines[0].log_window_type_group,
+    );
+    let item = u8::from(ELogWindowTypeGroup::Item);
+    assert_eq!(kind, (EPlayerStateMessageType::ErrorMsg, 6, item));
+    assert_eq!(lines[0].log_text.to_str().unwrap(), DEAL_DONE_TEXT);
 }
 
 /// Goods go to a buy order out of the smallest stack that has them.
@@ -392,10 +403,34 @@ async fn a_deal_that_is_none_never_gets_to_the_market() {
     f.is_full(false);
     f.buys(POTION_LINE, 1, "3");
     assert_eq!(f.asked().len(), 1);
+    f.t.h.tcp.drain().await;
     let mark = f.t.mark();
     f.refuse(SocialRefusal::NotEnoughGold);
-    let code = Some(u8::from(Code::InsufficientBalance));
-    assert_eq!(f.failures(mark), [code]);
+    // The official answer to a purchase the gold does not cover (recorded 2026-12-25): the line alone.
+    assert!(
+        f.failures(mark).is_empty(),
+        "no ClinetPazarSatinAlNativeFailed"
+    );
+    let lines: Vec<_> =
+        f.t.h
+            .tcp
+            .drain()
+            .await
+            .into_iter()
+            .filter_map(|message| match message {
+                ro_protocol::TcpMessage::WriteLogFromServer(line) => Some(line),
+                _ => None,
+            })
+            .collect();
+    assert_eq!(lines.len(), 1, "vacuum guard: the refusal was told");
+    assert_eq!(lines[0].log_text.to_str().unwrap(), BALANCE_SHORT_TEXT);
+    let kind = (
+        lines[0].message_type,
+        lines[0].system_message_type,
+        lines[0].log_window_type_group,
+    );
+    let item = u8::from(ELogWindowTypeGroup::Item);
+    assert_eq!(kind, (EPlayerStateMessageType::ErrorMsg, 2, item));
 }
 
 /// The refusal of the market was dropped by a full queue: after half a minute the player may ask again.

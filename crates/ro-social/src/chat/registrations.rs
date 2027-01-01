@@ -164,9 +164,12 @@ impl ChatTask {
         candidates: &[(ChatIdentity, BindRule)],
         recheck: bool,
     ) {
-        let Some(entry) = self.sockets.get(&sid) else {
+        let Some(entry) = self.sockets.get_mut(&sid) else {
             return;
         };
+        // Every judgement decides anew whether the socket still waits for another one (K418 (2)).
+        entry.waits_for = None;
+        let entry = &*entry;
         let choice = match self.settings.directory.identity_key() {
             Some(key) => identity::choose_by_token(key, &entry.handshake, candidates, registration),
             None => choose(candidates, registration),
@@ -225,12 +228,31 @@ impl ChatTask {
                 return;
             }
         };
+        // K418 (2) (RE 93b1b391c: the handshake proves nothing of its own): the character's chat socket that a
+        // clan socket verified keeps the character while it is connected; this one binds after it closes.
+        if let Some(holder) = self.verified_holder(identity.character, sid) {
+            self.unbind(sid);
+            let character = identity.character;
+            if let Some(entry) = self.sockets.get_mut(&sid) {
+                entry.waits_for = Some(character);
+            }
+            tracing::debug!(
+                service = SERVICE,
+                %sid,
+                holder = %holder,
+                character_id = character,
+                rule = rule.as_str(),
+                "chat socket waits: the verified chat socket of its character is still connected"
+            );
+            return;
+        }
         // A socket that was bound to another character drops that binding first, with the lines that
         // still wait: they must not be spoken as the new one.
         if self.bound_character(sid) != Some(identity.character) {
             self.unbind(sid);
         }
-        // A newer socket of the character takes over (reconnect: a fresh handshake, S3.5). The
+        // A newer socket of the character takes over (reconnect: a fresh handshake, S3.5) when the older one
+        // was bound by a zone admission alone (a clan-verified one is kept above, K418 (2)). The
         // superseded socket forgets its registrations and its lookup in flight, so no presence
         // re-check can bind it back (Task 30 review I-2); a registration of its own would.
         if let Some(older) = self.by_character.insert(identity.character, sid)
@@ -238,6 +260,7 @@ impl ChatTask {
             && let Some(entry) = self.sockets.get_mut(&older)
         {
             entry.identity = None;
+            entry.bound_by = None;
             entry.last_registration = None;
             entry.pending_registration = None;
             entry.pending_is_recheck = false;
@@ -255,6 +278,7 @@ impl ChatTask {
         let character = identity.character;
         let pending = self.sockets.get_mut(&sid).and_then(|entry| {
             entry.identity = Some(identity);
+            entry.bound_by = Some(rule);
             entry.last_character = Some(character);
             entry.pending_pm_block.take()
         });
@@ -268,16 +292,55 @@ impl ChatTask {
         Some(self.sockets.get(&sid)?.identity.as_ref()?.character)
     }
 
-    /// Drops the socket's binding (its character keeps no socket).
+    /// K418 (2): the other chat socket bound to `character` that keeps it from `sid`: one a clan socket verified
+    /// ([`BindRule::ClanSocket`], or the client's token) that is still connected. A socket bound by a zone admission
+    /// alone keeps nothing: a newer socket takes over as before.
+    fn verified_holder(&self, character: i64, sid: Sid) -> Option<Sid> {
+        let holder = *self.by_character.get(&character)?;
+        if holder == sid {
+            return None;
+        }
+        let entry = self.sockets.get(&holder)?;
+        let is_verified = matches!(entry.bound_by, Some(BindRule::ClanSocket | BindRule::Token));
+        let holds = entry
+            .identity
+            .as_ref()
+            .is_some_and(|identity| identity.character == character);
+        (is_verified && holds && entry.socket.connected()).then_some(holder)
+    }
+
+    /// Drops the socket's binding (its character keeps no socket). The sockets that waited for this one to let the
+    /// character go are checked again (K418 (2)).
     pub(super) fn unbind(&mut self, sid: Sid) {
         let Some(entry) = self.sockets.get_mut(&sid) else {
             return;
         };
         entry.pending_lines.clear();
-        if let Some(identity) = entry.identity.take()
-            && self.by_character.get(&identity.character) == Some(&sid)
-        {
-            self.by_character.remove(&identity.character);
+        entry.bound_by = None;
+        let Some(identity) = entry.identity.take() else {
+            return;
+        };
+        if self.by_character.get(&identity.character) != Some(&sid) {
+            return;
+        }
+        self.by_character.remove(&identity.character);
+        let waiting: Vec<Sid> = self
+            .sockets
+            .iter()
+            .filter(|(other, entry)| **other != sid && entry.waits_for == Some(identity.character))
+            .map(|(other, _)| *other)
+            .collect();
+        for other in waiting {
+            if let Some(entry) = self.sockets.get_mut(&other) {
+                entry.waits_for = None;
+            }
+            tracing::debug!(
+                service = SERVICE,
+                sid = %other,
+                character_id = identity.character,
+                "chat registration checked again: the verified chat socket of its character let it go"
+            );
+            self.recheck(other);
         }
     }
 

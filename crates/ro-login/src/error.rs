@@ -116,7 +116,7 @@ impl Refusal {
         message: facts::HTTP_REFUSAL_SERVER_ERROR,
     };
 
-    const fn ok(message: &'static str) -> Self {
+    pub(crate) const fn ok(message: &'static str) -> Self {
         Self {
             status: StatusCode::OK,
             message,

@@ -186,6 +186,7 @@ impl SeedRow for EventSchedule {
             ("weekday_mask", show(&self.weekday_mask)),
             ("start_minute_of_day", show(&start)),
             ("start_at_seconds", show(&self.start_at_seconds)),
+            ("valid_from_seconds", show(&self.valid_from_seconds)),
             (
                 "random_delay_maximum_minutes",
                 show(&self.random_delay_maximum_minutes),

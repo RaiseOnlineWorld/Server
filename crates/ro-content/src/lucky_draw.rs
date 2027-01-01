@@ -7,6 +7,11 @@
 //! winners is the number of groups; no second number can contradict it. The groups are drawn in their
 //! order, the first group first.
 //!
+//! **The price** is a list of entry options: its gold, or any one of its items; a ticket is paid by exactly one of them
+//! (K410 (5), the user from official play: a draw offers several entry options and the player joins with one; F17418,
+//! the official forum guide of 6 Apr 2023: "you may pick whichever of the asked items you hold"). The join names the
+//! chosen option (RE E8, [`EntryChoice`]); [`TicketPrice::lists`], [`TicketPrice::option`].
+//!
 //! The rows are operator data and are checked here ([`LuckyDrawProblem`]).
 
 use std::collections::BTreeMap;
@@ -130,7 +135,9 @@ pub enum LuckyDrawProblem {
     NoPrize(i32),
 }
 
-/// What a ticket costs, or what was paid for several.
+/// What a ticket costs, or what was paid for several. An asked price (a draw's own, a seat's) is a list of entry
+/// options: the gold, or any one of the items; exactly the one the player chose pays ([`Self::option`]). A paid price
+/// holds what was taken.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct TicketPrice {
     /// Gold.
@@ -154,10 +161,56 @@ impl TicketPrice {
         })
     }
 
+    /// Whether `choice` is one of the entry options of this asked price for one ticket: its gold, or one of its items,
+    /// with the same pieces (RE E8: the join names the chosen option as the details listed it).
+    pub fn lists(&self, choice: EntryChoice) -> bool {
+        if choice.item == COIN_ITEM {
+            self.gold > 0 && self.gold == choice.quantity
+        } else {
+            self.items.get(&choice.item) == Some(&choice.quantity)
+        }
+    }
+
+    /// The entry option `item` of this asked price ([`COIN_ITEM`] = its gold) as the price that is paid, exactly that
+    /// option (K410 (5)); `None` = the price lists no such option.
+    pub fn option(&self, item: ItemId) -> Option<Self> {
+        if item == COIN_ITEM {
+            return (self.gold > 0).then(|| Self {
+                gold: self.gold,
+                items: BTreeMap::new(),
+            });
+        }
+        let pieces = *self.items.get(&item)?;
+        Some(Self {
+            gold: 0,
+            items: BTreeMap::from([(item, pieces)]),
+        })
+    }
+
+    /// The option of a price with a single entry option: the one a request that names none may pay with (the zone's
+    /// `Server_RegisterLuckyDrawEvent` names none). `None` = no option or several, of which the player has to choose.
+    pub fn only_option(&self) -> Option<ItemId> {
+        let gold = (self.gold > 0).then_some(COIN_ITEM);
+        let mut options = gold.into_iter().chain(self.items.keys().copied());
+        let first = options.next()?;
+        options.next().is_none().then_some(first)
+    }
+
     /// Nothing at all.
     pub fn is_empty(&self) -> bool {
         self.gold == 0 && self.items.is_empty()
     }
+}
+
+/// The entry option a join names (RE E8, `docs/phase-11/re-p11-e8-luckydraw-join-items-chosen-only.md`): the one
+/// element of the client's `items`, `{type, item_id, quantity}`, read as the item ([`COIN_ITEM`] = gold) and the
+/// pieces or gold of one ticket.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EntryChoice {
+    /// The item; [`COIN_ITEM`] = gold.
+    pub item: ItemId,
+    /// Pieces, or the gold, of one ticket.
+    pub quantity: i64,
 }
 
 /// A line of a prize.
@@ -190,7 +243,7 @@ pub struct LuckyDraw {
     pub duration_minutes: u16,
     /// `false` = never opened.
     pub is_enabled: bool,
-    /// The price of one ticket.
+    /// The price of one ticket: its entry options, the gold or any one of its items.
     pub price: TicketPrice,
     /// The prizes; the first is drawn first.
     pub prizes: Vec<Vec<PrizeLine>>,

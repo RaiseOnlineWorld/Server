@@ -6,6 +6,7 @@ use std::sync::Arc;
 
 use ro_content::CountKey;
 use ro_protocol::TcpMessage;
+use ro_protocol::enums::EExpChangeProcessTye;
 use ro_util::Exp;
 
 use ro_db::IdentityChange;
@@ -57,6 +58,7 @@ impl Instance {
                 None => GmReply::NotHere,
             },
             CharacterChange::CheatMove(mode) => self.gm_cheat_move(id, mode),
+            CharacterChange::Reward(reward) => self.gm_reward(id, reward),
             CharacterChange::Class(_) | CharacterChange::Nation(_) | CharacterChange::Race(_) => {
                 self.gm_plan_identity(id, change)
             }
@@ -117,6 +119,37 @@ impl Instance {
             character_id = character.0,
             mode = mode.name(),
             "GM: cheat move sent to the GM's own pawn"
+        );
+        GmReply::Done
+    }
+
+    /// P11-024: the panel's reward `reward` to player `id` (apply phase; [`crate::gm::reward`]). The experience
+    /// goes through the level-up loop of a gain with `EExpChangeProcessTye::GMProcess`, credited whatever the
+    /// client turned off or a punishment stops (guessed: a GM's grant is no gain the player earned); the battle
+    /// points raise the total and the monthly ones (guessed, as a quest's), saved as a difference by the next
+    /// write, and are told with `SendClinetLoyaltyChange`; the action points with `SendClientActionPointsChange`.
+    fn gm_reward(&mut self, id: PlayerId, reward: crate::gm::Reward) -> GmReply {
+        let Some(placed) = self.players.get_mut(id) else {
+            return GmReply::NotHere;
+        };
+        let character = placed.player.character;
+        match reward {
+            crate::gm::Reward::Experience(amount) => {
+                self.credit_exp(id, amount, EExpChangeProcessTye::GmProcess);
+            }
+            crate::gm::Reward::BattlePoints(amount) => {
+                placed.player.change_loyalty(amount, true);
+                self.show_points(id, true, false);
+            }
+            crate::gm::Reward::ActionPoints(amount) => {
+                placed.player.earn_action_points(amount);
+                self.show_points(id, false, true);
+            }
+        }
+        tracing::info!(
+            character_id = character.0,
+            reward = reward.name(),
+            "GM: reward given"
         );
         GmReply::Done
     }

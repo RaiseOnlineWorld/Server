@@ -351,6 +351,54 @@ mod tests {
         );
     }
 
+    /// The JSON type of every value is the official server's (the auction socket logs of 2026-12-06 and 2026-12-10,
+    /// four files with entries): `itemNum` and the other counts are numbers, not numeric texts as the BP read of
+    /// 2026-12-31 supposes (`docs/phase-11/sweep-r1-r8-client-expected-shapes.md` R1, caveat); the price and the
+    /// serial number are texts.
+    #[test]
+    fn the_json_types_are_the_official_servers() {
+        let entries = list(&[seller(77, vec![good("Elixir", 5)])], None);
+        let entry = &entries[0];
+        for key in ["PlayerID", "ZoneID", "UnixTime"] {
+            assert!(entry[key].is_i64(), "{key}");
+        }
+        assert!(entry["MerchantInfo"].is_string());
+        let info = info(entry);
+        assert!(info["ownerPlayerId"].is_i64());
+        assert!(info["fPlayerName"].is_string());
+        for axis in ["x", "y", "z"] {
+            assert!(
+                info["spawnLocation"]["translation"][axis].is_i64(),
+                "{axis}"
+            );
+        }
+        let line = &info["pazarItemler"][0];
+        assert!(line["price"].is_string());
+        let item = &line["items"];
+        for key in [
+            "itemNum",
+            "amount",
+            "slotNumber",
+            "duration",
+            "remainingRentalTime",
+            "expirationTime",
+            "bFlag",
+        ] {
+            assert!(item[key].is_i64(), "{key}");
+        }
+        assert!(item["serialNum"].is_string());
+        let rune = &item["ruin"]["slot4"];
+        for key in ["slotValue", "ruinExpirationTime"] {
+            assert!(rune[key].is_i64(), "{key}");
+        }
+        for key in ["isSlotEmpty", "isSlotOpen"] {
+            assert!(rune[key].is_boolean(), "{key}");
+        }
+        for key in ["slotType", "limitedSlot", "ruinFlag"] {
+            assert!(rune[key].is_string(), "{key}");
+        }
+    }
+
     /// The client compares with its own names of `ERuinType`, which are these in capitals.
     #[test]
     fn the_words_of_a_rune_are_the_clients() {

@@ -45,9 +45,13 @@ async fn npc_stat_values_carry_their_status() {
     assert!(s.is_combat_ready());
     // The 31 Dorion NPC seeds of content migration 0014, the 72 town NPC seeds of 0039, the 2 event NPCs of
     // 0240, the 8 Sevenfold monsters of 0304, Balrog of 0311, Ayaz Ata of 0330, Narungard's Ayaz Ata 62018 of 0552
-    // (K331) and this row (`empty` removes the monster rows of its lists, Hexcaller of 0175 and the Christmas
-    // monsters of 0177 among them).
-    assert_eq!(c.counts().npc_stats, 31 + 72 + 2 + 8 + 1 + 1 + 1 + 1);
+    // (K331), the 230 dungeon monsters of 0927 (P11, tools/monster-calibration/dungeon_rows.py), Death Valley's
+    // monument and three portals of 1032 (K415 (10)), the guard tower 100000 of 1040 (BATCH21-M) and this row (`empty` removes the monster rows of its lists,
+    // Hexcaller of 0175 and the Christmas monsters of 0177 among them).
+    assert_eq!(
+        c.counts().npc_stats,
+        31 + 72 + 2 + 8 + 1 + 1 + 1 + 230 + 4 + 1 + 1
+    );
     drop(db);
 
     // A value without its status row stops the boot: a missing guessed row must never read as
@@ -93,6 +97,7 @@ async fn unresolved_npc_columns_are_not_loaded() {
     let c = load_content(pool).await.unwrap();
     let NpcStat {
         npc_id,
+        name: _,
         npc_type: _,
         family_type: _,
         rank: _,

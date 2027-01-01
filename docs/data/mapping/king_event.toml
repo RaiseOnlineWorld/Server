@@ -1,0 +1,54 @@
+target = "game.king_event"
+kind = "dynamic"
+status = "guessed"
+basis = "server: new (WP-2.2, K412 (5); official F 18550)"
+origin = "none"
+
+[[column]]
+target = "king_event_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the event"
+
+[[column]]
+target = "king_election_id"
+ty = "bigint"
+status = "guessed"
+basis = "server: new"
+note = "the reign whose treasury paid (foreign key)"
+
+[[column]]
+target = "kind"
+ty = "smallint"
+status = "observed"
+basis = "official F 18550: XP, gold, battle points, gathering XP, crafting XP"
+note = "1 experience, 2 gold, 3 battle points, 4 gathering experience, 5 crafting experience"
+
+[[column]]
+target = "value"
+ty = "integer"
+status = "guessed"
+basis = "server: new; the slider's value, its range not known (RE-2.4)"
+note = "how much more: percent, points for battle points"
+
+[[column]]
+target = "price"
+ty = "bigint"
+status = "guessed"
+basis = "server: new; the price is not known (RE-2.4)"
+note = "the gold the treasury paid"
+
+[[column]]
+target = "starts_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "when it began"
+
+[[column]]
+target = "ends_at"
+ty = "timestamptz"
+status = "observed"
+basis = "official F 18550: at most 3 hours"
+note = "when it ends"

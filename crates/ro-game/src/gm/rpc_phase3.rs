@@ -141,6 +141,15 @@ pub(super) fn decode_phase3(name: &str, payload: &Bits) -> Result<Option<GmCall>
                 plain,
             }
         }
+        // P11-024: the kind and the amount are checked by `GmCall::check` (an absent one is 0, refused).
+        ssc::ServerGmGiveRewardExParams::NAME => {
+            let p = params::<ssc::ServerGmGiveRewardExParams>(payload)?;
+            GmCall::GiveReward {
+                name: player(p.str_player_name.as_ref())?,
+                kind: p.i_reward_type.unwrap_or(0),
+                amount: p.i_reward_count.unwrap_or(0),
+            }
+        }
         ssc::ServerGmGetUserInventoryParams::NAME => {
             let p = params::<ssc::ServerGmGetUserInventoryParams>(payload)?;
             GmCall::GetUserInventory {

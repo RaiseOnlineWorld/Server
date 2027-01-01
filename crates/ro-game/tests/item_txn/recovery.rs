@@ -1,16 +1,19 @@
-//! K319: the claim of a kept item (`ro_game::item_recovery::claim`): one Exchange that gives the item back with a
-//! new serial and takes its price, carrying the conditional mark of its row; and its refusals. That the database
-//! takes a row's mark once is `ro-db`'s `tests/recoverable_item` (Postgres and memory).
+//! K319: the claim of a kept item (`ro_game::item_recovery::claim`): one Exchange that takes its price and carries
+//! the conditional mark of its row with the item, which the database puts into the claimer's Auction House box
+//! (official forum F 31073: a recovered item arrives through the Auction House inbox); and its refusals. That the
+//! database takes a row's mark once and fills the box is `ro-db`'s `tests/recoverable_item` (Postgres and memory).
 
 use jiff::Timestamp;
 use ro_db::{RecoverableItem, RecoveryWrite};
-use ro_game::item_recovery::{ClaimRefusal, KEPT_FOR, claim, kept_after, sold};
+use ro_game::item_recovery::{BOX_DRAFT_SERIAL, ClaimRefusal, THROWN_PRICE, claim, sold, thrown};
 
 use super::*;
 
-/// The claim's clock, and the time the sword was sold (an hour before).
+/// The claim's clock, the time the sword was sold (an hour before) and the start of the month served (ten days
+/// before; the month itself is `ro_game::item_recovery`'s unit tests).
 const NOW: i64 = 1_800_000_000;
 const SOLD: i64 = NOW - 3_600;
+const SINCE: i64 = NOW - 10 * 24 * 3_600;
 /// The kept row's number.
 const KEPT: i64 = 17;
 
@@ -19,10 +22,11 @@ fn at(second: i64) -> Timestamp {
 }
 
 /// The sword of serial 5, sold for 300 gold at `kept_at`.
-fn kept_sword(kept_at: Timestamp) -> RecoverableItem {
+fn kept_sword(content: &Content, kept_at: Timestamp) -> RecoverableItem {
+    let def = content.items.get(SWORD).unwrap();
     RecoverableItem {
         id: KEPT,
-        kept: sold(&sword(5), 1, 300).unwrap(),
+        kept: sold(&sword(5), def, 1, 300).unwrap(),
         kept_at,
         claimed_at: None,
     }
@@ -41,36 +45,41 @@ fn claimed(
         &LIMITS,
         HERO,
         entry,
-        at(NOW),
+        at(SINCE),
     )
 }
 
 #[test]
-fn a_claim_gives_the_kept_item_back_with_a_new_serial_and_takes_its_price() {
+fn a_claim_lands_in_the_auction_house_box() {
     let content = content();
     let bag = inventory(&[(0, potions(1, 10))], &content);
-    let txn = claimed(&bag, 1_000, &content, &kept_sword(at(SOLD))).unwrap();
+    let entry = kept_sword(&content, at(SOLD));
+    let txn = claimed(&bag, 1_000, &content, &entry).unwrap();
     assert_eq!(txn.class(), TxnClass::Exchange);
     assert_eq!(txn.gold_delta(), -300);
+    // The item as it was sold, under the draft serial the instance replaces with a drawn one (K58).
+    let item = ro_db::NewItemRow {
+        serial: BOX_DRAFT_SERIAL.0,
+        ..entry.kept.item.clone()
+    };
+    assert_ne!(item.serial, 5, "never the sold serial");
     assert_eq!(
         txn.recovery(),
         Some(&RecoveryWrite::Claim {
             id: KEPT,
-            kept_after: at(NOW - 7 * 24 * 3_600),
+            kept_since: at(SINCE),
+            item: Box::new(item),
         })
     );
+    assert!(txn.creates(), "the box item needs a drawn serial");
     let record = txn
         .to_record(&bag, &content.items, Some(CAP), at(NOW))
         .unwrap();
-    let [ItemOpRecord::Create { item, .. }] = &record.ops[..] else {
-        panic!("one new item: {:?}", record.ops);
-    };
-    // A new serial (the instance draws the final one); everything else as it was sold.
-    assert_eq!(
-        (item.serial, item.item_id, item.amount, item.duration),
-        (FIRST_DRAFT, SWORD.0, 1, 100)
+    assert!(
+        record.ops.is_empty(),
+        "nothing enters the bags: {:?}",
+        record.ops
     );
-    assert_ne!(item.serial, 5);
     let rows: Vec<_> = record
         .log
         .iter()
@@ -80,62 +89,99 @@ fn a_claim_gives_the_kept_item_back_with_a_new_serial_and_takes_its_price() {
             EconomyLogEntry::Currency { .. } => panic!("a claim writes no currency row"),
         })
         .collect();
-    // EGiveItemType::ItemRecoveryModule and EGoldLossType::ItemRecoveryModule, both 24.
-    assert_eq!(rows, [(1_i64, 24_i16), (-300, 24)]);
+    // EGoldLossType::ItemRecoveryModule 24; the item is logged when it is taken out of the box.
+    assert_eq!(rows, [(-300_i64, 24_i16)]);
     assert_eq!(record.counterpart, None);
     assert_eq!(record.recovery, txn.recovery().cloned());
 }
 
 #[test]
-fn a_claim_is_refused_when_claimed_too_old_unaffordable_or_without_room() {
+fn a_claim_is_refused_when_claimed_of_an_earlier_month_or_unaffordable() {
     let content = content();
     let empty = inventory(&[], &content);
     assert!(
-        claimed(&empty, 300, &content, &kept_sword(at(SOLD))).is_ok(),
+        claimed(&empty, 300, &content, &kept_sword(&content, at(SOLD))).is_ok(),
         "vacuum guard: exactly the price, kept an hour ago"
     );
     let taken = RecoverableItem {
         claimed_at: Some(at(SOLD + 60)),
-        ..kept_sword(at(SOLD))
+        ..kept_sword(&content, at(SOLD))
     };
     assert_eq!(
         claimed(&empty, 1_000, &content, &taken).unwrap_err(),
         ClaimRefusal::Claimed
     );
-    // Kept exactly KEPT_FOR ago: no longer served; a second later it still is.
-    let edge = kept_after(at(NOW)).unwrap();
-    assert_eq!(edge, at(NOW - KEPT_FOR.as_secs()));
+    // Kept at the first moment of the month served: served; a second before it: of the last month.
+    assert!(claimed(&empty, 1_000, &content, &kept_sword(&content, at(SINCE))).is_ok());
     assert_eq!(
-        claimed(&empty, 1_000, &content, &kept_sword(edge)).unwrap_err(),
-        ClaimRefusal::TooOld
-    );
-    assert!(
         claimed(
             &empty,
             1_000,
             &content,
-            &kept_sword(at(edge.as_second() + 1))
+            &kept_sword(&content, at(SINCE - 1))
         )
-        .is_ok()
+        .unwrap_err(),
+        ClaimRefusal::TooOld
     );
     assert_eq!(
-        claimed(&empty, 299, &content, &kept_sword(at(SOLD))).unwrap_err(),
+        claimed(&empty, 299, &content, &kept_sword(&content, at(SOLD))).unwrap_err(),
         ClaimRefusal::NotEnoughGold
     );
-    // 16 swords weigh 480 of 500: a 17th does not fit.
+}
+
+/// K412 (1): a thrown-away row is bought back for a flat 1,000,000 gold and lands in the Auction House box like a
+/// sold one; a gold short refuses it.
+#[test]
+fn a_claim_of_a_thrown_away_row_costs_one_million_and_lands_in_the_box() {
+    let content = content();
+    let empty = inventory(&[], &content);
+    let def = content.items.get(SWORD).unwrap();
+    let entry = RecoverableItem {
+        id: KEPT,
+        kept: thrown(&sword(5), def).unwrap(),
+        kept_at: at(SOLD),
+        claimed_at: None,
+    };
+    let txn = claimed(&empty, THROWN_PRICE.0, &content, &entry).unwrap();
+    assert_eq!(txn.gold_delta(), -1_000_000);
+    let item = ro_db::NewItemRow {
+        serial: BOX_DRAFT_SERIAL.0,
+        ..entry.kept.item.clone()
+    };
+    assert_eq!(
+        txn.recovery(),
+        Some(&RecoveryWrite::Claim {
+            id: KEPT,
+            kept_since: at(SINCE),
+            item: Box::new(item),
+        })
+    );
+    let record = txn
+        .to_record(&empty, &content.items, Some(CAP), at(NOW))
+        .unwrap();
+    assert!(record.ops.is_empty(), "nothing enters the bags");
+    assert_eq!(
+        claimed(&empty, THROWN_PRICE.0 - 1, &content, &entry).unwrap_err(),
+        ClaimRefusal::NotEnoughGold
+    );
+}
+
+/// The item waits in the box, so a full or heavy bag does not stop a claim.
+#[test]
+fn a_heavy_bag_does_not_stop_a_claim() {
+    let content = content();
+    // 16 swords weigh 480 of 500: a 17th would not fit in the bag.
     let swords: Vec<_> = (0..16).map(|i| (i, sword(100 + i64::from(i)))).collect();
     let heavy = inventory(&swords, &content);
-    assert_eq!(
-        claimed(&heavy, 1_000, &content, &kept_sword(at(SOLD))).unwrap_err(),
-        ClaimRefusal::NoRoom
-    );
+    let txn = claimed(&heavy, 1_000, &content, &kept_sword(&content, at(SOLD))).unwrap();
+    assert_eq!(txn.gold_delta(), -300);
 }
 
 #[test]
 fn a_kept_item_whose_item_is_gone_is_not_given() {
     let content = content();
     let empty = inventory(&[], &content);
-    let mut entry = kept_sword(at(SOLD));
+    let mut entry = kept_sword(&content, at(SOLD));
     entry.kept.item.item_id = 555_000_999;
     assert_eq!(
         claimed(&empty, 1_000, &content, &entry).unwrap_err(),

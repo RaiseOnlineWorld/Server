@@ -19,9 +19,12 @@
 //! an attempt that did not commit was seen by nobody. A stop after it finds the round finished. When the
 //! answer of step 4 is lost, the director reads the round again and does not decide a second time.
 //!
-//! **The draw** ([`winners`]): prize 1 first; each prize goes to one player, with the chance tickets /
-//! tickets still in the draw; a winner leaves the draw with all tickets, so nobody wins twice and no prize
-//! has two winners. With fewer players than prizes the last prizes stay.
+//! **The draw** ([`winners`], [`LUCKY_DRAW_METHOD`] 2): prize 1 first; each prize goes to one player, with the
+//! chance tickets / tickets still in the draw; the winning ticket leaves the draw, the player's other tickets stay,
+//! so a player with several tickets may win several prizes (official, the events page `/events/lucky-draw` of
+//! 10 Nov 2022: "users with more than one ticket can win more than one prize"), at most one per ticket. No prize
+//! has two winners. With fewer tickets than prizes the last prizes stay. Rounds drawn before (method 1) let a winner
+//! leave with all tickets ([`winners_of_method`] calculates both).
 
 use std::collections::{BTreeMap, HashMap};
 use std::num::NonZeroU32;
@@ -35,6 +38,10 @@ use ro_util::CharacterId;
 use crate::fair_draw::{DrawSeed, DrawStream};
 
 pub mod details;
+
+/// The number of the draw stored with a round's seed: method 1 of [`crate::fair_draw`] for the numbers, and each
+/// prize takes one ticket (Phase 11 WP-D). Method 1 (`fair_draw::DRAW_METHOD`) took all tickets of a winner.
+pub const LUCKY_DRAW_METHOD: i16 = 2;
 
 /// How long a payment may take before the director asks the database what became of it.
 pub const HOLD_LIMIT: SignedDuration = SignedDuration::from_secs(10);
@@ -310,12 +317,12 @@ impl LuckyRound {
     }
 }
 
-/// The prize of a winner.
+/// The prize of a winner; a player that won several prizes has one for each.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Winner {
     /// The player.
     pub character: CharacterId,
-    /// The prize, 1 = drawn first (`winning_group`).
+    /// The prize, 1 = drawn first (one of `winning_groups`).
     pub group_number: i16,
     /// What it is, as pending rewards.
     pub payout: Payout,
@@ -328,6 +335,26 @@ pub struct Payout {
     pub gold: i64,
     /// Items, with their pieces, each above 0.
     pub items: Vec<(ro_util::ItemId, i64)>,
+}
+
+/// The prizes of the winners, one payout for each player in the order of its first prize: a player paid twice under
+/// one round would collide in the pending store (one source, numbered lines).
+pub fn payouts_by_player(winners: &[Winner]) -> Vec<(CharacterId, Payout)> {
+    let mut paid: Vec<(CharacterId, Payout)> = Vec::new();
+    for winner in winners {
+        let at = match paid.iter().position(|(who, _)| *who == winner.character) {
+            Some(at) => at,
+            None => {
+                paid.push((winner.character, Payout::default()));
+                paid.len().saturating_sub(1)
+            }
+        };
+        if let Some((_, payout)) = paid.get_mut(at) {
+            payout.gold = payout.gold.saturating_add(winner.payout.gold);
+            payout.items.extend(winner.payout.items.iter().copied());
+        }
+    }
+    paid
 }
 
 impl Payout {
@@ -380,9 +407,33 @@ pub enum RoundResult {
     },
 }
 
-/// The players that win the prizes 1, 2, 3 … of a round, from its seed and its tickets; the order of
-/// `stored` does not matter. This is also the check of a past draw.
+/// The players that win the prizes 1, 2, 3 … of a round, from its seed and its tickets ([`LUCKY_DRAW_METHOD`]); the
+/// order of `stored` does not matter. A player stands once for each prize it won.
 pub fn winners(seed: DrawSeed, stored: &[StoredTicket], prizes: usize) -> Vec<CharacterId> {
+    drawn(seed, stored, prizes, true)
+}
+
+/// The check of a past draw: its winners by the stored `method`; `None` = a method this server does not know.
+pub fn winners_of_method(
+    method: i16,
+    seed: DrawSeed,
+    stored: &[StoredTicket],
+    prizes: usize,
+) -> Option<Vec<CharacterId>> {
+    match method {
+        crate::fair_draw::DRAW_METHOD => Some(drawn(seed, stored, prizes, false)),
+        LUCKY_DRAW_METHOD => Some(drawn(seed, stored, prizes, true)),
+        _ => None,
+    }
+}
+
+/// The draw: with `one_ticket_a_prize` a won ticket leaves the draw, else all tickets of its player.
+fn drawn(
+    seed: DrawSeed,
+    stored: &[StoredTicket],
+    prizes: usize,
+    one_ticket_a_prize: bool,
+) -> Vec<CharacterId> {
     let by_player: BTreeMap<CharacterId, u64> = stored
         .iter()
         .map(|t| (t.character, u64::from(t.tickets.get())))
@@ -397,7 +448,11 @@ pub fn winners(seed: DrawSeed, stored: &[StoredTicket], prizes: usize) -> Vec<Ch
         let (Some(player), Some(left)) = (players.get(index), tickets.get_mut(index)) else {
             break;
         };
-        *left = 0;
+        *left = if one_ticket_a_prize {
+            left.saturating_sub(1)
+        } else {
+            0
+        };
         winners.push(*player);
     }
     winners

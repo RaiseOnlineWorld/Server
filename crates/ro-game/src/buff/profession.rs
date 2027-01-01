@@ -77,8 +77,8 @@ const GATHERING: [(CraftSytemType, BuffType, BuffType); 7] = [
     ),
 ];
 
-/// The crafting professions.
-const CRAFTING: [CraftSytemType; 10] = [
+/// The crafting professions (also the ten of the grand master level, [`crate::craft::grandmaster`]).
+pub(crate) const CRAFTING: [CraftSytemType; 10] = [
     CraftSytemType::Stonemasonry,
     CraftSytemType::Alchemy,
     CraftSytemType::ArmorSmithing,

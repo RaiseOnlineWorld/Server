@@ -108,6 +108,7 @@ impl Instance {
             Effect::ChangeWalkStyle { player, style } => self.change_walk_style(player, style),
             Effect::SwitchPremium { player, index } => self.switch_premium(player, index),
             Effect::HelperRan { player } => self.helper_ran(player),
+            Effect::Recalled { player } => self.helper_sent_to_town(player),
             Effect::SetMount { player, mount } => self.set_mount(player, mount),
             Effect::SetPet { player, pet } => self.set_pet(player, pet),
             Effect::PetStep { pet, errand, act } => self.step_pet(pet, errand, act),

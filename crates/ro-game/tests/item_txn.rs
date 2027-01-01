@@ -331,6 +331,7 @@ fn world_on(persist: PersistHandle, jobs: mpsc::Receiver<PersistJob>) -> World {
             seal_desk: None,
             shop_key: None,
             rewards: None,
+            broken_pool: None,
         },
     };
     let def = InstanceDef {

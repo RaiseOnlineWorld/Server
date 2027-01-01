@@ -2,9 +2,10 @@
 //!
 //! Every member may give gold, battle points, Rise Cash and action points; no request takes anything out
 //! again (P6-R2). Both sides are one record: the database adds to the clan what it takes from the character,
-//! or neither. Who leaves by itself gets nothing back (F 17977). Who is removed gets half of what it gave,
-//! as far as the clan's balance reaches, and the kick is never refused for money (K227 (1)): the amounts are
-//! computed inside the transaction, from the rows it locked.
+//! or neither. Who leaves by itself gets nothing back (F 17977). Who is removed gets half of what it gave (K227 (1));
+//! the kick is refused while the clan holds less of a currency than the member gave of it (official, F 17977 /
+//! F 17971; K411 (9), which supersedes K227 (1)'s kick that is never refused): the amounts are computed inside the
+//! transaction, from the rows it locked.
 
 use jiff::Timestamp;
 use ro_db::clan::{ClanChange, ClanCurrency, RefundRule};

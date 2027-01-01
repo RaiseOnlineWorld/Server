@@ -383,6 +383,67 @@ async fn destroy_writes_no_economy_row() {
     w.no_job();
 }
 
+/// K412 (1): a thrown-away item joins the item recovery list in the deletion's own transaction, whole, for a
+/// flat 1,000,000 gold; a stackable item (the potions) is never kept (official forum F 31073).
+#[tokio::test]
+async fn a_destroy_keeps_the_thrown_away_item_and_a_stackable_destroy_keeps_nothing() {
+    use ro_db::{RecoverableSource, RecoveryWrite};
+    let mut w = wire().await;
+    // Slot 1: the sword.
+    w.pawn_rpc(&pawn::DestroyInventoryStackParams { slot: Some(1) });
+    let job = w.next_job();
+    assert!(matches!(
+        job.record.ops[..],
+        [ItemOpRecord::Delete { serial: 2, .. }]
+    ));
+    let Some(RecoveryWrite::Keep(kept)) = &job.record.recovery else {
+        panic!("the deletion keeps nothing: {:?}", job.record.recovery);
+    };
+    let rows: Vec<_> = kept
+        .iter()
+        .map(|kept| {
+            (
+                kept.source,
+                kept.item.serial,
+                kept.item.item_id,
+                kept.item.amount,
+                kept.item.duration,
+                kept.sale_price,
+                kept.price,
+            )
+        })
+        .collect();
+    assert_eq!(
+        rows,
+        [(
+            RecoverableSource::ThrownAway,
+            2,
+            SWORD.0,
+            1,
+            100,
+            0,
+            1_000_000
+        )]
+    );
+    assert!(job.record.log.is_empty(), "still no economy row");
+    assert!(job.record.gold.is_none(), "still no gold");
+    job.done.send(Ok(())).unwrap();
+    w.h.tick();
+    w.no_job();
+
+    // Slot 0: the potions, stackable.
+    w.pawn_rpc(&pawn::DestroyInventoryStackParams { slot: Some(0) });
+    let job = w.next_job();
+    assert!(matches!(
+        job.record.ops[..],
+        [ItemOpRecord::Delete { serial: 1, .. }]
+    ));
+    assert_eq!(
+        job.record.recovery, None,
+        "a stackable deletion keeps nothing"
+    );
+}
+
 // ---------------------------------------------------------------- sort and refresh
 
 /// `InventorySortServer` packs the inventory into its first slots by item number, keeping every

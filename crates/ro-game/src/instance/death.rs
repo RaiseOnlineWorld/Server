@@ -16,7 +16,7 @@ use ro_protocol::enums::{EExpChangeProcessTye, PlayerResHpType};
 use ro_util::{Exp, NpcId};
 
 use super::Instance;
-use crate::death::pvp::{KillStreak, PvpLoyalty};
+use crate::death::pvp::{KillStreak, PvpLoyalty, party_share};
 use crate::death::revive::{ReviveRpc, town_spot};
 use crate::death::{Credited, DeathCall, DeathRecord, exp_loss};
 use crate::effect::Effect;
@@ -197,6 +197,27 @@ impl Instance {
         exp_loss::bounded(loss, player.exp)
     }
 
+    /// Who shares the PvP kill of `attacker` (WP-5.5, K413 (6): the whole party, whatever the distance): the killer
+    /// first, then the living members of its party in this instance, as KO pays every live member. A member in
+    /// another instance or zone is not paid from here (ours, guessed).
+    fn kill_sharers(&self, attacker: PlayerId) -> Vec<PlayerId> {
+        let Some(killer) = self.players.get(attacker) else {
+            return Vec::new();
+        };
+        let mut sharers = vec![attacker];
+        for id in self.party_members_here(killer.player.character) {
+            if id != attacker
+                && self
+                    .players
+                    .get(id)
+                    .is_some_and(|member| !member.player.is_dead())
+            {
+                sharers.push(id);
+            }
+        }
+        sharers
+    }
+
     /// The PvP reward of `attacker`'s kill of `victim` ([`crate::death::pvp`]): the streak, the
     /// limit, then the zone's loyalty to both sides with `SendClinetLoyaltyChange`. `false` when the
     /// limit refused the kill: then it counts for nothing (Phase 5 Task 10: for no quest either).
@@ -235,17 +256,39 @@ impl Instance {
             return false;
         }
         let Some(loyalty) = loyalty else {
+            // The Kill Coin of the lucky draw (PN 10.0.6): a rewarded kill of the other nation in Death Valley.
+            self.kill_coin(attacker, victim);
             return true;
         };
-        // The killer's own bonuses, on a kill the zone rewards ([`crate::gain`]).
-        let gained = if earns_no_points {
-            0
+        // WP-5.5, K413 (6): the killer's whole party shares the kill; alone, the killer has it all.
+        let sharers = self.kill_sharers(attacker);
+        let zone_points = if sharers.len() > 1 {
+            party_share(loyalty.killer, sharers.len())
         } else {
-            placed
-                .player
-                .kill_battle_points(loyalty.killer, &self.session.content)
+            loyalty.killer
         };
-        for (id, delta) in [(attacker, gained), (victim, loyalty.victim)] {
+        let mut changes = Vec::with_capacity(sharers.len().saturating_add(1));
+        let mut gained = 0;
+        for id in sharers {
+            // Each one's own bonuses, on a kill the zone rewards ([`crate::gain`]).
+            let earns = if id == attacker {
+                !earns_no_points
+            } else {
+                !self.forbids_action(id, PunishedAction::EarnBattlePoints)
+            };
+            let points = match self.players.get(id) {
+                Some(placed) if earns => placed
+                    .player
+                    .kill_battle_points(zone_points, &self.session.content),
+                _ => 0,
+            };
+            if id == attacker {
+                gained = points;
+            }
+            changes.push((id, points));
+        }
+        changes.push((victim, loyalty.victim));
+        for (id, delta) in changes {
             let Some(placed) = self.players.get_mut(id) else {
                 continue;
             };
@@ -260,6 +303,8 @@ impl Instance {
         {
             self.action_points_of_player(attacker, at);
         }
+        // The Kill Coin of the lucky draw (PN 10.0.6): a rewarded kill of the other nation in Death Valley.
+        self.kill_coin(attacker, victim);
         true
     }
 
@@ -362,9 +407,11 @@ impl Instance {
         // In a room with two teams the team's side, where the room placed it, not the player's nation: teams
         // mix nations outside the nation wars (P9-482).
         let side = revive_side(&placed.player);
-        // In Titan's Arena a fighter falls back to its own clan's base (the official rules).
+        // In Titan's Arena a fighter falls back to its own clan's base (the official rules); in Inferno Temple a member
+        // comes back past its team's last clear room (F 18698).
         let points = self
             .five_clan_revive_points(&placed.player)
+            .or_else(|| self.temple_revive_points(&placed.player))
             .unwrap_or_else(|| town::points_of_side(self, &placed.player, side));
         let blink = self
             .session

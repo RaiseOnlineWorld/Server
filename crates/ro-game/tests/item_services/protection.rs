@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use ro_db::{PasswordHash, PasswordHasher};
 use ro_game::instance::LeaveReason;
-use ro_game::item::service::{SealVerdict, spawn_seal_desk};
+use ro_game::item::service::{SealPurpose, SealVerdict, spawn_seal_desk};
 use ro_game::item::{Container, ItemTxnFailure, SlotRef};
 use ro_game::unit::Life;
 use ro_protocol::enums::{ItemFlag, MerchantState};
@@ -33,6 +33,17 @@ fn request(slot: i32, item: ItemId, password: &str) -> pc::ServerProtectItemPara
         protection_password: Some(FString::new(password)),
     }
 }
+
+/// `s` whose player has an active premium: locking and unlocking need one (official: F 17945, 2025-04-01;
+/// K411).
+fn with_premium(mut s: Services) -> Services {
+    let own = crate::helper::premium(&s, PREMIUM_KIND);
+    s.player_mut().premiums = own;
+    s
+}
+
+/// A premium kind of the test rows (Farm); any active premium will do.
+const PREMIUM_KIND: i16 = 3;
 
 /// The window's answers since `mark`: (item, slot, old flag, new flag).
 fn results(s: &Services, mark: usize) -> Vec<(i32, i32, i32, i32)> {
@@ -64,7 +75,7 @@ async fn one_request_locks_and_unlocks_after_the_commit() {
             ItemFlag::ItemFlagSealedSoulboundlock,
         ),
     ] {
-        let mut s = services().await;
+        let mut s = with_premium(services().await);
         s.player_mut().seal_password = Some(hash());
         let before = flagged(held(1, RED, 1), open);
         s.set_items(&[(inv(3), before)]);
@@ -77,6 +88,12 @@ async fn one_request_locks_and_unlocks_after_the_commit() {
             let check = s.check();
             assert_eq!(check.account, s.player().account);
             assert_eq!(check.stored, Some(hash()));
+            let purpose = if from == open {
+                SealPurpose::Lock
+            } else {
+                SealPurpose::Unlock
+            };
+            assert_eq!(check.purpose, purpose, "K412 (2): the desk knows which");
             assert_eq!(check.password.candidates().collect::<Vec<_>>(), ["1234"]);
             check.reply.send(SealVerdict::Correct).unwrap();
             s.h.tick();
@@ -122,7 +139,7 @@ fn first_protection(s: &mut Services, answer: Result<(), ItemTxnFailure>) {
 /// K193 (2): the first protection creates the password, in the same transaction.
 #[tokio::test]
 async fn the_first_protection_creates_the_password_with_the_item() {
-    let mut s = services().await;
+    let mut s = with_premium(services().await);
     s.set_items(&[(inv(0), held(1, RED, 1))]);
     let mark = s.mark();
     first_protection(&mut s, Err(ItemTxnFailure::Conflict));
@@ -146,7 +163,7 @@ async fn the_first_protection_creates_the_password_with_the_item() {
 
 /// Two costumes, the first of which waits for its password check.
 async fn waiting() -> Services {
-    let mut s = services().await;
+    let mut s = with_premium(services().await);
     s.player_mut().seal_password = Some(hash());
     s.set_items(&[(inv(0), held(1, RED, 1)), (inv(1), held(2, RED, 1))]);
     s.controller_rpc(&request(0, RED, "1234"));
@@ -212,7 +229,7 @@ async fn a_request_the_item_or_the_password_does_not_allow_asks_no_desk() {
         (inv(1), rented),
         (inv(2), locked),
     ];
-    let mut s = services().await;
+    let mut s = with_premium(services().await);
     s.set_items(&items);
     // (slot, item, password, the flag told, a word of the text)
     let cases = [
@@ -225,7 +242,6 @@ async fn a_request_the_item_or_the_password_does_not_allow_asks_no_desk() {
         (0, RED, "12a4", 0, "4 to 9"),
         (0, RED, "", 0, "4 to 9"),
         (0, RED, "1234567890", 0, "4 to 9"),
-        (2, RED, "1234", 100, "no item protection password"),
     ];
     for (slot, item, password, flag, word) in cases {
         s.lines().await;
@@ -250,10 +266,42 @@ async fn a_request_the_item_or_the_password_does_not_allow_asks_no_desk() {
     );
 }
 
+/// K412 (2): a protected item of an account without a seal password now goes to the desk, since only the
+/// desk knows whether the account has 2FA on; without either, the desk refuses it and nothing changes.
+#[tokio::test]
+async fn an_unlock_without_any_password_is_refused_by_the_desk() {
+    let locked = flagged(held(3, RED, 1), PROTECTED);
+    let mut s = with_premium(services().await);
+    s.set_items(&[(inv(2), locked)]);
+    s.lines().await;
+    let mark = s.mark();
+    s.controller_rpc(&request(2, RED, "1234"));
+    let check = s.check();
+    assert_eq!(check.stored, None);
+    assert_eq!(check.purpose, SealPurpose::Unlock);
+    check.reply.send(SealVerdict::NoPassword).unwrap();
+    s.h.tick();
+    s.no_job();
+    assert_eq!(s.item(inv(2)), Some(locked));
+    assert_eq!(results(&s, mark), [(RED.0, 2, 100, 100)]);
+    let lines = s.lines().await;
+    assert!(
+        matches!(&lines[..], [(text, false)] if text.contains("no item protection password")),
+        "{lines:?}"
+    );
+    // An unlock is never answered with a new password, whatever the desk says.
+    s.rest_protection();
+    s.controller_rpc(&request(2, RED, "1234"));
+    s.judge(SealVerdict::New(hash()));
+    s.no_job();
+    assert_eq!(s.item(inv(2)), Some(locked));
+    assert_eq!(s.player().seal_password, None);
+}
+
 /// The desk's refusals: nothing changes, and the line says how long to wait.
 #[tokio::test]
 async fn a_wrong_password_changes_nothing_and_says_how_long_to_wait() {
-    let mut s = services().await;
+    let mut s = with_premium(services().await);
     s.player_mut().seal_password = Some(hash());
     s.set_items(&[(inv(0), held(1, RED, 1))]);
     let minute = Duration::from_secs(60);
@@ -321,7 +369,7 @@ async fn one_check_waits_at_a_time_and_a_lost_one_is_answered() {
 #[tokio::test]
 async fn the_real_desk_checks_the_password_off_the_tick() {
     let desk = spawn_seal_desk(PasswordHasher::for_tests(2), Arc::new(SystemClock));
-    let mut s = served_by(Some(desk)).await;
+    let mut s = with_premium(served_by(Some(desk)).await);
     s.set_items(&[(inv(0), held(1, RED, 1))]);
     let steps = [
         ("4711", true, 100),
@@ -429,4 +477,75 @@ async fn an_answer_for_a_player_that_leaves_starts_nothing() {
     s.h.tick();
     assert!(s.h.instance.player(s.h.viewer).is_none());
     s.no_item_job();
+}
+
+/// Locking and unlocking need an active premium (official: F 17945, 2025-04-01; K411): without one the desk
+/// is not asked, nothing changes, and the line says why.
+#[tokio::test]
+async fn locking_without_premium_is_refused() {
+    let mut s = services().await;
+    s.player_mut().seal_password = Some(hash());
+    assert!(
+        s.player().premiums.active().is_none(),
+        "vacuum guard: no premium"
+    );
+    let items = [(inv(0), held(1, RED, 1))];
+    s.set_items(&items);
+    s.lines().await;
+    let mark = s.mark();
+    s.controller_rpc(&request(0, RED, "1234"));
+    assert!(s.checks.try_recv().is_err(), "no desk");
+    s.no_job();
+    assert_eq!(s.items(), items);
+    assert_eq!(results(&s, mark), [(RED.0, 0, 0, 0)]);
+    let lines = s.lines().await;
+    assert!(
+        matches!(&lines[..], [(text, false)] if text.contains("premium")),
+        "{lines:?}"
+    );
+}
+
+#[tokio::test]
+async fn unlocking_without_premium_is_refused() {
+    let mut s = services().await;
+    s.player_mut().seal_password = Some(hash());
+    let items = [(inv(0), flagged(held(1, RED, 1), PROTECTED))];
+    s.set_items(&items);
+    s.lines().await;
+    let mark = s.mark();
+    s.controller_rpc(&request(0, RED, "1234"));
+    assert!(s.checks.try_recv().is_err(), "no desk");
+    s.no_job();
+    assert_eq!(s.items(), items);
+    let code = i32::from(u8::from(PROTECTED));
+    assert_eq!(results(&s, mark), [(RED.0, 0, code, code)]);
+    let lines = s.lines().await;
+    assert!(
+        matches!(&lines[..], [(text, false)] if text.contains("premium")),
+        "{lines:?}"
+    );
+}
+
+/// A premium that ends while the desk checks the password: the answer finds none and locks nothing.
+#[tokio::test]
+async fn a_premium_that_ends_during_the_check_locks_nothing() {
+    let mut s = with_premium(services().await);
+    s.player_mut().seal_password = Some(hash());
+    let items = [(inv(0), held(1, RED, 1))];
+    s.set_items(&items);
+    s.controller_rpc(&request(0, RED, "1234"));
+    let check = s.check();
+    s.player_mut().premiums = ro_game::premium::Premiums::default();
+    s.lines().await;
+    let mark = s.mark();
+    check.reply.send(SealVerdict::Correct).unwrap();
+    s.h.tick();
+    s.no_job();
+    assert_eq!(s.items(), items);
+    assert_eq!(results(&s, mark), [(RED.0, 0, 0, 0)]);
+    let lines = s.lines().await;
+    assert!(
+        matches!(&lines[..], [(text, false)] if text.contains("premium")),
+        "{lines:?}"
+    );
 }

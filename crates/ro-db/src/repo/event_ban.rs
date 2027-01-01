@@ -1,11 +1,19 @@
 //! Who left a running event, and who is barred for it (`game.character_event_ban`,
 //! `docs/data/tables/character_event_ban.md`; Phase 7 Task 14). The rule is the caller's: this only keeps the
 //! numbers, one row per character and event zone.
+//!
+//! **A GM's event ban counted in events** (`game.character_event_ban_by_count`, K413 (3); official ladder F 19955):
+//! [`EventBanRepo::ban_by_count`] gives it, verifying the GM in its own transaction (K240 (5)); every occurrence
+//! that ends counts it down ([`crate::EventRunRepo::close`]); [`EventBanRepo::banned_by_count`] names who still has
+//! events left.
+
+use std::num::NonZeroU8;
 
 use jiff::Timestamp;
-use ro_util::{CharacterId, EventId, ZoneId};
+use ro_util::{AccountId, CharacterId, EventId, ZoneId};
 use sqlx::PgPool;
 
+use super::moderation::{PunishmentOwner, PunishmentRefusal, verify_in};
 use crate::{DbError, EventRunId};
 
 /// The leaves of one character from the event of one zone; the default = no row.
@@ -165,5 +173,79 @@ impl EventBanRepo {
         .execute(&mut *tx)
         .await?;
         tx.commit().await.map_err(DbError::commit)
+    }
+
+    /// The GM of the account `gm` bars `character` from the next `events` events, because of `reason`, at `at`:
+    /// written in one transaction with the GM's check ([`verify_in`]: a full GM with an active account, the
+    /// target no GM). A ban that stands already keeps the larger number of events left (ours, guessed). The
+    /// caller names a reason; the table refuses an empty one.
+    ///
+    /// # Errors
+    /// [`DbError`]; the inner refusal when the order is not carried out (nothing written).
+    pub async fn ban_by_count(
+        &self,
+        gm: AccountId,
+        character: CharacterId,
+        events: NonZeroU8,
+        reason: &str,
+        at: Timestamp,
+    ) -> Result<Result<(), PunishmentRefusal>, DbError> {
+        let mut tx = self.pool.begin().await?;
+        if let Err(refusal) = verify_in(
+            &mut tx,
+            gm,
+            Some(PunishmentOwner::Character(character)),
+            true,
+        )
+        .await?
+        {
+            return Ok(Err(refusal));
+        }
+        sqlx::query!(
+            "INSERT INTO game.character_event_ban_by_count
+                 (character_id, events_left, given_by_account_id, given_at, reason)
+             VALUES ($1, $2, $3, TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond', $5)
+             ON CONFLICT (character_id) DO UPDATE
+             SET events_left = GREATEST(game.character_event_ban_by_count.events_left, EXCLUDED.events_left),
+                 given_by_account_id = EXCLUDED.given_by_account_id,
+                 given_at = EXCLUDED.given_at, reason = EXCLUDED.reason",
+            character.0,
+            i16::from(events.get()),
+            gm.0,
+            at.as_microsecond(),
+            reason.trim(),
+        )
+        .execute(&mut *tx)
+        .await?;
+        // A commit whose answer was lost is told apart (`DbError::CommitUnknown`).
+        tx.commit().await.map_err(DbError::commit)?;
+        Ok(Ok(()))
+    }
+
+    /// Those of `characters` that a GM's ban still bars from events, with the events left, by character.
+    ///
+    /// # Errors
+    /// [`DbError`].
+    pub async fn banned_by_count(
+        &self,
+        characters: &[CharacterId],
+    ) -> Result<Vec<(CharacterId, u8)>, DbError> {
+        let ids: Vec<i64> = characters.iter().map(|character| character.0).collect();
+        let rows = sqlx::query!(
+            "SELECT character_id, events_left FROM game.character_event_ban_by_count
+             WHERE character_id = ANY($1) ORDER BY character_id",
+            &ids[..],
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        Ok(rows
+            .into_iter()
+            .map(|row| {
+                (
+                    CharacterId(row.character_id),
+                    u8::try_from(row.events_left).unwrap_or(u8::MAX),
+                )
+            })
+            .collect())
     }
 }

@@ -86,6 +86,53 @@ value = "authorized"
 source = "official /login responses (prototype login-cache/*.json; logs/server_fullproxy2.log:147, server_fullproxy3.log:147)"
 status = "observed"
 
+# `redirect` of a /login whose account has 2FA on (K414 (4)): the client opens its two-factor step and sends the code
+# to /security with this answer's token.
+[[fact]]
+key = "http.login.redirect_security"
+value = "security"
+source = "MMOPlayerState_C kismet of build 2026-12-23: On Response Login_0 compares redirect == \"security\" and calls SecurritySystemLogin (docs/phase-11/re-p11-a2-followup-CORRECTION-login-2fa.md Q1)"
+status = "verified"
+
+# `message` of a /login that waits for the 2FA code.
+[[fact]]
+key = "http.login.message_security"
+value = "Doğrulama uygulamandaki 6 haneli kodu gir."
+source = "our text (K414 (4)): the branch reads message; no official answer of a 2FA account was recorded"
+status = "guessed"
+
+# `message` of an accepted /security.
+[[fact]]
+key = "http.security.message"
+value = "Doğrulama başarılı."
+source = "our text (K414 (4)): On Response Security reads message; no official answer was recorded"
+status = "guessed"
+
+# Refusals of /security (K414 (4)): the client shows the message of the envelope. Our texts.
+[[fact]]
+key = "http.refusal.two_factor_wrong"
+value = "The code is wrong or was used already. Type the current code of your authenticator app."
+source = "our text: no official refusal was recorded"
+status = "guessed"
+
+[[fact]]
+key = "http.refusal.two_factor_wait"
+value = "Too many wrong codes. Please wait a few minutes and try again."
+source = "our text; the wait is the item lock's (K198 (1), one count per account)"
+status = "guessed"
+
+[[fact]]
+key = "http.refusal.two_factor_expired"
+value = "The time for the code is over. Please log in again."
+source = "our text; the time is guessed (ro_login::two_factor::CODE_WINDOW)"
+status = "guessed"
+
+[[fact]]
+key = "http.refusal.two_factor_not_asked"
+value = "No code is asked for this login. Please log in again."
+source = "our text: a /security without a login that waits for a code"
+status = "guessed"
+
 # `message` of an accepted /login.
 [[fact]]
 key = "http.login.message"
@@ -306,3 +353,22 @@ key = "http.token.world_route_bytes"
 value = 32
 source = "64 lower-case hexadecimal characters in every official character ticket (prototype logs/server_fullproxy2.log:189,191, server_fullproxy3.log:189,191); decision K123: random bytes, stored per character and instance"
 status = "guessed"
+
+# --- The two-factor step of the game login (K414 (4), K412 (2)) -----------------------------------
+# The client's 2FA step is an authenticated HTTP JSON request (`GatedJsonRequest`: `Authorization` header with
+# the login token, a JSON body set with SetStringField) to the web login backend, not a zone record. Only this
+# literal is settled (docs/phase-11/re-p11-a2-login-2fa.md and its follow-up re-p11-a2-followup-login-2fa-wire.md
+# agree on it); the route, the step-1 answer that opens the 2FA screen and the reply's keys are contradicted between
+# the RE readings and the recorded official /login traffic, so the server serves none of it yet
+# (docs/phase-11/forum-items.md).
+
+# The value of the body's `action` field that asks the backend to send the 6-digit code.
+[[fact]]
+key = "http.two_factor.send_mail_action"
+value = "send_mail"
+source = "MainMenu_C kismet of build 2026-12-23: SetStringField(\"action\", \"send_mail\") on the GatedJsonRequest of the security step (docs/phase-11/re-p11-a2-login-2fa.md, RE A2)"
+status = "verified"
+
+# The reply of the 2FA step is NOT catalogued: RE A2 reads it as `message` = SUCCESS! / ERROR!, the follow-up
+# (docs/phase-11/re-p11-a2-followup-login-2fa-wire.md (e)) as `type` = success plus `message`. Until one reading is
+# settled, no value of it is a fact (R-PROTO-1).

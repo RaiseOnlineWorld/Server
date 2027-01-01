@@ -1,0 +1,61 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.character_id, c.name, t.ticket_count,\n                      ARRAY(SELECT g.value::int2 FROM jsonb_array_elements_text(t.winning_groups)\n                            WITH ORDINALITY AS g(value, position) ORDER BY g.position) AS \"winning_groups!\"\n             FROM game.lucky_draw_ticket AS t JOIN game.character AS c USING (character_id)\n             WHERE t.event_run_id = $1 AND (NOT $2::bool OR jsonb_array_length(t.winning_groups) > 0)\n             ORDER BY CASE WHEN $2::bool THEN (t.winning_groups->>0)::int2 END,\n                      t.ticket_count DESC, t.character_id\n             LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "character_id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "game.lucky_draw_ticket",
+            "name": "character_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "game.\"character\"",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "ticket_count",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.lucky_draw_ticket",
+            "name": "ticket_count"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "winning_groups!",
+        "type_info": "Int2Array",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Bool",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "2e3a6e1b48a9212925726774c72a77c9a7d258a95002bdeef250787053ec7326"
+}

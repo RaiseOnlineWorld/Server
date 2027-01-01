@@ -40,12 +40,11 @@ basis = "server: new"
 note = "items paid for all of them: `{\"<item id>\": pieces}`"
 
 [[column]]
-target = "winning_group"
-ty = "smallint"
-nullable = true
+target = "winning_groups"
+ty = "jsonb"
 status = "guessed"
 basis = "server: new"
-note = "the prize that was won (`group_number`)"
+note = "the prizes that were won: `[<group_number>, ...]`, 1 = drawn first, at most one per ticket; `[]` = none (game 0975)"
 
 [[column]]
 target = "refunded_at"

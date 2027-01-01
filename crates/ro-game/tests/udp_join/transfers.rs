@@ -225,6 +225,7 @@ async fn an_issued_transfer_sends_teleport_user_succes_then_leaves_with_the_dest
             PersistJob::Trade(_) => panic!("nobody traded"),
             PersistJob::Social(_) => panic!("nobody paid a social service"),
             PersistJob::Quest(_) => panic!("nobody has a quest"),
+            PersistJob::DetachedPoints { .. } => panic!("no detached stay"),
         }
     };
     assert_eq!(saved.zone_id, common::LUNASKAR);
@@ -381,6 +382,7 @@ async fn a_gm_transfer_without_a_position_lands_on_the_zones_town_point() {
             PersistJob::Trade(_) => panic!("nobody traded"),
             PersistJob::Social(_) => panic!("nobody paid a social service"),
             PersistJob::Quest(_) => panic!("nobody has a quest"),
+            PersistJob::DetachedPoints { .. } => panic!("no detached stay"),
         }
     };
     assert_eq!(saved.zone_id, common::LUNASKAR);
@@ -489,6 +491,7 @@ async fn position_is_kept_across_the_change() {
             PersistJob::Trade(_) => panic!("nobody traded"),
             PersistJob::Social(_) => panic!("nobody paid a social service"),
             PersistJob::Quest(_) => panic!("nobody has a quest"),
+            PersistJob::DetachedPoints { .. } => panic!("no detached stay"),
         }
     };
     assert_eq!(saved.zone_id, common::DORION);
@@ -573,6 +576,7 @@ async fn a_gm_channel_move_lands_at_its_position_on_the_asked_channel() {
             PersistJob::Trade(_) => panic!("nobody traded"),
             PersistJob::Social(_) => panic!("nobody paid a social service"),
             PersistJob::Quest(_) => panic!("nobody has a quest"),
+            PersistJob::DetachedPoints { .. } => panic!("no detached stay"),
         }
     };
     assert_eq!(saved.zone_id, common::DORION);
@@ -614,6 +618,7 @@ async fn a_connected_player_with_a_pending_exchange_leaves_after_the_commit_and_
             seal_desk: None,
             shop_key: None,
             rewards: None,
+            broken_pool: None,
         };
     })
     .await;
@@ -656,6 +661,7 @@ async fn a_connected_player_with_a_pending_exchange_leaves_after_the_commit_and_
             PersistJob::Trade(_) => panic!("nobody traded"),
             PersistJob::Social(_) => panic!("nobody paid a social service"),
             PersistJob::Quest(_) => panic!("nobody has a quest"),
+            PersistJob::DetachedPoints { .. } => panic!("no detached stay"),
         }
     };
 
@@ -700,6 +706,7 @@ async fn a_connected_player_with_a_pending_exchange_leaves_after_the_commit_and_
             PersistJob::Trade(_) => panic!("nobody traded"),
             PersistJob::Social(_) => panic!("nobody paid a social service"),
             PersistJob::Quest(_) => panic!("nobody has a quest"),
+            PersistJob::DetachedPoints { .. } => panic!("no detached stay"),
         }
     };
     assert_eq!(saved.id, h.character);

@@ -6,6 +6,8 @@
 //! - The dynamic opens of `BP_NPC_Base_C` of the official session 2026-12-12
 //!   (`tests/golden/2026-12-04/phase3/official/udp-opens.jsonl`, Task 17's `convert-opens`): the
 //!   property tape of each open.
+//! - The property updates of `BP_NPC_Base_C` of the same session (`udp-npc-updates.jsonl`, P11-103's
+//!   `convert-npc-updates`): `hp` alone, `bHidden` true alone, `bHidden` false with `hp`.
 //! - The monster entries of s2c 0x03/0x05 of the twelve existing kills
 //!   (`tests/golden/2026-12-04/phase3/existing/combat-*.jsonl`, Task 15a's `convert-combat`).
 //! - The monsters' movement states s2c 0x02/0x02 of the same kills
@@ -286,6 +288,107 @@ fn dynamic_open_matches_the_captured_opens() {
     assert_eq!(exact, NPC_OPENS_EXACT);
     assert_eq!(falling_opens, 1, "one open of a falling monster");
     assert_eq!(compared, NPC_OPENS);
+}
+
+// ------------------------------------------------------------------------------------------------
+// The property updates (P11-103, G-P3-48)
+// ------------------------------------------------------------------------------------------------
+
+/// The captured property updates of each kind in `udp-npc-updates.jsonl` (`ro-pcap convert-npc-updates --per-kind 3`).
+const NPC_UPDATES_PER_KIND: usize = 3;
+
+/// A maximum HP above every captured HP: it stays the same through an update, as the monster's does.
+const UPDATE_MAX_HP: i32 = 10_000_000;
+
+/// P11-103 (G-P3-48, R-PROTO-8): the property updates of the spawned NPCs' channels of the official session 2026-12-12
+/// (`udp-npc-updates.jsonl`, `ro-pcap convert-npc-updates`) are the updates our NPC writes when its state changes as
+/// the update says, bit for bit: `hp` alone after a hit or a regeneration tick (a corpse at 0), `bHidden` true alone
+/// when the corpse time ends, `bHidden` false with `hp` at the respawn. The NPC replicates its state before the change,
+/// the sent state is taken as clean, and the change's dirty fields are written. The sample counts come first.
+#[test]
+fn an_npc_writes_the_captured_property_updates() {
+    let fx = load_fixture_from(&golden_root(), "official", "udp-npc-updates").unwrap();
+    assert_non_vacuous(fx.records.len(), &fx);
+    let (mut instance, key) = instance_with_a_monster();
+    let mut per_kind: std::collections::BTreeMap<String, usize> = Default::default();
+    for record in &fx.records {
+        let source = record["source_ref"].as_str().unwrap();
+        let kind = record["kind"].as_str().unwrap();
+        let n = usize::try_from(record["tape_bits"].as_u64().unwrap()).unwrap();
+        let bytes = hex::decode(record["tape_hex"].as_str().unwrap()).unwrap();
+        let tape = BpNpcBaseCRep::read_props(&mut BitReader::new(&bytes, n), &mut AnyRefs).unwrap();
+        let v = &tape.values;
+        let now = std::time::Instant::now();
+        let corpse = NpcLife::Corpse { until: now };
+        let gone = NpcLife::AwaitingRespawn { at: now };
+        let (before, after) = match kind {
+            "hp" => {
+                let hp = *v.hp.value().unwrap();
+                let life = if hp == 0 { corpse } else { NpcLife::Alive };
+                ((hp.saturating_add(1), NpcLife::Alive), (hp, life))
+            }
+            "corpse_end" => ((0, corpse), (0, gone)),
+            "respawn" => ((0, gone), (*v.hp.value().unwrap(), NpcLife::Alive)),
+            other => panic!("{source}: an unknown kind {other}"),
+        };
+        let mut rep = BpNpcBaseCRep::default();
+        {
+            let npc = instance.npc_mut(key).unwrap();
+            npc.unit.max_health = UPDATE_MAX_HP;
+            npc.unit.health = before.0;
+            npc.life = before.1;
+        }
+        instance.npc(key).unwrap().replicate(&mut rep);
+        rep.clear_dirty();
+        {
+            let npc = instance.npc_mut(key).unwrap();
+            npc.unit.health = after.0;
+            npc.life = after.1;
+        }
+        instance.npc(key).unwrap().replicate(&mut rep);
+        let ours = rep.dirty_mask();
+        assert_eq!(ours, tape.received, "{source}: the fields of the update");
+        let mut w = BitWriter::new();
+        rep.write_props(&mut w, &ours, &mut AnyRefs).unwrap();
+        let m = w.num_bits();
+        assert_eq!(bits_of(&w.finish(false), m), bits_of(&bytes, n), "{source}");
+        *per_kind.entry(kind.to_owned()).or_default() += 1;
+    }
+    let expected: std::collections::BTreeMap<String, usize> = ["corpse_end", "hp", "respawn"]
+        .into_iter()
+        .map(|kind| (kind.to_owned(), NPC_UPDATES_PER_KIND))
+        .collect();
+    assert_eq!(per_kind, expected);
+}
+
+/// P11-102 (G-P3-33, R-PROTO-8): the s2c 0x26 of window W5 that `ro-pcap convert-combat` cut from the official session
+/// 2026-12-12 (`manifest-windows.toml`, `combat-windows.jsonl`) are the records the monster writes itself with the
+/// captured actor and montage index, byte for byte. The window's record count is checked first.
+// covers: tcp:0x26:ai_play_montage
+#[test]
+fn a_monster_writes_the_captured_window_montages() {
+    let fx = load_fixture_from(&golden_root(), "official", "combat-windows").unwrap();
+    let captured: Vec<Vec<u8>> = fx
+        .records
+        .iter()
+        .filter(|row| row["kill"] == "W5")
+        .map(|row| hex::decode(row["payload_hex"].as_str().unwrap()).unwrap())
+        .collect();
+    assert_eq!(captured.len(), 3, "the manifest's first");
+    let (mut instance, key) = instance_with_a_monster();
+    for bytes in captured {
+        let Ok(TcpMessage::AiPlayMontage(montage)) = decode_tcp(Dir::S2C, &bytes) else {
+            panic!("W5 holds montages only");
+        };
+        let body = instance.npc_mut(key).unwrap();
+        body.actor_id = ActorId::new(montage.actor_id).unwrap();
+        let record = body.animation_record(ro_game::npc::NpcAnimationKind::BasicAttack {
+            variant: montage.montage_index,
+        });
+        let mut ours = Vec::new();
+        record.encode(&mut ours).unwrap();
+        assert_eq!(ours, bytes);
+    }
 }
 
 // ------------------------------------------------------------------------------------------------

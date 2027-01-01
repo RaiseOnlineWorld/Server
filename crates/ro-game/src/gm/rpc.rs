@@ -237,6 +237,15 @@ pub enum GmCall {
         /// at their empty values; a give that sets one is not served ([`super::items`]).
         plain: bool,
     },
+    /// `Server_GmGiveRewardEx(strPlayerName, iRewardType, iRewardCount)` (P11-024, [`super::reward`]).
+    GiveReward {
+        /// The target's name.
+        name: String,
+        /// `iRewardType`: 1 experience, 2 gold, 3 battle points, 4 action points; any other is refused.
+        kind: u8,
+        /// `iRewardCount`.
+        amount: i64,
+    },
     /// `Server_GmGetUserInventory(strPlayerName)`: `Client_OutputInventoryDetails` answers.
     GetUserInventory {
         /// The target's name.
@@ -343,6 +352,7 @@ impl GmCall {
             Self::GiveItem { plain: false, .. } => Err(GmError::NotServed(
                 "a give with runes, a time or a flag (their meanings are open)",
             )),
+            Self::GiveReward { kind, amount, .. } => super::reward::check(*kind, *amount),
             Self::BonusEvent {
                 kind,
                 percent,
@@ -438,6 +448,7 @@ impl GmCall {
             Self::AddAttackDamage { .. } => ssc::ServerUpdateForceAttackDamageGmEventParams::NAME,
             Self::Target(call) => call.rpc(),
             Self::GiveItem { .. } => ssc::ServerGmGiveRewardItemParams::NAME,
+            Self::GiveReward { .. } => ssc::ServerGmGiveRewardExParams::NAME,
             Self::QuestOperation { .. } => ssc::ServerGmQuestOperationParams::NAME,
             Self::SummonParty { .. } => ssc::ServerGmSummonPartyParams::NAME,
             Self::GetUserInventory { .. } => ssc::ServerGmGetUserInventoryParams::NAME,

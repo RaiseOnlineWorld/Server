@@ -174,7 +174,7 @@ impl BonusUpdate {
 }
 
 /// The rate of `kind`.
-fn rate_mut(rates: &mut AreaRates, kind: BonusKind) -> &mut u16 {
+pub(crate) fn rate_mut(rates: &mut AreaRates, kind: BonusKind) -> &mut u16 {
     match kind {
         BonusKind::Experience => &mut rates.experience,
         BonusKind::Gold => &mut rates.gold,
@@ -184,7 +184,7 @@ fn rate_mut(rates: &mut AreaRates, kind: BonusKind) -> &mut u16 {
     }
 }
 
-const fn name(kind: BonusKind) -> &'static str {
+pub(crate) const fn name(kind: BonusKind) -> &'static str {
     match kind {
         BonusKind::Experience => "experience",
         BonusKind::Gold => "gold",
@@ -195,7 +195,7 @@ const fn name(kind: BonusKind) -> &'static str {
 }
 
 /// Whole minutes, a begun one counted.
-fn minutes_left(left: Duration) -> u64 {
+pub(crate) fn minutes_left(left: Duration) -> u64 {
     left.as_secs()
         .saturating_add(u64::from(left.subsec_nanos() > 0))
         .div_ceil(SECONDS_PER_MINUTE)

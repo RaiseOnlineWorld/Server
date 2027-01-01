@@ -23,6 +23,10 @@ mod accessory;
 mod announce;
 #[path = "upgrade/anvil.rs"]
 mod anvil;
+#[path = "upgrade/arcstone.rs"]
+mod arcstone;
+#[path = "upgrade/broken_pool.rs"]
+mod broken_pool;
 mod common;
 #[path = "upgrade/content.rs"]
 mod content;

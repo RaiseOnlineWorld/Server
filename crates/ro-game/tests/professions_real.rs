@@ -402,6 +402,50 @@ async fn a_new_character_crafts_a_recipe_of_every_profession() {
     }
 }
 
+/// The Treasure Token of the Mount Race (places 4 to 10, PN 9.0.4): nine of them make one Royal Chest at Craft > Other
+/// (official guide F 16917, F 19479). The recipe is the client's own (`Exchanging/HalHal/TreasureToken`, listed in
+/// `DT_NonCareer_Craft_ExchangeDB`), so a player crafts it like any other exchange.
+#[tokio::test]
+async fn nine_treasure_tokens_make_a_royal_chest() {
+    const TREASURE_TOKEN: ItemId = ItemId(385_065_000);
+    const ROYAL_CHEST: ItemId = ItemId(385_054_000);
+    let content = content().await;
+    let recipe = content
+        .professions
+        .recipes()
+        .find(|recipe| {
+            recipe
+                .asset
+                .ends_with("/HalHal/TreasureToken.TreasureToken")
+        })
+        .expect("the recipe of the Treasure Token");
+    let inputs: Vec<(ItemId, u32)> = recipe.inputs.iter().map(|i| (i.item, i.amount)).collect();
+    assert_eq!(inputs, [(TREASURE_TOKEN, 9)]);
+    // No profession: a non-career exchange.
+    assert_eq!(recipe.crafting_type, CraftSytemType::None);
+    let mut r = Real::new(&content).await;
+    let token = content.items.get(TREASURE_TOKEN).unwrap();
+    if token.is_stack() {
+        r.carry(&[(TREASURE_TOKEN, 9)]);
+    } else {
+        r.carry(&[(TREASURE_TOKEN, 1); 9]);
+    }
+    r.player_mut().weight.maximum = i32::MAX;
+    let mark = r.mark();
+    r.send(&social::ServerCraftingStartParams::default(), true);
+    r.wait(Duration::from_secs_f32(recipe.success_time_s.max(1.0)));
+    let run = social::ServerRunCraftingExchangeParams {
+        crafting_exchange_info: Some(asset(&recipe.asset)),
+    };
+    r.send(&run, true);
+    r.commit();
+    let told = r.told::<social::ClientCraftExchangeResultParams>(mark);
+    assert_eq!(told.len(), 1);
+    assert_eq!(told[0].i_result_code.unwrap_or(0), 0);
+    assert!(r.holds(ROYAL_CHEST), "the Royal Chest");
+    assert!(!r.holds(TREASURE_TOKEN), "the nine tokens are used up");
+}
+
 /// An item `rule` takes: of its quality, not upgraded, weighing something.
 fn item_of(rule: &DismantleRule, content: &Content) -> Option<ItemId> {
     content

@@ -169,7 +169,7 @@ The new place is anywhere in the level, not near the old one. The time of a resp
 | Within 2,000 cm in 3D; `MaxPlayerPosses` players; the order distance, full, already gathering, then the rest | read (`0x145686370`); the place of the emptied node (8), mount, busy among them `guessed` |
 | Waits of 120 s (premium row; Craft 30 s; the 120 also in the patch notes 9.5.0) after a channel change, a teleport skill, and before another profession; told as a line of the item log | read (`0x145674780`, `0x1457CB380`); carrier and wording `guessed` |
 | The worn tool of the node's profession in slots 24 to 30, any upgrade step; unbroken; for the player's level and profession level | slots captured; upgrade step = same family `guessed` |
-| A tool no node lists (levels 40, 50) works as the best listed one below it | `guessed` |
+| A Legendary tool (level 40) works through an entry of its own family that the loader adds to every node listing a tool: the official time of the material level (forum F 30893, 2026-07-14), the experience and drops of the best listed entry, never slower than it (`ro_content::gathering::official`); a Mythic tool (level 50), listed nowhere, works as the best entry not above it, now the Legendary one | Legendary times official (forum F 30893); the copied experience and drops and the Mythic rule `guessed` |
 | A turn lasts `DropTime` seconds, doubled without a premium or with Elite, / (1 + class, premium, set, rune, title and tool percents), 1 to 100 s | observed and published (section 1d); that Royal, Craft and the two old premiums do not double follows from the wording "other premiums"; the 100 s and the rune's share `guessed` |
 | One entry of the node's list per turn, every entry equally likely, one piece; two on the double roll | proven by the published shares (section 1e; K239); the roll as in fishing |
 | An operator's rows in `gathering_item` / `gathering_item_group` replace the list: `Droprate` of 10,000 | `guessed` |
@@ -179,7 +179,7 @@ The new place is anywhere in the level, not near the old one. The time of a resp
 | An emptied node breaks for 3.8 s, then is hidden until `SpawnTime` seconds after the last turn, and comes back elsewhere | states and break observed; the unit of `SpawnTime` `guessed` |
 | A turn wears the tool of the profession by 6 or 7; a broken one ends the gathering with code 3 | observed (section 1f); the range `guessed` |
 
-33 nodes of level 50 in Death Valley (Golden Rain Tree, Dream Tree, Mythril) list no tool: they answer 21. Seven boss nodes ask for grand master level 3, which nobody has yet.
+33 nodes of level 50 in Death Valley (Golden Rain Tree, Dream Tree, Mythril) list no tool: they answer 21. The official table (F 30893) gives their Legendary times, but no source gives their drops or experience, so they stay closed (Phase 11 forum work package 4). Seven Ancient nodes ask for grand master level 3: since Phase 11 the grand master level is the lowest crafting level / 10 (forum F 20932), their experience 1000 a turn and their lists the official pools (forum F 30986, K411 (16); `ro_content::gathering::official`).
 
 ## 5. Open
 

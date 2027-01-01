@@ -38,6 +38,8 @@ mod diff_tests;
 #[cfg(test)]
 mod export_tests;
 #[cfg(test)]
+mod inferno_tests;
+#[cfg(test)]
 mod room_events_tests;
 #[cfg(test)]
 mod seed_tests;

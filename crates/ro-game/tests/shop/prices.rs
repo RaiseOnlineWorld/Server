@@ -76,6 +76,43 @@ fn purchase_whose_total_exceeds_the_cap_is_refused() {
     );
 }
 
+/// WP-2.2, K412 (7): the kingdom's tax is paid on top of the price. The client's own check sums the price only (RE
+/// 1c69bafcb), so gold that covers the price but not the tax passes it and is refused here with the answer of any
+/// purchase the gold does not cover (`BuyingErrorCode` 6); with the tax covered the check names price and tax apart.
+#[test]
+fn the_kingdom_tax_is_paid_on_top_and_refused_as_too_little_gold() {
+    use ro_game::world::ranking::kingdom::TaxRate;
+    let line = ro_game::shop::BuyLine {
+        item: INGOT,
+        count: 2,
+    };
+    let three = TaxRate::new(3).unwrap();
+    let (short, content) = lone_player(&[], Gold(1_544_999_999));
+    let list = content.shops.list(LIST).unwrap();
+    assert_eq!(
+        buy::check(&short, list, &[line], &content),
+        Ok(1_500_000_000),
+        "the price alone is covered"
+    );
+    let refused = buy::check_taxed(&short, list, &[line], &content, three);
+    assert_eq!(refused, Err(ShopRefusal::NoGold));
+    assert_eq!(
+        refused.unwrap_err().buying_code(),
+        ShopRefusal::NoGold.buying_code(),
+        "the same answer as any purchase without the gold"
+    );
+    let (paying, content) = lone_player(&[], Gold(1_545_000_000));
+    let list = content.shops.list(LIST).unwrap();
+    assert_eq!(
+        buy::check_taxed(&paying, list, &[line], &content, three),
+        Ok((1_500_000_000, 45_000_000))
+    );
+    assert_eq!(
+        buy::check_taxed(&paying, list, &[line], &content, TaxRate::default()),
+        Ok((1_500_000_000, 0))
+    );
+}
+
 #[test]
 fn sell_check_returns_the_client_codes_in_the_body_order() {
     let items = [

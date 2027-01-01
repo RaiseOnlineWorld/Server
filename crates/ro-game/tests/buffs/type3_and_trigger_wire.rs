@@ -7,12 +7,15 @@
 //!   observers still get the 0x02 (guessed).
 //! - s2c 0x81/0x01 `magic_trigger_update_base` (G-P3-85): a death drops the charges of each held trigger and
 //!   tells each as the trigger's reset, the client's `OnUpdateMagicTrigger(base, 0)` (RE8-12; guessed).
+//! - s2c 0x81/0x04 `magic_trigger_execute` (P11-061, BATCH23-P): a trigger that fires and works tells its owner
+//!   its execution type, its base and the name of the unit it fired on, after the reset (guessed).
 
 use std::time::Duration;
 
 use glam::Vec3;
 use ro_content::{MagicId, MagicTrigger, MagicTriggerId};
 use ro_game::buff::{AppliedAmounts, Buff, BuffType};
+use ro_game::combat::{DamageOutcome, HitBand};
 use ro_game::effect::Effect;
 use ro_game::magic::trigger::ChargeOutcome;
 use ro_game::magic::{OverTimeKind, OverTimeSlot};
@@ -21,11 +24,13 @@ use ro_protocol::TcpMessage;
 use ro_protocol::enums::{
     EMagicTriggerBaseType, EMagicTriggerChargeType, EMagicTriggerExecutionTypes,
 };
+use ro_protocol::tcp::MagicTriggerExecute;
+use ro_protocol::text::AnsiString;
 use ro_util::Clock;
 
 use crate::remote::{Harness, VIEWER};
 use crate::skills;
-use crate::wire::viewer;
+use crate::wire::{viewer, viewer_with};
 
 /// A trigger base of the build (`Keen Strike`'s row in `tests/magic/records.rs`).
 const BASE: i32 = 30_154_864;
@@ -196,5 +201,98 @@ async fn a_death_tells_each_held_trigger_its_reset() {
             .iter()
             .any(|m| matches!(m, TcpMessage::MagicTriggerUpdateCharge(_))),
         "no charge count: {msgs:?}"
+    );
+}
+
+/// The trigger [`BASE`] that fires on its first counted hit, with `execution_type` and the chance `rate` (of
+/// 10,000).
+fn firing_trigger(execution_type: EMagicTriggerExecutionTypes, rate: i32) -> MagicTrigger {
+    MagicTrigger {
+        base_id: MagicTriggerId(BASE),
+        base_type: EMagicTriggerBaseType::WarriorSkills,
+        required_charge_count: 1,
+        charge_cooldown: Duration::ZERO,
+        resets_on_death: true,
+        charge_type: EMagicTriggerChargeType::TriggerTarget,
+        trigger_success_rate: rate,
+        execution_type,
+        executed_magic: None,
+        charge_lifetime: Duration::from_secs(15),
+    }
+}
+
+/// The records of the viewer after its hit of [`BASE`] lands on the monster.
+async fn records_of_a_hit(h: &mut Harness) -> Vec<TcpMessage> {
+    let _ = h.tcp.drain().await;
+    let outcome = DamageOutcome {
+        damage: 50,
+        band: Some(HitBand::Success),
+        refusal: None,
+        drains: ro_game::combat::elemental::Drains::default(),
+        side: ro_game::combat::damage::SideEffects::default(),
+        mage_magic: false,
+    };
+    let target = monster(h);
+    h.instance.apply(&mut vec![Effect::SkillHit {
+        attacker: UnitRef::Player(h.viewer),
+        target,
+        magic: MagicId(BASE),
+        outcome,
+        arrow: false,
+    }]);
+    step(h);
+    h.tcp.drain().await
+}
+
+/// P11-061 (RE dc1bf1758): a trigger that fires and works tells its owner with 0x81/0x04 the row's
+/// `EMagicTriggerExecutionTypes`, its base and the name of the unit the hit met, after the reset of its
+/// charges (0x81/0x01); one that fires without working (its chance missed) tells the reset alone.
+// covers: tcp:0x81:magic_trigger_execute
+#[tokio::test]
+async fn a_fired_trigger_tells_its_owner_the_execution_after_the_reset() {
+    let execution = EMagicTriggerExecutionTypes::ExecutionClearTarget;
+    let mut h = viewer_with(|b| b.magic_trigger(firing_trigger(execution, 10_000))).await;
+    let msgs = records_of_a_hit(&mut h).await;
+    let reset = msgs.iter().position(
+        |m| matches!(m, TcpMessage::MagicTriggerUpdateBase(r) if r.trigger_base_num == BASE),
+    );
+    assert!(reset.is_some(), "vacuum guard: the trigger fired: {msgs:?}");
+    let executed: Vec<(usize, &MagicTriggerExecute)> = msgs
+        .iter()
+        .enumerate()
+        .filter_map(|(i, m)| match m {
+            TcpMessage::MagicTriggerExecute(r) => Some((i, r)),
+            _ => None,
+        })
+        .collect();
+    let want = MagicTriggerExecute {
+        trigger_exec_type: execution,
+        base_trigger_num: BASE,
+        target_name: AnsiString::from_ascii(crate::world::MONSTER_NAME).unwrap(),
+    };
+    assert_eq!(
+        executed
+            .iter()
+            .map(|(_, r)| (*r).clone())
+            .collect::<Vec<_>>(),
+        [want],
+        "{msgs:?}"
+    );
+    assert!(executed[0].0 > reset.unwrap(), "after the reset: {msgs:?}");
+
+    // Its chance missed: the charges go, nothing is executed.
+    let mut h = viewer_with(|b| b.magic_trigger(firing_trigger(execution, 0))).await;
+    let msgs = records_of_a_hit(&mut h).await;
+    assert!(
+        msgs.iter().any(
+            |m| matches!(m, TcpMessage::MagicTriggerUpdateBase(r) if r.trigger_base_num == BASE)
+        ),
+        "vacuum guard: the trigger fired: {msgs:?}"
+    );
+    assert!(
+        !msgs
+            .iter()
+            .any(|m| matches!(m, TcpMessage::MagicTriggerExecute(_))),
+        "{msgs:?}"
     );
 }

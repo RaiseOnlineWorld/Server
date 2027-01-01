@@ -1,20 +1,23 @@
 //! K319: the claim of a kept item through the instance (`InstanceInput::ItemRecoveryClaim`). The server wiring
-//! hands the row as a window's list read it; the instance plans the claim against memory, starts one Exchange
-//! that carries the row's conditional mark, and answers once the commit arrived. The persistence handle has
-//! no writer: the test answers each job as the database would (that the database takes a row's mark once is
-//! `ro-db`'s `tests/recoverable_item`, on Postgres and in memory).
+//! hands the row as a window's list read it; the instance plans the claim against memory and the month served
+//! now, starts one Exchange that pays and carries the row's conditional mark with the item for the Auction
+//! House box (official forum F 31073), and answers once the commit arrived. The persistence handle has no
+//! writer: the test answers each job as the database would (that the database takes a row's mark once and
+//! fills the box is `ro-db`'s `tests/recoverable_item`, on Postgres and in memory).
 //!
 //! The reclaim of a lost item (K341 (3), the clan socket's `item-recovery` buy of a lost row) is the same claim
 //! with the terms of the item's recovery row: the asset's fee in gold instead of the row's guessed price, the
 //! asset's item back, behind a premium when asked. A lost row without terms is never claimed.
 
-use jiff::Timestamp;
+use jiff::{SignedDuration, Timestamp};
 use ro_db::{
-    AccountPremium, ItemOpRecord, KeptItem, RecoverableItem, RecoverableSource, RecoveryWrite,
+    AccountPremium, KeptItem, NewItemRow, RecoverableItem, RecoverableSource, RecoveryWrite,
 };
 use ro_game::instance::InstanceInput;
 use ro_game::item::ItemTxnFailure;
-use ro_game::item_recovery::{ClaimOrder, ClaimRefusal, ClaimReply, KEPT_FOR, ReclaimTerms, sold};
+use ro_game::item_recovery::{
+    ClaimOrder, ClaimRefusal, ClaimReply, ReclaimTerms, RecoveryCalendar,
+};
 use ro_game::premium::Premiums;
 use ro_protocol::enums::{ItemFlag, MerchantState};
 use ro_util::{CharacterId, Clock, Gold};
@@ -35,12 +38,47 @@ fn now_s(s: &Smith) -> i64 {
 
 /// The +6 bracers of serial 9, sold for [`PRICE`] `ago_s` seconds ago.
 fn kept(s: &Smith, ago_s: i64) -> RecoverableItem {
+    kept_at(Timestamp::from_second(now_s(s) - ago_s).unwrap())
+}
+
+/// The +6 bracers of serial 9, sold for [`PRICE`] at `at`.
+fn kept_at(at: Timestamp) -> RecoverableItem {
     RecoverableItem {
         id: KEPT,
-        kept: sold(&held(9, BRACERS_6, 1), 1, PRICE).unwrap(),
-        kept_at: Timestamp::from_second(now_s(s) - ago_s).unwrap(),
+        kept: KeptItem {
+            source: RecoverableSource::Sold,
+            item: held(9, BRACERS_6, 1).to_row().unwrap(),
+            sale_price: PRICE,
+            price: PRICE,
+        },
+        kept_at: at,
         claimed_at: None,
     }
+}
+
+/// The start of the month served at the instance's clock (the default settings: the game day dated the first,
+/// 22:00 Turkish time; F 31073).
+fn since(s: &Smith) -> Timestamp {
+    let now = Timestamp::from_millisecond(s.h.clock.unix_millis()).unwrap();
+    RecoveryCalendar::default().served_since(now).unwrap()
+}
+
+/// The claim of the transaction: its row, the month start and the item for the box.
+fn claim_of(record: &ro_db::ItemTxnRecord) -> (i64, Timestamp, NewItemRow) {
+    let Some(RecoveryWrite::Claim {
+        id,
+        kept_since,
+        item,
+    }) = &record.recovery
+    else {
+        panic!("a claim: {:?}", record.recovery);
+    };
+    assert!(
+        record.ops.is_empty(),
+        "nothing enters the bags, the item waits in the box: {:?}",
+        record.ops
+    );
+    (*id, *kept_since, NewItemRow::clone(item))
 }
 
 /// The wiring hands the claim of `entry` for `character` to the instance (one tick).
@@ -164,7 +202,8 @@ fn bracers(s: &Smith) -> Vec<(i64, i32, u32, i32)> {
 const FIRST_SERIAL: i64 = 5_000;
 
 /// The player, whose instance draws serials for new items (the upgrade harness alone has no serial source,
-/// and a claim creates its item: without one the transaction is refused before it reaches the writer).
+/// and a claim creates its item in the box: without one the transaction is refused before it reaches the
+/// writer).
 async fn claimer() -> Smith {
     smith_drawing_serials(FIRST_SERIAL).await
 }
@@ -174,7 +213,7 @@ fn ready(s: &mut Smith) {
 }
 
 #[tokio::test]
-async fn a_claim_gives_the_kept_item_back_once_and_takes_its_price() {
+async fn a_claim_lands_in_the_auction_house_box_once_and_takes_its_price() {
     let mut s = claimer().await;
     ready(&mut s);
     assert!(bracers(&s).is_empty(), "vacuum guard: no bracers before");
@@ -184,21 +223,8 @@ async fn a_claim_gives_the_kept_item_back_once_and_takes_its_price() {
     assert_eq!(answer.try_recv(), Err(TryRecvError::Empty));
     assert_eq!(s.player().gold, Gold(GOLD));
     let job = s.next_job();
-    // The instance's clock to the millisecond, as it computes the oldest time served.
-    let kept_after = Timestamp::from_millisecond(s.h.clock.unix_millis())
-        .unwrap()
-        .checked_sub(KEPT_FOR)
-        .unwrap();
-    assert_eq!(
-        job.record.recovery,
-        Some(RecoveryWrite::Claim {
-            id: KEPT,
-            kept_after,
-        })
-    );
-    let [ItemOpRecord::Create { item, .. }] = &job.record.ops[..] else {
-        panic!("one new item: {:?}", job.record.ops);
-    };
+    let (id, kept_since, item) = claim_of(&job.record);
+    assert_eq!((id, kept_since), (KEPT, since(&s)));
     assert_eq!(
         (item.item_id, item.amount, item.duration),
         (BRACERS_6.0, 1, BRACERS_DURATION)
@@ -211,32 +237,24 @@ async fn a_claim_gives_the_kept_item_back_once_and_takes_its_price() {
     s.answer(job, Ok(()));
     assert_eq!(answer.try_recv(), Ok(ClaimReply::Claimed));
     assert_eq!(s.player().gold, Gold(GOLD - PRICE));
-    assert_eq!(
-        bracers(&s),
-        [(FIRST_SERIAL, BRACERS_6.0, 1, BRACERS_DURATION)]
+    assert!(
+        bracers(&s).is_empty(),
+        "the bracers wait in the Auction House box, not in the bag"
     );
 
     // The same row again, from a list read before the claim: the database refuses the mark, nothing changes.
     let row = kept(&s, 3_600);
     let mut again = claim(&mut s, row);
     let job = s.next_job();
-    assert_eq!(
-        job.record.recovery,
-        Some(RecoveryWrite::Claim {
-            id: KEPT,
-            kept_after,
-        })
-    );
+    let (id, kept_since, item) = claim_of(&job.record);
+    assert_eq!((id, kept_since), (KEPT, since(&s)));
+    assert_eq!(item.serial, FIRST_SERIAL + 1, "a serial of its own");
     s.answer(job, Err(ItemTxnFailure::Conflict));
     assert_eq!(
         again.try_recv(),
         Ok(ClaimReply::Refused(ClaimRefusal::NotCommitted))
     );
     assert_eq!(s.player().gold, Gold(GOLD - PRICE));
-    assert_eq!(
-        bracers(&s),
-        [(FIRST_SERIAL, BRACERS_6.0, 1, BRACERS_DURATION)]
-    );
 
     // From a list read after it: refused at once, no job.
     let mut taken = kept(&s, 3_600);
@@ -251,7 +269,7 @@ async fn a_claim_gives_the_kept_item_back_once_and_takes_its_price() {
 }
 
 #[tokio::test]
-async fn a_claim_while_busy_too_old_unaffordable_or_without_room_writes_nothing() {
+async fn a_claim_while_busy_of_last_month_or_unaffordable_writes_nothing() {
     let mut s = claimer().await;
     ready(&mut s);
     // Vacuum guard: the same claim passes as the player stands.
@@ -265,7 +283,7 @@ async fn a_claim_while_busy_too_old_unaffordable_or_without_room_writes_nothing(
     );
 
     type Setup = fn(&mut Smith) -> RecoverableItem;
-    let cases: [(&str, Setup, ClaimRefusal); 4] = [
+    let cases: [(&str, Setup, ClaimRefusal); 3] = [
         (
             "a stall",
             |s| {
@@ -275,8 +293,8 @@ async fn a_claim_while_busy_too_old_unaffordable_or_without_room_writes_nothing(
             ClaimRefusal::Busy,
         ),
         (
-            "kept exactly seven days ago",
-            |s| kept(s, KEPT_FOR.as_secs()),
+            "kept a second before the month served began (F 31073)",
+            |s| kept_at(since(s).checked_sub(SignedDuration::from_secs(1)).unwrap()),
             ClaimRefusal::TooOld,
         ),
         (
@@ -286,17 +304,6 @@ async fn a_claim_while_busy_too_old_unaffordable_or_without_room_writes_nothing(
                 kept(s, 3_600)
             },
             ClaimRefusal::NotEnoughGold,
-        ),
-        (
-            "every slot taken",
-            |s| {
-                let full: Vec<_> = (0..32)
-                    .map(|i| (i, held(100 + i64::from(i), BRACERS_1, 1)))
-                    .collect();
-                s.set_items(&full);
-                kept(s, 3_600)
-            },
-            ClaimRefusal::NoRoom,
         ),
     ];
     for (what, setup, refusal) in cases {
@@ -321,6 +328,26 @@ async fn a_claim_while_busy_too_old_unaffordable_or_without_room_writes_nothing(
     let mut answer = claim_as(&mut s, CharacterId(999_999), entry);
     assert_eq!(answer.try_recv(), Ok(ClaimReply::NotHere));
     s.no_job();
+}
+
+/// The item waits in the Auction House box: a bag with every slot taken does not stop a claim, and a row kept at
+/// the first moment of the month served is claimed.
+#[tokio::test]
+async fn a_full_bag_does_not_stop_a_claim() {
+    let mut s = claimer().await;
+    let full: Vec<_> = (0..32)
+        .map(|i| (i, held(100 + i64::from(i), BRACERS_1, 1)))
+        .collect();
+    s.set_items(&full);
+    let state = s.state();
+    let row = kept_at(since(&s));
+    let mut answer = claim(&mut s, row);
+    let job = s.next_job();
+    assert_eq!(claim_of(&job.record).0, KEPT);
+    s.answer(job, Ok(()));
+    assert_eq!(answer.try_recv(), Ok(ClaimReply::Claimed));
+    assert_eq!(s.player().gold, Gold(GOLD - PRICE));
+    assert_eq!(s.state(), state, "the bag is as it was");
 }
 
 /// K145: the commit's answer is lost, so memory can follow neither way: the player is disconnected and the
@@ -354,20 +381,8 @@ async fn a_pool_reclaim_takes_the_assets_fee_and_gives_its_item_once() {
     let mut answer = reclaim(&mut s, row, terms(false));
     assert_eq!(answer.try_recv(), Err(TryRecvError::Empty));
     let job = s.next_job();
-    let kept_after = Timestamp::from_millisecond(s.h.clock.unix_millis())
-        .unwrap()
-        .checked_sub(KEPT_FOR)
-        .unwrap();
-    assert_eq!(
-        job.record.recovery,
-        Some(RecoveryWrite::Claim {
-            id: KEPT,
-            kept_after,
-        })
-    );
-    let [ItemOpRecord::Create { item, .. }] = &job.record.ops[..] else {
-        panic!("one new item: {:?}", job.record.ops);
-    };
+    let (id, kept_since, item) = claim_of(&job.record);
+    assert_eq!((id, kept_since), (KEPT, since(&s)));
     let soulbound = i16::from(u8::from(ItemFlag::ItemFlagSoulbound));
     assert_eq!(
         (item.item_id, item.amount, item.item_flag, item.serial),
@@ -382,9 +397,9 @@ async fn a_pool_reclaim_takes_the_assets_fee_and_gives_its_item_once() {
     s.answer(job, Ok(()));
     assert_eq!(answer.try_recv(), Ok(ClaimReply::Claimed));
     assert_eq!(s.player().gold, Gold(GOLD - FEE));
-    assert_eq!(
-        pieces_of(&s, BRACERS_1),
-        [(FIRST_SERIAL, 1, ItemFlag::ItemFlagSoulbound)]
+    assert!(
+        pieces_of(&s, BRACERS_1).is_empty(),
+        "the reclaimed item waits in the Auction House box"
     );
     assert!(
         pieces_of(&s, BRACERS_6).is_empty(),
@@ -409,8 +424,7 @@ async fn a_pool_reclaim_takes_the_assets_fee_and_gives_its_item_once() {
         Ok(ClaimReply::Refused(ClaimRefusal::Claimed))
     );
     s.no_job();
-    assert_eq!(s.player().gold, Gold(GOLD - FEE));
-    assert_eq!(pieces_of(&s, BRACERS_1).len(), 1, "given once");
+    assert_eq!(s.player().gold, Gold(GOLD - FEE), "paid once");
 }
 
 #[tokio::test]

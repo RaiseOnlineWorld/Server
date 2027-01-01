@@ -325,6 +325,8 @@ fn refusal_text(refusal: DungeonRefusal, me: CharacterId) -> String {
                 EntryRefusal::Registered => format!("{who} {are} registered elsewhere."),
                 EntryRefusal::NoEntries => format!("{who} {have} no entry left today."),
                 EntryRefusal::NoKey => format!("{who} {have} no key for this dungeon."),
+                // Our words (guessed): no official text of the refusal is known.
+                EntryRefusal::NoPremium => format!("{who} {have} no premium for the clan boss."),
             }
         }
     }

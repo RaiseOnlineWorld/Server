@@ -53,6 +53,14 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
         others: true,
     },
     crate::matrix::MatrixEntry {
+        id: "http:security",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
+        redacted: true,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
         id: "http:select_character",
         impl_state: crate::matrix::Impl::Implemented,
         phase: 1,
@@ -235,6 +243,14 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
         redacted: false,
         unvetted: false,
         others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "rpc:BP_PortalGate_C.SpawnInit",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
+        redacted: false,
+        unvetted: false,
+        others: false,
     },
     crate::matrix::MatrixEntry {
         id: "rpc:CharacterHelperComponent_C.ClinetGetStatus",
@@ -1455,7 +1471,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     crate::matrix::MatrixEntry {
         id: "rpc:MMOPlayerController_C.ServerSetSpectatorLocation",
         impl_state: crate::matrix::Impl::Implemented,
-        phase: 8,
+        phase: 11,
         redacted: false,
         unvetted: false,
         others: false,
@@ -7301,8 +7317,24 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
         others: false,
     },
     crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.castle_tax_window",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
         id: "socketio:clan.c2s.character_shortcuts",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
+        redacted: false,
+        unvetted: true,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.clan_bank",
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 11,
         redacted: false,
         unvetted: false,
@@ -7368,6 +7400,14 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
         id: "socketio:clan.c2s.deposit",
         impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.c2s.event_action",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
         redacted: false,
         unvetted: false,
         others: false,
@@ -7629,9 +7669,89 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
         others: true,
     },
     crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.castle_tax_window_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.character_shortcuts_error",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.character_shortcuts_preset_removed",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.character_shortcuts_preset_saved",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.character_shortcuts_presets",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.character_shortcuts_profiles",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.character_shortcuts_removed",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.character_shortcuts_saved",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
         id: "socketio:clan.s2c.clan_balances_reply",
         impl_state: crate::matrix::Impl::Implemented,
         phase: 6,
+        redacted: false,
+        unvetted: true,
+        others: true,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.clan_bank_info_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
+        redacted: false,
+        unvetted: false,
+        others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.clan_bank_log_reply",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
         redacted: false,
         unvetted: true,
         others: true,
@@ -7971,6 +8091,14 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
         redacted: false,
         unvetted: false,
         others: false,
+    },
+    crate::matrix::MatrixEntry {
+        id: "socketio:clan.s2c.sevenfold_gate_info",
+        impl_state: crate::matrix::Impl::Implemented,
+        phase: 11,
+        redacted: false,
+        unvetted: false,
+        others: true,
     },
     crate::matrix::MatrixEntry {
         id: "socketio:clan.s2c.shout_item",
@@ -9238,7 +9366,7 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
     },
     crate::matrix::MatrixEntry {
         id: "tcp:0x81:magic_trigger_execute",
-        impl_state: crate::matrix::Impl::None,
+        impl_state: crate::matrix::Impl::Implemented,
         phase: 11,
         redacted: false,
         unvetted: false,
@@ -9359,6 +9487,11 @@ pub const RECORDS: &[crate::matrix::MatrixEntry] = &[
 ];
 /// `(class, client function name, record id)` of every RPC, sorted by class and name.
 pub const RPC_RECORDS: &[(&str, &str, &str)] = &[
+    (
+        "BP_PortalGate_C",
+        "SpawnInit",
+        "rpc:BP_PortalGate_C.SpawnInit",
+    ),
     (
         "CharacterHelperComponent_C",
         "ClinetGetStatus",
@@ -13635,12 +13768,14 @@ pub const SOCKETIO_RECORDS: &[(&str, &str, &str, &str)] = &[
         "buy-market-blacklist",
         "socketio:clan.c2s.buy_market_blacklist",
     ),
+    ("clan", "c2s", "cdw", "socketio:clan.c2s.castle_tax_window"),
     (
         "clan",
         "c2s",
         "character-shortcuts",
         "socketio:clan.c2s.character_shortcuts",
     ),
+    ("clan", "c2s", "clan-bank", "socketio:clan.c2s.clan_bank"),
     ("clan", "c2s", "clan-capes", "socketio:clan.c2s.clan_capes"),
     ("clan", "c2s", "clan-logs", "socketio:clan.c2s.clan_logs"),
     (
@@ -13668,6 +13803,12 @@ pub const SOCKETIO_RECORDS: &[(&str, &str, &str, &str)] = &[
         "socketio:clan.c2s.create_clan",
     ),
     ("clan", "c2s", "deposit", "socketio:clan.c2s.deposit"),
+    (
+        "clan",
+        "c2s",
+        "event-action",
+        "socketio:clan.c2s.event_action",
+    ),
     (
         "clan",
         "c2s",
@@ -13757,6 +13898,18 @@ pub const SOCKETIO_RECORDS: &[(&str, &str, &str, &str)] = &[
         "c2s",
         "update-member",
         "socketio:clan.c2s.update_member",
+    ),
+    (
+        "clan",
+        "s2c",
+        "cdw",
+        "socketio:clan.s2c.castle_tax_window_reply",
+    ),
+    (
+        "clan",
+        "s2c",
+        "event-action",
+        "socketio:clan.s2c.sevenfold_gate_info",
     ),
     (
         "clan",
@@ -13851,7 +14004,61 @@ pub const SOCKETIO_RECORDS: &[(&str, &str, &str, &str)] = &[
         "clan",
         "s2c",
         "message",
+        "socketio:clan.s2c.character_shortcuts_error",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.character_shortcuts_preset_removed",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.character_shortcuts_preset_saved",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.character_shortcuts_presets",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.character_shortcuts_profiles",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.character_shortcuts_removed",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.character_shortcuts_saved",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
         "socketio:clan.s2c.clan_balances_reply",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.clan_bank_info_reply",
+    ),
+    (
+        "clan",
+        "s2c",
+        "message",
+        "socketio:clan.s2c.clan_bank_log_reply",
     ),
     ("clan", "s2c", "message", "socketio:clan.s2c.clan_described"),
     (
@@ -14818,8 +15025,38 @@ pub fn socketio_record_of<T: 'static>() -> Option<&'static str> {
     if t == ::std::any::TypeId::of::<crate::socketio::CapesReply>() {
         return Some("socketio:clan.s2c.capes_reply");
     }
+    if t == ::std::any::TypeId::of::<crate::socketio::CastleTaxWindowReply>() {
+        return Some("socketio:clan.s2c.castle_tax_window_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::CharacterShortcutsError>() {
+        return Some("socketio:clan.s2c.character_shortcuts_error");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::CharacterShortcutsPresetRemoved>() {
+        return Some("socketio:clan.s2c.character_shortcuts_preset_removed");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::CharacterShortcutsPresetSaved>() {
+        return Some("socketio:clan.s2c.character_shortcuts_preset_saved");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::CharacterShortcutsPresets>() {
+        return Some("socketio:clan.s2c.character_shortcuts_presets");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::CharacterShortcutsProfiles>() {
+        return Some("socketio:clan.s2c.character_shortcuts_profiles");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::CharacterShortcutsRemoved>() {
+        return Some("socketio:clan.s2c.character_shortcuts_removed");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::CharacterShortcutsSaved>() {
+        return Some("socketio:clan.s2c.character_shortcuts_saved");
+    }
     if t == ::std::any::TypeId::of::<crate::socketio::ClanBalancesReply>() {
         return Some("socketio:clan.s2c.clan_balances_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanBankInfoReply>() {
+        return Some("socketio:clan.s2c.clan_bank_info_reply");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanBankLogReply>() {
+        return Some("socketio:clan.s2c.clan_bank_log_reply");
     }
     if t == ::std::any::TypeId::of::<crate::socketio::ClanDescribed>() {
         return Some("socketio:clan.s2c.clan_described");
@@ -14947,6 +15184,9 @@ pub fn socketio_record_of<T: 'static>() -> Option<&'static str> {
     if t == ::std::any::TypeId::of::<crate::socketio::ServerInfo>() {
         return Some("socketio:clan.s2c.server_info");
     }
+    if t == ::std::any::TypeId::of::<crate::socketio::SevenfoldGateInfo>() {
+        return Some("socketio:clan.s2c.sevenfold_gate_info");
+    }
     if t == ::std::any::TypeId::of::<crate::socketio::ShoutItem>() {
         return Some("socketio:clan.s2c.shout_item");
     }
@@ -14995,8 +15235,14 @@ pub fn socketio_record_of<T: 'static>() -> Option<&'static str> {
     if t == ::std::any::TypeId::of::<crate::socketio::BuyMarketBlacklist>() {
         return Some("socketio:clan.c2s.buy_market_blacklist");
     }
+    if t == ::std::any::TypeId::of::<crate::socketio::CastleTaxWindow>() {
+        return Some("socketio:clan.c2s.castle_tax_window");
+    }
     if t == ::std::any::TypeId::of::<crate::socketio::CharacterShortcuts>() {
         return Some("socketio:clan.c2s.character_shortcuts");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::ClanBank>() {
+        return Some("socketio:clan.c2s.clan_bank");
     }
     if t == ::std::any::TypeId::of::<crate::socketio::ClanCapes>() {
         return Some("socketio:clan.c2s.clan_capes");
@@ -15021,6 +15267,9 @@ pub fn socketio_record_of<T: 'static>() -> Option<&'static str> {
     }
     if t == ::std::any::TypeId::of::<crate::socketio::Deposit>() {
         return Some("socketio:clan.c2s.deposit");
+    }
+    if t == ::std::any::TypeId::of::<crate::socketio::EventAction>() {
+        return Some("socketio:clan.c2s.event_action");
     }
     if t == ::std::any::TypeId::of::<crate::socketio::FriendsRequest>() {
         return Some("socketio:clan.c2s.friends_request");
@@ -15163,6 +15412,12 @@ pub fn rpc_view(
     r: &mut ::ro_bitstream::BitReader<'_>,
 ) -> Option<Result<crate::matrix::ParamsView, crate::DecodeError>> {
     match (class, name) {
+        ("BP_PortalGate_C", "SpawnInit") => {
+            Some(
+                crate::rpcs::bp_portal_gate_c::SpawnInitParams::decode(r)
+                    .map(|_p| crate::matrix::ParamsView::new(Vec::new())),
+            )
+        }
         ("CharacterHelperComponent_C", "ClinetGetStatus") => {
             Some(
                 crate::rpcs::character_helper_component_c::ClinetGetStatusParams::decode(

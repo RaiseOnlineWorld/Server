@@ -4,6 +4,12 @@
 //! another's trigger cleared it, its owner died) is told with s2c 0x81 `magic_trigger_update_base`, which
 //! the client reads as `OnUpdateMagicTrigger(base, 0)` (Phase 9, G-P3-85; RE8-12). That the official server
 //! uses that record and not `update_charge` with 0 is guessed: no trigger was captured.
+//!
+//! A trigger that fires and does its work (its chance met) is told to its owner with s2c 0x81
+//! `magic_trigger_execute` after that reset (Phase 11, P11-061): the row's `EMagicTriggerExecutionTypes`, its
+//! base and the name of the unit the last counted hit met, the client's `OnExecuteMagicTrigger` (its charge
+//! widget and chat log; RE 115262544, dc1bf1758). The moment, the receiver and the order are guessed: no trigger
+//! was captured.
 
 use std::sync::Arc;
 
@@ -49,6 +55,13 @@ impl Instance {
         };
         if !fired || !works(self) {
             return;
+        }
+        if let UnitRef::Player(id) = unit {
+            let target_name = self.name_of(target).unwrap_or_default();
+            self.queue_tcp(
+                id,
+                records::trigger_execute(trigger.execution_type, magic.0, &target_name),
+            );
         }
         let Fired {
             clears_target,

@@ -296,7 +296,7 @@ async fn the_real_content_has_no_useless_row_and_is_counted() {
     let n = c.counts();
     assert_eq!(
         (n.upgrade_rates, n.upgrade_costs, n.rewindable_recipes),
-        (888, 303, 65)
+        (882, 303, 65)
     );
     assert_eq!((n.upgrade_boosters, n.cross_exchange_groups), (28, 13));
     assert_eq!((n.item_recoveries, n.item_changes), (1, 2_681));
@@ -446,10 +446,11 @@ async fn drop_coverage_counts_monsters_without_chances() {
         // the 3,187 rows of RATE_INFO_MONSTER in build 2026-12-23 (12-04: 3,706), one slot each
         (3_187, 3_187 - official.len())
     );
-    // K400: 10 slots are left without a chance (3,187 - 3,177): the two the file holds at 0 (52002 slot 3, 62002
-    // slot 3) and those it names none of (a group without members, a slot that names something else in the lists
-    // of 2026-12-17; data/official-values/calibration/last-run.md). Before K400: 2,953.
-    assert_eq!(report.slots_without_chance, 10);
+    // K400: 13 slots are left without a chance (3,187 - 3,174): the five the file holds at 0 (52002 slot 3, 62002
+    // slot 3, and since K411 (WP-6.1, decided-chances.csv) the scroll slot 2 of Ayaz Ata's list on 62001, 62018 and
+    // 62020) and those it names none of (a group without members, a slot that names something else in the lists of
+    // 2026-12-17; data/official-values/calibration/last-run.md). Before K400: 2,953; before WP-6.1: 10.
+    assert_eq!(report.slots_without_chance, 13);
     let dropping: std::collections::BTreeSet<i32> = official.keys().map(|(npc, _)| *npc).collect();
     assert_eq!(report.monsters_without_chance, 753 - dropping.len());
     // K400: every listed monster can drop something (before it 173 of the 753 could)
@@ -833,8 +834,8 @@ async fn the_item_services_of_the_real_tables_can_be_served() {
 }
 
 /// Phase 7 Task 26: the client's bonuses of the ranks against the official table (F 31069,
-/// `docs/research/web/tables/03-ranking-bonuses.csv`). The client's rows stay the source; the three
-/// differences are named here, so a new one shows. The client's own text says 7 and 15 for the first two.
+/// `docs/research/web/tables/03-ranking-bonuses.csv`). The client's rows stay the source (K411 (8), 2026-12-29: the
+/// rank bonuses follow the client table); the three differences are named here, so a new one shows. The client's own text says 7 and 15 for the first two.
 #[tokio::test]
 async fn legend_bonus_matches_the_official_table() {
     use ro_protocol::enums::{EExternalBonusTypes as Kind, EPlayerRankingGroups as Ranking};
@@ -931,14 +932,142 @@ async fn legend_bonus_matches_the_official_table() {
     ] {
         assert!(c.title_bonuses.title(ranking, 6).is_empty(), "five grades");
     }
-    // The 16 titles of the king stand without a bonus and without a condition (migration content/0361).
-    let kings: Vec<_> = ro_content::KingTitleId::all()
-        .filter_map(|id| c.king_titles.title(id))
+    king_titles_follow_the_official_guide(&c);
+}
+
+/// WP-2.1: the 16 titles of the king (content/0361) with the bonuses and conditions of the official king guide F 18550
+/// (2023-09-26), seeded by content/1005. All lie inside the client's `BONUS_CLAMPLIMIT`, so none is cut.
+fn king_titles_follow_the_official_guide(c: &ro_content::Content) {
+    use ro_protocol::enums::{ClassType, ECharacterGender, EExternalBonusTypes as Kind};
+    let flat = |kind, value| ro_content::TitleBonus {
+        kind,
+        value,
+        is_percent: false,
+    };
+    let percent = |kind, value| ro_content::TitleBonus {
+        kind,
+        value,
+        is_percent: true,
+    };
+    let general: Vec<_> = [
+        Kind::PhysicalAttackAgainstWarrior,
+        Kind::PhysicalAttackAgainstRogue,
+        Kind::PhysicalAttackAgainstMage,
+        Kind::PhysicalAttackAgainstPriest,
+        Kind::PhysicalDefenseAgainstWarrior,
+        Kind::PhysicalDefenseAgainstRogue,
+        Kind::PhysicalDefenseAgainstMage,
+        Kind::PhysicalDefenseAgainstPriest,
+    ]
+    .into_iter()
+    .map(|kind| percent(kind, 3))
+    .collect();
+    type Expected = (
+        u8,
+        Option<ClassType>,
+        Option<ECharacterGender>,
+        Vec<ro_content::TitleBonus>,
+    );
+    let expected: Vec<Expected> = vec![
+        (1, None, None, vec![]),
+        (
+            2,
+            None,
+            Some(ECharacterGender::Female),
+            vec![flat(Kind::AllStat, 5)],
+        ),
+        (3, None, None, vec![flat(Kind::MaxHpBonus, 150)]),
+        (4, None, None, general),
+        (
+            5,
+            Some(ClassType::ClassWarrior),
+            None,
+            vec![flat(Kind::PhysicalDef, 30)],
+        ),
+        (
+            6,
+            Some(ClassType::ClassMage),
+            None,
+            vec![flat(Kind::PhysicalDef, 30)],
+        ),
+        (
+            7,
+            Some(ClassType::ClassPriest),
+            None,
+            vec![percent(Kind::HealBooster, 5)],
+        ),
+        (8, None, None, vec![flat(Kind::PhysicalDef, 30)]),
+        (
+            9,
+            Some(ClassType::ClassRogue),
+            None,
+            vec![flat(Kind::BattlePoint, 3)],
+        ),
+        (10, None, None, vec![percent(Kind::GatheringXp, 10)]),
+        (11, None, None, vec![percent(Kind::CraftingXp, 10)]),
+        (12, None, None, vec![]),
+        (13, None, None, vec![]),
+        (14, None, None, vec![percent(Kind::EarnedDropGold, 5)]),
+        (15, None, None, vec![percent(Kind::MonsterXp, 5)]),
+        (
+            16,
+            None,
+            None,
+            vec![
+                percent(Kind::PhysicalAttackAgainstMonster, -5),
+                percent(Kind::PhysicalDefenseAgainstMonster, -5),
+            ],
+        ),
+    ];
+    let sorted = |mut bonuses: Vec<ro_content::TitleBonus>| {
+        bonuses.sort_by_key(|b| u8::from(b.kind));
+        bonuses
+    };
+    let found: Vec<Expected> = ro_content::KingTitleId::all()
+        .filter_map(|id| {
+            let title = c.king_titles.title(id)?;
+            Some((
+                id.get(),
+                title.required_class,
+                title.required_gender,
+                sorted(title.bonuses.clone()),
+            ))
+        })
         .collect();
-    assert_eq!(kings.len(), 16);
-    assert!(kings.iter().all(|title| title.bonuses.is_empty()
-        && title.required_class.is_none()
-        && title.required_gender.is_none()));
+    let expected: Vec<Expected> = expected
+        .into_iter()
+        .map(|(id, class, gender, bonuses)| (id, class, gender, sorted(bonuses)))
+        .collect();
+    assert_eq!(found, expected);
+    let grants = |number, kind| {
+        ro_content::KingTitleId::new(number)
+            .and_then(|id| c.king_titles.title(id))
+            .is_some_and(|title| title.grants(kind))
+    };
+    // Gambler: a free second Lucky Draw ticket; Trader: no tax at the Auction House and the offline merchant.
+    assert!(grants(12, Kind::LuckyTicketBonus));
+    assert!(grants(13, Kind::FreeAhTax) && grants(13, Kind::FreeMerchantTax));
+    assert!(
+        !grants(13, Kind::FreeAllTax),
+        "the kingdom tax is not waived"
+    );
+    let privileged: Vec<u8> = ro_content::KingTitleId::all()
+        .filter(|id| {
+            [
+                Kind::LuckyTicketBonus,
+                Kind::FreeAhTax,
+                Kind::FreeMerchantTax,
+            ]
+            .into_iter()
+            .any(|kind| grants(id.get(), kind))
+        })
+        .map(ro_content::KingTitleId::get)
+        .collect();
+    assert_eq!(
+        privileged,
+        [12, 13],
+        "vacuum guard: only Gambler and Trader"
+    );
 }
 
 /// P9-480: the ten rows of the client's `RANK_REWARDS` (zone 6000, places 1 to 10) are all payable; none

@@ -214,6 +214,7 @@ async fn ask_board(
 }
 
 fn board_entry(entry: Entry) -> BoardEntry {
+    let seek_open = i32::from(u8::from(entry.state()));
     BoardEntry {
         character: entry.card.character.0,
         name: entry.card.name,
@@ -225,6 +226,7 @@ fn board_entry(entry: Entry) -> BoardEntry {
         zone: entry.zone_name,
         title: entry.title,
         is_leader: entry.is_leader,
+        seek_open,
         purpose: i32::from(u8::from(entry.purpose)),
         wanted_class: i32::from(entry.class),
         min_level: entry.min_level,

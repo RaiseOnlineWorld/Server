@@ -29,6 +29,7 @@ fn rules() -> ElectionRules {
         voter: person,
         ranked_clans: Some(3),
         minimum_clan_grade: 2,
+        after_nation_change: AFTER_NATION_CHANGE,
     }
 }
 
@@ -41,6 +42,7 @@ fn person(character: i64) -> Person {
         has_voting_premium: true,
         battle_points: 100,
         season_points: 200,
+        nation_changed_at: None,
     }
 }
 
@@ -51,6 +53,7 @@ fn clan(character: i64) -> NominatingClan {
         leader: CharacterId(character),
         grade: 2,
         place: Some(3),
+        nation_changed_at: None,
     }
 }
 
@@ -203,6 +206,81 @@ fn restart_during_the_vote_keeps_the_phase_and_the_votes() {
     assert_eq!(
         after.check_vote(AccountId(3), &person(4), CharacterId(1), at(DAY + 5)),
         Err(VoteRefusal::AlreadyVoted)
+    );
+}
+
+/// WP-2.3: the production rules are the official ones: the nominating clan has grade 5 (F 18550), and 72 hours
+/// after a nation change nobody stands or votes, nor names a candidate for the clan (F 19669 note 3).
+#[test]
+fn production_rules_are_the_official_ones() {
+    let rules = ElectionRules::default();
+    assert_eq!(rules.minimum_clan_grade, 5);
+    assert_eq!(rules.after_nation_change, SignedDuration::from_hours(72));
+    assert_eq!(rules.voter, PersonRules::default(), "K279 (2), K411 (10)");
+    let election = Election::new(NATION, times(), rules, Vec::new(), []);
+    let at_grade = |grade| NominatingClan {
+        grade,
+        place: None,
+        ..clan(4)
+    };
+    assert_eq!(
+        election.check_nomination(CharacterId(4), &at_grade(4), &person(4), at(5)),
+        Err(NominationRefusal::ClanGrade)
+    );
+    assert_eq!(
+        election.check_nomination(CharacterId(4), &at_grade(5), &person(4), at(5)),
+        Ok(candidate(4, 5))
+    );
+}
+
+/// WP-2.3 (official, F 19669 note 3, from 2025-10-14): 72 hours after a nation change a player neither stands nor
+/// votes, and a clan that moved names nobody; from the 72nd hour on they may.
+#[test]
+fn seventy_two_hours_after_a_nation_change_nobody_stands_or_votes() {
+    let hours = |n: i64| SignedDuration::from_hours(n);
+    let back = |when: Timestamp, by: SignedDuration| when.checked_sub(by).unwrap();
+    let election = election(&[]);
+    let now = at(5);
+    let changed = |ago| Person {
+        nation_changed_at: Some(back(now, ago)),
+        ..person(4)
+    };
+    let just = back(now, hours(72))
+        .checked_add(SignedDuration::from_secs(1))
+        .unwrap();
+    let lately = Person {
+        nation_changed_at: Some(just),
+        ..person(4)
+    };
+    assert_eq!(
+        election.check_nomination(CharacterId(4), &clan(4), &lately, now),
+        Err(NominationRefusal::Candidate(Unfit::NationChanged))
+    );
+    assert!(
+        election
+            .check_nomination(CharacterId(4), &clan(4), &changed(hours(72)), now)
+            .is_ok()
+    );
+    let moved_clan = NominatingClan {
+        nation_changed_at: Some(back(now, hours(1))),
+        ..clan(4)
+    };
+    assert_eq!(
+        election.check_nomination(CharacterId(4), &moved_clan, &person(4), now),
+        Err(NominationRefusal::ClanNationChanged)
+    );
+    let voting = at(DAY + 5);
+    let voter = |ago| Person {
+        nation_changed_at: Some(back(voting, ago)),
+        ..person(4)
+    };
+    assert_eq!(
+        election.check_vote(AccountId(9), &voter(hours(71)), CharacterId(1), voting),
+        Err(VoteRefusal::Voter(Unfit::NationChanged))
+    );
+    assert_eq!(
+        election.check_vote(AccountId(9), &voter(hours(72)), CharacterId(1), voting),
+        Ok(())
     );
 }
 

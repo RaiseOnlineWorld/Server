@@ -44,6 +44,7 @@ use crate::instance::{
     AppearSink, DisappearReason, Instance, InterestRadii, InterestSetup, OpenBudget,
 };
 use crate::interest::{InterestConfig, InterestRadius};
+use crate::npc::replicated::NAMED_BODY_CLASSES;
 use crate::player::{Player, PlayerActorIds};
 use crate::unit::{PlayerId, UnitRef};
 use crate::zone::dynamic_actors::DynamicKind;
@@ -171,6 +172,25 @@ pub fn class_relevancy(class: &str) -> Option<ClassRelevancy> {
             facts::UDP_RELEVANCY_FIVE_CLANS_TOWN_ARENA_C_ONLY_RELEVANT_TO_OWNER,
             facts::UDP_RELEVANCY_FIVE_CLANS_TOWN_ARENA_C_NET_UPDATE_FREQUENCY,
         ),
+        // The portal gates (BATCH21-L): the element classes keep BP_PortalGate_C's values (read live in all four).
+        c if NAMED_BODY_CLASSES
+            .iter()
+            .any(|body| body.portal_gate && body.actor.name == c) =>
+        {
+            measured(
+                facts::UDP_RELEVANCY_BP_PORTAL_GATE_C_NET_CULL_DISTANCE_SQ,
+                facts::UDP_RELEVANCY_BP_PORTAL_GATE_C_ALWAYS_RELEVANT,
+                facts::UDP_RELEVANCY_BP_PORTAL_GATE_C_ONLY_RELEVANT_TO_OWNER,
+                facts::UDP_RELEVANCY_BP_PORTAL_GATE_C_NET_UPDATE_FREQUENCY,
+            )
+        }
+        // The Monument of Fate (BATCH21-L): BP_NPC_Base_C's values until a live read of its class default object.
+        c if c == udp::ROCO_MONIMENT_BASE_C.name => measured(
+            facts::UDP_RELEVANCY_ROCO_MONIMENT_BASE_C_NET_CULL_DISTANCE_SQ,
+            facts::UDP_RELEVANCY_ROCO_MONIMENT_BASE_C_ALWAYS_RELEVANT,
+            facts::UDP_RELEVANCY_ROCO_MONIMENT_BASE_C_ONLY_RELEVANT_TO_OWNER,
+            facts::UDP_RELEVANCY_ROCO_MONIMENT_BASE_C_NET_UPDATE_FREQUENCY,
+        ),
         c if c == udp::PET_C.name => measured(
             facts::UDP_RELEVANCY_PET_C_NET_CULL_DISTANCE_SQ,
             facts::UDP_RELEVANCY_PET_C_ALWAYS_RELEVANT,
@@ -286,8 +306,13 @@ impl InterestTuning {
             radii.insert(class.to_owned(), radius);
         }
         let mut dynamic_classes = BTreeMap::new();
-        for kind in DynamicKind::ALL {
-            let class = kind.class().name;
+        // Every kind's class, and the classes a spawned NPC's point or template may name (BATCH21-L).
+        let named = NAMED_BODY_CLASSES.iter().map(|body| body.actor.name);
+        for class in DynamicKind::ALL
+            .iter()
+            .map(|kind| kind.class().name)
+            .chain(named)
+        {
             let relevancy = class_relevancy(class)
                 .ok_or_else(|| RelevancyError::NoRelevancy(class.to_owned()))?;
             if relevancy.only_relevant_to_owner {

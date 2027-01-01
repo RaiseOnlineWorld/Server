@@ -188,6 +188,21 @@ impl Instance {
         }
     }
 
+    /// Apply: the player `id` was sent to town (WP-5.9; mini update F 14968, 2022-09-27): its running helper
+    /// stops, and the client reads why in s2c 0x83 at the end of the apply phase.
+    pub(super) fn helper_sent_to_town(&mut self, id: PlayerId) {
+        if self
+            .players
+            .get(id)
+            .is_none_or(|placed| placed.helper_run.is_none())
+        {
+            return;
+        }
+        tracing::debug!(player = ?id, "player helper stopped by a town return");
+        self.count_helper_time(id);
+        self.refuse_helper(id, HelperRefusal::SentToTown);
+    }
+
     /// Counts a helper request that came too fast.
     fn helper_flood(&mut self, id: PlayerId) {
         self.helper_violation(
@@ -211,8 +226,40 @@ impl Instance {
                 tracing::debug!(player = ?id, ?refusal, "player helper refused");
                 self.refuse_helper(id, refusal);
             }
-            None => self.set_helper(id, true, CLIENT_TEXT),
+            None => {
+                self.set_helper(id, true, CLIENT_TEXT);
+                if let Some(stop) = self.helper_zone_stop() {
+                    self.stop_at_once(id, stop);
+                }
+            }
         }
+    }
+
+    /// Why a start in this instance's zone is taken and stopped at once ([`rules::stops_at_once`]: a dungeon).
+    fn helper_zone_stop(&self) -> Option<HelperRefusal> {
+        self.session
+            .content
+            .zones
+            .definition(self.def.zone)
+            .and_then(rules::stops_at_once)
+    }
+
+    /// K409 (3): the helper of `id`, just started, is stopped at once, as the official server does in a
+    /// dungeon: the start's answer (s2c 0x83 start true) and `ChangePlayerHelper(true)` go out now, the stop's
+    /// (0x83 start false with the refusal's text, `ChangePlayerHelper(false)`) at the end of the apply phase. A
+    /// stop of the server: it does not hold the client's next start back.
+    fn stop_at_once(&mut self, id: PlayerId, stop: HelperRefusal) {
+        tracing::debug!(player = ?id, ?stop, "player helper started and stopped at once");
+        let Some(placed) = self.players.get_mut(id) else {
+            return;
+        };
+        let text = placed.helper_pace.answer.take().unwrap_or(CLIENT_TEXT);
+        let told = std::mem::replace(&mut placed.helper_pace.told, true);
+        self.answer_helper(id, text);
+        if !told {
+            self.tell_helper_flag(id, true);
+        }
+        self.refuse_helper(id, stop);
     }
 
     /// Why the helper of `id` may not run now, in the order of the checks.
@@ -224,9 +271,22 @@ impl Instance {
             Some(HelperRefusal::Channel)
         } else if player.helper.mode().is_none() {
             Some(HelperRefusal::NoTime)
+        } else if self.helper_in_the_centre(player.unit.position) {
+            Some(HelperRefusal::CentreZone)
         } else {
             None
         }
+    }
+
+    /// Whether a start at `at` is in the Death Valley centre (P11-020, K421 (2)): within the guessed radius of a
+    /// point of this instance's level that spawns the Nation Crystal ([`rules::in_the_centre`]).
+    fn helper_in_the_centre(&self, at: glam::Vec3) -> bool {
+        self.def.zone == rules::DEATH_VALLEY
+            && rules::in_the_centre(
+                self.def.zone,
+                at,
+                &rules::centre_points(self.spawns.points()),
+            )
     }
 
     /// Whether the helper may run on this channel: the configuration says every channel, or the
@@ -367,15 +427,19 @@ impl Instance {
             if status {
                 self.push_helper_status(id);
             }
-            let Some(runs) = changed else {
-                continue;
-            };
-            self.queue_helper_call(id, HelperCall::flag(PawnTarget::Own, runs));
-            for viewer in self.observers_of(UnitRef::Player(id)) {
-                if viewer != id {
-                    let call = HelperCall::flag(PawnTarget::Remote(id), runs);
-                    self.queue_helper_call(viewer, call);
-                }
+            if let Some(runs) = changed {
+                self.tell_helper_flag(id, runs);
+            }
+        }
+    }
+
+    /// `ChangePlayerHelper(runs)` to the player `id` and its observers.
+    fn tell_helper_flag(&mut self, id: PlayerId, runs: bool) {
+        self.queue_helper_call(id, HelperCall::flag(PawnTarget::Own, runs));
+        for viewer in self.observers_of(UnitRef::Player(id)) {
+            if viewer != id {
+                let call = HelperCall::flag(PawnTarget::Remote(id), runs);
+                self.queue_helper_call(viewer, call);
             }
         }
     }

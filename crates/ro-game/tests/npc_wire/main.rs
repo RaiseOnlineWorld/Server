@@ -1,5 +1,5 @@
-//! Spawned NPCs on the wire (plan Phase 3 Task 20): the dynamic actor `BP_NPC_Base_C` opened and
-//! closed by interest management, its property updates (HP, the corpse's end, the respawn), its
+//! Spawned NPCs on the wire (plan Phase 3 Task 20): the dynamic actor `BP_NPC_Base_C` (or the gate
+//! class a portal's point names, `portal.rs`) opened and closed by interest management, its property updates (HP, the corpse's end, the respawn), its
 //! entry of s2c 0x03/0x05 and its movement as s2c 0x02/0x02. Driven through the instance's tick with
 //! the simulated engine client (`common/ue_client.rs`) on a real `UeConnection` (harness
 //! `common/remote.rs`): the viewer entered over the zone TCP login and joined over UDP; the
@@ -27,6 +27,8 @@ mod life;
 mod meter;
 mod movement;
 mod party_target;
+mod portal;
+mod tower;
 
 use std::num::NonZeroU32;
 use std::time::Duration;

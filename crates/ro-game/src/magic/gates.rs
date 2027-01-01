@@ -61,6 +61,67 @@ pub(super) fn area_rule(
     Ok(())
 }
 
+/// Gate 1b (PN 10.0.6 item 11): where the castle war runs, a skill of its `refused_skills` is refused, and one of its
+/// `refused_on_war_objects` cast at a gate of the castle or its monument (`event::castle_war::combat`). The refusal is
+/// the area rule's (`guessed`).
+pub(super) fn castle_war_rule(
+    view: &InstanceView<'_>,
+    magic: &MagicDef,
+    target: CastTarget,
+) -> Result<(), CastRefusal> {
+    use crate::event::castle_war::combat;
+
+    let Some(zone) = view.zone() else {
+        return Ok(());
+    };
+    let is_running = zone
+        .castle_war
+        .as_ref()
+        .is_some_and(|war| war.runs_on(zone.zone, &zone.level_path));
+    if !is_running {
+        return Ok(());
+    }
+    let Some(config) = combat::config_on(view.content(), &zone.level_path) else {
+        return Ok(());
+    };
+    let at_war_object = match target {
+        CastTarget::Unit(UnitRef::Npc(key)) => is_war_object(view, key),
+        _ => false,
+    };
+    if combat::refuses(config, magic.base.magic_id, at_war_object) {
+        Err(CastRefusal::AreaRule)
+    } else {
+        Ok(())
+    }
+}
+
+/// Gate 1d (P11-101): where Titan's Arena's fight runs, a skill of its `refused_skills` is refused (official forum
+/// thread 20957: Bloodlust; PN 10.0.6: the Stealth Potion; `event::titan_combat`). The refusal is the area rule's
+/// (`guessed`).
+pub(super) fn titan_arena_rule(
+    view: &InstanceView<'_>,
+    magic: &MagicDef,
+) -> Result<(), CastRefusal> {
+    if view.five_clan_refuses(magic.base.magic_id) {
+        Err(CastRefusal::AreaRule)
+    } else {
+        Ok(())
+    }
+}
+
+/// Whether the NPC `key` is a gate of the castle (its door state, CW-DOOR) or the castle's monument (its spawner's
+/// class).
+fn is_war_object(view: &InstanceView<'_>, key: crate::npc::NpcKey) -> bool {
+    let Some(npc) = view.npc(key) else {
+        return false;
+    };
+    npc.net.gate.is_some()
+        || view
+            .spawns()
+            .point_of(&npc.spawn.point)
+            .is_some_and(|point| point.class == ro_content::SpawnerClass::CastleWarCrystal)
+}
+
 /// The rule lists' class (`CharacterClass`) of a `PlayerClass` byte.
 pub(crate) fn character_class(class: u8) -> Option<ro_content::CharacterClass> {
     use ro_content::CharacterClass;
@@ -179,8 +240,16 @@ pub(crate) fn punished(
     if !no_combat && view.forbids_action(id, PunishedAction::AttackOrSkill) {
         return Err(CastRefusal::Punished(PunishedAction::AttackOrSkill));
     }
-    if teleports_caster(magic, table) && view.forbids_action(id, PunishedAction::Teleport) {
-        return Err(CastRefusal::Punished(PunishedAction::Teleport));
+    if teleports_caster(magic, table) {
+        // The Summoning Scroll moves the others, and Titan's Arena allows it (F20957 rule 9).
+        let forbidden = if super::type8::is_party_summon(magic) {
+            view.forbids_party_summon(id)
+        } else {
+            view.forbids_action(id, PunishedAction::Teleport)
+        };
+        if forbidden {
+            return Err(CastRefusal::Punished(PunishedAction::Teleport));
+        }
     }
     Ok(())
 }

@@ -125,6 +125,17 @@ pub struct Entry {
     pub places: usize,
 }
 
+impl Entry {
+    /// The state of its player: an entry stands, so never [`SeekState::None`].
+    pub fn state(&self) -> SeekState {
+        if self.is_leader {
+            SeekState::ForMembers
+        } else {
+            SeekState::ForParty
+        }
+    }
+}
+
 /// A page of the board.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Page {

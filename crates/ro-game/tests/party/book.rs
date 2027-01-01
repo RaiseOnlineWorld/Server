@@ -494,3 +494,83 @@ fn a_changed_nation_leaves_the_party() {
     assert_eq!(causes(&updates), [(PartyCause::Left, id(1))]);
     assert_eq!((b.leader(2), b.members(2)), (id(2), vec![2, 3]));
 }
+
+/// The room of the Crystal Fortress War tests: team A of instance 7.
+const ROOM_A: ro_game::party::RoomTeam = ro_game::party::RoomTeam {
+    instance: ro_game::instance::InstanceId(7),
+    team: 1,
+};
+
+/// RE E3 (WP-A 10): the server forms the party of a room's team. The first member waits, the second makes the party
+/// with the first as its leader, the next ones join it; a member of the party already changes nothing.
+#[test]
+fn the_server_forms_the_party_of_a_rooms_team() {
+    let mut b = Book::new();
+    assert_eq!(b.book.join_room_party(ROOM_A, &member(1)), []);
+    assert!(b.view(1).is_none(), "one member is no party");
+    let updates = b.book.join_room_party(ROOM_A, &member(2));
+    assert_eq!(causes(&updates), [(PartyCause::Joined, id(2))]);
+    assert_eq!((b.leader(2), b.members(2)), (id(1), vec![1, 2]));
+    let updates = b.book.join_room_party(ROOM_A, &member(3));
+    assert_eq!(causes(&updates), [(PartyCause::Joined, id(3))]);
+    assert_eq!(b.members(1), [1, 2, 3]);
+    assert_eq!(b.book.join_room_party(ROOM_A, &member(3)), [], "once");
+    // The other team, and the same team of another room, have parties of their own.
+    let team_b = ro_game::party::RoomTeam { team: 2, ..ROOM_A };
+    b.book.join_room_party(team_b, &member(4));
+    b.book.join_room_party(team_b, &member(5));
+    assert_eq!((b.leader(5), b.members(5)), (id(4), vec![4, 5]));
+    assert_ne!(b.view(1).unwrap().id, b.view(4).unwrap().id);
+}
+
+/// A member's own party is left for the room party (its old party goes on without it, or ends when one is left), and a
+/// full room party (8) takes nobody more.
+#[test]
+fn a_room_party_takes_its_members_out_of_their_parties_and_holds_eight() {
+    let (mut b, old) = Book::of(3);
+    for n in 10..17 {
+        b.book.join_room_party(ROOM_A, &member(n));
+    }
+    assert_eq!(b.members(10).len(), 7);
+    let updates = b.book.join_room_party(ROOM_A, &member(3));
+    assert_eq!(
+        causes(&updates),
+        [(PartyCause::Left, id(3)), (PartyCause::Joined, id(3))]
+    );
+    assert_eq!(b.view(1).unwrap().id, old, "1 and 2 keep their party");
+    assert_eq!(b.members(10).len(), 8);
+    // The ninth stays out of every party: its own one ended with its leave.
+    let updates = b.book.join_room_party(ROOM_A, &member(2));
+    assert_eq!(causes(&updates), [(PartyCause::Left, id(2))]);
+    assert!(b.view(2).is_none());
+    assert!(b.view(1).is_none(), "one left alone is no party");
+    assert_eq!(b.members(10).len(), 8);
+}
+
+/// Back from the room in a channel, a member leaves the room party; the party ends when one is left.
+#[test]
+fn a_member_back_from_the_room_leaves_the_room_party() {
+    let mut b = Book::new();
+    b.book.join_room_party(ROOM_A, &member(1));
+    b.book.join_room_party(ROOM_A, &member(2));
+    b.book.join_room_party(ROOM_A, &member(3));
+    let updates = b.book.entered(id(3), channel_of(DORION));
+    assert_eq!(causes(&updates), [(PartyCause::Left, id(3))]);
+    assert_eq!(b.members(1), [1, 2]);
+    let updates = b.book.entered(id(2), channel_of(DORION));
+    assert!(
+        updates.iter().any(|u| matches!(
+            u,
+            PartyUpdate::Ended {
+                end: PartyEnd::TooFew,
+                ..
+            }
+        )),
+        "{updates:?}"
+    );
+    assert!(b.view(1).is_none());
+    // A new pair forms again.
+    b.book.join_room_party(ROOM_A, &member(4));
+    b.book.join_room_party(ROOM_A, &member(5));
+    assert_eq!(b.members(4), [4, 5]);
+}

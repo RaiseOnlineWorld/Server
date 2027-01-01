@@ -70,7 +70,7 @@
 
 use crate::buff::BuffType;
 use crate::effect::Effect;
-use crate::event::castle_war::war::CastleWarView;
+use crate::event::castle_war::war::{CastleWarView, SideClan};
 use crate::instance::{Instance, InstancePlayer};
 use crate::nav::{NavValidator, onto_mesh};
 use crate::player::Player;
@@ -82,7 +82,7 @@ use ro_content::ground::PLAYER_HALF_HEIGHT_CM;
 use ro_content::placement::{choose_point, random_point_within};
 use ro_content::{Content, GroundGrids, MsKey, Nation, StartPoint};
 use ro_protocol::{TcpMessage, facts};
-use ro_util::{ClanId, ZoneId};
+use ro_util::ZoneId;
 use std::time::{Duration, Instant};
 
 use crate::movement::Placement;
@@ -308,9 +308,11 @@ pub(crate) fn combat_window(content: &Content) -> Duration {
 /// ([`TownPoint::on_ground`]; empty without a zone or a point): below the castle town's `PlayerLevelCap` the
 /// nation's camp (K343, `ZoneTable::town_points_at`).
 ///
-/// In the castle war's zone while the war runs, a player of the clan that holds the crystal comes back at the points
-/// inside the castle (`IsZoneOwnerArea`, RE G5E-Q2, K390 (3)); one of them is drawn at random like any town landing
-/// (`guessed`).
+/// In the castle war's zone while the war runs, a player of the clan that holds the crystal, or of its allied clan (the
+/// holder's side, PN 12.0.0; that the ally comes back inside too is `guessed`), comes back at the points inside the
+/// castle (`IsZoneOwnerArea`, RE G5E-Q2, K390 (3)); one of them is drawn at random like any town landing (`guessed`).
+/// Every other player comes back at the base outside: those points are never a town
+/// ([`ro_content::ZoneTable::town_points`]).
 pub(crate) fn points_of(instance: &Instance, player: &Player) -> Vec<TownPoint> {
     if let Some(inside) = holder_points(instance, player) {
         return inside;
@@ -318,15 +320,15 @@ pub(crate) fn points_of(instance: &Instance, player: &Player) -> Vec<TownPoint> 
     points_of_side(instance, player, player.nation)
 }
 
-/// Whether a player of `clan` in zone `here` on the level `level_path` holds the castle of the war `view`: the war runs
-/// there ([`CastleWarView::runs_on`]) and its status names the clan as the holder (the attacker at the crystal, else the
-/// owner).
+/// Whether a player of `clan` in zone `here` on the level `level_path` stands on the side that holds the castle of the
+/// war `view`: the war runs there ([`CastleWarView::runs_on`]) and its status names the clan as the holder (the attacker
+/// at the crystal, else the owner), or the clan is of the holder's alliance ([`CastleWarView::is_holder_side`]).
 fn holds_the_castle(
     view: &CastleWarView,
     (here, level_path): (ZoneId, &str),
-    clan: Option<ClanId>,
+    clan: Option<SideClan>,
 ) -> bool {
-    view.runs_on(here, level_path) && clan.is_some() && view.status.holder == clan
+    view.runs_on(here, level_path) && view.is_holder_side(clan)
 }
 
 /// The landing disks inside the castle for `player`, when it holds the castle ([`holds_the_castle`]); `None` else,
@@ -334,7 +336,7 @@ fn holds_the_castle(
 fn holder_points(instance: &Instance, player: &Player) -> Option<Vec<TownPoint>> {
     let zone = instance.zone()?;
     let view = zone.castle_war.as_ref()?;
-    let clan = player.clan.as_ref().map(|tag| tag.id);
+    let clan = player.clan.as_ref().map(|tag| (tag.id, tag.alliance));
     if !holds_the_castle(view, (zone.zone, &zone.level_path), clan) {
         return None;
     }
@@ -467,6 +469,7 @@ mod tests {
     use crate::unit::PlayerId;
     use rand::SeedableRng;
     use rand::rngs::StdRng;
+    use ro_util::ClanId;
 
     const POINT: TownPoint = TownPoint {
         center: Vec3::new(-103_610.45, -2891.3936, -56.871857),
@@ -491,27 +494,32 @@ mod tests {
             owner_clan_name: String::new(),
             zone: Some(war.0),
             level_path: Some(CASTLE.to_owned()),
+            holder_alliance: holder.map(ClanId),
         };
+        let alone = |clan: i32| Some((ClanId(clan), None));
         let running = view(ECastleDefenseWarStatement::Running, Some(7));
-        assert!(holds_the_castle(&running, war, Some(ClanId(7))));
+        assert!(holds_the_castle(&running, war, alone(7)));
+        assert!(!holds_the_castle(&running, war, alone(8)), "another clan");
+        // PN 12.0.0: the holder's allied clan stands on its side.
         assert!(
-            !holds_the_castle(&running, war, Some(ClanId(8))),
-            "another clan"
+            holds_the_castle(&running, war, Some((ClanId(8), Some(ClanId(7))))),
+            "the holder's ally"
+        );
+        assert!(
+            !holds_the_castle(&running, war, Some((ClanId(8), Some(ClanId(9))))),
+            "the ally of another clan"
         );
         assert!(!holds_the_castle(&running, war, None), "no clan");
         assert!(
             !holds_the_castle(
                 &running,
                 (ZoneId(5000), "/Game/Maps/Narungard/L_Narungard"),
-                Some(ClanId(7))
+                alone(7)
             ),
             "Narungard's channels"
         );
         let over = view(ECastleDefenseWarStatement::Finished, Some(7));
-        assert!(
-            !holds_the_castle(&over, war, Some(ClanId(7))),
-            "the war is over"
-        );
+        assert!(!holds_the_castle(&over, war, alone(7)), "the war is over");
         let free = view(ECastleDefenseWarStatement::Running, None);
         assert!(!holds_the_castle(&free, war, None), "nobody holds it");
     }

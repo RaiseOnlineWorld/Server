@@ -4,7 +4,7 @@ use super::*;
 use ro_game::gm::NotOffered;
 use ro_protocol::ue::ObjectRef;
 
-/// All twelve and one of the editor pages, as a client sends them; the drop test asks for an emptied inventory.
+/// All eleven and one of the editor pages, as a client sends them; the drop test asks for an emptied inventory.
 fn send_all(h: &mut Harness) {
     gm_calls(
         h,
@@ -19,14 +19,6 @@ fn send_all(h: &mut Harness) {
                 component(),
             ),
             call(&social::DumpAiKillArrParams {}, component()),
-            call(
-                &social::ServerGmGiveRewardExParams {
-                    str_player_name: name("Ali"),
-                    i_reward_type: Some(1),
-                    i_reward_count: Some(1_000_000),
-                },
-                component(),
-            ),
             call(
                 &social::ServerSocialCommandReloadMagicParams {
                     reload_type: Some(1),
@@ -93,7 +85,6 @@ async fn lines(h: &mut Harness) -> usize {
 // covers: rpc:SocialSystemComponent_C.DumpAIKillArr
 // covers: rpc:SocialSystemComponent_C.DumpCheckExistsAIKillArr
 // covers: rpc:ModularPlayerCharacter_C.TestRandomizeQuestPool
-// covers: rpc:SocialSystemComponent_C.Server_GmGiveRewardEx
 // covers: rpc:SocialSystemComponent_C.Server_SocialCommand_ReloadMagic
 // covers: rpc:SocialSystemComponent_C.Server_ScanRuneRates
 // covers: rpc:SocialSystemComponent_C.Server_RecastSavedMagic
@@ -133,7 +124,7 @@ async fn nobody_else_gets_an_answer() {
         assert_eq!(lines(&mut h).await, 0, "{authority:?}");
         assert_eq!(
             violations(&metrics, "unauthorized_gm"),
-            13.0,
+            12.0,
             "{authority:?}"
         );
     }

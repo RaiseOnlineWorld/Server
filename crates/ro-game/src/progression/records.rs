@@ -13,8 +13,8 @@
 //! | `SkillPointChangeClinet(succes, TypeValue, FreeSkillPoint, newTypeValue)` | 1 or 0, the category, the free points and the category's points after the request | verified (body `0x1457C24B0` → `0x145505640`, K184) |
 //! | `AllSkillPointChangeClinet(succes, NewSkillPoint)` | the reset's code ([`SkillResetCode`]), free skill points | verified (body `0x145777380` → `0x1454EFCF0`, K184) |
 //! | `Client_SkillPointPresetResult(bSuccess, UseablePoints, Cat1 … CatMaster)` | the result, free points, the four categories | guessed (names only) |
-//! | `SendMyInfo(StatSta … StatInt, exp, MaxExp, StatPoint)` | the five stats, the counter and the level's maximum as decimal texts, the free stat points; sent after a stat change (K403 (2)) | layout and handler verified (matrix-86 #54); the moment and the decimal text `guessed` |
-//! | `SendSkillPoint(SkillPoint[], Class)` | every `skill_point` column in order as one byte each, the class; sent after a skill point change (K403 (2)) | layout and handler verified (matrix-86 #55: `SetSkillPoint(index, value)` per element); the moment and the column order `guessed` |
+//! | `SendMyInfo(StatSta … StatInt, exp, MaxExp, StatPoint)` | the five stats, the counter and the level's maximum as decimal texts, the free stat points; sent after a stat preset or reset (K403 (2)), not after a single point or a level-up (measured: official recordings 2026-12-12 to -26, P11-059) | layout and handler verified (matrix-86 #54); the moment after a preset or reset and the decimal text `guessed` |
+//! | `SendSkillPoint(SkillPoint[], Class)` | every `skill_point` column in order as one byte each, the class; sent after a skill preset or reset (K403 (2)), not after a single point or a level-up (measured: official recordings 2026-12-12 to -26, P11-042) | layout and handler verified (matrix-86 #55: `SetSkillPoint(index, value)` per element); the moment after a preset or reset and the column order `guessed` |
 
 use ro_protocol::enums::{PlayerStatType, SkillPointCategory};
 use ro_protocol::rpcs::modular_player_character_c as pawn;

@@ -14,7 +14,7 @@ use ro_game::unit::{PlayerId, UnitRef};
 use ro_protocol::enums::{ReplicationType, SkillMoral};
 
 use crate::common::{KARUS_TOWN, KARUS_TOWN_RADIUS};
-use crate::harness::{CASTING, Types, on_self, targeted};
+use crate::harness::{CASTING, Types, flatten, on_self, targeted};
 use crate::mage_priest::{buff_row, free, holds, hurt};
 use crate::rows::{self, Skill};
 
@@ -371,6 +371,46 @@ fn recall_sends_the_members_to_the_casters_point() {
     );
     assert_eq!(t.me().position, from, "the caster stays");
     assert_eq!(t.me().mana, mana - 400);
+}
+
+/// P11-111 (mini update F 14968, 2022-09-27: "the ROW Assistant switches off ... for every party member when a Mage
+/// casts Recall"): `Recall` stops the assistant of every member it sends, each before its own town return; nothing
+/// for the caster or for a player outside the party.
+#[test]
+fn recall_stops_the_assistant_of_every_member_it_sends() {
+    let skill: Skill = (
+        far_reaching(RECALL, 400, SkillMoral::MoralPartyAll, (8, 0)),
+        vec![rows::warp(RECALL, 1, 50_008)],
+    );
+    let mut t = Types::new(vec![skill], None);
+    let me = t.p;
+    let one = t.friend(8, FAR);
+    let two = t.friend(9, NEAR);
+    let stranger = t.friend(10, NEAR);
+    t.party(&[me, one, two]);
+    let effects = flatten(&t.judge(&on_self(CASTING, RECALL)));
+    let stopped: Vec<PlayerId> = effects
+        .iter()
+        .filter_map(|e| match e {
+            Effect::Recalled { player } => Some(*player),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(stopped.len(), 2, "vacuum guard: both members: {effects:?}");
+    assert!(stopped.contains(&one) && stopped.contains(&two));
+    assert!(!stopped.contains(&me) && !stopped.contains(&stranger));
+    for member in [one, two] {
+        let stop = effects
+            .iter()
+            .position(|e| matches!(e, Effect::Recalled { player } if *player == member));
+        let sent = effects.iter().position(
+            |e| matches!(e, Effect::TownReturn { unit, .. } if *unit == UnitRef::Player(member)),
+        );
+        assert!(
+            stop.is_some() && sent.is_some() && stop < sent,
+            "{member:?}"
+        );
+    }
 }
 
 /// `Summoning Scroll` (warp 35, `Moral` 6, "to summon players"): every member of this instance comes to

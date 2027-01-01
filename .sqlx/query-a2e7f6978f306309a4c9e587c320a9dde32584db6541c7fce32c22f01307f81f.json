@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.kingdom_treasury (king_election_id, nation, tax_percent, gold, updated_at) VALUES ($1, $2, 0, $3, TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond') ON CONFLICT (king_election_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a2e7f6978f306309a4c9e587c320a9dde32584db6541c7fce32c22f01307f81f"
+}

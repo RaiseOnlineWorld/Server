@@ -37,10 +37,11 @@ async fn sell_pays_the_ported_price() {
     assert_eq!(s.gold_changes(mark), [(2, 7840, 8840)]);
 }
 
-/// K319: every line of a sale is kept for a buy-back in the sale's own transaction: the pieces sold, the gold
-/// they paid, the same gold as the price of the buy-back.
+/// K319: every line of a single item a sale sells is kept for a buy-back in the sale's own transaction: the
+/// pieces sold, the gold they paid, the same gold as the price of the buy-back. A stackable item (the potions)
+/// is never kept (official forum F 31073: arrows, potions and fish cannot be recovered).
 #[tokio::test]
-async fn a_sale_keeps_every_line_for_a_buy_back() {
+async fn a_sale_keeps_every_line_of_a_single_item_for_a_buy_back() {
     use ro_db::{RecoverableSource, RecoveryWrite};
     let mut s = shop().await;
     s.set(
@@ -71,16 +72,21 @@ async fn a_sale_keeps_every_line_for_a_buy_back() {
         .collect();
     assert_eq!(
         rows,
-        [
-            (RecoverableSource::Sold, 1, KNIFE.0, 1, 4000, 7680, 7680),
-            (RecoverableSource::Sold, 2, POTION.0, 4, 0, 160, 160),
-        ]
+        [(RecoverableSource::Sold, 1, KNIFE.0, 1, 4000, 7680, 7680)],
+        "the potions are stackable: not kept"
     );
-    // What is kept is what the gold row pays.
+    // The sale pays both lines all the same.
     assert_eq!(job.record.gold.map(|g| g.delta.get()), Some(7680 + 160));
     job.done.send(Ok(())).unwrap();
     s.h.tick();
     assert_eq!(s.gold(), 8840);
+
+    // A sale of stackable items alone keeps nothing.
+    s.set(&[(1, stack(3, POTION, 10))], Gold(1000));
+    s.sell(&[(POTION, 1, 4)]);
+    let job = s.next_job();
+    assert_eq!(job.record.recovery, None, "a stackable sale is not kept");
+    assert_eq!(job.record.gold.map(|g| g.delta.get()), Some(160));
 }
 
 // covers: rpc:ModularPlayerCharacter_C.SellingError

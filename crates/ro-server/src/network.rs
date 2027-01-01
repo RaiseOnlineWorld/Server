@@ -659,6 +659,8 @@ pub fn build_network(
         players_per_address: ro_social::PLAYERS_PER_ADDRESS,
         sources: Sources::default(),
         chat_limits: ro_social::ChatLimits::DEVELOPMENT,
+        // The operator's `RO_CHAT_SALT` (K417), set by the boot from the configuration.
+        chat_salt: None,
     };
     let mut zone_endpoints = Vec::new();
     let mut channels = Vec::new();

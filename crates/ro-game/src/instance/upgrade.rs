@@ -40,6 +40,7 @@ use crate::progression::PawnTarget;
 use crate::punished_action::PunishedAction;
 use crate::random_stream::FRandomStream;
 use crate::unit::{PlayerId, UnitRef};
+use crate::upgrade::action_points::upgrade_action_points;
 use crate::upgrade::wire::{UpgradeCall, anvil_effect};
 use crate::upgrade::{
     Attempt, Planned, UpgradeNotice, UpgradeRefusal, UpgradeRpc, Window, accessory, anvil, chance,
@@ -243,9 +244,11 @@ impl Instance {
         // An outcome the item core would refuse is refused before the roll, so that a refusal never
         // tells how the roll fell.
         let content = &self.session.content;
+        // K412 (3): the New Year that runs on the server takes the item a failure breaks into its pool.
+        let new_year = self.new_year_run();
         let plans = [true, false].map(|succeeded| {
             attempt
-                .transaction(&placed.player, content, succeeded)
+                .transaction(&placed.player, content, succeeded, new_year)
                 .map_err(UpgradeRefusal::Planner)
         });
         let [won, lost] = plans;
@@ -271,6 +274,11 @@ impl Instance {
             attempt.outcome(succeeded),
             UpgradeOutcome::Becomes { flag, .. } if Some(flag) != old_flag
         );
+        // Before the window takes the attempt's shards.
+        let success_item = match attempt.outcome(true) {
+            UpgradeOutcome::Becomes { item, .. } => Some(item),
+            UpgradeOutcome::Destroyed => None,
+        };
         tracing::debug!(
             character_id,
             chance = attempt.chance.basis_points(),
@@ -288,6 +296,7 @@ impl Instance {
             window,
             at: attempt.at,
             from,
+            success_item,
             succeeded,
             flag_changed,
             cost: attempt.gold,
@@ -406,6 +415,35 @@ impl Instance {
             "high upgrade announced"
         );
         self.gm_notice_out(banner);
+    }
+
+    /// Apply phase: the anvil attempt of `notice` was committed; an Epic or Unique item's attempt from +7, +8 or
+    /// +9 pays its action points, success or failure (official F 31048,
+    /// [`crate::upgrade::action_points`]), and the client is told (`SendClientActionPointsChange`).
+    pub(super) fn earn_upgrade_action_points(&mut self, id: PlayerId, notice: &UpgradeNotice) {
+        if !matches!(notice.window, Window::Anvil { .. }) {
+            return;
+        }
+        let content = Arc::clone(&self.session.content);
+        let success = notice.success_item.and_then(|item| content.items.get(item));
+        let Some(points) = notice
+            .from
+            .and_then(|item| content.items.get(item))
+            .and_then(|from| upgrade_action_points(from, success, notice.succeeded))
+        else {
+            return;
+        };
+        let Some(placed) = self.players.get_mut(id) else {
+            return;
+        };
+        placed.player.earn_action_points(points);
+        tracing::info!(
+            character_id = placed.player.character.0,
+            points,
+            succeeded = notice.succeeded,
+            "action points of an upgrade"
+        );
+        self.show_points(id, false, true);
     }
 
     /// Shows the effect of `notice`'s anvil to every other player who sees `id`; the owner's own comes

@@ -101,8 +101,8 @@ pub(super) fn every_phase3_call(target: ObjectRef, player: &str) -> (Vec<BitWrit
             },
             component(),
         ),
-        // A row whose meaning is open (`iRewardType`), the added attack and the values of one target
-        // (Phase 8 Task 22c), the class damage switch: all GM calls.
+        // The experience reward (P11-024), the added attack and the values of one target (Phase 8 Task
+        // 22c), the class damage switch: all GM calls.
         call(
             &social::ServerGmGiveRewardExParams {
                 str_player_name: name(player),

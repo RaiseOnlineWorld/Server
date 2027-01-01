@@ -521,6 +521,42 @@ async fn a_cave_whose_key_is_not_known_is_closed_to_players_and_open_to_a_game_m
     assert_eq!(record.charge, EntryCharge::Free);
 }
 
+/// P11-109: a group dungeon (Dragon's Lair: a group of 8, PN 4.0.0) is closed to a player alone, but a game master
+/// alone may look at it, as at a cave whose key is unknown: it counts nothing (guessed, GM tooling; the live read of
+/// the level's gate and elevator needs a way in).
+#[tokio::test]
+async fn a_group_dungeon_is_closed_to_one_player_and_open_to_a_game_master_alone() {
+    let mut s = scene(PAIR, Bag::Refuses).await;
+    let ali = s.player("Ali").await;
+    s.register(&ali, EDungeonType::Group).await;
+    assert_eq!(
+        s.hall.line(ali.character).await,
+        DungeonLine::Refused(DungeonRefusal::TooFew(2))
+    );
+    s.nobody_paid(&[&ali]).await;
+    s.hall.knows(&ali, |facts| facts.is_game_master = true);
+    s.register(&ali, EDungeonType::Group).await;
+    assert!(matches!(
+        s.hall.order(ali.character).await,
+        RoomStep::Enter(_)
+    ));
+    let record = s.f.ledger.record(ali.character).unwrap();
+    assert_eq!(record.charge, EntryCharge::Free);
+}
+
+/// A game master in a group is one of the group: the group's rules hold, and its entry counts.
+#[tokio::test]
+async fn a_game_master_in_a_group_enters_as_the_group_does() {
+    let mut s = scene(PAIR, Bag::Refuses).await;
+    let (ali, kaan) = (s.player("Ali").await, s.player("Kaan").await);
+    s.hall.knows(&ali, |facts| facts.is_game_master = true);
+    s.form_party(&[&ali, &kaan]);
+    s.register(&ali, EDungeonType::Group).await;
+    let (ali, _) = go_in(&mut s, ali).await;
+    let record = s.f.ledger.record(ali.character).unwrap();
+    assert_eq!(record.charge, EntryCharge::Count { day: s.today() });
+}
+
 #[tokio::test]
 async fn a_dungeon_the_server_cannot_run_is_closed() {
     let mut s = scene(ONCE, Bag::Refuses).await;
@@ -787,8 +823,10 @@ async fn reset_waits_for_an_offline_member() {
     assert_eq!(s.hall.line(ali.character).await, DungeonLine::Reset);
 }
 
+/// F 16764 (K411): the players go to town after the linger of the room (30 s official, none here); the room
+/// itself stays open for who is late ([`ro_game::world::event::LATE_GRACE`]).
 #[tokio::test]
-async fn a_finished_dungeon_ends_once_and_stays_open_for_the_loot() {
+async fn a_finished_dungeon_ends_once_sends_its_players_to_town_and_waits_for_the_late() {
     let mut s = scene(ONCE, Bag::Refuses).await;
     let ali = s.player("Ali").await;
     s.register(&ali, EDungeonType::Solo).await;
@@ -800,14 +838,21 @@ async fn a_finished_dungeon_ends_once_and_stays_open_for_the_loot() {
             .await
             .unwrap();
     }
-    // Asked for no time at all, the room still waits for who is late.
-    assert_eq!(inside.line(ali.character).await, DungeonLine::Finished(60));
+    // Asked for no time at all, the line says so and the player goes to town at once.
+    assert_eq!(inside.line(ali.character).await, DungeonLine::Finished(0));
+    assert!(matches!(
+        inside.order(ali.character).await,
+        RoomStep::Return { .. }
+    ));
     assert_eq!(
         s.f.ledger.end_of(room.run),
         Some(Some(EndReason::Completed))
     );
     let views = s.f.world.rooms().await.unwrap();
-    assert!(views[0].settled && !views[0].closing);
+    assert!(
+        views[0].settled && !views[0].closing,
+        "the room waits for who is late"
+    );
     assert_eq!(s.f.ledger.record(ali.character), None);
 }
 

@@ -10,7 +10,10 @@
 # Phases 6, 7 and 8 that was not implemented and tested at their close (each with the note "K383: moved from phase
 # N"). Phase 10 is the Linux port and owns no record. Phase 11 takes every row of phase 9 that was not implemented
 # and tested at its close, to be done as each RE answer and each official recording arrives (K408; each with the
-# note "K408: moved from phase 9"). `closed_phase` is 0 to 11; 9 since Phase 9 closed (K408).
+# note "K408: moved from phase 9"). A record new in Phase 11 carries no K408 note: it is pinned by name in
+# `ADDED_IN_PHASE_ELEVEN` (tools/ro-codegen/tests/implementation_matrix/carried.rs), whose vacuum guard checks
+# each one is a phase 11 row without the K408 or the reopen note. `closed_phase` is 0 to 11; 9 since Phase 9
+# closed (K408).
 closed_phase = 9
 
 # The client the rows are checked against (K254): the one place a new patch changes. The proofs are in

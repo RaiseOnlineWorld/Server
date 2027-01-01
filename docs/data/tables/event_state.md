@@ -43,7 +43,7 @@ Which source wins: the level export and the blueprint bytecode decide structure 
 | `owner_alliance_id` | `OwnerClanAllianceID` | integer | Owning alliance | — | — | yes | verified | int32 |
 | `owner_nation` | `OwnerNation` | smallint | Owning nation | — | Nation | yes | verified | uint8 enum |
 | `gold_balance` | `TaxGoldBalance` | bigint | Collected tax gold of the owner (money: bigint, checked arithmetic) | — | — | yes | verified | int64 |
-| `data` | — | jsonb | Remaining module fields, e.g. Castle Defense War {minimum_tax_percent, maximum_tax_percent, maximum_tax_gold_balance, lunaskar_tax_percent, protean_tax_percent}; validated by the module schema on load and write | — | — | no | guessed | keys from CDWOptions; names and grouping are this design |
+| `data` | — | jsonb | Remaining module fields, e.g. Castle Defense War {minimum_tax_percent, maximum_tax_percent, maximum_tax_gold_balance, lunaskar_tax_percent, protean_tax_percent}; validated by the module schema on load and write. The castle tax (K409 (7), PN 10.0.6): `tax_pending` (bigint gold: the owner's share collected and not yet assigned to `gold_balance`) and `tax_assigned_week` (Unix seconds of the Monday 00:00 of the last week assigned; a week is assigned once) | — | — | no | guessed | keys from CDWOptions; names and grouping are this design |
 | `updated_at` | — | timestamptz | Last write | — | — | no | guessed | server: new |
 
 ### 2a. Guessed columns
@@ -87,7 +87,7 @@ Every column is NOT NULL unless the table in section 2 says otherwise.
 
 | # | Question | Blocks | Who / how to resolve |
 |---|---|---|---|
-| 1 | MaxTaxGoldBalanceValue: a cap of the balance? (meaning from the name; RE 7-18 reads it so too). Our cap is the setting `castle_war.maximum_tax_balance`, none today | the shown value | observation |
+| 1 | MaxTaxGoldBalanceValue: a cap of the balance? (meaning from the name; RE 7-18 reads it so too). **Value observed** (P11-055, 2026-12-29): 4,000,000,000 in every recorded official session of 2026-12-10 to 2026-12-26; our setting `castle_war.maximum_tax_balance` holds it since content 0926. Whether the official balance stops there stays guessed | nothing (the shown value is right) | an official castle whose balance reaches 4,000,000,000 |
 
 ## 6. Verification
 

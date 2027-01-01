@@ -70,7 +70,10 @@ impl<R> Market<R> {
                 to,
                 ..
             } => {
-                let (seller, item_id) = self.lower(listing, amount)?;
+                let (seller, item_id, in_stall) = self.lower(listing, amount)?;
+                if !in_stall {
+                    self.shelf(seller).last_sold_at = Some(at);
+                }
                 if let Destination::Box { .. } = to {
                     let content = ClaimContent::Item(Box::new(goods.next()?));
                     let claim = entry(made.goods?, by, ClaimReason::Bought, content, listing);
@@ -95,7 +98,10 @@ impl<R> Market<R> {
                 to,
                 ..
             } => {
-                let (buyer, item_id) = self.lower(listing, amount)?;
+                let (buyer, item_id, in_stall) = self.lower(listing, amount)?;
+                if !in_stall {
+                    self.shelf(buyer).last_filled_at = Some(at);
+                }
                 match to {
                     BoxEntry::New { .. } => {
                         let content = ClaimContent::Item(Box::new(goods.next()?));
@@ -198,24 +204,25 @@ impl<R> Market<R> {
         }
     }
 
-    /// `amount` pieces leave the listing; it is gone with the last one. Its owner and its item.
-    fn lower(&mut self, listing: ListingId, amount: i32) -> Option<(CharacterId, i32)> {
+    /// `amount` pieces leave the listing; it is gone with the last one. Its owner, its item and whether it is a
+    /// line of a hired merchant.
+    fn lower(&mut self, listing: ListingId, amount: i32) -> Option<(CharacterId, i32, bool)> {
         let owner = *self.owner_of.get(&listing)?;
         let listings = &mut self.shelf(owner).listings;
         let row = listings.get_mut(&listing)?;
-        let item_id = row.item_id;
+        let (item_id, in_stall) = (row.item_id, row.in_stall);
         let left = row.amount_left.checked_sub(amount).filter(|n| *n >= 0)?;
         if left == 0 {
             listings.remove(&listing);
             self.owner_of.remove(&listing);
-            return Some((owner, item_id));
+            return Some((owner, item_id, in_stall));
         }
         row.amount_left = left;
         match &mut row.item {
             Some(item) => item.amount = left,
             None => row.escrow_gold = row.unit_price.checked_mul(i64::from(left))?,
         }
-        Some((owner, item_id))
+        Some((owner, item_id, in_stall))
     }
 
     /// The price without the tax goes into the box of `seller`; nothing left is no entry.

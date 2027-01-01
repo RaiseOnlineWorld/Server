@@ -48,7 +48,7 @@ pub(super) fn escrow(slot_number: i32) -> Place {
     }
 }
 
-pub(super) fn in_box(slot_number: i32) -> Place {
+pub(in crate::repo) fn in_box(slot_number: i32) -> Place {
     Place {
         container: MARKET_CLAIM_CONTAINER.0,
         slot_number,
@@ -245,6 +245,31 @@ pub(in crate::repo) async fn insert_claim(
     Ok(ClaimId(entry))
 }
 
+/// A new entry for the item `serial`, which lies in the box of `owner` already and comes from no listing (the prize
+/// of a lucky draw, K409 (9)).
+pub(in crate::repo) async fn insert_item_claim(
+    tx: &mut sqlx::PgConnection,
+    owner: CharacterId,
+    reason: ClaimReason,
+    serial: i64,
+    at: Timestamp,
+) -> Result<ClaimId, MarketError> {
+    let entry = sqlx::query_scalar!(
+        "INSERT INTO game.market_claim
+             (character_id, reason, item_serial, gold, tax, market_listing_id, created_at)
+         VALUES ($1, $2, $3, 0, 0, NULL,
+                 TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond')
+         RETURNING market_claim_id",
+        owner.0,
+        reason.code(),
+        serial,
+        at.as_microsecond(),
+    )
+    .fetch_one(tx)
+    .await?;
+    Ok(ClaimId(entry))
+}
+
 /// The goods of a sale and who was its other side.
 #[derive(Clone, Copy)]
 pub(super) struct SoldTo {
@@ -344,7 +369,7 @@ pub(super) async fn insert_goods(
     Ok(ClaimId(entry))
 }
 
-pub(super) async fn free_slot(
+pub(in crate::repo) async fn free_slot(
     tx: &mut sqlx::PgConnection,
     owner: CharacterId,
 ) -> Result<i32, MarketError> {

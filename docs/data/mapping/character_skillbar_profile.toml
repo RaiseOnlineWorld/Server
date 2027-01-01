@@ -1,0 +1,41 @@
+target = "game.character_skillbar_profile"
+kind = "dynamic"
+status = "verified"
+basis = "client Blueprints SaveSkillProfil_C, SaveSkillLoadInfo_C and SaveSkillSaveSystem_C (RE-3.1; F 20690): the clan socket's character-shortcuts; one row per shortcut is our layout (game 1010, pending the user's approval)"
+origin = "clan socket character-shortcuts"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+note = "owner: the clan socket's verified character, never a key of the client (foreign key game.character)"
+
+[[column]]
+target = "profile"
+original = "index"
+ty = "smallint"
+note = "the profile 1# to 4#: `index` with save, `slot` with delete and in a load entry; check 1..4"
+
+[[column]]
+target = "bar"
+original = "Colum"
+ty = "smallint"
+note = "0..7, as game.character_skillbar"
+
+[[column]]
+target = "slot"
+original = "slot"
+ty = "smallint"
+note = "the place in the bar, 0..9"
+
+[[column]]
+target = "magic_id"
+original = "SkillID"
+ty = "integer"
+note = "the skill (foreign key content.magic); an empty place (SkillID 0) has no row"
+
+[[column]]
+target = "saved_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "when the profile was saved, server clock"

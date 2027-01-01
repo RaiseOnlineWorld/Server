@@ -4,13 +4,18 @@
 
 use super::*;
 
+use ro_content::event::definition::EventModuleKind;
 use ro_content::lucky_draw::{
-    COIN_ITEM, LuckyDrawCostRow, LuckyDrawId, LuckyDrawRewardRow, LuckyDrawRow, LuckyDrawTable,
+    COIN_ITEM, EntryChoice, LuckyDrawCostRow, LuckyDrawId, LuckyDrawRewardRow, LuckyDrawRow,
+    LuckyDrawTable,
 };
-use ro_db::{FinishRound, LuckyResult, RewardContent, StoredRound, TicketRow};
-use ro_game::event::message::{LuckyInput, LuckyPayment};
+use ro_db::{BoxLine, FinishRound, LuckyResult, StoredRound, TicketRow};
+use ro_game::event::kill_coin::lucky_draw_runs;
+use ro_game::event::message::{LuckyInput, LuckyPayment, StatusLine};
+use ro_game::event::notice::status_map;
 use ro_game::world::event::lucky_ledger::LuckyLedger;
 use ro_protocol::enums::LuckyDrawResultType;
+use ro_util::ItemId;
 
 const PRICE: i64 = 500;
 const PRIZE: i32 = 9_000;
@@ -163,9 +168,11 @@ fn result(player: &Player, code: LuckyDrawResultType, tickets: Option<u32>) -> L
 
 impl Scene {
     fn asks_for_a_ticket(&self, player: &Player, has_free_ticket: bool) {
+        // The draw has one entry option, the gold: a join that names none pays with it.
         self.hall.says(EventReport::LuckyJoin {
             by: player.character,
             has_free_ticket,
+            choice: None,
         });
     }
 
@@ -213,13 +220,14 @@ fn gold_of(finish: &FinishRound) -> BTreeMap<CharacterId, i64> {
         .payouts
         .iter()
         .map(|(character, lines)| {
+            // K409 (9): the box entries of the round.
             let [line] = &lines[..] else {
                 panic!("{lines:?}")
             };
-            let RewardContent::Gold(gold) = line.content else {
+            let BoxLine::Gold(gold) = line else {
                 panic!("{line:?}")
             };
-            (*character, gold)
+            (*character, *gold)
         })
         .collect()
 }
@@ -283,6 +291,91 @@ async fn a_ticket_is_what_the_database_holds() {
         heard(&mut dorion),
         [result(&kaan, LuckyDrawResultType::Success, Some(1))]
     );
+}
+
+/// The status lines the instance was told last since the last look; `None` = none came.
+fn last_status(queue: &mut mpsc::Receiver<InstanceInput>) -> Option<Arc<Vec<StatusLine>>> {
+    let mut last = None;
+    while let Ok(input) = queue.try_recv() {
+        if let InstanceInput::Event(EventInput::Status(lines)) = input {
+            last = Some(lines);
+        }
+    }
+    last
+}
+
+/// The user's report of 2026-12-30: a running lucky draw showed in the client as an event to join. The official map of
+/// the running events (`ClientRecvEventStatusMap`, recording of 2026-12-25 at 16:02 UTC, inside the draw's 16:00 to
+/// 21:00 UTC) names only the Snowball War, and no `event_notify` names a draw: the draw is joined in its own window
+/// (the clan socket's `lucky`, RE E8). Its line still reaches the instances, unlisted, for the Kill Coin.
+#[tokio::test(start_paused = true)]
+async fn a_running_draw_is_not_in_the_clients_map_of_running_events() {
+    let s = scene().await;
+    let mut dorion = s.dorion().await;
+    s.events.start("lucky_draw", "tester").await.unwrap();
+    pass().await;
+    let lines = last_status(&mut dorion).expect("the instance hears the running events");
+    let [line] = &lines[..] else {
+        panic!("{lines:?}")
+    };
+    let now = s.f.clock.now();
+    assert_eq!(
+        (line.event, line.module),
+        (LUCKY, EventModuleKind::LuckyDraw),
+        "vacuum guard: the draw runs"
+    );
+    assert!(
+        lucky_draw_runs(&lines, now),
+        "the Kill Coin still sees the draw"
+    );
+    assert!(!line.is_listed, "the draw is not a listed event");
+    let map = status_map(&lines, DORION, now);
+    assert_eq!(
+        map.client_events_status.unwrap_or_default().len(),
+        0,
+        "the client's map names no draw"
+    );
+}
+
+/// RE E8, K410 (5): the join names the entry option it pays with. The draw's own option (its gold, at its price) holds
+/// a seat that pays with it; an option the draw does not list is refused before any seat, so no wait starts either.
+#[tokio::test(start_paused = true)]
+async fn a_join_pays_with_the_option_it_names_and_an_unlisted_one_is_refused() {
+    let s = scene().await;
+    let mut dorion = s.dorion().await;
+    let ali = s.ready("Ali").await;
+    s.events.start("lucky_draw", "tester").await.unwrap();
+    pass().await;
+    let named = |item, quantity| {
+        Some(EntryChoice {
+            item: ItemId(item),
+            quantity,
+        })
+    };
+    for choice in [named(508_210_007, 50), named(COIN_ITEM.0, PRICE + 1)] {
+        s.hall.says(EventReport::LuckyJoin {
+            by: ali.character,
+            has_free_ticket: false,
+            choice,
+        });
+        pass().await;
+        assert_eq!(
+            heard(&mut dorion),
+            [result(&ali, LuckyDrawResultType::InvalidItem, None)],
+            "{choice:?}"
+        );
+    }
+    s.hall.says(EventReport::LuckyJoin {
+        by: ali.character,
+        has_free_ticket: false,
+        choice: named(COIN_ITEM.0, PRICE),
+    });
+    pass().await;
+    let heard = heard(&mut dorion);
+    let [LuckyInput::Pay(payment)] = &heard[..] else {
+        panic!("{heard:?}")
+    };
+    assert_eq!(payment.option, COIN_ITEM, "the gold pays");
 }
 
 #[tokio::test(start_paused = true)]

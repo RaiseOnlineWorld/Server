@@ -10,7 +10,10 @@
 //! slots are brought by the room itself (`ForceSpawn`) when the boss before them is dead, counted by slot.
 //! Here each held slot comes once, when every point before it is gone, and its bodies join the sum; the
 //! final boss waits for the last of them. That the stage before a held slot is all the points before it, and
-//! the order of the held slots, are `guessed` (the bytecode that picks the slot is not traced).
+//! the order of the held slots, are `guessed` (the bytecode that picks the slot is not traced). The final boss
+//! slot is switched off as well where the level says so (Kaleb's `1Goblinler`): the room's begin play skips every
+//! final boss slot and `EventRoom_Dungeon_C` force-spawns it once the `2ndBoss2` stage is cleared (RE A1,
+//! `docs/phase-11/re-p11-a1-kaleb-final-boss-forcespawn.md` on phase-4-item), which is this run's final boss call.
 //!
 //! The Darkness Cavern counts its swamp monsters (`IsSwampMonster`) a second time: each of their slots is a
 //! source of the poison. A slot whose bodies are all dead is marked on the map; with the last one the
@@ -145,6 +148,35 @@ impl DungeonRun {
         self.next_stage()
     }
 
+    /// The held slots still to come, in their order.
+    pub fn held_slots(&self) -> impl Iterator<Item = &SpawnPointId> {
+        self.held.iter()
+    }
+
+    /// Takes the held slot `slot` out of the queue so that the room brings it now (a gate of Dragon's Lair, K416):
+    /// `false` when it came or is coming already, or the run is over. Its bodies go to [`Self::forced_came`].
+    pub fn force_held(&mut self, slot: &SpawnPointId) -> bool {
+        if self.is_finished {
+            return false;
+        }
+        let Some(at) = self.held.iter().position(|held| held == slot) else {
+            return false;
+        };
+        self.held.remove(at).is_some()
+    }
+
+    /// The bodies of a held slot the room brought by force ([`Self::force_held`]): they join the points.
+    pub fn forced_came(&mut self, slot: SpawnPointId, bodies: u32) {
+        if bodies == 0 {
+            return;
+        }
+        let entry = self.slots.entry(slot).or_insert(Slot {
+            left: 0,
+            source: None,
+        });
+        entry.left = entry.left.saturating_add(bodies);
+    }
+
     /// What comes when every point is gone: the next held slot, else the final boss, else the end.
     fn next_stage(&mut self) -> Killed {
         let mut killed = Killed::default();
@@ -250,6 +282,38 @@ mod tests {
         }
     }
 
+    /// K416: a gate of Dragon's Lair brings a held slot before its stage: once, out of the queue, its bodies counted;
+    /// a slot that came already, or a run that is over, brings nothing.
+    #[test]
+    fn a_gate_brings_a_held_slot_once() {
+        let mut run = DungeonRun::new(vec![slot("A", 1, None)], true, 100, 100)
+            .with_held(vec![id("2ndBoss")]);
+        assert_eq!(run.held_slots().count(), 1);
+        assert!(run.force_held(&id("2ndBoss")));
+        assert!(!run.force_held(&id("2ndBoss")), "once");
+        assert!(!run.force_held(&id("Other")));
+        assert_eq!(run.held_slots().count(), 0);
+        run.forced_came(id("2ndBoss"), 2);
+        run.forced_came(id("Nothing"), 0);
+        assert_eq!(run.points_left(), 3);
+        // The stage of A ends, but the held slot is in the run now: the final boss waits for it.
+        assert_eq!(run.killed(&id("A"), false), Killed::default());
+        assert_eq!(run.killed(&id("2ndBoss"), false), Killed::default());
+        assert!(run.killed(&id("2ndBoss"), false).calls_boss);
+        // A held slot the run called itself is gone from the queue.
+        let mut called = DungeonRun::new(vec![slot("A", 1, None)], true, 100, 100)
+            .with_held(vec![id("2ndBoss")]);
+        assert_eq!(
+            called.killed(&id("A"), false).calls_held,
+            Some(id("2ndBoss"))
+        );
+        assert!(!called.force_held(&id("2ndBoss")));
+        let mut over = DungeonRun::new(vec![slot("A", 1, None)], false, 100, 100)
+            .with_held(vec![id("2ndBoss")]);
+        over.is_finished = true;
+        assert!(!over.force_held(&id("2ndBoss")));
+    }
+
     #[test]
     fn final_boss_appears_once() {
         let mut run = DungeonRun::new(vec![slot("A", 2, None), slot("B", 1, None)], true, 160, 100);
@@ -323,6 +387,30 @@ mod tests {
         let boss = run.held_came(id("2ndBoss2"), 0);
         assert!(boss.calls_boss && boss.calls_held.is_none());
         assert!(run.killed(&id("Boss"), true).is_finished);
+    }
+
+    /// RE A1: Kaleb's final boss (`1Goblinler`, switched off) comes when the last body of the `2ndBoss2` stage dies,
+    /// not at the start and not after the first held slot.
+    #[test]
+    fn kalebs_final_boss_comes_after_the_second_held_boss() {
+        let mut run = DungeonRun::new(vec![slot("Slot1", 2, None)], true, 100, 100)
+            .with_held(vec![id("2ndBoss"), id("2ndBoss2")]);
+        assert_eq!(run.opens(), Killed::default());
+        assert_eq!(run.killed(&id("Slot1"), false), Killed::default());
+        assert_eq!(
+            run.killed(&id("Slot1"), false).calls_held,
+            Some(id("2ndBoss"))
+        );
+        assert_eq!(run.held_came(id("2ndBoss"), 1), Killed::default());
+        let second = run.killed(&id("2ndBoss"), false);
+        assert_eq!(second.calls_held, Some(id("2ndBoss2")));
+        assert!(!second.calls_boss);
+        assert_eq!(run.held_came(id("2ndBoss2"), 2), Killed::default());
+        let first_body = run.killed(&id("2ndBoss2"), false);
+        assert!(!first_body.calls_boss);
+        let last_body = run.killed(&id("2ndBoss2"), false);
+        assert!(last_body.calls_boss && last_body.calls_held.is_none() && !last_body.is_finished);
+        assert!(run.killed(&id("1Goblinler"), true).is_finished);
     }
 
     #[test]

@@ -807,6 +807,7 @@ fn channel(
             seal_desk: Some(desk),
             shop_key: Some(shop_key()),
             rewards: Some(reward_desk),
+            broken_pool: None,
         },
     };
     let def = InstanceDef {

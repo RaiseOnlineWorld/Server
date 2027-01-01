@@ -30,6 +30,10 @@
 //!
 //! **Memory first** (K171): judging, showing and searching read memory; the database is written once per
 //! step and read only at the start and after a doubt.
+//!
+//! **The king's titles** (K412 (8)) come from the ranking service as a published book
+//! ([`Market::sparing_tax_by_title`]): judging a sale reads who holds which title without waiting for anybody, so a
+//! seller who is offline is known as well. A title that waives the tax of the place is [`MarketRules::seller_percent`].
 
 mod follow;
 mod judge;
@@ -55,6 +59,7 @@ use super::actor::{Followed, Handle, Owner, Reading, Step, Topic};
 use super::{SocialCommitted, SocialInput, SocialRefusal, SocialUpdate};
 use crate::event::castle_war::tax::CollectedTax;
 use crate::item::{ItemInstance, SerialSource};
+use crate::world::ranking::title::KingTitles;
 
 pub(in crate::social) use judge::stored;
 pub use listing::NewLines;
@@ -62,7 +67,7 @@ pub use merchant::{
     Alive, Merchant, MerchantKey, MerchantKind, MerchantLine, Merchants, NewMerchant, Spot,
 };
 pub use orders::NewOrders;
-pub use rules::{MarketRules, OrderLimits, may_not_be_sold};
+pub use rules::{MarketRules, OrderLimits, may_not_be_sold, tax_waiver};
 pub use shelf::Shelf;
 pub use sweep::{SWEEP_CLOCK, spawn_sweep};
 
@@ -205,6 +210,9 @@ pub struct Market<R> {
     /// Where the tax of a committed sale goes: the castle owner's share (Phase 7 Task 23b, P9-491); `None` = nobody
     /// hears it.
     taxes: Option<mpsc::UnboundedSender<CollectedTax>>,
+    /// Who holds which king's title, as the ranking service last published it (K412 (8)); `None` = no title spares
+    /// anybody the tax.
+    kings: Option<watch::Receiver<Arc<KingTitles>>>,
 }
 
 impl<R> std::fmt::Debug for Market<R> {
@@ -242,6 +250,7 @@ impl<R: MarketRepo + 'static> Market<R> {
             signs: RefCell::default(),
             not_ordered: BTreeSet::new(),
             taxes: None,
+            kings: None,
         };
         for (character, shelf) in shelf::by_character(rows) {
             market.put(character, shelf);
@@ -275,6 +284,29 @@ impl<R> Market<R> {
             taxes: Some(taxes),
             ..self
         }
+    }
+
+    /// The market that reads who holds which king's title in `kings`, the book the ranking service publishes
+    /// ([`crate::world::ranking::service::RankingService::publishing_titles`]): a seller whose title waives the tax of
+    /// the place pays none (K412 (8), F 18550: the Trader). Reading it never waits; a title given a moment ago counts
+    /// from the service's next publication on.
+    #[must_use]
+    pub fn sparing_tax_by_title(self, kings: watch::Receiver<Arc<KingTitles>>) -> Self {
+        Self {
+            kings: Some(kings),
+            ..self
+        }
+    }
+
+    /// The tax rate `seller` pays for a line of a merchant (`in_stall`) or an order of the marketplace, by the king's
+    /// title it holds now.
+    fn seller_percent(&self, seller: CharacterId, in_stall: bool) -> u32 {
+        let held = self
+            .kings
+            .as_ref()
+            .and_then(|kings| kings.borrow().title_of(seller));
+        let title = held.and_then(|id| self.content.king_titles.title(id));
+        self.rules.seller_percent(in_stall, title)
     }
 
     /// The same following `source`: from its next message on, the owner judges with the items of the last

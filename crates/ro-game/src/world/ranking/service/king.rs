@@ -84,6 +84,29 @@ pub enum KingAsk {
         /// Which, as the client sent it.
         title: i32,
     },
+    /// The treasury and the tax of the own nation (`options`, WP-2.2).
+    Treasury,
+    /// The offers of the king's events and those that run (`buffs`).
+    KingEvents,
+    /// The king sets the tax (`manage` `tax`).
+    SetTax {
+        /// Percent, as the client sent it.
+        percent: u8,
+    },
+    /// The king sends gold of the treasury to a player (`manage` `send_gold`).
+    SendGold {
+        /// The name of who gets it.
+        name: String,
+        /// How much.
+        gold: i64,
+    },
+    /// The king starts an event (`manage` `buff_active`).
+    StartEvent {
+        /// The offer, the kind's code.
+        id: i16,
+        /// The rate the slider chose.
+        value: i32,
+    },
 }
 
 /// Who reigns in the two nations.
@@ -159,6 +182,10 @@ pub enum KingAnswer {
     Past(Vec<PastKing>),
     /// [`KingAsk::Titles`].
     Titles(Vec<TitleView>),
+    /// [`KingAsk::Treasury`].
+    Treasury(super::kingdom::TreasuryView),
+    /// [`KingAsk::KingEvents`].
+    KingEvents(Vec<super::kingdom::KingEventView>),
     /// It is done.
     Done(&'static str),
     /// It is refused; nothing changed.
@@ -264,6 +291,7 @@ const fn unfit_text(why: Unfit) -> &'static str {
         Unfit::Premium => "An active premium is needed.",
         Unfit::BattlePoints => "There are not enough battle points.",
         Unfit::SeasonPoints => "There are not enough battle points of this month.",
+        Unfit::NationChanged => "Not within 72 hours of a change of nation.",
     }
 }
 
@@ -274,6 +302,9 @@ const fn nomination_text(why: NominationRefusal) -> &'static str {
         NominationRefusal::NotLeader => "Only the leader of a clan names a candidate.",
         NominationRefusal::ClanPlace => "Your clan is not among the first of the ranking.",
         NominationRefusal::ClanGrade => "The grade of your clan is too low.",
+        NominationRefusal::ClanNationChanged => {
+            "Your clan changed its nation less than 72 hours ago."
+        }
         NominationRefusal::OtherClan => "The candidate is not in your clan.",
         NominationRefusal::Candidate(why) => unfit_text(why),
         NominationRefusal::ClanHasCandidate => "Your clan has its candidate.",
@@ -304,7 +335,7 @@ const NAMED: &str = "The candidate is named.";
 const NAMED_WITHOUT_NOTE: &str = "The candidate is named. You are muted: the note is not kept.";
 const NOT_ANSWERED: &str = "The clans do not answer. Try again later.";
 
-fn refused(text: &str) -> KingAnswer {
+pub(super) fn refused(text: &str) -> KingAnswer {
     KingAnswer::Refused(text.to_owned())
 }
 
@@ -436,6 +467,15 @@ impl RankingService {
                     .take_title(TitleGiver::Character(by), title, nation)
                     .await;
                 answered(taken.map(|_| ()), "The title is taken back.")
+            }
+            KingAsk::Treasury => Ok(self.treasury_view(nation)),
+            KingAsk::KingEvents => Ok(self.king_event_views(nation)),
+            KingAsk::SetTax { percent } => Ok(self.set_kingdom_tax(by, nation, percent).await?),
+            KingAsk::SendGold { name, gold } => {
+                Ok(self.send_kingdom_gold(by, nation, &name, gold).await?)
+            }
+            KingAsk::StartEvent { id, value } => {
+                Ok(self.start_king_event(by, nation, id, value).await?)
             }
         }
     }
@@ -624,6 +664,12 @@ impl RankingService {
             has_voting_premium,
             battle_points: row.loyalty,
             season_points: row.loyalty_monthly,
+            // The 72 hours of WP-2.3 (K412 (5), `game.account.nation_changed_at`).
+            nation_changed_at: self
+                .deps
+                .ledger
+                .account_nation_changed_at(row.account)
+                .await?,
         }))
     }
 
@@ -670,6 +716,8 @@ impl RankingService {
             leader: own.leader,
             grade: own.grade,
             place: place.and_then(|place| u32::try_from(place).ok()),
+            // A clan that moved names nobody for 72 hours (WP-2.3, K412 (5)).
+            nation_changed_at: self.deps.ledger.clan_nation_changed_at(own.clan).await?,
         };
         let Some((id, election)) = self.elections.open.get_mut(&u8::from(nation)) else {
             return Ok(refused(NO_ELECTION));

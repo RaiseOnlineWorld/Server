@@ -21,6 +21,7 @@ mod awake;
 mod bag_use;
 mod bingo_card;
 mod bonus;
+mod broken_pool;
 mod budget;
 mod buffs;
 mod cast_landing;
@@ -58,6 +59,7 @@ mod item_recovery;
 mod item_service;
 mod items;
 mod jail;
+mod kill_coin;
 mod loot;
 mod magic;
 mod magic_types;
@@ -315,6 +317,9 @@ pub struct Instance {
     /// upgrade_captcha_every`, [`crate::upgrade::tally`]); [`crate::upgrade::tally::DEFAULT_EVERY`]
     /// unless set.
     upgrade_captcha_every: u32,
+    /// The gathering captcha comes after this many gathered materials, 0: never (official guide F 17072,
+    /// [`crate::captcha::GATHERED_FOR_CAPTCHA`] unless set).
+    gathering_captcha_every: u32,
     /// The stretch of play after which the check of the keys comes (K363, P9-450,
     /// [`crate::captcha::RANDOM_EVERY`]); `None` (tests unless set): never.
     random_captcha_every: Option<std::time::Duration>,
@@ -442,6 +447,9 @@ pub struct Instance {
     quest_scripts: quest_scripts::ScriptHost,
     /// The running events (Phase 7 Task 6, `event.rs`).
     events: event::Events,
+    /// The monster slots of a Sevenfold instance held by both nations (WP-5.7, RE A7; `event/sevenfold_slots.rs`);
+    /// empty in every other instance.
+    sevenfold_slots: crate::event::sevenfold::slot::SlotWatch,
     /// The quest rules of our own ([`crate::quest::rules`]).
     quest_settings: crate::quest::rules::QuestSettings,
     /// The quest wheel (Phase 5 Task 14, `quest_wheel.rs`).

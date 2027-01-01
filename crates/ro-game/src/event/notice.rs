@@ -7,7 +7,7 @@
 //! player ([`super::script::EventText::in_language`]). No record of the client tells the server its language,
 //! so today that is English for everybody, as the client's own server texts are.
 
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 use ro_protocol::enums::{
     ECollectionRacePlusResultCode, EDungeonDifficulty, ETradeType, EevtRoomType,
@@ -21,7 +21,7 @@ use ro_protocol::structs::{ClientEventsStatus, LeaderBoard};
 use ro_protocol::tcp::{EventNotify, EventScoreUpdate};
 use ro_protocol::text::Utf8String;
 use ro_protocol::{FString, TcpMessage};
-use ro_util::ZoneId;
+use ro_util::{EventId, ZoneId};
 
 use super::free_for_all::character_swap::CharacterChoice;
 use super::message::{Announcement, StatusLine};
@@ -403,14 +403,51 @@ impl EventRun {
 }
 
 impl Announcement {
-    /// s2c 0x37 `event_notify`; `None` for an event whose number cannot go out.
+    /// s2c 0x37 `event_notify`; `None` for an event whose number cannot go out. The second field carries the
+    /// seconds: the client puts it as it is into the `EventEndSeconds` of the join window it opens and counts that
+    /// down (`MMOPlayerState_C.CreateEventWidget` -> `EventJoin_C.EventRegisterInGame`, live read of 2026-12-31).
     pub fn record(&self) -> Option<TcpMessage> {
         Some(TcpMessage::EventNotify(EventNotify {
             event_id: wire_event_id(self.event)?,
-            finish_minutes: wire(u64::from(self.minutes)),
+            finish_minutes: wire(u64::from(self.seconds)),
             event_name: Utf8String::from(self.name.as_str()),
         }))
     }
+
+    /// The system line of a notice ([`super::message::NoticeKind::Line`]): the event and the whole minutes until its start, at least
+    /// one. The words are ours (`guessed`): no recording shows the official line.
+    pub fn line(&self) -> String {
+        let minutes = self.seconds.div_ceil(SECONDS_PER_MINUTE).max(1);
+        let unit = if minutes == 1 { "minute" } else { "minutes" };
+        format!("{} starts in {minutes} {unit}.", self.name)
+    }
+
+    /// The same notice `elapsed` after it came: its seconds counted down; `None` once the start is reached.
+    pub fn later(&self, elapsed: Duration) -> Option<Self> {
+        let passed = u32::try_from(elapsed.as_secs()).unwrap_or(u32::MAX);
+        let seconds = self.seconds.saturating_sub(passed);
+        (seconds > 0).then(|| Self {
+            seconds,
+            ..self.clone()
+        })
+    }
+}
+
+/// The time of an `event_notify` that closes the event's join window: `CreateEventWidget` takes `-1` as
+/// `GetEventWidgetById(EventId).RemoveFromParent()` (live read 2026-12-31, `docs/phase-11/re-event-notify-unit.md`).
+const CLOSE_WINDOW: i32 = -1;
+
+/// The whole seconds of a minute, for the line of a notice.
+const SECONDS_PER_MINUTE: u32 = 60;
+
+/// s2c 0x37 `event_notify` that closes the join window of `event` (`name` goes with it; the client does not read it
+/// then); `None` for an event whose number cannot go out.
+pub fn close_window(event: EventId, name: &str) -> Option<TcpMessage> {
+    Some(TcpMessage::EventNotify(EventNotify {
+        event_id: wire_event_id(event)?,
+        finish_minutes: CLOSE_WINDOW,
+        event_name: Utf8String::from(name),
+    }))
 }
 
 /// `ClientRecvEventStatusMap`: the events of `lines` that run in `zone` or everywhere, with their seconds
@@ -447,8 +484,7 @@ pub fn status_map(
 mod tests {
     use std::time::Duration;
 
-    use ro_util::EventId;
-
+    use super::super::message::NoticeKind;
     use super::*;
 
     fn line(event: i32, zone: Option<i32>, ends: Option<Instant>) -> StatusLine {
@@ -487,13 +523,72 @@ mod tests {
         let notice = Announcement {
             event: EventId(-6),
             name: "Blood Valley".to_owned(),
-            minutes: 10,
+            seconds: 600,
+            kind: NoticeKind::JoinWindow,
+            to: None,
         };
         let mut bytes = Vec::new();
         notice.record().unwrap().encode(&mut bytes).unwrap();
-        // opcode, sub-opcode, event number, minutes, the name with its length
-        let mut expected = vec![0x37, 0x01, 6, 0, 0, 0, 10, 0, 0, 0, 12, 0];
+        // opcode, sub-opcode, event number, the seconds (600 = 0x258) the client counts down, the name with its length
+        let mut expected = vec![0x37, 0x01, 6, 0, 0, 0, 0x58, 0x02, 0, 0, 12, 0];
         expected.extend_from_slice(b"Blood Valley");
         assert_eq!(bytes, expected);
+    }
+
+    /// User 2026-12-31: the Deathmatch notice closed after a second, as the client counted the 1 of "1 minute" as
+    /// seconds. A notice told later counts its seconds down, and none is left at the start.
+    #[test]
+    fn a_notice_told_later_counts_its_seconds_down() {
+        let notice = Announcement {
+            event: EventId(-10),
+            name: "Deathmatch".to_owned(),
+            seconds: 240,
+            kind: NoticeKind::JoinWindow,
+            to: None,
+        };
+        assert_eq!(
+            notice.later(Duration::ZERO),
+            Some(notice.clone()),
+            "vacuum guard"
+        );
+        let later = notice.later(Duration::from_millis(30_900)).unwrap();
+        assert_eq!(later.seconds, 210);
+        assert_eq!(
+            (later.event, later.name.as_str()),
+            (EventId(-10), "Deathmatch")
+        );
+        assert_eq!(notice.later(Duration::from_secs(240)), None);
+        assert_eq!(notice.later(Duration::from_secs(u64::MAX)), None);
+    }
+
+    /// K419: the notices before the registration opens are a system line with the whole minutes left.
+    #[test]
+    fn a_notice_line_names_the_event_and_its_minutes() {
+        let notice = |seconds| Announcement {
+            event: EventId(-10),
+            name: "Deathmatch".to_owned(),
+            seconds,
+            kind: NoticeKind::Line,
+            to: None,
+        };
+        assert_eq!(notice(600).line(), "Deathmatch starts in 10 minutes.");
+        assert_eq!(notice(299).line(), "Deathmatch starts in 5 minutes.");
+        assert_eq!(notice(60).line(), "Deathmatch starts in 1 minute.");
+        assert_eq!(notice(0).line(), "Deathmatch starts in 1 minute.");
+    }
+
+    /// K419: an `event_notify` with -1 closes the event's join window.
+    #[test]
+    fn the_close_of_a_join_window_golden_shape() {
+        let mut bytes = Vec::new();
+        close_window(EventId(-10), "Deathmatch")
+            .unwrap()
+            .encode(&mut bytes)
+            .unwrap();
+        // opcode, sub-opcode, event number, -1, the name with its length
+        let mut expected = vec![0x37, 0x01, 10, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 10, 0];
+        expected.extend_from_slice(b"Deathmatch");
+        assert_eq!(bytes, expected);
+        assert_eq!(close_window(EventId(i32::MIN), "Deathmatch"), None);
     }
 }

@@ -80,7 +80,7 @@ fn arena_content() -> Content {
         .collect();
     let five_clan = EventDefinitionRow {
         configuration: format!(
-            r#"{{"maximum_clans": 5, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4317, "death_rights": 5, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "bases": [{}]}}"#,
+            r#"{{"maximum_clans": 5, "nation_places": 1, "clan_seats": 5, "crystal_losses": 3, "out_hours": 5, "crystal_npc_id": 4317, "boss_npc_id": 21005, "closed_below_percent": 50, "last_clan_below_percent": 20, "dead_out_seconds": 120, "boss_delay_seconds": [300, 420], "boss_respawn_hours": 72, "boss_spawn_group": "L_ClanBoss_5v5/titan_boss", "bases": [{}]}}"#,
             bases.join(", ")
         ),
         duration_minutes: Some(60),
@@ -150,10 +150,12 @@ async fn arena() -> (crate::remote::Harness, mpsc::UnboundedReceiver<EventReport
     (h, heard)
 }
 
-/// The fight running in the harness's zone, [`WOLVES`] on base 1.
+/// The fight running in the harness's zone, [`WOLVES`] on base 1; no boss is due (the test level has none).
 fn fight() -> FiveClanView {
     FiveClanView {
         is_running: true,
+        is_fighting: true,
+        boss_due: false,
         zone: Some(common::dorion().zone_id),
         crystal_npc: NpcId(4317),
         boss_npc: NpcId(21005),
@@ -357,4 +359,59 @@ async fn two_players_in_a_base_box_die_after_its_limit() {
             assert!(dead(&h, other), "the second player in the box");
         }
     }
+}
+
+/// F20957: before the boss appears (the fight's preparation) the bases' doors stay shut: base 1's gate reaches the
+/// client as standing, and two players in its box are still alive after the limit, where they die once the fight runs
+/// (`two_players_in_a_base_box_die_after_its_limit`, the vacuum guard).
+#[tokio::test]
+async fn before_the_boss_the_doors_stay_shut_and_no_timer_runs() {
+    let (mut h, _heard) = arena().await;
+    let open = opens_of(&h, "FiveClansTownArena_C_1")[0];
+    let channel = h.client.delivered[open].channel;
+    let viewer = h.viewer;
+    let other = h.subject(BASE_ONE).0;
+    let clan = h.instance.player(viewer).unwrap().player.clan.clone();
+    h.instance.player_mut(other).unwrap().clan = clan;
+    let preparation = FiveClanView {
+        is_fighting: false,
+        ..fight()
+    };
+    h.input(InstanceInput::Event(EventInput::FiveClan(Some(
+        preparation,
+    ))));
+    for _ in 0..13 {
+        h.clock.advance(Duration::from_secs(10));
+        h.tick();
+    }
+    let gates: Vec<Option<bool>> = h.client.delivered[open + 1..]
+        .iter()
+        .filter(|d| d.channel == channel && !d.data.is_empty())
+        .map(|d| tape(d).values.current_gate_state.value().copied())
+        .collect();
+    assert_eq!(gates, [Some(true)], "the doors stand");
+    for id in [viewer, other] {
+        assert_eq!(
+            h.instance.player(id).unwrap().player.unit.life,
+            ro_game::unit::Life::Alive
+        );
+    }
+}
+
+/// F20957: the Summoning Scroll is allowed in Titan's Arena (rule 9), but a player in a base, the safe zone, cannot be
+/// teleported (rule 7): the viewer in base 1's box is kept out of it, and 30 m away it is not. Vacuum guard: without a
+/// fight nothing keeps it out.
+#[tokio::test]
+async fn the_summoning_scroll_is_kept_out_of_the_bases_only() {
+    let (mut h, _heard) = arena().await;
+    let viewer = h.viewer;
+    assert!(!h.instance.forbids_party_summon(viewer), "no fight");
+    h.input(InstanceInput::Event(EventInput::FiveClan(Some(fight()))));
+    h.tick();
+    assert!(h.instance.forbids_party_summon(viewer), "in base 1's box");
+    h.instance.player_mut(viewer).unwrap().unit.position = BASE_ONE - Vec3::X * 3_000.0;
+    assert!(
+        !h.instance.forbids_party_summon(viewer),
+        "outside every base"
+    );
 }

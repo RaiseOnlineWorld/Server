@@ -32,7 +32,7 @@ Authority: Rise client data (authoritative-source-map); where values of the same
 | New name | Original | Type | Meaning (Rise definition) | Unit | Enum | Null | Status | Basis / note |
 |---|---|---|---|---|---|---|---|---|
 | `zone_id` | `m_nZoneNumber` | integer | Rise main zone number = UDP ZonePort of the zone server (zone-ids.md); channel n runs as main + n - 1 (7006 = "Dorion 7", 14h capture) and is not a row; negative = provisional id of a zone whose number is not proven | — | — | no | verified |  |
-| `zone_name` | `ZoneName` | text | base zone name without channel suffix ("Dorion"); the server sends name + " " + channel number in 0x35 ("Dorion 1", "Dorion 7") | — | — | no | guessed | suffix rule inferred from 3 captures (channel 1) and the 14h capture "Dorion 7" = 7006 |
+| `zone_name` | `ZoneName` | text | base zone name without channel suffix ("Dorion"); the server sends name + " " + channel number in 0x35 ("Dorion 1", "Dorion 7"); a room's server sends the name in one word + "-" + the zone number instead ("LandOfDespair-15000", "SnowWar-18501"; K409 (11), `world::room_name`) | — | — | no | guessed | suffix rule inferred from 3 captures (channel 1) and the 14h capture "Dorion 7" = 7006 |
 | `zone_packet_name` | `ZoneNamePacket` | text | packet name of the zone (New_Dorion, Death_Valley); ChatArea.ZonePacketName | — | — | no | verified |  |
 | `room_type` | `RoomType` | smallint | purpose: Event, PvP, PartyvsParty, ClanvsClan, Dungeon, None (MMOEventRoom.RoomType, PlayerInfoDb.PRoomType) | — | RoomType | no | verified |  |
 | `event_room_type` | `EventRoomType` | smallint | event room type when the zone runs an event room (NativeEVTRoomBase.EventRoomType) | — | EEVTRoomType | yes | verified |  |
@@ -135,7 +135,7 @@ Authority: Rise client data (authoritative-source-map); where values of the same
 | 7000 | Dorion | New_Dorion | L_Dorion (only) | observed | wire 0x35, NMT_Welcome; gate table; level |
 | 2000 | Lunaskar Kingdom | Map_Luferson | L_LunaskarKingdom (default, observed: gate request), L_LunaskarKingdomNew (candidate) | observed | wire at TCP 22000; gate table; level |
 | 6000 | Death Valley | Death_Valley | L_IsleOfConquest_Revize (default, observed: gate request), L_DeathValleyClassic, ArdenValley/L_65LVLMap (candidate; rotation possible) | observed | wire at TCP 26000; gate table; levels; RANK_REWARDS |
-| 1000 | Protean Kingdom | Map_Elmorad | L_ProteanKingdom (default, verified: client data), REMAKE/L_ProteanKingdomNew (candidate) | verified | gate table; level; QUEST |
+| 1000 | Protean Kingdom | Map_Elmorad | REMAKE/L_ProteanKingdomNew (default since content 0171, observed: NMT_Welcome 2026-12-22 and 2026-12-25), L_ProteanKingdom (candidate) | observed | wire 0x35 of channel 3 (zone 1002, TCP 21002, official recording 2026-12-25, client 17.0.1): levels 1 to 85, no attack on the other nation, no PK zone (content 0940; the old level's Zone Info had 83, attack and PK on); gate table; level; QUEST |
 | 5000 | Narungard | Narungard_Map | L_Narungard (only) | verified | gate table; level; maximum level 85 from the gate table (guessed), migration 0301 |
 | 19000 | Narun Tower | AbysAna | L_NarunTower (+ Kat1..20 sublevels) (only) | verified | gate table; level; QUEST |
 | 3500 | Arden Valley | L_ArdenValley | L_ArdenValley (only) | verified | gate table; level ZoneInfo; levels 50 to 65 from the gate table (guessed), migration 0302 |
@@ -156,8 +156,8 @@ Authority: Rise client data (authoritative-source-map); where values of the same
 | 5500 | Exile Island | Jail_Island | L_JailIsland (only) | guessed | level ZoneInfo; prepared and closed (Phase 5 T5b, migration 0303) |
 | 16000 | MonsterStone3 | Bdv_Zone3 | none since K316 (its L_SoloDungeon went to 15000, content 0550) | guessed | level |
 | 18000 | DeathMatch | DeathMatch | L_DeathMatch (only; L_SnowBall moved to 18501, content 0553) | guessed | levels; DeathMatch MapPort 18000 (14h) |
-| 18501 | SnowWar | SnowWar | L_SnowBall (only) | guessed (its number is observed) | K349, content 0553: the official Snowball War room is zone 18501 "SnowWar" on channel 6 (wire 2026-12-25: `TeleportUserSucces` and `SetZoneName` "SnowWar-18501", `docs/phase-9/re-p9-snowball-event.md`); the other values are zone 18000's copy |
-| 15000 | Land of Despair | Bdv_MapV001 | L_SoloDungeon (only), guessed (K316, content 0550) | guessed | DungeonsInfoDT; the level is the best-guess shipped one (P9-340) |
+| 18501 | SnowWar | SnowWar | L_SnowBall (only; observed: NMT_Welcome 2026-12-25, content 0940) | guessed (its number is observed) | K349, content 0553: the official Snowball War room is zone 18501 "SnowWar" on channel 6 (wire 2026-12-25: `TeleportUserSucces` and `SetZoneName` "SnowWar-18501", `docs/phase-9/re-p9-snowball-event.md`); the other values are zone 18000's copy |
+| 15000 | Land of Despair | Bdv_MapV001 | L_SoloDungeon (only), observed (NMT_Welcome of the official recording 2026-12-26; K316's guess of content 0550 holds; content 0940) | observed | DungeonsInfoDT; wire 0x35 at TCP 35000 (official recording 2026-12-26, "LandOfDespair-15000"): levels 1 to 85, chat ids 0, war zone, PK zone, talk with the own nation, no trade with it, no player merchant (content 0940); the room and network values are not on the wire |
 | 15500 | Dragon's Lair | Dungeon_Final | L_ClanDungeon (only), guessed and flagged (K316, content 0550) | guessed | DungeonsInfoDT 15500; the values of the provisional zone -5; the level until the RE peer names the shared group host (P9-340) |
 | -1 | Blood Valley | blood_Valley_Rain_2 | L_BloodValley (only) | guessed | level says 8000 = Clan Boss |
 | -2 | Mage Tournament | Mage_tournement_map | L_MageTournement (only) | guessed | level says 8500 = Svaland |

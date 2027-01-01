@@ -197,7 +197,7 @@ impl Instance {
             Some(LandingRefusal::HealOverTime)
         } else if self.repair_refused(&effects) {
             Some(LandingRefusal::NothingToRepair)
-        } else if self.teleport_blocked(&effects, at) {
+        } else if self.teleport_blocked(magic, &effects, at) {
             Some(LandingRefusal::TeleportBlocked)
         } else if self.town_return_refused(&effects, at) {
             Some(LandingRefusal::TownWindow)
@@ -326,13 +326,30 @@ impl Instance {
         })
     }
 
-    /// Whether `effects` place a unit that holds `TP Block` at `at` (P9-308: a server teleport of a unit
+    /// Whether `effects` of `magic` place a unit that holds `TP Block` at `at` (P9-308: a server teleport of a unit
     /// under the block is refused before anything is charged), or a player under a teleport punishment (kind
-    /// 9, Phase 8 Task 19).
-    fn teleport_blocked(&self, effects: &[crate::effect::Effect], at: Instant) -> bool {
+    /// 9, Phase 8 Task 19). A Summoning Scroll asks [`super::Instance::forbids_party_summon`] for each player it
+    /// brings (Titan's Arena allows it, F20957 rule 9).
+    fn teleport_blocked(
+        &self,
+        magic: MagicId,
+        effects: &[crate::effect::Effect],
+        at: Instant,
+    ) -> bool {
+        let is_party_summon = self
+            .session
+            .content
+            .magic
+            .get(magic)
+            .is_some_and(crate::magic::type8::is_party_summon);
         let blocked = |unit: UnitRef| {
-            let punished = matches!(unit, UnitRef::Player(id)
-                if self.forbids_action(id, crate::punished_action::PunishedAction::Teleport));
+            let punished = match unit {
+                UnitRef::Player(id) if is_party_summon => self.forbids_party_summon(id),
+                UnitRef::Player(id) => {
+                    self.forbids_action(id, crate::punished_action::PunishedAction::Teleport)
+                }
+                _ => false,
+            };
             punished
                 || self
                     .unit(unit)

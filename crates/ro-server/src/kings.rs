@@ -12,7 +12,8 @@ use ro_game::world::ranking::service::{
 };
 use ro_social::KingDesk;
 use ro_social::king::{
-    KingNames, KingPerson, KingReply, KingRequest, KingTitleRow, PastReign, Timetable,
+    KingEventRow, KingNames, KingPerson, KingReply, KingRequest, KingTitleRow, KingTreasury,
+    PastReign, Timetable,
 };
 use ro_util::CharacterId;
 
@@ -90,6 +91,11 @@ fn asked(request: KingRequest) -> Option<KingAsk> {
         },
         KingRequest::GiveTitle { title, name } => KingAsk::GiveTitle { title, name },
         KingRequest::TakeTitle { title } => KingAsk::TakeTitle { title },
+        KingRequest::Treasury => KingAsk::Treasury,
+        KingRequest::KingEvents => KingAsk::KingEvents,
+        KingRequest::SetTax { percent } => KingAsk::SetTax { percent },
+        KingRequest::SendGold { name, gold } => KingAsk::SendGold { name, gold },
+        KingRequest::StartEvent { id, value } => KingAsk::StartEvent { id, value },
         KingRequest::Nothing | KingRequest::NotServed => return None,
     })
 }
@@ -129,6 +135,27 @@ fn reply(answer: KingAnswer) -> KingReply {
                     holder: title
                         .holder
                         .map(|(holder, is_online)| person(holder, is_online)),
+                })
+                .collect(),
+        ),
+        KingAnswer::Treasury(view) => KingReply::Treasury(KingTreasury {
+            gold: view.gold,
+            tax: view.tax,
+            minimum_tax: view.minimum_tax,
+            maximum_tax: view.maximum_tax,
+            send_gold_limit: view.send_gold_limit,
+        }),
+        KingAnswer::KingEvents(views) => KingReply::Events(
+            views
+                .into_iter()
+                .map(|view| KingEventRow {
+                    id: view.offer.kind.code(),
+                    title: view.offer.title.to_owned(),
+                    cost: view.offer.cost.0,
+                    minutes: view.offer.lasts.as_mins(),
+                    minimum: view.offer.minimum,
+                    maximum: view.offer.maximum,
+                    running: view.running.map(|(value, end)| (value, shown(end))),
                 })
                 .collect(),
         ),

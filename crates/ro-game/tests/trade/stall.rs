@@ -1,6 +1,8 @@
 //! The stall a player stands behind (Phase 6 Task 16a): the partner sells, the viewer's client looks and
 //! buys over the wire. No stall was captured, so there is no byte golden.
 
+use ro_game::event::message::EventInput;
+use ro_game::event::registration::{RegistrationEnd, RegistrationNotice};
 use ro_game::item::wire::slot_info;
 use ro_game::player::ItemSlot;
 use ro_game::stall::StallRpc;
@@ -669,4 +671,67 @@ async fn who_comes_later_reads_the_stall() {
         Some(&MerchantState::MerchantStateNone)
     );
     assert_eq!(rep.pazar_preview_item.value(), Some(&Vec::new()));
+}
+
+/// The official guide of Inferno Temple (F 18698): trade and market are closed from the Join until the move into the
+/// room and open again with Cancel. K410 (8): only an event whose settings lock the market (Inferno Temple,
+/// `locks_market`) closes it; a registrant of Crystal Fortress War still buys and opens a stall. Trade stays refused
+/// for every registration (G-P4-79).
+#[tokio::test(flavor = "current_thread", start_paused = true)]
+async fn registered_player_cannot_use_the_market() {
+    let mut t = beside_a_stall().await;
+    let character = t.viewer().character;
+    let tell = |t: &mut Trade, notice: RegistrationNotice| {
+        t.h.input(InstanceInput::Event(EventInput::Registration {
+            character,
+            notice,
+        }));
+        t.h.clock.advance(Duration::from_secs(3));
+        t.h.ack();
+    };
+    let registered = |event: &str, locks_market: bool| RegistrationNotice::Registered {
+        event: event.to_owned(),
+        starts_in: 240,
+        is_squad: false,
+        locks_market,
+    };
+    let inferno = || registered("Inferno Temple", true);
+    let fortress = || registered("Crystal Fortress War", false);
+    let over = || RegistrationNotice::Over(RegistrationEnd::Own);
+    let may_open = |t: &mut Trade| {
+        let mark = t.mark();
+        t.rpc(&pawn::AskServerIfPazarCreationAllowedParams {});
+        t.calls::<pawn::ClientPazarCreationNotAllowedParams>(mark)
+            .is_empty()
+    };
+    assert!(
+        may_open(&mut t),
+        "vacuum guard: the viewer may open a stall here"
+    );
+    tell(&mut t, inferno());
+    assert!(!may_open(&mut t));
+    tell(&mut t, over());
+    assert!(may_open(&mut t));
+    tell(&mut t, fortress());
+    assert!(
+        may_open(&mut t),
+        "a Crystal Fortress registrant may open a stall"
+    );
+    tell(&mut t, over());
+    t.look();
+    tell(&mut t, inferno());
+    let mark = t.mark();
+    t.buy(0, 1);
+    assert_eq!(t.refusal(mark), Some(u8::from(Code::UpdatePazar)));
+    assert!(t.trade_job().is_none());
+    assert_eq!(t.left(), Some(vec![10, 1]));
+    tell(&mut t, over());
+    tell(&mut t, fortress());
+    let mark = t.mark();
+    t.buy(0, 1);
+    assert_eq!(
+        t.refusal(mark),
+        None,
+        "a Crystal Fortress registrant still buys at a stall"
+    );
 }

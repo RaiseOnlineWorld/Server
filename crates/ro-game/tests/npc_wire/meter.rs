@@ -75,8 +75,8 @@ fn answers(w: &Wire, mark: usize) -> Vec<ps::ClientSyncDpsMeterParams> {
 }
 
 /// A blow beyond the monster's HP counts the HP there was, and the kill; the answer holds the party's sums and
-/// each member's share, at most once a second; a member that is not the leader resets only itself. A value of
-/// 0 is not sent (an RPC parameter's zero value).
+/// each member's share, at most once a second; a member that is not the leader resets nothing (official guide
+/// F 30901: only party leaders can reset it). A value of 0 is not sent (an RPC parameter's zero value).
 // covers: rpc:MMOPlayerState_C.Client_SyncDPSMeter rpc:ModularPlayerCharacter_C.Server_GetPartyDPSMetrics
 // covers: rpc:ModularPlayerCharacter_C.Server_ResetPartyDPSMetrics
 #[tokio::test]
@@ -114,14 +114,18 @@ async fn the_damage_meter_answers_with_what_was_applied() {
     pawn_rpc(&mut w, &pawn::ServerGetPartyDpsMetricsParams {});
     assert!(answers(&w, mark).is_empty());
 
-    // The viewer is not the leader: its reset starts its own counts again.
+    // The viewer is not the leader: its reset changes nothing.
     pawn_rpc(&mut w, &pawn::ServerResetPartyDpsMetricsParams {});
     w.h.clock.advance(Duration::from_secs(1));
     let mark = w.h.client.delivered.len();
     pawn_rpc(&mut w, &pawn::ServerGetPartyDpsMetricsParams {});
     let got = answers(&w, mark);
     assert_eq!(got.len(), 1);
-    assert_eq!(got[0].total_damage, None, "0 is not sent");
+    assert_eq!(
+        got[0].total_damage,
+        Some(i64::from(MAX_HEALTH)),
+        "only the leader resets"
+    );
 }
 
 /// `Server_UpdateDPSMeterRequest` of the controller is answered as `Server_GetPartyDPSMetrics` is (`guessed`):

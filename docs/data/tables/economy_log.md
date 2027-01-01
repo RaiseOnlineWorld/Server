@@ -188,6 +188,7 @@ New members of the server enums (`catalog/enums/server/economy.toml`). `amount` 
 | material is donated | item `-n`, `ClanMaterialDonated` (1023) |
 | an item goes into the Clan Bank or comes out of it | item `-n`, `ClanBankDeposit` (1024), or `+n`, `ClanBankWithdrawal` (1025) |
 | the refund of a removed member | kinds 3 and 4 at once, gold when it is taken out of the box: `EGoldLossType::ClanRefund` (29) |
+| castle tax the owner clan's leader took in the castle tax window (P11-104) | gold `+`, `CastleTaxWithdrawn` (1028), when it is taken out of the box |
 
 The counterpart is `EconomyCounterpartKind::Market` (20) with the listing's number or `Clan` (21) with the clan's; a sale at a stall the player stands behind is a trade between two players and keeps `Merchant` (6).
 

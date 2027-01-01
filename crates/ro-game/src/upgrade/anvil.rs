@@ -390,5 +390,6 @@ pub fn plan(
         shards,
         gold,
         points: price.points,
+        splits: false,
     }))
 }

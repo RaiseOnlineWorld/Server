@@ -17,8 +17,10 @@
 //! windows' own code"); no record shows them. An answer without a known `action` is shown as a popup from `type`
 //! and `message`: that is the answer to a `join`. The winners are `winnersData`.
 //!
-//! **Not trusted** (R-PROTO-7): a request is read into [`LuckyRequest`]; the items a `join` lists are
-//! dropped here, because the price comes from the server's table only.
+//! **Not trusted** (R-PROTO-7): a request is read into [`LuckyRequest`]. The `items` of a `join` hold the one entry
+//! option the player chose (RE E8, `docs/phase-11/re-p11-e8-luckydraw-join-items-chosen-only.md`):
+//! `[{type, item_id, quantity}]`, all text; it is read into a [`JoinChoice`] and only names which of the draw's own
+//! options pays: the server checks it against its table, never takes its numbers as a price.
 //!
 //! **The catalog's records** (P9-495, `catalog/socketio/events.toml`): the request is read through the generated
 //! `Lucky`, and every answer goes out as its own generated record ([`LuckyPayload`]); the shapes inside a draw, a
@@ -71,7 +73,59 @@ pub enum LuckyRequest {
     Join {
         /// The draw.
         id: i64,
+        /// The entry option the player chose; `None` = the join named none.
+        choice: Option<JoinChoice>,
     },
+}
+
+/// The one entry option of a `join` (RE E8): `type`, `item_id` and `quantity` of the requirement the player chose,
+/// as the details listed it ([`Requirement`]).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct JoinChoice {
+    /// `type`: `GOLD` or `ITEM`.
+    pub kind: RequirementKind,
+    /// `item_id`: the item, the Coin 900000000 for gold.
+    pub item_id: i32,
+    /// `quantity`: the gold or the pieces of one ticket, above 0.
+    pub quantity: i64,
+}
+
+/// A number above 0 of a choice: text of digits, or a plain number.
+fn choice_number(value: Option<&Value>) -> Option<i64> {
+    let number = match value? {
+        Value::String(text)
+            if text.len() <= MAXIMUM_DIGITS && text.bytes().all(|b| b.is_ascii_digit()) =>
+        {
+            text.parse().ok()
+        }
+        Value::Number(number) => number.as_i64(),
+        _ => None,
+    };
+    number.filter(|n| *n > 0)
+}
+
+/// Reads the `items` of a `join`: absent = no choice; exactly one well-formed element = the choice.
+fn join_choice(items: Option<&Value>) -> Result<Option<JoinChoice>, LuckyRequestError> {
+    let Some(items) = items else {
+        return Ok(None);
+    };
+    let [element] = items.as_array().map(Vec::as_slice).unwrap_or_default() else {
+        return Err(LuckyRequestError::BadChoice);
+    };
+    let kind = match element.get("type").and_then(Value::as_str) {
+        Some("GOLD") => RequirementKind::Gold,
+        Some("ITEM") => RequirementKind::Item,
+        _ => return Err(LuckyRequestError::BadChoice),
+    };
+    let item_id = choice_number(element.get("item_id"))
+        .and_then(|id| i32::try_from(id).ok())
+        .ok_or(LuckyRequestError::BadChoice)?;
+    let quantity = choice_number(element.get("quantity")).ok_or(LuckyRequestError::BadChoice)?;
+    Ok(Some(JoinChoice {
+        kind,
+        item_id,
+        quantity,
+    }))
 }
 
 /// Why a request is not read.
@@ -86,6 +140,9 @@ pub enum LuckyRequestError {
     /// No usable `id`.
     #[error("no draw number")]
     NoDraw,
+    /// The `items` of a `join` are not one entry option of the form `{type, item_id, quantity}`.
+    #[error("no entry option")]
+    BadChoice,
 }
 
 /// A number above 0 as the client writes it: text of digits. The plain number is taken as well.
@@ -142,7 +199,11 @@ impl LuckyRequest {
             "detail" => draw_number(id).map(|id| Self::Detail { id }),
             "participants" => draw_number(id).map(|id| Self::Participants { id }),
             "winners" => draw_number(id).map(|id| Self::Winners { id }),
-            "join" => draw_number(id).map(|id| Self::Join { id }),
+            "join" => {
+                let id = draw_number(id)?;
+                let choice = join_choice(request.items.as_ref())?;
+                Ok(Self::Join { id, choice })
+            }
             _ => Err(LuckyRequestError::UnknownAction),
         }
     }

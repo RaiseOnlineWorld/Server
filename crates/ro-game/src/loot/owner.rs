@@ -16,6 +16,8 @@
 //! | 6 | the last attacker |
 //! | 8 | a 10,000-cell lottery of the members of mode 1, cells `max(1, trunc(damage × (max(AIHpTurnMax, 1) × MaxHp) × 0.01f))`, at most 254 candidates; up to 5 draws of stream A; else the last attacker. It multiplies where a share would divide (`fpl` O12): copied as written, registered as guessed intent |
 //! | 3, 7 | no owner |
+//!
+//! A time boss ([`select_random`], K411 (22)) always draws as mode 1; every other boss keeps the table (K140).
 
 use crate::random_stream::{FRandomStream, fraction_of, truncate};
 use crate::unit::PlayerId;
@@ -126,6 +128,17 @@ pub fn select(
         mode::LOTTERY => lottery(list, npc, solo_key_base, last_attacker, stream_a),
         _ => None,
     }
+}
+
+/// The owner of a time boss (K411 (22); official guide F 16931, 2023-02-21: Thunderbreath's loot unlocks to a random
+/// attacker or a random party): the draw of mode 1 over every valid damager within [`OWNER_RANGE_M`], whatever the
+/// monster's box drop type. Each member counts once, so a party draws with all its members (ours, guessed).
+pub fn select_random(
+    list: &[Damager],
+    solo_key_base: i64,
+    stream_a: &mut FRandomStream,
+) -> Option<PlayerId> {
+    uniform(&groups(list, solo_key_base, None), stream_a)
 }
 
 /// Mode 0.

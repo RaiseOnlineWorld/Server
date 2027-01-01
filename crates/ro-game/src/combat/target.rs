@@ -153,8 +153,10 @@ pub fn select(
 }
 
 /// Whether `a` (of faction `fa`) and `t` (of `ft`) are enemies: a player and a monster always
-/// (every spawned NPC of Phase 3 is a monster of [`Faction::MONSTER`]); two players by the zone's
-/// rule for their nations; two monsters never.
+/// (every spawned NPC of Phase 3 is a monster of [`Faction::MONSTER`]), except a player and a guard tower
+/// of the player's own nation (Phase 11 BATCH21-M: a tower protects its nation, RE 4f415f05c; that a
+/// player cannot hit a tower of the own nation either is `guessed`); two players by the zone's rule for
+/// their nations; two monsters never.
 fn hostile(
     a: &CombatFields,
     fa: Faction,
@@ -170,7 +172,14 @@ fn hostile(
                 rules.attack_other_nation
             }
         }
-        (true, false) | (false, true) => true,
+        (true, false) => !guards(ft, fa),
+        (false, true) => !guards(fa, ft),
         (false, false) => false,
     }
+}
+
+/// Whether an NPC of faction `npc` guards a player of faction `player`: an NPC of a nation (a guard tower; every
+/// other NPC is of [`Faction::MONSTER`]) and the player of that nation.
+fn guards(npc: Faction, player: Faction) -> bool {
+    npc != Faction::MONSTER && npc == player
 }

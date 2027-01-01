@@ -150,6 +150,7 @@ mod loot;
 mod npc_skill;
 mod options;
 mod party;
+mod portal;
 mod premium;
 mod progression;
 mod quests;
@@ -160,6 +161,7 @@ mod sign_in;
 mod stall;
 mod streaming;
 mod sub_objects;
+mod tower;
 mod trade;
 mod upgrade;
 
@@ -326,6 +328,9 @@ pub struct UdpSession {
     /// Calls of the monsters' scripted skills queued in this tick's apply phase (Phase 4 Task 38c),
     /// written before the death RPCs.
     npc_skill_calls: Vec<crate::npc::skill_calls::NpcSkillCall>,
+    /// Portal gates that came back in this tick's apply phase (BATCH21-L), whose `SpawnInit` is written after the
+    /// monsters' skill calls (`portal.rs`).
+    portal_spawn_inits: Vec<crate::npc::NpcKey>,
     /// GM records queued in this tick's apply phase (Phase 3 Task 32), written in the replicate
     /// phase after the progression RPCs.
     gm_calls: Vec<crate::gm::GmClientCall>,
@@ -453,6 +458,7 @@ impl UdpSession {
             stall_sent: None,
             death_calls: Vec::new(),
             npc_skill_calls: Vec::new(),
+            portal_spawn_inits: Vec::new(),
             gm_calls: Vec::new(),
             client_rows: VecDeque::new(),
             refusals: RefusalLog::default(),

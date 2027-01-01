@@ -241,6 +241,16 @@ class TrackedTest(unittest.TestCase):
         self.assertTrue(all(0 < chance < 1500 for chance in others), sorted(set(others)))
         self.assertFalse(any(e["target"] == ("item", 389044000) for e in self.plan["evidence"]))
 
+    def test_the_titans_arena_lists_keep_their_half_and_are_no_evidence(self):
+        # K410 (14): the forum's 50 % (100 % with Farm Premium) holds for the boss's own three lists only; other
+        # monsters' equipment groups keep the fit of the field evidence
+        text = self.plan["files"][ROOT / calibrate.CHANCES]
+        rows = {(int(r["drop_table_id"]), int(r["slot_number"])): int(r["chance"]) for r in csv.DictReader(io.StringIO(text))}
+        self.assertEqual({slot: rows[21005, slot] for slot in (3, 4, 5)}, {3: 5000, 4: 5000, 5: 5000})
+        self.assertFalse(any(e["target"] in (("group", 56000), ("group", 501), ("group", 56002))
+                             for e in self.plan["evidence"]))
+        self.assertEqual(rows[20002, 1], 717, "vacuum guard: a field monster's equipment group keeps its fit")
+
     def test_a_butchery_animal_drops_now_and_then_at_half_the_fit(self):
         # K402 (1): a share of the fit, named in the basis
         fitted = [f for f in self.plan["fitted"] if f["drop_table_id"] in calibrate.BUTCHERY_ANIMALS]

@@ -104,6 +104,19 @@ source = "prototype logs/server_fullproxy2.log:191,193 and server_fullproxy3.log
 status = "observed"
 
 [[endpoint]]
+name = "security"
+phase = 11
+impl = "implemented"
+method = ["POST"]
+path = "/security"
+request = "SecurityRequest"
+response = "SecurityResponse"
+error = "ErrorEnvelope"
+source = "MMOPlayerState_C kismet of build 2026-12-23: Create Get Security builds <login host> + \"security\", POST, SetStringField(\"code\", <otp>) and SetHeader(\"Authorization\", <token of /login>); On Response Security reads type and message (docs/phase-11/re-p11-a2-followup-CORRECTION-login-2fa.md Q3, Q4). No exchange was recorded"
+status = "verified"
+note = "K414 (4): the second step of a login whose answer had redirect `security`; the Authorization header is the /login token (raw JWT) as on every later request. A refusal is the shared envelope (type `error`, our message), which the client shows."
+
+[[endpoint]]
 name = "logout"
 phase = 1
 impl = "implemented"
@@ -263,8 +276,8 @@ range = "success"
 name = "redirect"
 wire = "redirect"
 type = "string"
-meaning = "where the login leads; `authorized` after a successful login. The client reads it without branching on it (docs/mmoinstance-and-playerstate-login-flow.md section 4, 0x2C706)"
-range = "authorized"
+meaning = "where the login leads: `authorized` after a successful login; `security` opens the client's two-factor step (On Response Login_0 compares redirect == \"security\" and calls SecurritySystemLogin; docs/phase-11/re-p11-a2-followup-CORRECTION-login-2fa.md Q1, K414 (4)): the client keeps this answer's token and sessionkey and sends the code to /security"
+range = "authorized, security"
 
 [[http_object.fields]]
 name = "message"
@@ -989,6 +1002,40 @@ wire = "message"
 type = "string"
 meaning = "text for the player"
 
+
+[[http_object]]
+name = "SecurityRequest"
+direction = "c2s"
+source = "MMOPlayerState_C kismet of build 2026-12-23: Create Get Security sets exactly one body key, SetStringField(\"code\", <otp>) (docs/phase-11/re-p11-a2-followup-CORRECTION-login-2fa.md Q3)"
+status = "verified"
+
+[[http_object.fields]]
+name = "code"
+wire = "code"
+type = "string"
+max_len = 64
+meaning = "the code the player typed into the client's 6-digit field (WBP_GenericInputOTP): the current TOTP code of the account (K412 (2), K414 (4))"
+secret = true
+range = "6 digits"
+
+[[http_object]]
+name = "SecurityResponse"
+direction = "s2c"
+source = "MMOPlayerState_C kismet of build 2026-12-23: On Response Security reads type (compared case-insensitively with \"success\") and message, no other key, no new token (docs/phase-11/re-p11-a2-followup-CORRECTION-login-2fa.md Q4); key order ours (no official answer recorded)"
+status = "verified"
+
+[[http_object.fields]]
+name = "outcome"
+wire = "type"
+type = "string"
+meaning = "outcome; `success`: the code is right and the client goes on with the /login token and sessionkey"
+range = "success"
+
+[[http_object.fields]]
+name = "message"
+wire = "message"
+type = "string"
+meaning = "text for the player"
 
 # ---------------------------------------------------------------------------------------------
 # Token claims: the JSON payloads of the three JSON Web Tokens (decision K123). Names, order and

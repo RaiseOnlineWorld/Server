@@ -166,6 +166,8 @@ pub struct ContentBuilder {
     spawn_rules: Option<crate::SpawnRules>,
     named_slots: Vec<(String, crate::NamedSlot)>,
     base_actors: Vec<(crate::SpawnPointId, String)>,
+    actor_classes: Vec<(crate::SpawnPointId, String)>,
+    guard_towers: Vec<(crate::SpawnPointId, crate::GuardTower)>,
     ai_profiles: Vec<(NpcId, AiProfile)>,
     mechanics: Vec<MechanicRow>,
     event_settings: crate::EventSettings,
@@ -194,6 +196,7 @@ pub struct ContentBuilder {
     spin_board: crate::spin_board::SpinBoardTable,
     deathmatch: Vec<DeathmatchRow>,
     quest_areas: Vec<(String, crate::QuestArea)>,
+    teleport_blocks: Vec<(String, crate::TeleportBlock)>,
 }
 
 /// The bounds of the drop rows' stored numbers that the loaded types do not express (the loader's
@@ -405,6 +408,12 @@ fn seeded_mechanics() -> Vec<MechanicRow> {
         ("ClanBankSlots", "160", Some("count"), "observed"),
         ("MarketTaxPercent", "3", Some("percent"), "observed"),
         ("MarketMerchantTaxPercent", "2", Some("percent"), "observed"),
+        (
+            "MarketRoomMerchantTaxPercent",
+            "3",
+            Some("percent"),
+            "observed",
+        ),
         ("MarketTotalMax", "2100000000", Some("gold"), "observed"),
         ("MarketSellerLevelMin", "40", Some("count"), "observed"),
         ("MarketOrderHours", "24", Some("count"), "observed"),
@@ -524,6 +533,8 @@ impl ContentBuilder {
             spawn_rules: None,
             named_slots: Vec::new(),
             base_actors: Vec::new(),
+            actor_classes: Vec::new(),
+            guard_towers: Vec::new(),
             ai_profiles: Vec::new(),
             mechanics: seeded_mechanics(),
             event_settings: crate::EventSettings::seeded(),
@@ -550,6 +561,7 @@ impl ContentBuilder {
             spin_board: crate::spin_board::SpinBoardTable::default(),
             deathmatch: Vec::new(),
             quest_areas: Vec::new(),
+            teleport_blocks: Vec::new(),
             clan_buildings: crate::clan_building::ClanBuildingRows::default(),
             clan_capes: Vec::new(),
         }
@@ -722,7 +734,9 @@ impl ContentBuilder {
             spawns: {
                 let table = SpawnTable::new(self.spawn_points)
                     .with_named_slots(self.named_slots)
-                    .with_base_actors(self.base_actors);
+                    .with_base_actors(self.base_actors)
+                    .with_actor_classes(self.actor_classes)
+                    .with_guard_towers(self.guard_towers);
                 match self.spawn_rules {
                     Some(rules) => table.with_rules(rules),
                     None => table,
@@ -767,6 +781,7 @@ impl ContentBuilder {
             spin_board: self.spin_board,
             deathmatch,
             quest_areas: crate::QuestAreaTable::new(self.quest_areas),
+            teleport_blocks: crate::TeleportBlockTable::new(self.teleport_blocks),
             clan_buildings: ClanBuildingTable::new(self.clan_buildings)?,
             clan_capes: crate::ClanCapeTable::new(self.clan_capes),
             build: self.build,

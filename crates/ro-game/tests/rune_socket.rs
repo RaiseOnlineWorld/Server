@@ -518,6 +518,27 @@ fn every_stone_changes_its_socket_and_nothing_else() {
     assert_eq!(seen.len(), 20);
 }
 
+/// The Renewal Scroll re-rolls every active shoulder rune at once, whatever their number (official: F 30935,
+/// 2026-08-08): two filled sockets get new bonuses of their own tables, the open empty and the locked one stay
+/// as they are.
+#[test]
+fn renewal_rerolls_two_filled_sockets() {
+    let old = filled(REFORGEABLE);
+    let sockets = [old, old, empty(REFORGEABLE), ABSENT];
+    let (outcome, _) = success(item(SHOULDER, 33, sockets), stone(SHOULDER_RENEW), 1);
+    let RuneOutcome::Renewed(all) = outcome else {
+        panic!("{outcome:?}");
+    };
+    assert_eq!(
+        [all[0].value, all[1].value],
+        [mark(Table::SHOULDER[0]), mark(Table::SHOULDER[1])]
+    );
+    assert_ne!(all[0], old, "vacuum guard: the first rune was rolled again");
+    assert_eq!([all[2], all[3]], [empty(REFORGEABLE), ABSENT]);
+    let after = after(item(SHOULDER, 33, sockets), stone(SHOULDER_RENEW), 1);
+    assert_eq!(after.runes, all);
+}
+
 /// The table follows the place of the item (its name alone says so).
 #[test]
 fn the_bonus_comes_from_the_table_of_the_items_place() {
@@ -635,11 +656,15 @@ fn a_shoulder_has_four() {
         sockets = after(held, stone(SHOULDER_UNLOCK), socket).runes;
         assert_eq!(sockets[index], empty(REFORGEABLE));
         let held = item(SHOULDER, 33, sockets);
-        // The renewal needs all four runes.
-        assert_eq!(
-            refusal(held, stone(SHOULDER_RENEW), 1),
-            Refusal::NothingToChange
-        );
+        // The renewal needs one rune at least (official: it re-rolls the active ones, F 30935).
+        if index == 0 {
+            assert_eq!(
+                refusal(held, stone(SHOULDER_RENEW), 1),
+                Refusal::NothingToChange
+            );
+        } else {
+            assert!(asked(held, stone(SHOULDER_RENEW), 1).is_ok(), "{index}");
+        }
         sockets = after(held, stone(SHOULDER_WRITE), socket).runes;
         assert_eq!(sockets[index].value, mark(Table::SHOULDER[index]));
     }

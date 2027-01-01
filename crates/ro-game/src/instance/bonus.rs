@@ -1,11 +1,43 @@
 //! The bonus events in an instance (Phase 7 Task 24, [`crate::event::bonus`]): World's list, the rates on
-//! the players and the lines their clients get.
+//! the players and the lines their clients get. The events of a king (WP-2.2, K412 (5)) raise the same rates for the
+//! characters of the king's nation; of a king's event and a bonus event of the same kind the higher rate counts and
+//! they are never added (guessed, as two bonus events of one kind).
 
 use std::time::Instant;
 
+use ro_content::{BonusKind, Nation};
+
 use super::Instance;
-use crate::event::bonus::BonusUpdate;
+use crate::event::bonus::{BonusUpdate, minutes_left, name, rate_mut};
+use crate::gain::AreaRates;
+use crate::world::ranking::kingdom::KingdomBoard;
 use crate::zone::udp_join::UdpSession;
+
+/// The rates of `area` raised by the running events of `nation`'s king; the kinds a king's event decides.
+fn with_king(
+    mut area: AreaRates,
+    board: &KingdomBoard,
+    nation: Nation,
+    now: Instant,
+) -> (AreaRates, Vec<BonusKind>) {
+    let mut by_king = Vec::new();
+    for kind in BonusKind::ALL {
+        let king = board.rate(nation, kind, now);
+        let rate = rate_mut(&mut area, kind);
+        if king > *rate {
+            *rate = king;
+            by_king.push(kind);
+        }
+    }
+    (area, by_king)
+}
+
+/// The line of a king's event of `kind` that gives `percent` and ends at `ends` (our words, guessed).
+fn king_line(kind: BonusKind, percent: u16, ends: Option<Instant>, now: Instant) -> String {
+    let what = name(kind);
+    let minutes = ends.map_or(0, |ends| minutes_left(ends.saturating_duration_since(now)));
+    format!("The king's bonus event: +{percent}% {what}, {minutes} min left.")
+}
 
 impl Instance {
     /// Apply of [`crate::effect::Effect::Bonuses`]: World's list, unless a newer one is here already.
@@ -20,14 +52,22 @@ impl Instance {
         }
     }
 
-    /// First step of the apply phase: writes the rates of this moment on every player, so everything the
+    /// First step of the apply phase ([`Instance::apply`], R-ARCH-2): writes the rates of this moment on every player, so everything the
     /// tick gives counts with them, and tells the players in the world what changed for them. A player that
     /// just entered was told nothing yet, so it hears of a bonus that runs already.
     pub(super) fn refresh_area_rates(&mut self, now: Instant) {
         let place = (self.def.zone, self.def.channel);
-        let rates = self.bonuses.rates(place, now);
+        let area = self.bonuses.rates(place, now);
+        let board = self.kingdom_board().clone();
+        let lunaskar = with_king(area, &board, Nation::Karus, now);
+        let protean = with_king(area, &board, Nation::Elmorad, now);
         let mut due = Vec::new();
         for (id, placed) in &mut self.players {
+            let (rates, by_king) = match placed.player.nation {
+                Nation::Karus => lunaskar.clone(),
+                Nation::Elmorad => protean.clone(),
+                Nation::All | Nation::None => (area, Vec::new()),
+            };
             placed.player.area_rates = rates;
             let in_world = placed
                 .conn
@@ -35,12 +75,29 @@ impl Instance {
                 .and_then(|conn| conn.udp.as_deref())
                 .is_some_and(UdpSession::reaches_social_component);
             if in_world && placed.told_rates != rates {
-                due.push((id, placed.told_rates));
+                due.push((id, placed.player.nation, placed.told_rates, rates, by_king));
                 placed.told_rates = rates;
             }
         }
-        for (id, told) in due {
-            for line in self.bonuses.lines(place, now, told, rates) {
+        for (id, nation, mut told, mut rates, by_king) in due {
+            // The kinds a king's event decides get its line; the others the line of the bonus event.
+            let mut lines = Vec::new();
+            for kind in &by_king {
+                let (before, after) = (*rate_mut(&mut told, *kind), *rate_mut(&mut rates, *kind));
+                if before != after {
+                    let ends = board.of(nation).and_then(|view| {
+                        view.events
+                            .iter()
+                            .filter(|event| event.kind == *kind && now < event.ends)
+                            .max_by_key(|event| event.percent)
+                            .map(|event| event.ends)
+                    });
+                    lines.push(king_line(*kind, after, ends, now));
+                }
+                *rate_mut(&mut told, *kind) = after;
+            }
+            lines.extend(self.bonuses.lines(place, now, told, rates));
+            for line in lines {
                 self.service_line(id, &line, true);
             }
         }

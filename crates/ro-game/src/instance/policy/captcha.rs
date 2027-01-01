@@ -399,6 +399,45 @@ impl Instance {
         self.macro_captchas_off = off;
     }
 
+    /// After how many gathered materials the gathering captcha comes (official guide F 17072,
+    /// [`crate::captcha::GATHERED_FOR_CAPTCHA`]); 0: never. Before the instance runs.
+    pub fn set_gathering_captcha_every(&mut self, every: u32) {
+        self.gathering_captcha_every = every;
+    }
+
+    /// A gathering turn of the player `id` gave a material (official guide F 17072: the captcha after 50
+    /// gathered materials, 60 s to answer). The material that reaches the count asks for the gathering captcha
+    /// (`ECaptchaType::PossesNativeObjects`) and starts the count again; not while another captcha waits, while
+    /// the assistant plays for it (patch notes 3.0.1), nor where [`Self::server_may_ask_now`] holds the server's
+    /// own captchas back (Death Valley, patch notes 6.0.0): the next material asks again. Whether it was asked.
+    pub(in crate::instance) fn gathered_for_captcha(&mut self, id: PlayerId) -> bool {
+        let every = self.gathering_captcha_every;
+        let Some(placed) = self.players.get_mut(id) else {
+            return false;
+        };
+        let memory = &mut placed.gathering;
+        memory.gathered_since_captcha = memory.gathered_since_captcha.saturating_add(1);
+        if every == 0 || memory.gathered_since_captcha < every {
+            return false;
+        }
+        let kind = ECaptchaType::PossesNativeObjects;
+        if self.open_captcha(id).is_some()
+            || self.helper_runs(id)
+            || !self.server_may_ask_now(id, kind)
+        {
+            return false;
+        }
+        let now = self.tick_at;
+        if !matches!(self.ask_captcha(id, kind, now), GmReply::Done) {
+            return false;
+        }
+        if let Some(placed) = self.players.get_mut(id) {
+            placed.gathering.gathered_since_captcha = 0;
+        }
+        tracing::info!(?id, every, "gathering captcha after the gathered materials");
+        true
+    }
+
     /// The stretch of play after which the check of the keys comes (P9-450, [`crate::captcha::RANDOM_EVERY`]);
     /// `None`: never. Before the instance runs.
     pub fn set_random_captcha_every(&mut self, every: Option<Duration>) {

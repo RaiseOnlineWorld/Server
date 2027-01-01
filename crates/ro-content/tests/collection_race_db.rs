@@ -135,7 +135,8 @@ async fn the_seeded_first_scenario_and_its_event_are_loaded() {
             scenario.header.maximum_completions,
             scenario.header.per_user_limit
         ),
-        (500, 1)
+        (500, 500),
+        "F 31119 (content 1016): repeatable per character up to the total"
     );
     assert_eq!(
         scenario.header.level,

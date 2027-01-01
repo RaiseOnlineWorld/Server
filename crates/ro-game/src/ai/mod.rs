@@ -25,7 +25,8 @@
 //!
 //! **The skills** (Phase 4 Task 38c): `turns.rs` runs the turns that cast a skill and the skill a field
 //! monster lands instead of a hit. **Not built here:** the turns that summon, flee or change a boss's
-//! health stage (Phase 7), patrols, pets and the guard, tower and healer brains of HDKO. Task 31 adds the sleep (a lock entry read at the top of the pass) and the
+//! health stage (Phase 7), patrols, pets and the guard and healer brains of HDKO; the guard towers of the
+//! levels have their own brain ([`tower`], Phase 11 BATCH21-M). Task 31 adds the sleep (a lock entry read at the top of the pass) and the
 //! taunt (a forced target, [`AiMemory::forced`]).
 
 mod chase;
@@ -36,6 +37,7 @@ mod group;
 mod scan;
 mod state;
 mod think;
+pub mod tower;
 mod turns;
 
 pub use chase::{
@@ -267,6 +269,11 @@ pub fn tick(view: &InstanceView<'_>, now: Instant, out: &mut Vec<Effect>) -> AiT
         if !npc.is_alive() || is_asleep(npc, now) {
             continue;
         }
+        // A guard tower has a brain of its own (Phase 11 BATCH21-M, [`tower`]): it never moves.
+        if let Some(guard) = npc.guard {
+            guard_tower(&ai_view, key, npc, guard, &settings, now, &mut stats, out);
+            continue;
+        }
         let Some(profile) = content.ai.get(npc.template) else {
             continue;
         };
@@ -340,6 +347,63 @@ pub fn tick(view: &InstanceView<'_>, now: Instant, out: &mut Vec<Effect>) -> AiT
         }
     }
     stats
+}
+
+/// The compute pass of the guard tower `npc` (`key`) of `guard` at `now`: its think when its clock is due, as
+/// [`tower::think`] decides it; an overdue body takes its own phase point as every body does ([`think_due_at`]).
+#[allow(
+    clippy::too_many_arguments,
+    reason = "one tower's pass: view, key, body, guard, settings, time, stats and the effect list"
+)]
+fn guard_tower(
+    ai_view: &AiView<'_>,
+    key: crate::npc::NpcKey,
+    npc: &Npc,
+    guard: ro_content::GuardTower,
+    settings: &AiSettings,
+    now: Instant,
+    stats: &mut AiTickStats,
+    out: &mut Vec<Effect>,
+) {
+    let due = think_due_at(npc, settings.scan_interval, now);
+    if due > now {
+        stats.active = stats.active.saturating_add(u32::from(npc.memory.active));
+        if due != scheduled_think(npc, settings.scan_interval) {
+            let mut memory = npc.memory.clone();
+            memory.next_think_at = Some(due);
+            out.push(Effect::NpcSetState {
+                npc: key,
+                state: npc.ai,
+                memory,
+            });
+        }
+        return;
+    }
+    let attack_interval = ai_view
+        .combat(npc.template)
+        .attack_interval_ms
+        .map(|ms| Duration::from_millis(u64::from(ms)));
+    let decision = tower::think(
+        npc,
+        guard,
+        ai_view,
+        settings.scan_interval,
+        attack_interval,
+        now,
+    );
+    stats.thinks = stats.thinks.saturating_add(1);
+    stats.scans = stats.scans.saturating_add(1);
+    stats.active = stats
+        .active
+        .saturating_add(u32::from(decision.memory.active));
+    out.push(Effect::NpcSetState {
+        npc: key,
+        state: decision.state,
+        memory: decision.memory,
+    });
+    if let Some(AiAction::Swing { target }) = decision.action {
+        out.push(Effect::NpcAttack { npc: key, target });
+    }
 }
 
 /// Whether `npc` sleeps at `now` (Task 31: its sleep entry, [`crate::buff::BuffType::SLEEP`]).

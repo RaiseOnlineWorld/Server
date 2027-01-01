@@ -1,7 +1,8 @@
 //! The account web panel (Phase 8 Task 12; K193 (2), K203, K223 (2), K233 (3);
 //! `docs/phase-8/web-panel.md`): the owner of an account sees its Rise Cash, characters, premiums,
-//! orders, waiting gifts and logins, and changes its two passwords. It moves no item, and money only
-//! back to the giver of a refused gift.
+//! orders, waiting gifts and logins, and changes its two passwords and its two-factor authentication of
+//! the item lock ([`two_factor`], K412 (2)). It moves no item, and money only back to the giver of a
+//! refused gift.
 //!
 //! **It is a public page.** What holds it:
 //! - *Its own places:* a listener, connection places, password checks and call limits apart from the
@@ -33,6 +34,7 @@ pub mod register;
 pub mod session;
 pub mod smtp;
 mod transfer;
+mod two_factor;
 
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
@@ -44,6 +46,7 @@ use axum::response::Response;
 use axum::routing::{get, post};
 use rand::CryptoRng;
 use ro_db::PasswordHasher;
+use ro_db::totp::TotpKey;
 use tokio::sync::Semaphore;
 
 use crate::config::{BODY_LIMIT_BYTES, REQUEST_TIMEOUT};
@@ -80,6 +83,9 @@ pub(crate) mod paths {
     pub(crate) const RESET: &str = "/panel/reset";
     pub(crate) const EMAIL_ADD: &str = "/panel/email/add";
     pub(crate) const EMAIL_CONFIRM: &str = "/panel/email/confirm";
+    pub(crate) const TWO_FACTOR_SETUP: &str = "/panel/2fa/setup";
+    pub(crate) const TWO_FACTOR_VERIFY: &str = "/panel/2fa/verify";
+    pub(crate) const TWO_FACTOR_OFF: &str = "/panel/2fa/off";
 }
 
 /// The panel's one style file.
@@ -114,6 +120,8 @@ pub struct PanelDeps {
     /// What sends the reset links of forgotten passwords (K308 (7)) and the confirmation links of new
     /// e-mail addresses (K309 (4)).
     pub mail: Arc<dyn MailSender>,
+    /// The key the 2FA secrets are sealed under (`RO_TOTP_KEY`, K412 (2)); `None`: 2FA is not offered.
+    pub totp: Option<TotpKey>,
 }
 
 /// The panel's shared state.
@@ -134,6 +142,10 @@ pub struct PanelState {
     recovery: Mutex<recovery::Recovery>,
     /// The mailed links that confirm a new e-mail address (K309 (4)).
     emails: Mutex<email::Confirmations>,
+    /// The key of the 2FA secrets (K412 (2)).
+    totp: Option<TotpKey>,
+    /// The wrong codes of pending 2FA secrets of the last hour.
+    totp_codes: Mutex<transfer::WrongCodes>,
 }
 
 impl std::fmt::Debug for PanelState {
@@ -141,6 +153,7 @@ impl std::fmt::Debug for PanelState {
         f.debug_struct("PanelState")
             .field("origin", &self.origin)
             .field("registration", &self.registration)
+            .field("totp", &self.totp.is_some())
             .finish_non_exhaustive()
     }
 }
@@ -166,6 +179,8 @@ impl PanelState {
             mail: deps.mail,
             recovery: Mutex::new(recovery),
             emails: Mutex::default(),
+            totp: deps.totp,
+            totp_codes: Mutex::default(),
         }
     }
 
@@ -247,6 +262,9 @@ pub fn router(state: Arc<PanelState>) -> Router {
             paths::EMAIL_CONFIRM,
             get(email::confirm_page).post(email::confirm),
         )
+        .route(paths::TWO_FACTOR_SETUP, post(two_factor::start))
+        .route(paths::TWO_FACTOR_VERIFY, post(two_factor::verify))
+        .route(paths::TWO_FACTOR_OFF, post(two_factor::switch_off))
         .fallback(handlers::not_found)
         .method_not_allowed_fallback(handlers::not_found)
         .layer(axum::extract::DefaultBodyLimit::max(BODY_LIMIT_BYTES))

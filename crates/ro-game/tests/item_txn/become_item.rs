@@ -40,6 +40,7 @@ fn upgrade(outcome: UpgradeOutcome) -> Upgrade {
             count: 3,
         }],
         gold: Gold(10),
+        second_piece: false,
     }
 }
 
@@ -122,6 +123,67 @@ fn an_upgrade_writes_the_old_the_new_and_the_material_in_one_exchange() {
         (ItemSerial(2), BETTER, 77, ItemFlag::ItemFlagSoulbound)
     );
     assert_eq!(after.get(inv(0)).unwrap().amount, 37);
+}
+
+/// A success that splits the item (an accessory degrade, F 21292): the item becomes the result in its slot
+/// and keeps its serial; a second piece of the result with the same duration and flag takes the first free
+/// slot with a draft serial, written as one more item made by the upgrade.
+#[test]
+fn a_split_gives_a_second_piece_in_the_first_free_slot() {
+    let content = with_better();
+    let before = held(&content);
+    let txn = planned(
+        &before,
+        100,
+        &content,
+        TxnAction::Upgrade(Upgrade {
+            second_piece: true,
+            ..upgrade(becomes(BETTER))
+        }),
+    );
+    assert_eq!(
+        rows(&txn, &before, &content),
+        (
+            vec![
+                (SWORD.0, -1, USED),
+                (BETTER.0, 1, MADE),
+                (BETTER.0, 1, MADE),
+                (POTION.0, -3, USED)
+            ],
+            vec![(-10, PAID)]
+        )
+    );
+    let mut after = before;
+    after.apply(&txn, &content.items).unwrap();
+    assert_eq!(after.get(inv(1)).unwrap().serial, ItemSerial(2));
+    let twin = after.get(inv(2)).unwrap();
+    assert_eq!(
+        (twin.item, twin.amount, twin.duration, twin.flag),
+        (BETTER, 1, 77, ItemFlag::ItemFlagSoulbound)
+    );
+}
+
+/// A failure never splits: the item is destroyed and nothing is made.
+#[test]
+fn a_destroyed_item_gives_no_second_piece() {
+    let content = with_better();
+    let before = held(&content);
+    let txn = planned(
+        &before,
+        100,
+        &content,
+        TxnAction::Upgrade(Upgrade {
+            second_piece: true,
+            ..upgrade(UpgradeOutcome::Destroyed)
+        }),
+    );
+    assert_eq!(
+        rows(&txn, &before, &content),
+        (
+            vec![(SWORD.0, -1, USED), (POTION.0, -3, USED)],
+            vec![(-10, PAID)]
+        )
+    );
 }
 
 #[test]

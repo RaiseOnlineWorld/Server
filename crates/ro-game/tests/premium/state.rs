@@ -165,6 +165,39 @@ fn a_given_premium_starts_now_and_a_held_one_ends_later() {
     assert_eq!(p.entries()[1].ends_at_s(), 5_060);
 }
 
+/// WP-6.2 (official premium cards F 20749, text of 2026-07-17): a coupon of a new kind ends the running premium,
+/// whose time is lost; a coupon of the kind that runs adds to it. A GM's gift ([`Premiums::give`]) ends nothing.
+#[test]
+fn a_coupon_of_a_new_kind_ends_the_running_premium() {
+    let content = content();
+    let table = &content.premiums;
+    let stored = [row(FARM, 0, 9_000, true), row(XP, 0, 9_000, false)];
+    let mut p = Premiums::from_stored(
+        &stored,
+        1_000,
+        ro_game::server_number::ServerNumber::DEVELOPMENT,
+    );
+    // The kind that runs: its time grows, nothing ends.
+    p.use_coupon(FARM, 3_600, 1_000, table).unwrap();
+    assert_eq!(kinds(&p), [3, 4]);
+    assert_eq!(p.active().unwrap().ends_at_s(), 12_600);
+    // A new kind: the running one and the other held one end, the new one runs from now.
+    p.use_coupon(CRAFT, 3_600, 2_000, table).unwrap();
+    assert_eq!(kinds(&p), [6]);
+    assert_eq!(active_kind(&p), Some(CRAFT));
+    assert_eq!(p.active().unwrap().ends_at_s(), 5_600);
+    let mut removed = p.save().unwrap().removed;
+    removed.sort_unstable();
+    assert_eq!(removed, [(3, 0), (4, 0)]);
+    // A refused coupon changes nothing.
+    let before = p.clone();
+    assert_eq!(
+        p.use_coupon(PremiumKind(0), 60, 2_000, table),
+        Err(GiveError::UnknownKind(0))
+    );
+    assert_eq!(p, before);
+}
+
 #[test]
 fn a_given_premium_leaves_the_positions_the_client_holds() {
     // The client holds [XP, Battle] and asks for position 1 while a GM gives Farm, the lower kind.

@@ -1,5 +1,6 @@
 //! Sevenfold (Phase 7 Task 22): who may enter the Sevenfold zone, as a state machine without the instances, the
-//! clans and the database. **Not wired yet**: the clan of a player and its members come with Phase 6.
+//! clans and the database. The director runs it (`world/event/service/world_events.rs`); the instance of its level asks
+//! for every player's place (`instance/event/sevenfold_entry.rs`, P11-098).
 //!
 //! - **The monument.** It stands from the start of the occurrence. Whoever lands the last hit wins the zone for
 //!   its clan and its nation (official, PN 11.0.1). Nobody within [`SevenfoldConfig::monument_minutes`]: the
@@ -14,6 +15,8 @@
 //!
 //! The states are the client's (`ESevenFoldState`). `Destroyed` and `Completed` are passed in the moment they are
 //! reached (`guessed`): no source gives them a length.
+
+pub mod slot;
 
 use std::time::Duration;
 
@@ -61,6 +64,20 @@ pub enum EntryRefusal {
     NationIsLarger,
 }
 
+impl EntryRefusal {
+    /// The line a player reads whom the gate window's travel is refused (BATCH18-G). Our own words (`guessed`): the
+    /// official texts are not known.
+    pub const fn text(self) -> &'static str {
+        match self {
+            Self::Punished => "A punishment keeps you out of Sevenfold.",
+            Self::Closed => "Sevenfold is closed now.",
+            Self::OwnerClanOnly => "Only the clan that holds Sevenfold may enter now.",
+            Self::OwnerNationOnly => "Only the nation that holds Sevenfold may enter now.",
+            Self::NationIsLarger => "Too many players of your nation are in Sevenfold now.",
+        }
+    }
+}
+
 /// What the client shows.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SevenfoldStatus {
@@ -80,6 +97,97 @@ pub struct SevenfoldView {
     pub status: SevenfoldStatus,
     /// The name of the owner's clan.
     pub owner_clan_name: String,
+    /// The level of the Sevenfold zone (`event_definition.level_path`); `None` = the occurrence names none.
+    pub level_path: Option<String>,
+}
+
+impl SevenfoldView {
+    /// Whether the occurrence decides who stands on the level `level_path` (P11-098, punishment kind 29): its own
+    /// level, from the monument's wait to the end of the last door. Before the fall the zone is closed (PN 11.0.0), so a
+    /// player there is put out. An occurrence without a level is nowhere; a completed or cancelled one asks nothing
+    /// (whether the official server puts the players out at the end is not known, so nobody is put out then).
+    pub fn guards(&self, level_path: &str) -> bool {
+        let is_running = matches!(
+            self.status.state,
+            ESevenFoldState::WaitingDestroy
+                | ESevenFoldState::JoinableOnlyOwnerClan
+                | ESevenFoldState::JoinableOnlyOwnerNation
+                | ESevenFoldState::JoinableAllPlayers
+        );
+        is_running && self.level_path.as_deref() == Some(level_path)
+    }
+}
+
+/// What the Sevenfold gate window shows (`event-action` `get_info`, RE 9ec40555f): every key a text the window shows as
+/// it is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GateInfo {
+    /// The name of the clan that holds the zone; empty for none.
+    pub clan_name: String,
+    /// The name of the nation that holds the zone; empty for none.
+    pub faction_name: String,
+    /// The rich-text colour tag the window writes the nation's name with; empty for none.
+    pub faction_color_tag: String,
+    /// The three doors after the fall: the owner's clan, its nation, everybody.
+    pub intervals: [String; 3],
+}
+
+/// The nation's name as the window shows it (the client's names of the nations, as the registration's team names).
+const fn nation_name(nation: Nation) -> &'static str {
+    match nation {
+        Nation::Karus => "Lunaskar",
+        Nation::Elmorad => "Protean",
+        Nation::All | Nation::None => "",
+    }
+}
+
+/// The rich-text colour tag of a nation's name (`guessed`: RE 9ec40555f says the key is a rich-text tag such as
+/// `<Red>`, but not which style the official server names for each nation).
+const fn nation_color_tag(nation: Nation) -> &'static str {
+    match nation {
+        Nation::Karus => "<Red>",
+        Nation::Elmorad => "<Blue>",
+        Nation::All | Nation::None => "",
+    }
+}
+
+/// The doors of `config` as the window shows them, in minutes after the monument's fall, in an occurrence open
+/// `open_minutes` after the fall (`None` = without an end). The form "0-5 min" is ours (`guessed`): the window shows any
+/// text it gets (RE 9ec40555f).
+fn door_texts(config: &SevenfoldConfig, open_minutes: Option<u32>) -> [String; 3] {
+    let clan = u32::from(config.owner_clan_minutes.get());
+    let nation_end = clan.saturating_add(u32::from(config.owner_nation_minutes.get()));
+    let cap = |minutes: u32| open_minutes.map_or(minutes, |open| minutes.min(open));
+    let (clan, nation_end) = (cap(clan), cap(nation_end));
+    let last = open_minutes.map_or_else(
+        || format!("{nation_end} min-"),
+        |open| format!("{nation_end}-{open} min"),
+    );
+    [
+        format!("0-{clan} min"),
+        format!("{clan}-{nation_end} min"),
+        last,
+    ]
+}
+
+/// What the gate window shows for the occurrence the director last told (`view`; `None` = none since the start of the
+/// server) of an event with `config` and `open_minutes` (`event_definition.duration_minutes`).
+pub fn gate_info(
+    view: Option<&SevenfoldView>,
+    config: &SevenfoldConfig,
+    open_minutes: Option<u32>,
+) -> GateInfo {
+    let owner = view.and_then(|view| view.status.owner);
+    let nation = owner.map_or(Nation::None, |owner| owner.nation);
+    GateInfo {
+        clan_name: match (view, owner) {
+            (Some(view), Some(_)) => view.owner_clan_name.clone(),
+            _ => String::new(),
+        },
+        faction_name: nation_name(nation).to_owned(),
+        faction_color_tag: nation_color_tag(nation).to_owned(),
+        intervals: door_texts(config, open_minutes),
+    }
 }
 
 /// One occurrence.

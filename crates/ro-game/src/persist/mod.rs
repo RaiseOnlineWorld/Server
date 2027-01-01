@@ -46,7 +46,9 @@
 //!   (`DbError::Query`) committed nothing and is retried whole; a save the writer drops loses them
 //!   (the rollback K173 (1) accepts).
 //! - **Points earned in memory** (Phase 6 Task 12, [`crate::player::points`]):
-//!   `CharacterSnapshot::points` follows the same rules, summed.
+//!   `CharacterSnapshot::points` follows the same rules, summed. The points a stay detached from the stored
+//!   character keeps (a death match room) go as [`PersistJob::DetachedPoints`], the final write of that stay: never
+//!   coalesced, and after a commit whose outcome is unknown retried without its points, so they are never added twice.
 //! - **Quests** (Phase 5 Task 8, [`crate::quest::log`]). A save carries the accepted quests that changed
 //!   and the owed points memory holds; the word of a [`PersistJob::NoticedSnapshot`] says which of them
 //!   the database has now. A replaced or dropped save needs no hand-on: nothing was taken from the player,
@@ -171,6 +173,15 @@ pub enum PersistJob {
     /// An abandon or a reset of quests (Phase 5 Task 8). Never coalesced, skipped or moved among the
     /// character's jobs.
     Quest(QuestJob),
+    /// The final write of a stay detached from the stored character ([`crate::player::Player::is_detached`]): the
+    /// battle points and action points it earned, added to the stored ones, and nothing else (a death match room: the
+    /// battle points stay after the event, official guide F 20151; PN 11.0.4 saves its action points). It stands where
+    /// the final save of an attached stay stands and reports on `done` like one; never coalesced or skipped.
+    DetachedPoints {
+        character: CharacterId,
+        points: ro_db::PointDelta,
+        done: oneshot::Sender<SaveCommitted>,
+    },
     /// A fence in the character's order (final review B I-1): it writes nothing, and the writer
     /// answers `done` once every job of the character queued before it has ended (committed,
     /// refused or dropped). The leave report of a player its instance lost waits for it, so the
@@ -248,7 +259,7 @@ impl PersistJob {
             Self::Trade(job) => job.record.sides[0].character,
             Self::Social(job) => job.character,
             Self::Quest(job) => job.record.character,
-            Self::Barrier { character, .. } => *character,
+            Self::Barrier { character, .. } | Self::DetachedPoints { character, .. } => *character,
         }
     }
 
@@ -256,7 +267,7 @@ impl PersistJob {
     pub fn kind(&self) -> JobKind {
         match self {
             Self::Snapshot(_) | Self::NoticedSnapshot { .. } => JobKind::Snapshot,
-            Self::FinalSave { .. } => JobKind::FinalSave,
+            Self::FinalSave { .. } | Self::DetachedPoints { .. } => JobKind::FinalSave,
             Self::ItemTxn(_) | Self::Trade(_) => JobKind::ItemTxn,
             Self::Social(_) => JobKind::Social,
             Self::Quest(_) => JobKind::Quest,

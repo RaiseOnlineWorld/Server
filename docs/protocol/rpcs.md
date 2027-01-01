@@ -4,6 +4,20 @@
 
 A parameter that is not a `bool` is preceded by one bit that says whether it is sent.
 
+## BP\_PortalGate\_C.SpawnInit
+
+- Direction: s2c
+- Kind: multicast
+- Reliable: true
+- Index: 199
+- Implemented in Node: false
+- Phase: 11
+- Codec: `ro_protocol::rpcs::bp_portal_gate_c::SpawnInitParams`
+- Source: read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31, BATCH21-L): BP\_PortalGate\_C.SpawnInit, flags 0x0C0040C0 (FUNC\_Net \| FUNC\_NetReliable \| FUNC\_NetMulticast \| BlueprintCallable \| BlueprintEvent), no parameter (num\_parms 0, parms\_size 0). RE c3ed68fb5 (docs/phase-11/re-p11-batch21l-portal-spawn-fx.md on phase-4-item): the gate's FX components (PortalFX, PortalFX1, PortalFX2, NS\_HangingSpark) are hidden in the class default object and turned on only by the SpawnInit -\> PortalActive path of the ubergraph, which also sets IsActivePoral and InitSucces and seeds RegionSkillTimes; a gate spawned without it stands dark. The server calls it once on each connection's channel of a gate after the open, and again when the gate comes back (guessed, docs/phase-11/guessed-values-b21l.md) (status `observed`)
+- Build layer: derived (K272 (2)): the class net cache of BP\_PortalGate\_C is that of BP\_NPC\_Base\_C in client build 2026-12-23 (0 to 196, tools/build-layer/cache-2026-12-23.json), boss\_NPC\_Base\_Child\_C adding no net field, and its own three fields in name order (read live in client build 2026-12-23, UE5CEDumper, 2026-12-31, BATCH21-L) (status `guessed`), changes: index
+
+No parameters.
+
 ## CharacterHelperComponent\_C.ClinetGetStatus
 
 - Direction: s2c
@@ -2358,7 +2372,7 @@ No parameters.
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | itemslot |  | u8 |  |  |  | the inventory slot of the coin item (kind 114) the player uses |  | verified | base |
-| ItemNum |  | i32 |  |  |  |  |  | guessed | base |
+| ItemNum |  | i32 |  | id | an item number of the client's item table | the coin's item number (ItemBase.Num of the kind-114 item in itemslot) | client: the item the use-coin dialog was opened for (dialog\_C.FuncRocoItemAcceptButton) | observed | base |
 
 ## MMOPlayerController\_C.ServerPremiumReloadShop
 
@@ -2509,9 +2523,9 @@ No parameters.
 - Reliable: false
 - Index: 80
 - Implemented in Node: true
-- Phase: 8
+- Phase: 11
 - Codec: `ro_protocol::rpcs::mmo_player_controller_c::ServerSetSpectatorLocationParams`
-- Source: class-net-field-tables.json: PlayerController.ServerSetSpectatorLocation, flags 0x80A20C42, net NetServer\|NetValidate; c2s-rpc-registry.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime); rpc-value-matrix.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime). Owning phase 2 (K112 implementation matrix, Phase 1 Task 39b fix round 1): Phase 1 decodes it and sends nothing; whether the engine answers (ClientGotoState, ClientSetViewTarget or SafeRetryClientRestart while the client is not spectating) is not verifiable from the local sources (no UE source on this machine, the prototype only ignores it), see G-P2-27. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; the client sends it once at join (prototype live session 2026-12-06), the engine applies it only to a spectating controller and a Rise player never spectates; Phase 1 and 2 log it. Phase 8 Task 15 (K363, P8-MGATE-2): the official server answers nothing; the s2c messages near the call in the recordings answer the other calls of the same datagram (docs/phase-8/refusals.md, Task 15). (status `verified`)
+- Source: class-net-field-tables.json: PlayerController.ServerSetSpectatorLocation, flags 0x80A20C42, net NetServer\|NetValidate; c2s-rpc-registry.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime); rpc-value-matrix.json: APlayerController::SafeServerUpdateSpectatorState: while in the Spectating state the client reports its camera location/rotation (PlayerController.cpp L3020, throttled by RetryServerCheckSpectatorThrottleTime). Owning phase 2 (K112 implementation matrix, Phase 1 Task 39b fix round 1): Phase 1 decodes it and sends nothing; whether the engine answers (ClientGotoState, ClientSetViewTarget or SafeRetryClientRestart while the client is not spectating) is not verifiable from the local sources (no UE source on this machine, the prototype only ignores it), see G-P2-27. Phase 8 (K121 U-1, Phase 2 Task 35, docs/phase-2/row-triage.md): engine APlayerController RPC; the client sends it once at join (prototype live session 2026-12-06), the engine applies it only to a spectating controller and a Rise player never spectates; Phase 1 and 2 log it. Phase 8 Task 15 (K363, P8-MGATE-2): the official server answers nothing; the s2c messages near the call in the recordings answer the other calls of the same datagram (docs/phase-8/refusals.md, Task 15). Reopened by compare\_catalog.py --reopen (K398 (1)): official-20261225-180854\_00001\_20261225180855.pcapng holds it 1 times in its direction, so its mark (refusal K363) was taken off. Also once at a zone join in the official recordings of 2026-12-25 19:04:32 and 2026-12-26 02:17:36 (sweep B), none answered. Served (P11 follow-ups): the parameters are read and checked (a malformed body is a malformed\_packet violation), and the call is taken without an answer and without a change, neither a refusal nor a violation: the engine applies it only to a spectating controller, and a Rise player never spectates. (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -3789,7 +3803,7 @@ No parameters.
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ZoneName |  | fstring |  |  |  | zone display name | zone:name | verified | base |
+| ZoneName |  | fstring |  |  |  | zone display name | zone:name, as the 0x35 zone\_name: "\<Zone\> n" on a channel (official "Dorion 1"), "\<Name\>-\<zone\>" on a room's server (official "LandOfDespair-15000" 2026-12-26, "SnowWar-18501" 2026-12-25; K409 (11)) | verified | base |
 | ZoneNumber |  | i32 |  | id | 0..=i32::MAX | zone number | zone:number | verified | base |
 | isEventZone |  | bool |  |  |  | event-zone flag | zone:isEventZone | verified | base |
 
@@ -4269,7 +4283,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 4
 - Codec: `ro_protocol::rpcs::modular_player_character_c::ChangeCapeSkinBonusTypeParams`
-- Source: class-net-field-tables.json: MMO\_Native\_Player.ChangeCapeSkinBonusType, flags 0x4220CC0, net NetReliable\|NetServer; c2s-rpc-registry.json: MMO\_Native\_Player server RPC: client selects which bonus its cape uses (item, skin or king bonus); rpc-value-matrix.json: MMO\_Native\_Player server RPC: client selects which bonus its cape uses (item, skin or king bonus) (status `verified`)
+- Source: class-net-field-tables.json: MMO\_Native\_Player.ChangeCapeSkinBonusType, flags 0x4220CC0, net NetReliable\|NetServer; c2s-rpc-registry.json: MMO\_Native\_Player server RPC: client selects which bonus its cape uses (item, skin or king bonus); rpc-value-matrix.json: MMO\_Native\_Player server RPC: client selects which bonus its cape uses (item, skin or king bonus). Answer (P11-037, sweep C 2026-12-29, docs/phase-11/p11-037-cape-slot-answer.md): each call is answered with one s2c tcp:0x29:equip\_item\_visual\_multicast of slot 22 (the worn cape), to the caller and its observers (official recording of 2026-12-26: 24 calls in the appearance burst of six zone entries, 24 answers 30 to 115 ms later) (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -6966,7 +6980,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::SendMyInfoParams`
-- Source: class-net-field-tables.json: MMOCharacter\_C.SendMyInfo, flags 0xD0000C0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). K403 (2) (2026-12-28): sent to the player after a change of its stats (a spent point, a preset, a reset; crates/ro-game/src/instance/points.rs tell\_points); the moment and the decimal text of exp and MaxExp are guessed; matrix-86 \#54 reads the handler (a flat writer of the stat fields, SetExpValue, SetMaxExpValue). (status `verified`)
+- Source: class-net-field-tables.json: MMOCharacter\_C.SendMyInfo, flags 0xD0000C0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). K403 (2) (2026-12-28): sent to the player after a change of its stats (a spent point, a preset, a reset; crates/ro-game/src/instance/points.rs tell\_points); the moment and the decimal text of exp and MaxExp are guessed; matrix-86 \#54 reads the handler (a flat writer of the stat fields, SetExpValue, SetMaxExpValue). K409 (1) (2026-12-29) narrows it: not sent after a single spent point nor at a level-up (official recording of 2026-12-22: 97 answered stat points, 41 level-ups, no SendMyInfo; those carry their values in PointChangeClinet and ChangePlayerLvlClinet; docs/phase-11/p11-d-recordings-sweep.md P11-059); still sent after a preset and a reset (moment guessed; no recording holds a preset, a reset, a class change or an opened character window). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -7056,7 +7070,7 @@ No parameters.
 - Implemented in Node: false
 - Phase: 9
 - Codec: `ro_protocol::rpcs::modular_player_character_c::SendSkillPointParams`
-- Source: class-net-field-tables.json: MMOCharacter\_C.SendSkillPoint, flags 0xD4000C0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). K403 (2) (2026-12-28): sent to the player after a change of its skill points (a spent point, a preset, a reset; tell\_points); the moment and the order of the columns are guessed; matrix-86 \#55 reads the handler (PlayerClass from Class, then SetSkillPoint(index, value) per element). (status `verified`)
+- Source: class-net-field-tables.json: MMOCharacter\_C.SendSkillPoint, flags 0xD4000C0, net NetReliable\|NetClient. Owning phase 8 (K121 U-1, Phase 3 Task 27, docs/phase-3/row-triage.md): moved pending evidence (G-P3-101, 2026-12-14): ro-pcap walk-zone finds no call of it in any zone session of the captures: the eleven of 2026-12-12 (session A 173003, the anvil capture 203244), D6A, D6B, S1, S2 and S3 (the other files of captures/ hold no zone session), and no body or capture shows what makes the server send it; taken back by the task whose capture or handler read shows it in use. Owning phase 9 (K363, K366: not never\_sent; to be researched and built). K403 (2) (2026-12-28): sent to the player after a change of its skill points (a spent point, a preset, a reset; tell\_points); the moment and the order of the columns are guessed; matrix-86 \#55 reads the handler (PlayerClass from Class, then SetSkillPoint(index, value) per element). K409 (1) (2026-12-29) narrows it: not sent after a single spent skill point nor at a level-up (official recording of 2026-12-22: 91 skill point requests answered with SkillPointChangeClinet, 41 level-ups, no SendSkillPoint; docs/phase-11/p11-d-recordings-sweep.md P11-042); still sent after a preset and a reset (moment guessed). (status `verified`)
 - Build layer: class net cache from the object dump of the client (tools/build-layer/make\_cache.py) (status `verified`), changes: index
 
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
@@ -12168,7 +12182,7 @@ No parameters.
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | SystemMessageType |  | enum:MMO\_ESystemMessageType | 4 |  |  | chat channel/style of the line | event:zone-entry notice uses ESystemMessageType Alert (1) | observed | base |
-| Message |  | fstring |  |  |  | message text ("You have entered \<zone name\>") | facts:udp.zone\_entry\_message\_prefix + zone:name + " " + zone:channel number (official capture zone-20261204-141121-multi frame 1547: "You have entered Dorion 1"; the text of SetZoneName follows the prefix) | verified | base |
+| Message |  | fstring |  |  |  | message text ("You have entered \<zone name\>") | facts:udp.zone\_entry\_message\_prefix + zone:name + " " + zone:channel number (official capture zone-20261204-141121-multi frame 1547: "You have entered Dorion 1"; the text of SetZoneName follows the prefix; in a room "\<Name\>-\<zone\>" as SetZoneName, guessed: no recording holds a room's entry line) | verified | base |
 
 ## SocialSystemComponent\_C.Client\_ResultUpgradeRequiredDatas
 
@@ -13521,7 +13535,7 @@ No parameters.
 | Name | Client name | Type | Bits | Unit | Range | Meaning | Value source | Status | Provenance |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | strPlayerName |  | fstring |  |  |  | the name of the target character (the GM types it; most GM actions take a name, not an id) | client: the name typed in the GM panel | verified | base |
-| iRewardType |  | u8 |  | code | 0..=255; values not resolved | the kind of reward given | client: the GM panel | guessed | base |
+| iRewardType |  | u8 |  | code | 1..=4; any other value is refused | the kind of reward given: 1 experience, 2 gold, 3 battle points (the panel's RP), 4 action points (the panel's ACP); facts udp.gm.reward\_type.\* | client: the GM panel, one fixed value per reward button | verified | base |
 | iRewardCount |  | i64 |  | count | i64 | the amount of the reward | client: the GM panel | verified | base |
 
 ## SocialSystemComponent\_C.Server\_GmGiveRewardItem

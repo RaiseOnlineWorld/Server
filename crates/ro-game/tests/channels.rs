@@ -20,8 +20,8 @@ use ro_game::instance::{InstanceHandle, InstanceId, InstanceInput};
 use ro_game::player::tcp_out::{ServerEvents, SocialPorts};
 use ro_game::world::{
     ChannelEntry, ChannelKey, ChannelListUpdate, ChannelNo, ChannelOpen, ChannelRules, EndpointId,
-    SessionAccount, WorldConfig, WorldDeps, WorldError, WorldHandle, channel_name, spawn_world,
-    wire_zone_number,
+    SessionAccount, WorldConfig, WorldDeps, WorldError, WorldHandle, channel_name, room_name,
+    spawn_world, wire_zone_number,
 };
 use ro_game::zone::channel_info::{self, rules_data, zone_channel_info};
 use ro_protocol::FString;
@@ -62,6 +62,22 @@ fn channel_two_of_dorion_is_7001() {
     assert_eq!(
         (entry.wire_zone, entry.name.as_str()),
         (ZoneId(7001), "Dorion 2")
+    );
+}
+
+#[test]
+fn a_room_server_names_itself_name_dash_zone() {
+    // K409 (11): the official room servers name themselves "<name>-<zone>" (0x35 and SetZoneName of the
+    // recordings of 2026-12-25 and 2026-12-26): the zone name in one word, then its number.
+    assert_eq!(
+        room_name("Land of Despair", ZoneId(15000)),
+        "LandOfDespair-15000"
+    );
+    assert_eq!(room_name("SnowWar", ZoneId(18501)), "SnowWar-18501");
+    // Words already capitalised keep their inner capitals; extra blanks are dropped.
+    assert_eq!(
+        room_name(" Death  Match ", ZoneId(18000)),
+        "DeathMatch-18000"
     );
 }
 
@@ -728,6 +744,57 @@ async fn close_channel_refused_with_a_login_in_progress() {
 // ------------------------------------------------------------------------------------------------
 // CurrentChannelSpesificRules (Task 17 review I-4)
 // ------------------------------------------------------------------------------------------------
+
+/// Sweep A (P11-055), checked again for the follow-ups: the official room servers replicate `GameShopTax` 3.0
+/// (Land of Despair 2026-12-26, the Snowball War 2026-12-25), every other zone server 2.0; the marketplace rates
+/// (`GameAHTax`) are the same on both. A room's setup takes `MarketRoomMerchantTaxPercent` (content 0990).
+#[test]
+fn a_room_replicates_its_own_merchant_tax() {
+    use ro_content::test_support::ContentBuilder;
+    use ro_content::{LevelSelection, ValueStatus, ZoneLevel};
+    use ro_game::instance::ActorIdRange;
+    use ro_game::zone::world_actors::ZoneSetup;
+    use ro_util::ClientBuild;
+
+    let content = ContentBuilder::new(ClientBuild::new("2026-12-04").unwrap())
+        .zone(common::dorion())
+        .zone_level(ZoneLevel {
+            zone_id: DORION,
+            level_path: "/Game/Maps/Dorion/L_Dorion".to_owned(),
+            map_name: None,
+            level_selection: LevelSelection::Only,
+            is_default: true,
+            landing_level_number: None,
+            row_status: ValueStatus::Verified,
+        })
+        .build()
+        .unwrap();
+    let mut setup = ZoneSetup::from_content(
+        &content,
+        DORION,
+        1,
+        None,
+        ActorIdRange {
+            first: 257,
+            last: 999,
+        },
+        ActorIdRange {
+            first: 1_000_000,
+            last: 1_000_999,
+        },
+    )
+    .unwrap();
+    assert_eq!(setup.game_state.game_shop_tax.value().copied(), Some(2.0));
+    let marketplace = setup.game_state.game_ah_tax.value().cloned();
+    assert_eq!(marketplace.as_ref().map(Vec::len), Some(10), "vacuum guard");
+    setup.room_market_taxes(&content);
+    assert_eq!(setup.game_state.game_shop_tax.value().copied(), Some(3.0));
+    assert_eq!(
+        setup.game_state.game_ah_tax.value().cloned(),
+        marketplace,
+        "the marketplace rates stay"
+    );
+}
 
 #[test]
 fn channel_rules_come_from_the_rule_row_and_set_only_true_flags() {

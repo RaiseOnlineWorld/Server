@@ -107,17 +107,84 @@ async fn a_failure_destroys_the_accessory_and_tells_its_slot() {
     );
 }
 
+/// The serial the instance draws for the second piece of a degrade.
+const TWIN_SERIAL: i64 = 900;
+
+/// A degrade splits the accessory into two of the grade below (official: F 21292 / F 21293, 2025-06-05): the
+/// item keeps its slot and serial, the second piece takes the first free slot with a new serial, and needs
+/// no second accessory laid in.
 #[tokio::test]
-async fn a_degrade_scroll_gives_the_grade_below_and_needs_no_second_piece() {
-    let mut s = smith().await;
+async fn a_degrade_gives_two_pieces_of_the_grade_below_and_needs_no_second_piece() {
+    let mut s = smith_drawing_serials(TWIN_SERIAL).await;
     s.set_items(&[(5, held(1, EARRING_2, 1)), (6, held(2, EARRING_DEGRADE, 1))]);
+    let mark = s.mark();
     let job = s.attempt(
         &accessory(Type::UpgradeItem, (5, EARRING_2), &[], &[6]),
         10_000,
     );
-    s.answer(job, Ok(()));
-    assert_eq!(s.state(), [(5, 1, EARRING_1.0, 1)]);
+    let record = s.answer(job, Ok(()));
+    assert_eq!(
+        record
+            .ops
+            .iter()
+            .filter(|op| matches!(op, ItemOpRecord::Create { .. }))
+            .count(),
+        1,
+        "{record:?}"
+    );
+    assert_eq!(
+        s.state(),
+        [(0, TWIN_SERIAL, EARRING_1.0, 1), (5, 1, EARRING_1.0, 1)]
+    );
     assert_eq!(s.player().gold.0, GOLD - 100_000);
+    // The second piece is a new slot: the client learns it whole, before the window's result.
+    let names = s.names(mark);
+    assert_eq!(names.first(), Some(&"ChangeGoldClinetSend"), "{names:?}");
+    assert_eq!(
+        names.last(),
+        Some(&"Client_JewelryUpgradeResult"),
+        "{names:?}"
+    );
+    let looted: Vec<pawn::ClientReceiveLootParams> = s.calls(mark);
+    assert_eq!(looted.len(), 1, "{names:?}");
+    let removed: Vec<_> = s
+        .calls::<pawn::UpdateInventoryNativeRobItemClinetParams>(mark)
+        .into_iter()
+        .map(|p| (p.slot.unwrap_or(0), p.is_remove))
+        .collect();
+    assert_eq!(removed, [(6, true)], "only the scroll is taken");
+    let result: pawn::ClientJewelryUpgradeResultParams = s.one(mark);
+    assert_eq!(
+        (result.main_item_slot.unwrap_or(0), result.result_item_id),
+        (5, Some(EARRING_1.0))
+    );
+}
+
+/// The second piece of a degrade needs a free slot: a full bag is refused with `UpgradeEmptySlotNeeded`
+/// before the roll, and nothing is taken.
+#[tokio::test]
+async fn a_degrade_without_a_free_slot_is_refused() {
+    let mut s = smith_drawing_serials(TWIN_SERIAL).await;
+    let full: Vec<(u16, ItemInstance)> = (0..32)
+        .map(|slot| match slot {
+            5 => (5, held(1, EARRING_2, 1)),
+            6 => (6, held(2, EARRING_DEGRADE, 1)),
+            other => (other, held(100 + i64::from(other), OTHER_EARRING_1, 1)),
+        })
+        .collect();
+    assert_eq!(
+        full.len(),
+        32,
+        "vacuum guard: every inventory slot is filled"
+    );
+    s.set_items(&full);
+    let before = s.state();
+    let mark = s.mark();
+    s.send(&accessory(Type::UpgradeItem, (5, EARRING_2), &[], &[6]));
+    s.no_job();
+    let result: pawn::ClientJewelryUpgradeResultParams = s.one(mark);
+    assert_eq!(result.result_code, Some(Code::UpgradeEmptySlotNeeded));
+    assert_eq!((s.state(), s.player().gold.0), (before, GOLD));
 }
 
 /// The second piece must be there, be the same item and lie in a slot of its own; the shards must be

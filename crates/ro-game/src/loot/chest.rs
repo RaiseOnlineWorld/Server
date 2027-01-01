@@ -67,6 +67,9 @@ pub enum ChestResult {
     BagFullOrWeight,
     /// The items do not match: every other refusal.
     Mismatch,
+    /// The item named is no chest (it has no exchange group): code 4, which the client shows with the text
+    /// of [`Self::Mismatch`] (official answer to an equipment piece, recording of 2026-12-25, P11-053).
+    NotAChest,
 }
 
 impl ChestResult {
@@ -77,15 +80,18 @@ impl ChestResult {
             Self::BusyOrDead => facts::UDP_EXCHANGE_ITEM_RESULT_BUSY_OR_DEAD,
             Self::BagFullOrWeight => facts::UDP_EXCHANGE_ITEM_RESULT_BAG_FULL_OR_WEIGHT,
             Self::Mismatch => facts::UDP_EXCHANGE_ITEM_RESULT_MATERIALS_MISMATCH,
+            Self::NotAChest => facts::UDP_EXCHANGE_ITEM_RESULT_NOT_A_CHEST,
         })
     }
 
-    /// The result of a refusal of the opening's plan (`guessed` mapping): a full bag and the weight are
-    /// [`Self::BagFullOrWeight`], a stack a pending exchange holds is [`Self::BusyOrDead`], every other
-    /// refusal [`Self::Mismatch`].
+    /// The result of a refusal of the opening's plan: a full bag and the weight are
+    /// [`Self::BagFullOrWeight`] (code 2, official on 2026-12-25), an item without an exchange group
+    /// [`Self::NotAChest`] (code 4, official on 2026-12-25), a stack a pending exchange holds is
+    /// [`Self::BusyOrDead`], every other refusal [`Self::Mismatch`] (these two `guessed`).
     pub const fn of_refusal(error: TxnError) -> Self {
         match error {
             TxnError::NoRoom | TxnError::Overweight => Self::BagFullOrWeight,
+            TxnError::NotAChest(_) => Self::NotAChest,
             TxnError::SlotLocked(_) => Self::BusyOrDead,
             _ => Self::Mismatch,
         }
@@ -426,11 +432,14 @@ pub fn opening(
         .inventory
         .get(slot)
         .ok_or(TxnError::EmptySlot(slot))?;
+    // The slot holds another item than the one named: the materials do not match.
+    if held.item != chest {
+        return Err(TxnError::UnknownItem(chest));
+    }
     let lots = content
         .chests
         .lots(chest)
-        .filter(|_| held.item == chest)
-        .ok_or(TxnError::UnknownItem(chest))?;
+        .ok_or(TxnError::NotAChest(chest))?;
     if is_protected(held.flag) {
         return Err(TxnError::Protected);
     }

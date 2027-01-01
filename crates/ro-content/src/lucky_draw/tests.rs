@@ -78,6 +78,58 @@ fn the_price_of_several_tickets_is_checked() {
     assert_eq!(huge.times(NonZeroU32::new(2).unwrap()), None);
 }
 
+/// K410 (5) and RE E8: a ticket is paid by exactly the entry option the join names, the gold or one listed item, with
+/// the pieces of one ticket as listed; anything else is no option of the draw.
+#[test]
+fn the_named_entry_option_pays_the_ticket() {
+    let asked = TicketPrice {
+        gold: 100_000,
+        items: BTreeMap::from([(CHEST, 2), (KILL_COIN, 50)]),
+    };
+    let choice = |item, quantity| EntryChoice { item, quantity };
+    assert!(asked.lists(choice(COIN_ITEM, 100_000)));
+    assert!(asked.lists(choice(KILL_COIN, 50)));
+    assert!(asked.lists(choice(CHEST, 2)));
+    assert!(!asked.lists(choice(COIN_ITEM, 1)), "another gold");
+    assert!(!asked.lists(choice(KILL_COIN, 1)), "fewer pieces");
+    assert!(!asked.lists(choice(ItemId(1), 50)), "an item not listed");
+    assert_eq!(
+        asked.option(COIN_ITEM),
+        Some(TicketPrice {
+            gold: 100_000,
+            items: BTreeMap::new(),
+        }),
+        "the gold alone pays"
+    );
+    assert_eq!(
+        asked.option(KILL_COIN),
+        Some(TicketPrice {
+            gold: 0,
+            items: BTreeMap::from([(KILL_COIN, 50)]),
+        }),
+        "one item alone pays, no gold"
+    );
+    assert_eq!(asked.option(ItemId(1)), None);
+    let items_only = TicketPrice {
+        gold: 0,
+        items: BTreeMap::from([(KILL_COIN, 50)]),
+    };
+    assert!(!items_only.lists(choice(COIN_ITEM, 0)), "no gold option");
+    assert_eq!(items_only.option(COIN_ITEM), None);
+    // A request that names no option pays only where there is one to take.
+    assert_eq!(items_only.only_option(), Some(KILL_COIN));
+    assert_eq!(
+        asked.only_option(),
+        None,
+        "three options: the player chooses"
+    );
+    let gold_only = TicketPrice {
+        gold: 10_000,
+        ..TicketPrice::default()
+    };
+    assert_eq!(gold_only.only_option(), Some(COIN_ITEM));
+}
+
 #[test]
 fn a_draw_that_is_off_is_opened_by_no_schedule() {
     let off = LuckyDrawRow {

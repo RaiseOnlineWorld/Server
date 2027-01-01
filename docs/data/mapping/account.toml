@@ -97,3 +97,21 @@ target = "login_paused_until"
 ty = "timestamptz"
 nullable = true
 note = "no login of the account before this time: the 10-minute pause of a whole-clan nation change (K391 (2), K392; game 0920); NULL or a past time = no pause"
+
+[[column]]
+target = "totp_secret_encrypted"
+ty = "bytea"
+nullable = true
+note = "the TOTP secret (RFC 6238) of the account's two-factor authentication, encrypted with the server's key RO_TOTP_KEY (K412 (2); game 1003; ro_db::totp); NULL = none"
+
+[[column]]
+target = "totp_enabled_at"
+ty = "timestamptz"
+nullable = true
+note = "when the two-factor authentication was switched on (K412 (2); game 1003); NULL with a secret = a setup that waits for its first code; the item lock asks the 6-digit code once it is set"
+
+[[column]]
+target = "nation_changed_at"
+ty = "timestamptz"
+nullable = true
+note = "the last nation change of the account (K412 (5); game 1005): no vote or stand for 72 hours (F 19669), no season prize after a change in its last 5 days (F 30766); NULL = none known"

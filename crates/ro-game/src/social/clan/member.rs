@@ -12,6 +12,7 @@
 use jiff::Timestamp;
 use ro_db::clan::{
     Balances, ClanAuthority, ClanChange, ClanMemberRow, ClanRow, ClanState, Founding, Recruitment,
+    RefundRule,
 };
 use ro_util::{CharacterId, ClanId};
 
@@ -25,6 +26,7 @@ use crate::item::{Counterpart, EconomyReason};
 use crate::social::actor::Step;
 use crate::social::{CharacterSide, Handing, SocialRefusal};
 use ro_protocol::enums::{EGoldLossType, EItemDeleteOperationType};
+use ro_protocol::facts;
 
 impl<R> Clans<R> {
     pub(super) fn draft(
@@ -215,6 +217,8 @@ impl<R> Clans<R> {
         }
     }
 
+    /// An application, judged by the clan's join rule (RE-2.2, official guide F 16730): Request queues it for the
+    /// leader, Join lets an applicant who meets the level and the battle points in at once, Decline refuses it.
     pub(super) fn apply(
         &self,
         by: CharacterId,
@@ -233,11 +237,18 @@ impl<R> Clans<R> {
             return Err(SocialRefusal::OtherNation);
         }
         let asks = &state.clan.recruitment;
+        let rule = JoinRule::of(asks.application_type);
+        if rule == JoinRule::Decline {
+            return Err(SocialRefusal::ClanClosed);
+        }
         if applicant.level < asks.minimum_level || applicant.battle_points < asks.minimum_points {
             return Err(SocialRefusal::BelowRequirements);
         }
         if state.applications.iter().any(|a| a.character == by) {
             return Err(SocialRefusal::AppliedAlready);
+        }
+        if rule == JoinRule::Join {
+            return self.join(state, by, Some(applicant), None, at);
         }
         // K357 (7), P9-426: a full list drops its oldest application for the new one; the clan is not
         // reported full while it has places.
@@ -348,6 +359,10 @@ impl<R> Clans<R> {
         let member = named(state, who)?;
         if member.authority == ClanAuthority::Leader {
             return Err(SocialRefusal::LeaderStays);
+        }
+        // K411 (9): the clan must hold as much as the member gave; the transaction checks it again.
+        if !RefundRule::covers(member.donated, state.clan.balances) {
+            return Err(SocialRefusal::KickUncovered);
         }
         Ok(alone(
             ClanChange::Kick {
@@ -589,6 +604,40 @@ fn named<'a>(state: &'a ClanState, who: &MemberRef) -> Result<&'a ClanMemberRow,
     found.ok_or(SocialRefusal::NoMember)
 }
 
+/// A clan's join rule: the selected index of the client's combo box (RE-2.2; catalog facts
+/// `socketio.clan.application_type`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum JoinRule {
+    /// An applicant who meets the level and the battle points joins at once.
+    Join,
+    /// The leader or an assistant accepts or refuses each application (the window's default).
+    Request,
+    /// No applications.
+    Decline,
+}
+
+impl JoinRule {
+    /// The rule of a value the client sent; `None` for any other.
+    fn named(value: i16) -> Option<Self> {
+        let value = i64::from(value);
+        if value == facts::SOCKETIO_CLAN_APPLICATION_TYPE_JOIN {
+            Some(Self::Join)
+        } else if value == facts::SOCKETIO_CLAN_APPLICATION_TYPE_REQUEST {
+            Some(Self::Request)
+        } else if value == facts::SOCKETIO_CLAN_APPLICATION_TYPE_DECLINE {
+            Some(Self::Decline)
+        } else {
+            None
+        }
+    }
+
+    /// The rule of a stored clan. A value no window sends (stored before the rules were known) asks the leader, as
+    /// the window's default does.
+    fn of(stored: i16) -> Self {
+        Self::named(stored).unwrap_or(Self::Request)
+    }
+}
+
 fn check_recruitment(
     rules: &super::ClanRules,
     recruitment: &Recruitment,
@@ -596,7 +645,7 @@ fn check_recruitment(
     check_text(rules, &recruitment.description)?;
     if recruitment.minimum_level < 0
         || recruitment.minimum_points < 0
-        || recruitment.application_type < 0
+        || JoinRule::named(recruitment.application_type).is_none()
     {
         return Err(SocialRefusal::Invalid);
     }

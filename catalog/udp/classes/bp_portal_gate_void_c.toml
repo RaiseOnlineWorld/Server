@@ -1,0 +1,14 @@
+# A portal gate of Death Valley (BATCH21-L, K415 (10)): the actor of the portal NPC 65016 Void Portal, which the level's
+# PortalTimeSpawner_C names in its PortalClass. It owns no net field of its own: its class net cache and its RepLayout
+# are those of its super BP_PortalGate_C, which is BP_NPC_Base_C's (classes/bp_npc_base_c.toml, through
+# boss_NPC_Base_Child_C, which owns no net field) and MeteorLocation. BP_NPC_Base_C's rep struct writes its state; the
+# record here names the archetype. MeteorLocation (RepLayout handle 72, after BP_NPC_Base_C's 71) is not coded: what
+# the official server sets it to is not resolved (R-PROTO-1), so it stays at its default and is never sent. Maintained
+# by hand.
+
+[[class]]
+name = "BP_PortalGate_Void_C"
+path = "/Game/MMO/MMOObje/Portal/VoidPortal/BP_PortalGate_Void.BP_PortalGate_Void_C"
+phase = 11
+source = "RE e29279901 and 4e1741f58 (docs/phase-11/re-p11-void-portal-invisible-batch20.md on phase-4-item): the official PortalTimeSpawner_C spawns the gate class, a replicated NPC (super BP_PortalGate_C, super boss_NPC_Base_Child_C), which is both the target and the portal's visual; read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31, BATCH21-L): BP_PortalGate_Void_C owns no property (props_size 15152, its super's) and no function; BP_PortalGate_C owns one replicated property, MeteorLocation (StructProperty Vector, CPF_Net | CPF_RepNotify, OnRep_MeteorLocation; NumReplicatedProperties 1 of the RE), and two net functions, ServerDebug (FUNC_Net | FUNC_NetMulticast) and SpawnInit (FUNC_Net | FUNC_NetReliable | FUNC_NetMulticast); boss_NPC_Base_Child_C owns no net field (object dump of 17.0.1 by the tools/build-layer/make_cache.py rule: its cache is BP_NPC_Base_C's 197). The level export of build 2026-12-23 names this class in the PortalClass of Death Valley's PortalTimeSpawner_C_2 (SSid 65016)"
+status = "observed"

@@ -10,7 +10,7 @@ use std::time::Duration;
 use futures::future::BoxFuture;
 use rand::CryptoRng;
 use ro_content::Content;
-use ro_content::lucky_draw::{COIN_ITEM, LuckyDraw, LuckyDrawId, PrizeLine};
+use ro_content::lucky_draw::{COIN_ITEM, EntryChoice, LuckyDraw, LuckyDrawId, PrizeLine};
 use ro_db::{EventRunId, LuckyDrawRepo, OpenRound, SoldTicket, SpinRepo};
 use ro_game::daily::spin_board::{DaySpins, SpinFailure, SpinInput, SpinPlay, SpinResult};
 use ro_game::event::message::{EventInput, LuckyInput};
@@ -19,12 +19,12 @@ use ro_game::instance::InstanceInput;
 use ro_game::world::WorldHandle;
 use ro_protocol::enums::EGiveItemType;
 use ro_social::lucky::{
-    DrawEntry, DrawFacts, LISTED_PLAYERS, LuckyReply, LuckyRequest, Participant, Prize, PrizeItem,
-    REQUEST_EVENT, Requirement, RequirementKind, WinnerEntry,
+    DrawEntry, DrawFacts, JoinChoice, LISTED_PLAYERS, LuckyReply, LuckyRequest, Participant, Prize,
+    PrizeItem, REQUEST_EVENT, Requirement, RequirementKind, WinnerEntry,
 };
 use ro_social::spin::{SpinAnswer, SpinAsk, SpinReward};
 use ro_social::{ClanSockets, GameDesk, LuckyAnswer};
-use ro_util::{CharacterId, Clock};
+use ro_util::{CharacterId, Clock, ItemId};
 use tokio::sync::{mpsc, oneshot};
 
 use crate::logging::subsystem;
@@ -73,6 +73,20 @@ fn requirements(draw: &LuckyDraw) -> Vec<Requirement> {
         quantity: *quantity,
     });
     gold.into_iter().chain(items).collect()
+}
+
+/// The entry option of a join (RE E8) as the draw's tables name it: `GOLD` is the Coin, `ITEM` any other item; `None`
+/// = the kind does not fit the item.
+fn entry_choice(choice: JoinChoice) -> Option<EntryChoice> {
+    let item = ItemId(choice.item_id);
+    let fits = match choice.kind {
+        RequirementKind::Gold => item == COIN_ITEM,
+        RequirementKind::Item => item != COIN_ITEM,
+    };
+    fits.then_some(EntryChoice {
+        item,
+        quantity: choice.quantity,
+    })
 }
 
 fn participant(ticket: SoldTicket) -> Participant {
@@ -160,8 +174,8 @@ impl Games {
             }
         };
         let draw = self.draw(round.draw)?;
-        let prize_of = |group: Option<i16>| {
-            let index = usize::try_from(group?).ok()?.checked_sub(1)?;
+        let prize_of = |group: i16| {
+            let index = usize::try_from(group).ok()?.checked_sub(1)?;
             draw.prizes.get(index)
         };
         let winners = self
@@ -170,8 +184,13 @@ impl Games {
             .into_iter()
             .map(|ticket| WinnerEntry {
                 deposit: small(ticket.tickets.into()),
-                rewards: prize_of(ticket.winning_group)
-                    .map_or_else(Vec::new, |lines| prize_items(&self.content, lines)),
+                // A player that won several prizes lists all of them (official: several tickets, several prizes).
+                rewards: ticket
+                    .winning_groups
+                    .iter()
+                    .filter_map(|group| prize_of(*group))
+                    .flat_map(|lines| prize_items(&self.content, lines))
+                    .collect(),
                 name: ticket.name,
             })
             .collect();
@@ -183,7 +202,7 @@ impl Games {
 
     async fn answer_lucky(&self, by: CharacterId, ask: LuckyRequest) -> Option<LuckyAnswer> {
         let shown = match ask {
-            LuckyRequest::Join { id } => return self.join(by, id).await,
+            LuckyRequest::Join { id, choice } => return self.join(by, id, choice).await,
             LuckyRequest::List => LuckyReply::List {
                 results: self
                     .open_rounds()
@@ -226,7 +245,12 @@ impl Games {
 
     /// Hands the request to the instance of the player. What becomes of it the player reads in the game, and every
     /// socket hears of the ticket ([`spread`]).
-    async fn join(&self, by: CharacterId, id: i64) -> Option<LuckyAnswer> {
+    async fn join(
+        &self,
+        by: CharacterId,
+        id: i64,
+        choice: Option<JoinChoice>,
+    ) -> Option<LuckyAnswer> {
         let refused = |text: &str| {
             Some(LuckyAnswer::Line {
                 is_success: false,
@@ -237,7 +261,16 @@ impl Games {
         if !self.open_rounds().await.iter().any(|r| r.run.0 == id) {
             return refused("This lucky draw sells no tickets any more.");
         }
-        let input = InstanceInput::Event(EventInput::Lucky(LuckyInput::Ask(by)));
+        // The chosen entry option (RE E8): its kind must fit its item; the event service checks it against the draw.
+        let choice = match choice.map(entry_choice) {
+            None => None,
+            Some(Some(choice)) => Some(choice),
+            Some(None) => return refused("This is no entry option of the lucky draw."),
+        };
+        let input = InstanceInput::Event(EventInput::Lucky(LuckyInput::Ask {
+            character: by,
+            choice,
+        }));
         if self.hand_over(by, input).await {
             None
         } else {
@@ -405,5 +438,42 @@ pub async fn spread(
                 sockets.lucky_news(&report);
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod entry_choice_tests {
+    use super::*;
+
+    /// RE E8: `GOLD` names the Coin, `ITEM` any other item; a kind that does not fit its item is no option.
+    #[test]
+    fn the_kind_of_a_choice_has_to_fit_its_item() {
+        let choice = |kind, item_id| JoinChoice {
+            kind,
+            item_id,
+            quantity: 50,
+        };
+        assert_eq!(
+            entry_choice(choice(RequirementKind::Item, 508_210_007)),
+            Some(EntryChoice {
+                item: ItemId(508_210_007),
+                quantity: 50
+            })
+        );
+        assert_eq!(
+            entry_choice(choice(RequirementKind::Gold, COIN_ITEM.0)),
+            Some(EntryChoice {
+                item: COIN_ITEM,
+                quantity: 50
+            })
+        );
+        assert_eq!(
+            entry_choice(choice(RequirementKind::Gold, 508_210_007)),
+            None
+        );
+        assert_eq!(
+            entry_choice(choice(RequirementKind::Item, COIN_ITEM.0)),
+            None
+        );
     }
 }

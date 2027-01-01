@@ -7,7 +7,7 @@ Mapping: [`../mapping/lucky_draw_ticket.toml`](../mapping/lucky_draw_ticket.toml
 | Kind | dynamic |
 | Task group | Phase 7 Task 30a |
 | Table status | guessed |
-| Approval | approved 2026-12-22 (K244 (4)) (P10); migration game/0351_lucky_draw.sql |
+| Approval | approved 2026-12-22 (K244 (4)) (P10); migration game/0351_lucky_draw.sql; `winning_group` replaced by `winning_groups` in game/0975 (Phase 11 WP-D, 2026-12-29: several prizes per player, official): approved 2026-12-29 (K410 (3)) |
 | Extractor | none |
 | Rows | one per player and round |
 | Depends on | game.lucky_draw_round, game.character |
@@ -31,7 +31,7 @@ None.
 | `ticket_count` | — | smallint | tickets in the draw, free ones included; it only grows | — | — | no | guessed | server: new |
 | `paid_gold` | — | bigint | gold paid for all of them | — | — | no | guessed | server: new |
 | `paid_items` | — | jsonb | items paid for all of them: `{"<item id>": pieces}` | — | — | no | guessed | server: new |
-| `winning_group` | — | smallint | the prize that was won (`group_number`) | — | — | yes | guessed | server: new |
+| `winning_groups` | — | jsonb | the prizes that were won: `[<group_number>, ...]`, 1 = drawn first, at most one per ticket; `[]` = none (game 0975) | — | — | no | guessed | server: new |
 | `refunded_at` | — | timestamptz | when the price was paid back | — | — | yes | guessed | server: new |
 
 ### 2a. Guessed columns
@@ -43,7 +43,7 @@ None.
 | `ticket_count` | server: new |
 | `paid_gold` | server: new |
 | `paid_items` | server: new |
-| `winning_group` | server: new |
+| `winning_groups` | server: new |
 | `refunded_at` | server: new |
 
 ### 2b. Source columns not imported
@@ -55,14 +55,13 @@ none
 | Object | Name | Definition | Reason |
 |---|---|---|---|
 | Primary key | `lucky_draw_ticket_pkey` | `(event_run_id, character_id)` | |
-| Unique | `lucky_draw_ticket_event_run_id_winning_group_key` | `(event_run_id, winning_group)` | |
 | Foreign key | `lucky_draw_ticket_event_run_id_fkey` | `(event_run_id)` -> `game.lucky_draw_round(event_run_id)` ON DELETE RESTRICT | |
 | Foreign key | `lucky_draw_ticket_character_id_fkey` | `(character_id)` -> `game.character(character_id)` ON DELETE RESTRICT | |
 | Check | `lucky_draw_ticket_ticket_count_check` | `ticket_count > 0` | |
 | Check | `lucky_draw_ticket_paid_gold_check` | `paid_gold >= 0` | |
 | Check | `lucky_draw_ticket_paid_items_check` | `jsonb_typeof(paid_items) = 'object'` | |
-| Check | `lucky_draw_ticket_winning_group_check` | `winning_group > 0` | |
-| Check | `lucky_draw_ticket_outcome_check` | `winning_group IS NULL OR refunded_at IS NULL` | |
+| Check | `lucky_draw_ticket_winning_groups_check` | `jsonb_typeof(winning_groups) = 'array' AND jsonb_array_length(winning_groups) <= ticket_count AND NOT jsonb_path_exists(winning_groups, '$[*] ? (@.type() != "number" \|\| @ < 1)')` | one prize per ticket at most (game 0975) |
+| Check | `lucky_draw_ticket_outcome_check` | `jsonb_array_length(winning_groups) = 0 OR refunded_at IS NULL` | (game 0975) |
 | Index | `lucky_draw_ticket_character_id_idx` | `(character_id)` | covers the foreign key (K109) |
 
 ## 4. Decisions

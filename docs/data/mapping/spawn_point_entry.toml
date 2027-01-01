@@ -56,7 +56,7 @@ ty = "real"
 original = "RegTime"
 nullable = true
 unit = "sec"
-note = "Respawn time after death, seconds. Field monsters: fixed RegTime, or random(RegTime, MaxRegTime) when MaxRegTime is larger. Bosses: RespawnTime = that random value, drawn once, then each death waits random(RespawnTime, MaxRegTime) (double random, not uniform). NULL = no respawn timer (time bosses, towers). Basis: unit verified (timer seconds); value: IsLoadDB basis"
+note = "Respawn time after death, seconds. Field monsters: fixed RegTime, or random(RegTime, MaxRegTime) when MaxRegTime is larger. Bosses: RespawnTime = that random value, drawn once, then each death waits random(RespawnTime, MaxRegTime) (double random, not uniform). NULL = no respawn timer (time bosses); a placed tower's is the character's `RespawnTime` (20 s on every tower, guessed as a placed pawn's; Phase 11 BATCH21-M, content 1040), unused since its point never respawns (no slot, `is_map_npc` false). Basis: unit verified (timer seconds); value: IsLoadDB basis"
 
 [[column]]
 target = "maximum_respawn_time_seconds"

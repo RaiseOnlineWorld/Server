@@ -257,15 +257,20 @@ impl Door {
         for character in &entry.characters {
             facts.push((*character, self.ask(*character, key).await));
         }
-        // A game master may look at a dungeon whose key nobody can have yet. It counts nothing.
-        let is_visit = matches!(
-            (offer.config.entry, facts.as_slice()),
-            (DungeonEntryRule::Key { item_id: None, .. }, [(_, Some(only))]) if only.is_game_master
-        );
+        // A game master alone may look at a dungeon its rule keeps it out of: one whose key nobody can have yet, or
+        // one that takes a group (Dragon's Lair: 8, PN 4.0.0). It counts nothing (`guessed`, GM tooling, P11-109: the
+        // live read of the level's gate and elevator needs a way in).
+        let is_lone_game_master =
+            matches!(facts.as_slice(), [(_, Some(only))] if only.is_game_master);
+        let keeps_one_out = matches!(
+            offer.config.entry,
+            DungeonEntryRule::Key { item_id: None, .. }
+        ) || offer.config.minimum_players > NonZeroU8::MIN;
+        let is_visit = is_lone_game_master && keeps_one_out;
         let config = if is_visit {
             DungeonConfig {
                 entry: DungeonEntryRule::Daily(NonZeroU8::MAX),
-                ..offer.config
+                minimum_players: NonZeroU8::MIN,
             }
         } else {
             offer.config
@@ -506,12 +511,14 @@ impl Door {
         }
     }
 
-    /// The final boss is dead: settles and pays the room; `false` = it had ended before. The room stays open
-    /// for the loot, [`DungeonRules::linger`].
-    pub(super) async fn finish(&self, room: OpenedRoom, difficulty: u8) -> bool {
-        let Some(roll) = self.keeper.settle(room.run).await else {
-            return false;
-        };
+    /// The final boss is dead: settles and pays the room. Returns who was inside, the players sent to town after
+    /// [`DungeonRules::linger`]; `None` = it had ended before.
+    pub(super) async fn finish(
+        &self,
+        room: OpenedRoom,
+        difficulty: u8,
+    ) -> Option<Vec<CharacterId>> {
+        let roll = self.keeper.settle(room.run).await?;
         let everybody = |characters: &[CharacterId], is_inside: bool| {
             characters
                 .iter()
@@ -551,10 +558,24 @@ impl Door {
             // The database refused the end for good (P9-484): the run is not shown as paid.
             RoomPayment::Unpaid => DungeonLine::Failed,
         };
-        for character in roll.inside {
-            self.tell(character, DungeonNotice::Line(line)).await;
+        for character in &roll.inside {
+            self.tell(*character, DungeonNotice::Line(line)).await;
         }
-        true
+        Some(roll.inside)
+    }
+
+    /// The players who were inside at the end go to town (F 16764: within 30 s of the boss). One who left or
+    /// lost its connection meanwhile is not there any more; the room itself stays for the late ones.
+    pub(super) async fn send_to_town(&self, room: OpenedRoom, inside: &[CharacterId]) {
+        for character in inside {
+            if let Err(refusal) = self.world.leave_this_room(room.run, *character).await {
+                tracing::debug!(
+                    character_id = character.0,
+                    %refusal,
+                    "a player of a finished dungeon is not sent to town"
+                );
+            }
+        }
     }
 }
 

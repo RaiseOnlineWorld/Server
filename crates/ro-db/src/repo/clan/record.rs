@@ -14,16 +14,34 @@ use crate::repo::points::{PointChange, PointDelta, PointPeriod};
 use crate::repo::trade::writes_what_it_logs;
 
 /// What a clan says about itself and who may ask to join (`create-clan`).
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Recruitment {
     /// Its description.
     pub description: String,
-    /// The join rule the client's combo box names.
+    /// The join rule: the selected index of the client's combo box, 0 Join, 1 Request, 2 Decline (RE-2.2; catalog
+    /// facts `socketio.clan.application_type`, which `ro_game::social::clan` reads).
     pub application_type: i16,
     /// The lowest level that may ask.
     pub minimum_level: i32,
     /// The fewest battle points that may ask.
     pub minimum_points: i64,
+}
+
+/// The join rule Request, the default of the client's combo box (RE-2.2; catalog fact
+/// `socketio.clan.application_type.request`). This crate does not depend on `ro-protocol`; `ro-game` checks that the
+/// two agree.
+pub const APPLICATION_REQUEST: i16 = 1;
+
+impl Default for Recruitment {
+    /// No description, no requirement, the join rule Request.
+    fn default() -> Self {
+        Self {
+            description: String::new(),
+            application_type: APPLICATION_REQUEST,
+            minimum_level: 0,
+            minimum_points: 0,
+        }
+    }
 }
 
 /// A new clan. Its nation is the leader's stored one.
@@ -43,8 +61,9 @@ pub struct Founding {
     pub recruitment: Recruitment,
 }
 
-/// What a removed member gets back (K227 (1)): for each currency the percent of its donations, rounded
-/// down, but never more than the clan holds. The rest is lost; a kick is never refused for money.
+/// What a removed member gets back: for each currency the percent of its donations, rounded down (K227 (1)). A kick
+/// is refused while the clan holds less of a currency than the member donated of it ([`Self::covers`]; official,
+/// F 17977 / F 17971; K411 (9), which supersedes K227 (1)'s kick that is never refused).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RefundRule {
     /// Percent of the donations, 0 to 100.
@@ -58,6 +77,19 @@ pub struct RefundRule {
 }
 
 impl RefundRule {
+    /// Whether a clan that holds `held` may remove a member that donated `donated`: it holds at least as much of
+    /// every currency as the member gave (K411 (9)).
+    pub fn covers(donated: Balances, held: Balances) -> bool {
+        [
+            ClanCurrency::Gold,
+            ClanCurrency::BattlePoints,
+            ClanCurrency::Cash,
+            ClanCurrency::ActionPoints,
+        ]
+        .into_iter()
+        .all(|currency| held.get(currency) >= donated.get(currency))
+    }
+
     /// What a member that donated `donated` gets out of `held`.
     pub(crate) fn refund(&self, donated: Balances, held: Balances) -> Option<Balances> {
         donated.map(|currency, donated| {
@@ -258,6 +290,18 @@ pub enum ClanChange {
         price: Balances,
         /// The most kinds of material the Warehouse holds now.
         kind_limit: i64,
+    },
+    /// The leader or an assistant destroys a material of the Warehouse with all its pieces; nothing comes back
+    /// (official, F 17974: a wrongly donated material is never returned, only destroyed; WP-2.9).
+    DestroyMaterial {
+        /// The clan.
+        clan: ClanId,
+        /// Who destroys it.
+        by: CharacterId,
+        /// What.
+        item_id: i32,
+        /// The pieces the Warehouse holds of it, all of which go; another number is a conflict.
+        held: i64,
     },
     /// The clan buys a cape.
     Cape {
@@ -581,6 +625,7 @@ impl ClanRecord {
                     price,
                     ..
                 } => nobody && *amount > 0 && *held_before >= 0 && price.is_price(),
+                ClanChange::DestroyMaterial { held, .. } => nobody && *held > 0,
                 ClanChange::StartUpgrade {
                     price,
                     materials,
@@ -703,8 +748,51 @@ mod tests {
         }
     }
 
-    /// P9-419, K227 (1): a kick is never refused for money, also when the donated total times the percent
-    /// does not fit 64 bits.
+    /// K411 (9) (official, F 17977 / F 17971): a kick needs the clan to hold at least what the member gave, in every
+    /// currency; the coins of the Clan Bank are no donation and do not count.
+    #[test]
+    fn a_kick_needs_the_clan_to_hold_what_the_member_gave() {
+        let gave = Balances {
+            gold: 1_001,
+            battle_points: 5_100,
+            cash: 900,
+            action_points: 101,
+            bank_gold: 0,
+        };
+        assert!(RefundRule::covers(gave, gave));
+        assert!(RefundRule::covers(Balances::default(), Balances::default()));
+        let richer = Balances {
+            gold: 2_000,
+            bank_gold: 0,
+            ..gave
+        };
+        assert!(RefundRule::covers(gave, richer));
+        for short in [
+            Balances {
+                gold: 1_000,
+                ..gave
+            },
+            Balances {
+                battle_points: 5_099,
+                ..gave
+            },
+            Balances { cash: 899, ..gave },
+            Balances {
+                action_points: 100,
+                ..gave
+            },
+        ] {
+            assert!(!RefundRule::covers(gave, short), "{short:?}");
+        }
+        let with_coins = Balances {
+            bank_gold: 5,
+            ..Balances::default()
+        };
+        assert!(RefundRule::covers(with_coins, Balances::default()));
+    }
+
+    /// P9-419, K227 (1): the share is computed also when the donated total times the percent does not fit 64 bits
+    /// (the clan holds that much: K411 (9) refuses the kick otherwise).
     #[test]
     fn a_huge_donation_still_gets_its_share_back() {
         let donated = Balances {

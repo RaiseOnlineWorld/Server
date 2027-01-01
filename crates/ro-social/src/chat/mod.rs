@@ -208,6 +208,11 @@ struct Entry {
     tap: SioTap,
     handshake: ChatHandshake,
     identity: Option<ChatIdentity>,
+    /// The rule that bound [`Self::identity`] ([`binding::BindRule`]); `None` while unbound.
+    bound_by: Option<BindRule>,
+    /// The character whose still-connected, clan-verified chat socket kept this one from binding (K418 (2)): when that
+    /// socket lets the character go, this one's registration is checked again.
+    waits_for: Option<i64>,
     /// The character the socket was last bound to, kept when the binding ends: the end of that character's
     /// session closes the socket even when the player's leave reached the chat task first (Phase 8 Task 19).
     last_character: Option<i64>,
@@ -329,6 +334,8 @@ impl ChatTask {
                         tap,
                         handshake,
                         identity: None,
+                        bound_by: None,
+                        waits_for: None,
                         last_character: None,
                         pending_pm_block: None,
                         registration_limiter: Limiter::new(&REGISTRATION_RATE, now),

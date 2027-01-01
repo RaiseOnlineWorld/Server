@@ -62,7 +62,7 @@ pub enum HpSubject {
 
 /// The display name as the record's ANSI text: an ASCII name as it is, another one as its bytes
 /// (the client widens each byte, `0x141418080`).
-fn ansi(name: &str) -> AnsiString {
+pub(crate) fn ansi(name: &str) -> AnsiString {
     AnsiString::from_ascii(name).unwrap_or_else(|| AnsiString::from_bytes(name.as_bytes().to_vec()))
 }
 

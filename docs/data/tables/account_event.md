@@ -5,7 +5,7 @@
 | Kind | dynamic (server-written, append-only) |
 | Task group | Phase 8, Tasks 12 and 19 (P1 of the Phase 8 plan) |
 | Table status | guessed (Rise shows nothing of such a table) |
-| Approval | 2026-12-22, K234 (2); migration game/0440 |
+| Approval | 2026-12-22, K234 (2); migration game/0440; kind 22 2026-12-27, K387 (5); kinds 23 to 25 2026-12-30, K414 (2) |
 | Extractor | none |
 | Rows | none at install; one per login and per rare decision about an account |
 
@@ -62,6 +62,7 @@ A number is never given out twice; a new kind is added here and in `crates/ro-db
 | 18, 19 | CharacterGiven, CharacterTakenBack: a transfer code was made, or its character taken back (K245) | yes |
 | 20, 21 | CharacterLeft, CharacterCame: the character changed the account; one line for each side | yes |
 | 22 | KicksCleared: a GM found the account's kicks up to this time to be our fault (G-P8-53); `actor_account_id` is the GM, `detail` the reason. Those kicks stay on the GMs' list, marked, and no longer count at a start | no |
+| 23, 24, 25 | TwoFactorSetupStarted, TwoFactorEnabled, TwoFactorDisabled: the two-factor authentication of the item lock (K412 (2), approved K414 (2)): a setup began in the panel (a new secret waits for its first code), it was switched on, it was switched off. Kind 25 with source 2 (Gm) is a full GM's switch-off for a player who lost the phone (K414 (3)): `actor_account_id` is the GM, `detail` the reason. No secret and no code is stored here | yes |
 
 `source`: 1 Policy, 2 Gm, 3 Panel, 4 Admin, 5 Game.
 

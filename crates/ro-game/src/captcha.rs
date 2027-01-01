@@ -25,8 +25,17 @@ use ro_protocol::enums::ECaptchaType;
 use ro_util::ZoneId;
 use std::time::{Duration, Instant};
 
-/// How long the server waits for the answer. The client closes its window after 80 to 95 s. Guessed.
-pub const DEADLINE: Duration = Duration::from_secs(120);
+/// How long the server waits for the answer: 60 s (official guide F 17072, 2023-03-04, English copy F 17291:
+/// "60 seconds to answer"; it was a guessed 120 s before Phase 11). The client closes its window after 80 to
+/// 95 s.
+pub const DEADLINE: Duration = Duration::from_secs(60);
+
+/// The gathered materials after which the server asks for the gathering captcha
+/// (`ECaptchaType::PossesNativeObjects`): official guide F 17072 (2023-03-04), "after 50 gathered materials".
+/// A turn that gave an item counts as one material (its pieces are not counted: `guessed`). The instance
+/// counts them ([`crate::gathering::rules::GatherMemory::gathered_since_captcha`]); none comes while the
+/// assistant plays (patch notes 3.0.1).
+pub const GATHERED_FOR_CAPTCHA: u32 = 50;
 
 /// How long the player has for the macro-report captcha (`ECaptchaType::MacroReporting`). Official: closed
 /// beta 1.6 patch notes, "if he does not complete this verification within 40 seconds" (P9-450).
@@ -184,15 +193,16 @@ mod tests {
         let at = |ms| opened_at + Duration::from_millis(ms);
         let answer = |kind, ms| judge(Some(&open), kind, at(ms)) == Answer::Solved;
         assert!(answer(ECaptchaType::UpgradeCount, 2_000));
-        assert!(answer(ECaptchaType::UpgradeCount, 119_999));
+        // F 17072: 60 seconds to answer.
+        assert!(answer(ECaptchaType::UpgradeCount, 59_999));
         assert!(!answer(ECaptchaType::UpgradeCount, 1_999));
-        assert!(!answer(ECaptchaType::UpgradeCount, 120_000));
+        assert!(!answer(ECaptchaType::UpgradeCount, 60_000));
         assert!(!answer(ECaptchaType::MacroReporting, 5_000));
         let unasked = judge(None, ECaptchaType::UpgradeCount, at(5_000));
         assert_ne!(unasked, Answer::Solved);
     }
 
-    /// P9-450 (closed beta 1.6): the macro-report captcha gives 40 s, the others keep their 120 s.
+    /// P9-450 (closed beta 1.6): the macro-report captcha gives 40 s, the others their 60 s (F 17072).
     #[test]
     fn the_macro_report_captcha_gives_forty_seconds() {
         let opened_at = Instant::now();
@@ -211,10 +221,14 @@ mod tests {
             judge(Some(&reported), ECaptchaType::MacroReporting, at(40)),
             Answer::Solved
         );
-        for kind in [ECaptchaType::UpgradeCount, ECaptchaType::KeyPressDetection] {
+        for kind in [
+            ECaptchaType::UpgradeCount,
+            ECaptchaType::KeyPressDetection,
+            ECaptchaType::PossesNativeObjects,
+        ] {
             let other = OpenCaptcha { kind, opened_at };
-            assert!(!other.is_over(at(119)), "{kind:?}");
-            assert!(other.is_over(at(120)), "{kind:?}");
+            assert!(!other.is_over(at(59)), "{kind:?}");
+            assert!(other.is_over(at(60)), "{kind:?}");
         }
     }
 

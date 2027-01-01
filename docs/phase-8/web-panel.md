@@ -1,6 +1,6 @@
 # The account web panel (Phase 8 Task 12)
 
-A web page of our own server where a player sees its account and changes its two passwords, makes an account, adds an e-mail address to an account made in the game and resets a forgotten account password by e-mail. K193 (2), K198, K203, K212, K223 (2), K233 (3), K300 (2) (4), K308 (7) (8), K309 (2) (3) (4). Our own plain design in Turkish and English; nothing of the official site is used. **State: written, never built or run.**
+A web page of our own server where a player sees its account and changes its two passwords and its two-factor authentication of the item lock (section 10), makes an account, adds an e-mail address to an account made in the game and resets a forgotten account password by e-mail. K193 (2), K198, K203, K212, K223 (2), K233 (3), K300 (2) (4), K308 (7) (8), K309 (2) (3) (4), K412 (2), K414. Our own plain design in Turkish and English; nothing of the official site is used. **State: written, never built or run.**
 
 ## 1. Pages
 
@@ -13,7 +13,7 @@ A web page of our own server where a player sees its account and changes its two
 | `/panel/orders` | own orders, gifts given and received, 50 a page, newest first. The recipient of a gift sees no price; the giver sees "Given", or that it came back | — |
 | `/panel/gifts` | the gifts that wait, with giver and message | refuses one, after a ticked box: the Rise Cash goes back |
 | `/panel/transfer` | the characters that can be given to another account, and those on their way | gives one, takes one back, takes one with a code ([character-transfer.md](character-transfer.md)) |
-| `/panel/security` | the forms below | changes the account password; adds an e-mail address while the account has none (section 9); changes the item protection password; asks for, stops and ends its reset |
+| `/panel/security` | the forms below | changes the account password; adds an e-mail address while the account has none (section 9); changes the item protection password; asks for, stops and ends its reset; sets up, switches on and off the 2FA of the item lock (section 10) |
 | `/panel/email/confirm` | from the mailed link, one button (section 9) | stores the confirmed address |
 | `/panel/history` | the newest 100 logins (game and page) and changes, with time | — |
 
@@ -67,7 +67,7 @@ In production the listener has TLS itself. Behind a reverse proxy on the same ma
 
 ## 6. Not there
 
-- A second factor, buying Rise Cash, a form to change or remove the e-mail address an account has (K309 (4) adds one only where there is none; section 9).
+- A second factor of the login (the 2FA of section 10 is asked by the item lock only), buying Rise Cash, a form to change or remove the e-mail address an account has (K309 (4) adds one only where there is none; section 9).
 - The rule that GM accounts log in only from named networks (K234 (4), Task 21) must cover this login too.
 - The address of a login in the history: only its time and place are kept.
 
@@ -117,3 +117,48 @@ Accounts of the game's automatic registration have no address, so they cannot re
 | links kept at once | 10 000; the oldest goes |
 
 Changing or removing an address an account has is not offered. The log names the account id only, never the address or the link.
+
+## 10. Two-factor authentication of the item lock (K412 (2), K411 (5))
+
+Official: once an account has 2FA, locking and unlocking an item takes the 6-digit code of the account's 2FA instead
+of a lock password (F 17945, 2025-04-01). Our panel offers the setup; since K414 (4) the game login asks the code too (below).
+
+| Step | Needs | Effect |
+|---|---|---|
+| set up | the present account password | a new random secret (160 bits) is sealed with the server's key and stored as pending (`game.account.totp_secret_encrypted`, no `totp_enabled_at`); the page shows it as base32 text for typing by hand and as an `otpauth://totp/<panel host>:<login name>?…` link that opens an authenticator app on a phone (SHA-1, 6 digits, 30 s) while it is pending. A new setup replaces a pending secret. No QR code: the panel has no script, and drawing one would need a new dependency |
+| switch on | the app's current code of the pending secret | `totp_enabled_at` is written for exactly the secret whose code was checked; the account's sessions of the game end, so the next entry and every lock use 2FA |
+| switch off | the present account password and the current code | both columns are cleared; the code is judged by the game's own desk |
+
+**In the game.** The seal desk (`ro_game::item::service::desk`) reads the state itself at every lock and unlock, so a
+change here counts at once and no message reaches the player. With 2FA on: exactly the current code (no extra digit
+of K194; one step of drift before and after); a code is taken once (RFC 6238 section 5.2: the same or an older step
+is wrong); wrong codes count with wrong passwords, in the game and on this page alike (K198 (1)); no seal password is
+ever made by a lock. An account may lock with 2FA before it ever had a seal password; after 2FA is switched off it
+unlocks with its seal password, and an account with neither is refused ("no item protection password").
+
+**Wrong codes of a pending secret** count in the panel's own limit: five an hour, then it waits (the limit of the
+transfer codes, guessed). The pending secret protects nothing yet, so they need not slow the game's desk.
+
+**The key.** `RO_TOTP_KEY` (at least 32 characters, never in a file; [deployment.md](../tools/deployment.md),
+"Secrets"). Without it the section says 2FA is not available and the forms refuse; an account that has 2FA on then
+cannot lock or unlock (never a fall back to the seal password). A changed key makes every stored secret unreadable.
+The seal (`ro_db::totp`): HMAC-SHA256 as a keystream in counter mode, encrypt-then-MAC, tag compared in constant
+time.
+
+**Lost phone** (K414 (3)). The page offers no way around the code: switching off needs it. A full GM switches it off in the content editor's 2FA page ([content-editor.md](content-editor.md)) with the player's account name and a reason: the rank is asked again in the write's transaction, the history gets kind 25 with source GM, the GM as the actor and the reason, and the player's sessions of the game end.
+
+**The game login** (K414 (4); [re-p11-a2-followup-CORRECTION-login-2fa.md](../phase-11/re-p11-a2-followup-CORRECTION-login-2fa.md)).
+For an account with 2FA on, `/login` answers as always (`type` `success`, the token, the session key and the rest) but
+with `redirect: "security"` and our message; the client then shows its 6-digit field and sends `POST /security`
+`{code}` with that token as `Authorization`. The session is open from `/login` on but closed for every other endpoint
+until `/security` took the account's current code (the game's desk: each code once, wrong codes counted with the item
+lock's, K198 waits); the reply is `{type: "success", message}` and no new token: the client goes on with the token
+and session key of `/login`. A wrong or used code, a waiting account and a session that waits for no code get the
+shared refusal envelope with our text; a code later than 5 minutes ends the session (log in again). A 2FA state that
+cannot be read refuses the login (never a login without its code). Without 2FA nothing changes. `send_mail` (the
+client's request for a mailed code) is not served: its route is not known, and our TOTP mails nothing. The 2FA answer
+carries no `security` key: its official value is not known, and the client shows the plain code field for every value
+but `mail`, so a missing one (read as empty) shows it (guessed).
+
+No secret, code or key reaches a log line; the history names the three changes (setup started, switched on, switched
+off; `account_event` kinds 23, 24, 25).

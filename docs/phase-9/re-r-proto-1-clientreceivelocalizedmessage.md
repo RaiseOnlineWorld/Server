@@ -3,6 +3,14 @@
 Phase 9 had this RPC's params as "unresolved object references." Resolved by deduction from the client +
 confirmed against the 12-22 official recording (walk-zone via capture-lock; output kept local).
 
+> **CORRECTION (2026-12-27):** the "stock EngineMessage, connection join/leave churn" reading below is WRONG.
+> Decoding all 746 calls ([[re-clientreceivelocalizedmessage-switch]]) shows **`Switch` = 4 for every call**
+> (never `1`/entered), the message chosen by **2 classes — `ModularPlayerCharacter` (728×, RiseOnline's own
+> localized-message carrier) and stock `EngineMessage` (18×)** — and the calls follow **gameplay events**
+> (loot/exp/death/anti-cheat) in bursts, not player enter/leave. Treat the
+> rest of this doc only as the UE API shape `(TSubclassOf<ULocalMessage> Message, int32 Switch,
+> PlayerState*×2, UObject*)`; the "engine churn" interpretation is superseded.
+
 ## It is the STOCK UE localized-message RPC
 `MMOPlayerController_C.ClientReceiveLocalizedMessage` is the engine's
 `APlayerController::ClientReceiveLocalizedMessage`, params:

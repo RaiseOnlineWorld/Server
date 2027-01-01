@@ -21,11 +21,13 @@ use socketioxide::SocketIo;
 use socketioxide::extract::SocketRef;
 
 use super::boss::{self, BossDesk, BossRoom};
+use super::castle_tax::{self, CastleTaxDesk};
 use super::games::{self, GameDesk};
 use super::king::{self, KingDesk};
 use super::lucky::{self, LuckyReply};
 use super::service::{ClanAct, ClanRole, ClanService, ClanView, ClanYard};
-use super::{DIRECTORY_TIMEOUT, SERVICE, buildings, nation, rename, windows, wire};
+use super::sevenfold::{self, SevenfoldDesk};
+use super::{DIRECTORY_TIMEOUT, SERVICE, bank_log, buildings, nation, rename, windows, wire};
 use crate::actor::{ActorDirectory, SessionKey};
 use crate::auction::MarketSlot;
 use crate::chat::limit::{ChatLimits, Limiter};
@@ -50,6 +52,8 @@ pub(crate) struct ClanSlot(
     Arc<OnceLock<Arc<dyn GameDesk>>>,
     Arc<OnceLock<Arc<dyn KingDesk>>>,
     Arc<OnceLock<Arc<dyn BossDesk>>>,
+    Arc<OnceLock<Arc<dyn SevenfoldDesk>>>,
+    Arc<OnceLock<Arc<dyn CastleTaxDesk>>>,
 );
 
 impl ClanSlot {
@@ -121,6 +125,20 @@ impl ClanSockets {
                 service = SERVICE,
                 "a second desk for the clan bosses is ignored"
             );
+        }
+    }
+
+    /// Lets `desk` take players into the Sevenfold zone from now on. Only the first one counts.
+    pub fn open_sevenfold(&self, desk: Arc<dyn SevenfoldDesk>) {
+        if self.slot.4.set(desk).is_err() {
+            tracing::error!(service = SERVICE, "a second Sevenfold desk is ignored");
+        }
+    }
+
+    /// Lets `desk` answer the castle tax window from now on (P11-104). Only the first one counts.
+    pub fn open_castle_tax(&self, desk: Arc<dyn CastleTaxDesk>) {
+        if self.slot.5.set(desk).is_err() {
+            tracing::error!(service = SERVICE, "a second castle tax desk is ignored");
         }
     }
 
@@ -286,11 +304,14 @@ impl ClanSeat {
             || buildings::takes(event)
             || rename::takes(event)
             || nation::takes(event)
+            || bank_log::takes(event)
             || windows::takes(event)
             || games::takes(event)
             || event == king::REQUEST_EVENT
             || event == boss::EVENT
             || event == boss::CONTROL_EVENT
+            || event == sevenfold::EVENT
+            || event == castle_tax::EVENT
     }
 
     /// Carries out the event, and answers it where the answer is known.
@@ -326,6 +347,10 @@ impl ClanSeat {
             nation::on_event(self, tap, socket, payload).await;
             return;
         }
+        if bank_log::takes(event) {
+            bank_log::on_event(self, tap, socket, payload).await;
+            return;
+        }
         if windows::takes(event) {
             windows::on_event(self, tap, socket, event, payload).await;
             return;
@@ -336,6 +361,14 @@ impl ClanSeat {
         }
         if event == king::REQUEST_EVENT {
             king::on_event(self, tap, socket, payload).await;
+            return;
+        }
+        if event == sevenfold::EVENT {
+            sevenfold::on_event(self, tap, socket, payload).await;
+            return;
+        }
+        if event == castle_tax::EVENT {
+            castle_tax::on_event(self, tap, socket, payload).await;
             return;
         }
         let act = match event {
@@ -424,6 +457,16 @@ impl ClanSeat {
     /// Who runs the clan boss.
     pub(super) fn bosses(&self) -> Option<Arc<dyn BossDesk>> {
         self.slot.3.get().cloned()
+    }
+
+    /// Who takes players into the Sevenfold zone.
+    pub(super) fn sevenfold(&self) -> Option<Arc<dyn SevenfoldDesk>> {
+        self.slot.4.get().cloned()
+    }
+
+    /// Who knows the castle's tax (P11-104).
+    pub(super) fn castle_tax(&self) -> Option<Arc<dyn CastleTaxDesk>> {
+        self.slot.5.get().cloned()
     }
 
     /// Who knows the kings.

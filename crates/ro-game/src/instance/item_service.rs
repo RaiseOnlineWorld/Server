@@ -120,7 +120,7 @@ impl Instance {
         } else {
             request.check(placed, now)
         };
-        let started = checked.and_then(|(seal, password)| {
+        let started = checked.and_then(|(seal, password, purpose)| {
             let desk = self
                 .item_deps
                 .seal_desk
@@ -131,6 +131,7 @@ impl Instance {
                 account: placed.player.account,
                 password,
                 stored: placed.player.seal_password.clone(),
+                purpose,
                 reply,
             };
             desk.try_send(check).map_err(|error| {
@@ -270,10 +271,20 @@ impl Instance {
             return;
         };
         match costume_rune::plan(placed, params, &content, self.tick_at) {
-            Ok((txn, cost)) => {
+            Ok(planned) => {
                 self.service_started(id);
+                if planned.is_nft {
+                    let now = self.tick_at;
+                    if let Some(placed) = self.players.get_mut(id) {
+                        placed.last_nft_feature_at = Some(now);
+                    }
+                }
                 let cap = self.item_deps.gold_carry_cap;
-                self.start_noticed_txn(id, txn, TxnNotice::CostumeRune { cost, cap });
+                let notice = TxnNotice::CostumeRune {
+                    cost: planned.cost,
+                    cap,
+                };
+                self.start_noticed_txn(id, planned.txn, notice);
             }
             Err(refusal) => {
                 tracing::debug!(

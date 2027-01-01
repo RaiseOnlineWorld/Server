@@ -23,11 +23,15 @@
 //! A manifest of item records (Phase 4 Task 22, [`items`]) cuts item requests and their answers
 //! instead (the 0x30 move pair and the 0x29 equip and unequip pairs); their item serials are
 //! replaced and the alignment holes of the 0x29 records set to zero.
+//!
+//! A manifest of byte windows (P11-102, G-P3-33, [`windows`]) cuts records that are no kill by frame or frame range:
+//! c2s 0x18 and 0x22, s2c 0x21, 0x25/0x01 and 0x26, each with its own rule.
 
 mod items;
 mod manifest;
 mod rules;
 mod sit;
+mod windows;
 
 pub use items::PLACEHOLDER_SERIAL_BASE;
 
@@ -317,7 +321,8 @@ pub fn convert_combat(
             .kill
             .len()
             .saturating_add(manifest.sit.len())
-            .saturating_add(manifest.item.len()),
+            .saturating_add(manifest.item.len())
+            .saturating_add(manifest.window.len()),
     );
     for spec in &manifest.kill {
         kills.push(convert_kill(
@@ -349,6 +354,17 @@ pub fn convert_combat(
             &mut sanitizer,
             &mut learned,
             &mut serials,
+        )?);
+    }
+    // The manifest holds one kind of section (`manifest::Manifest::parse`).
+    for spec in &manifest.window {
+        kills.push(windows::convert_window(
+            spec,
+            &file,
+            &streams,
+            &mut sanitizer,
+            &mut learned,
+            &mut attackers,
         )?);
     }
     // The proof: nothing that is written holds an identity of its stream.
@@ -419,6 +435,8 @@ pub fn convert_combat(
         sit::tables(&table, &summary, &file, options.min_samples)
     } else if !manifest.item.is_empty() {
         items::tables(&table, &summary, &file, options.min_samples)
+    } else if !manifest.window.is_empty() {
+        windows::tables(&table, &summary, &file, options.min_samples)
     } else {
         tables(&table, &summary, &file, options.min_samples)
     };

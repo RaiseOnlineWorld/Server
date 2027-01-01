@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.kingdom_treasury SET tax_percent = $2, updated_at = TIMESTAMPTZ 'epoch' + $3::int8 * INTERVAL '1 microsecond' WHERE king_election_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f4976611b8b327adaec88e6ccf5eced21da5b67fc1a5ec8569d2762124cb2293"
+}

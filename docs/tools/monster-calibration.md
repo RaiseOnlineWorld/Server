@@ -14,6 +14,10 @@ python -m unittest discover -s tools/monster-calibration # its tests (the CI run
 
 It never touches a database and never edits an older migration. Same inputs, same bytes; nothing new, nothing written.
 
+`dungeon_rows.py` (P11, 2026-12-30) writes the hand rows of the dungeon monsters (content 0927, `npc_stat.md` section
+11) the calibration then fits; `python tools/monster-calibration/dungeon_rows.py --check` and its tests
+(`test_dungeon_rows.py`, run with the others) hold the migration to a fresh run.
+
 ## After a new recording (the capture workflow)
 
 1. `python tools/recording-pipeline/new_recording.py` (the capture tools; [recording-pipeline.md](recording-pipeline.md)).

@@ -253,6 +253,7 @@ fn side(character: CharacterId) -> ItemTxnRecord {
         skill_unlock: None,
         quest: None,
         recovery: None,
+        broken_pool: None,
     }
 }
 

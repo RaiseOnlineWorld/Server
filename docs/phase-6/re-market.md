@@ -170,7 +170,7 @@ The widget `BuyingPazar` belongs to the marketplace's window. It calls `ServerPa
 ### The socket
 - `pazarItems` is sent as soon as the socket is connected, together with the first `pazarMessage`. Its `hash` is an MD5 the client makes of a fixed text, the character id and the session key: it proves nothing the key does not.
 - The window empties itself before it asks and adds every answer; without a search it shows 50 to 200 rows. A search is sent from 3 letters on.
-- `slotType` is the client's name of the `ERuinType`, `LOCK` to `RUINTYPEMAX`. `UnixTime` is shown as a date in UTC; that it is the time the order was made is `guessed`.
+- `slotType` is the client's name of the `ERuinType`, `LOCK` to `RUINTYPEMAX`. `UnixTime` is shown as a date in UTC. The seller's outer `UnixTime` moves to the second of a purchase (official recording of 2026-12-10, sweep A, `docs/phase-11/sweep-a-recorded-flows.md`): ours carries the later of the newest order and the last sale since the P11 follow-ups (the newest order without a sale is `guessed`).
 - Entries of type 1 only offer the way there, so they carry no number of a listing.
 - **Items nobody may order:** the window asks on the *clan* socket, `buy-market-blacklist {}`, and gets `message {type: "success", event: "buy-market-blacklist", item_ids: [{item_id: "<number as text>"}]}`. The official answer was recorded on 2026-12-10: 1204 items, kept in `config/market-not-ordered.txt` (setting `market_not_ordered_file`). They may still be sold.
 

@@ -288,7 +288,7 @@ async fn gm_rpc_from_non_gm_is_refused_and_recorded() {
                     },
                     component(),
                 ),
-                // Still unserved after Phase 3 (`iRewardType`'s values are open, Task 32).
+                // A reward (P11-024): a GM call like the others.
                 call(
                     &social::ServerGmGiveRewardExParams {
                         str_player_name: name("Hedef_hero"),
@@ -1397,7 +1397,7 @@ fn gm_rpcs_round_trip_and_malformed_ones_are_refused() {
         None,
         "no GM call"
     );
-    // `Server_GmGiveRewardEx` is not offered (`iRewardType`'s values are open, Phase 8 Task 21).
+    // P11-024: `Server_GmGiveRewardEx` is a reward of the kind `iRewardType` names (RE 7b6631e44).
     let reward = params(call(
         &social::ServerGmGiveRewardExParams {
             str_player_name: name("Ali"),
@@ -1408,7 +1408,11 @@ fn gm_rpcs_round_trip_and_malformed_ones_are_refused() {
     ));
     assert_eq!(
         decode_gm_call(class, social::ServerGmGiveRewardExParams::NAME, &reward).unwrap(),
-        Some(GmCall::NotOffered(ro_game::gm::NotOffered::Reward))
+        Some(GmCall::GiveReward {
+            name: "Ali".to_owned(),
+            kind: 1,
+            amount: 5,
+        })
     );
 }
 

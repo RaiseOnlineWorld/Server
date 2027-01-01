@@ -92,6 +92,14 @@ impl EventZone {
     }
 }
 
+/// The start of the week of the event zone that holds `at`: Monday 00:00 there (the castle tax's weekly assignment,
+/// K409 (7): that the official week starts on Monday at midnight is `guessed`). `None` beyond the range of the clock.
+pub fn week_start(at: i64, zone: EventZone) -> Option<i64> {
+    let day = zone.day_of(at);
+    let monday = day.checked_sub(i64::from(weekday(day)))?;
+    zone.moment(monday, 0)
+}
+
 /// The weekday of a day counted from 1970-01-01: 0 = Monday … 6 = Sunday.
 fn weekday(day: i64) -> u8 {
     let weekday = day

@@ -13,9 +13,10 @@ use std::sync::{Arc, Mutex};
 
 use futures::future::BoxFuture;
 use ro_social::{
-    ApplicationView, Asked, BuildingBonus, BuildingEffect, BuildingView, CapePay, CapeShelf,
-    CapeView, ClanAct, ClanAmounts, ClanForm, ClanGood, ClanMemberView, ClanMoney, ClanRole,
-    ClanSearch, ClanService, ClanTerms, ClanView, ClanYard, Construction, Need,
+    ApplicationView, Asked, BankLog, BankLogRow, BankMove, BuildingBonus, BuildingEffect,
+    BuildingView, CapePay, CapeShelf, CapeView, ClanAct, ClanAmounts, ClanForm, ClanGood,
+    ClanMemberView, ClanMoney, ClanRole, ClanSearch, ClanService, ClanTerms, ClanView, ClanYard,
+    Construction, Need,
 };
 use serde_json::{Value, json};
 use support::{KNOWN_CHARACTER, KNOWN_SESSION, Running, SioClient, end_session, start};
@@ -162,6 +163,7 @@ fn yard() -> ClanYard {
 #[derive(Default)]
 struct Owner {
     asked: Mutex<Vec<(i64, ClanAct)>>,
+    banked: Mutex<Vec<(i64, Option<BankMove>)>>,
     searched: Mutex<Vec<(i64, ClanSearch)>>,
     refuses: bool,
 }
@@ -220,6 +222,28 @@ impl ClanService for Owner {
     fn diary(&self, _character: i64) -> BoxFuture<'static, Vec<(String, String)>> {
         let row = ("Bea joined".to_owned(), "2026-12-22T10:00:00Z".to_owned());
         Box::pin(std::future::ready(vec![row]))
+    }
+
+    fn bank_log(
+        &self,
+        character: i64,
+        filter: Option<BankMove>,
+    ) -> BoxFuture<'static, Option<BankLog>> {
+        self.banked.lock().unwrap().push((character, filter));
+        let row = BankLogRow {
+            kind: BankMove::Put,
+            character_name: "Bea".to_owned(),
+            item_name: "Plank".to_owned(),
+            pieces: 4,
+            coins: 0,
+            at: "2026-12-22T10:00:00Z".to_owned(),
+        };
+        let log = (character == KNOWN_CHARACTER).then(|| BankLog {
+            coins: 9_000_000_000,
+            is_premium: false,
+            rows: vec![row],
+        });
+        Box::pin(std::future::ready(log))
     }
 
     fn act(&self, character: i64, act: ClanAct) -> BoxFuture<'static, bool> {
@@ -529,6 +553,21 @@ async fn balances_materials_and_donations() {
             }])
         )
     );
+    // WP-2.9 (official, F 17974): `delete` destroys the entry, named by its id (the item); the list follows.
+    let destroy = json!({"action": "delete", "id": "650001120"});
+    let after = answer(&mut client, "get-warehouse", destroy).await;
+    assert_eq!(after["action"], "list");
+    let last = owner.asked.lock().unwrap().pop();
+    assert_eq!(
+        last,
+        Some((KNOWN_CHARACTER, ClanAct::DestroyMaterial(650_001_120)))
+    );
+    // Without an id it asks for nothing.
+    client
+        .emit("get-warehouse", json!({"action": "delete"}))
+        .await;
+    client.expect_quiet().await;
+    assert_eq!(owner.asked.lock().unwrap().len(), 0);
     let hurry = json!({
         "name": "UseSpeed", "action": "use", "resource_id": "607020000", "building_id": "1",
     });
@@ -734,6 +773,55 @@ async fn applications_capes_and_the_diary_are_shown() {
     assert_eq!(diary, json!({"event": "clan-logs", "results": [row]}));
 }
 
+/// The Clan Bank log window (P11-034, RE e4d362403): its two pages, the filter handed on, and no answer to a page it
+/// does not ask for.
+// covers: socketio:clan.c2s.clan_bank socketio:clan.s2c.clan_bank_log_reply socketio:clan.s2c.clan_bank_info_reply
+#[tokio::test]
+async fn the_clan_bank_log_window_gets_its_pages() {
+    let server = start().await;
+    let owner = Arc::new(Owner::default());
+    server.clans.open(owner.clone());
+    let (mut client, _) = connect(&server, KNOWN_SESSION).await;
+    let logs = answer(
+        &mut client,
+        "clan-bank",
+        json!({"action": "logs", "filter": "put"}),
+    )
+    .await;
+    let row = json!({
+        "character_name": "Bea", "item_name": "Plank", "created_at": "2026-12-22T10:00:00Z",
+        "amount": 4, "gold": "0", "type": "put",
+    });
+    let expected = json!({
+        "event": "clan-bank", "type": "success", "action": "logs", "message": "", "results": [row],
+    });
+    assert_eq!(logs, expected);
+    let header = answer(&mut client, "clan-bank", json!({"action": "get"})).await;
+    let expected = json!({
+        "event": "clan-bank", "type": "success", "action": "get", "message": "",
+        "gold": "9000000000", "is_premium": 0,
+    });
+    assert_eq!(header, expected);
+    client
+        .emit("clan-bank", json!({"action": "logs", "filter": "take"}))
+        .await;
+    let _ = client.next_event().await;
+    client.emit("clan-bank", json!({"action": "logs"})).await;
+    let _ = client.next_event().await;
+    client.emit("clan-bank", json!({"action": "history"})).await;
+    client.expect_quiet().await;
+    let banked = owner.banked.lock().unwrap().clone();
+    assert_eq!(
+        banked,
+        [
+            (KNOWN_CHARACTER, Some(BankMove::Put)),
+            (KNOWN_CHARACTER, None),
+            (KNOWN_CHARACTER, Some(BankMove::Take)),
+            (KNOWN_CHARACTER, None),
+        ]
+    );
+}
+
 // covers: socketio:clan.c2s.alliance socketio:clan.c2s.update_clan socketio:clan.c2s.clan_invite
 #[tokio::test]
 async fn an_ally_the_terms_and_an_invitation_are_asked_for() {
@@ -892,8 +980,8 @@ async fn the_name_window_gets_its_price_and_asks_for_the_new_name() {
     );
 }
 
-/// K384 (5), built by guess (K384.2): the Clan Faction Change window's price question is answered with the guessed
-/// cost and the clan's Rise Cash; any other action asks the owner for the change of the whole clan (K391 (2)). A
+/// K384 (5), built by guess (K384.2): the Clan Faction Change window's price question is answered with the cost
+/// (38,000, the official window picture of F 18278, K411) and the clan's Rise Cash; any other action asks the owner for the change of the whole clan (K391 (2)). A
 /// request whose action is no text is malformed and asks nothing.
 // covers: socketio:clan.c2s.nation_change socketio:clan.s2c.nation_change_price
 #[tokio::test]
@@ -905,7 +993,7 @@ async fn the_faction_change_window_gets_its_price_and_asks_for_the_change() {
     let price = answer(&mut client, "nation-change", json!({"action": "price"})).await;
     assert_eq!(
         price,
-        json!({"event": "nation-change", "price": 24_000, "balance": wolves().balances.cash})
+        json!({"event": "nation-change", "price": 38_000, "balance": wolves().balances.cash})
     );
     client
         .emit("nation-change", json!({"action": "confirm"}))

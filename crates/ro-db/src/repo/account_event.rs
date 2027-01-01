@@ -65,11 +65,18 @@ pub enum AccountEventKind {
     /// A GM found the account's kicks up to this time to be our fault (G-P8-53): they no longer count, neither
     /// on the GMs' list nor after a restart.
     KicksCleared = 22,
+    /// A setup of the two-factor authentication began in the panel: a new secret waits for its first code
+    /// (K412 (2)).
+    TwoFactorSetupStarted = 23,
+    /// The two-factor authentication was switched on: the item lock asks its code from now on.
+    TwoFactorEnabled = 24,
+    /// It was switched off.
+    TwoFactorDisabled = 25,
 }
 
 impl AccountEventKind {
     /// Every kind.
-    pub const ALL: [Self; 22] = [
+    pub const ALL: [Self; 25] = [
         Self::Kick,
         Self::PunishmentGiven,
         Self::PunishmentLifted,
@@ -92,11 +99,14 @@ impl AccountEventKind {
         Self::CharacterLeft,
         Self::CharacterCame,
         Self::KicksCleared,
+        Self::TwoFactorSetupStarted,
+        Self::TwoFactorEnabled,
+        Self::TwoFactorDisabled,
     ];
 
     /// The kinds the owner of the account may read: its logins and what was done with its passwords and
     /// gifts. A report by another player, for example, is not among them.
-    pub const FOR_OWNER: [Self; 12] = [
+    pub const FOR_OWNER: [Self; 15] = [
         Self::GameLogin,
         Self::PanelLogin,
         Self::PasswordChanged,
@@ -109,6 +119,9 @@ impl AccountEventKind {
         Self::CharacterTakenBack,
         Self::CharacterLeft,
         Self::CharacterCame,
+        Self::TwoFactorSetupStarted,
+        Self::TwoFactorEnabled,
+        Self::TwoFactorDisabled,
     ];
 
     /// The stored number.
@@ -549,14 +562,14 @@ mod tests {
     #[test]
     fn every_kind_has_a_number_of_its_own() {
         let mut codes: Vec<i16> = AccountEventKind::ALL.iter().map(|k| k.code()).collect();
-        assert_eq!(codes, (1..=22).collect::<Vec<i16>>(), "the table document");
+        assert_eq!(codes, (1..=25).collect::<Vec<i16>>(), "the table document");
         codes.dedup();
-        assert_eq!(codes.len(), 22);
+        assert_eq!(codes.len(), 25);
         for kind in AccountEventKind::ALL {
             assert_eq!(AccountEventKind::from_code(kind.code()), Some(kind));
         }
         assert_eq!(AccountEventKind::from_code(0), None);
-        assert_eq!(AccountEventKind::from_code(23), None);
+        assert_eq!(AccountEventKind::from_code(26), None);
     }
 
     #[test]
@@ -568,6 +581,18 @@ mod tests {
             AccountEventKind::KicksCleared,
         ] {
             assert!(!AccountEventKind::FOR_OWNER.contains(&kind), "{kind:?}");
+        }
+    }
+
+    /// K412 (2): the owner sees every change of the account's two-factor authentication.
+    #[test]
+    fn the_owner_reads_the_changes_of_the_two_factor_authentication() {
+        for kind in [
+            AccountEventKind::TwoFactorSetupStarted,
+            AccountEventKind::TwoFactorEnabled,
+            AccountEventKind::TwoFactorDisabled,
+        ] {
+            assert!(AccountEventKind::FOR_OWNER.contains(&kind), "{kind:?}");
         }
     }
 }

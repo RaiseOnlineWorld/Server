@@ -726,6 +726,71 @@ value = false
 source = "a placed level actor has no owning connection (export v9: the four are placed in L_CastleDefenceWar), so an owner-only one would reach nobody and its notify (OnRep_DoorStatus) would never run"
 status = "verified"
 
+# NetCullDistanceSquared of the class default object of a portal gate (BATCH21-L): a viewer sees a portal while its
+# squared distance (cm^2) is below this value; the element classes BP_PortalGate_Toxic_C, _Lava01_C and _Void_C keep it.
+[[fact]]
+key = "udp.relevancy.bp_portal_gate_c.net_cull_distance_sq"
+value = 144000000
+source = "class default objects Default__BP_PortalGate_C, Default__BP_PortalGate_Toxic_C, Default__BP_PortalGate_Lava01_C and Default__BP_PortalGate_Void_C, read live from our own client build 2026-12-23 (UE5CEDumper, 2026-12-31): NetCullDistanceSquared 144000000 in all four (BP_NPC_Base_C's is 64000000)"
+status = "verified"
+
+# NetUpdateFrequency of the class default object of a portal gate: replication updates per second at most.
+[[fact]]
+key = "udp.relevancy.bp_portal_gate_c.net_update_frequency"
+value = 5.0
+source = "class default objects Default__BP_PortalGate_C and Default__BP_PortalGate_Void_C, read live from our own client build 2026-12-23 (UE5CEDumper, 2026-12-31): NetUpdateFrequency 5, MinNetUpdateFrequency 2, NetPriority 3, as BP_NPC_Base_C"
+status = "verified"
+
+# bNetLoadOnClient of the class default object of a portal gate: false, so a portal is a dynamic actor, opened with spawn
+# information like a spawned NPC.
+[[fact]]
+key = "udp.relevancy.bp_portal_gate_c.net_load_on_client"
+value = false
+source = "class default objects Default__BP_PortalGate_C and Default__BP_PortalGate_Void_C, read live from our own client build 2026-12-23 (UE5CEDumper, 2026-12-31); the official PortalTimeSpawner_C spawns the gate at run time (RE 4e1741f58)"
+status = "verified"
+
+# bAlwaysRelevant of the class default object of a portal gate: false, a portal is relevant by distance.
+[[fact]]
+key = "udp.relevancy.bp_portal_gate_c.always_relevant"
+value = false
+source = "class default objects Default__BP_PortalGate_C and Default__BP_PortalGate_Void_C, read live from our own client build 2026-12-23 (UE5CEDumper, 2026-12-31)"
+status = "verified"
+
+# bOnlyRelevantToOwner of the class default object of a portal gate: false, every player near a portal sees it.
+[[fact]]
+key = "udp.relevancy.bp_portal_gate_c.only_relevant_to_owner"
+value = false
+source = "class default objects Default__BP_PortalGate_C and Default__BP_PortalGate_Void_C, read live from our own client build 2026-12-23 (UE5CEDumper, 2026-12-31)"
+status = "verified"
+
+# NetCullDistanceSquared of the class default object of the Monument of Fate (RocoMoniment_Base_C, BATCH21-L).
+[[fact]]
+key = "udp.relevancy.roco_moniment_base_c.net_cull_distance_sq"
+value = 64000000
+source = "not read: the value of its super class BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.net_cull_distance_sq), which a Blueprint child inherits unless it overrides it, until a live read of Default__RocoMoniment_Base_C"
+status = "guessed"
+
+# NetUpdateFrequency of the class default object of the Monument of Fate.
+[[fact]]
+key = "udp.relevancy.roco_moniment_base_c.net_update_frequency"
+value = 5.0
+source = "not read: the value of its super class BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.net_update_frequency), until a live read of Default__RocoMoniment_Base_C"
+status = "guessed"
+
+# bAlwaysRelevant of the Monument of Fate: false, relevant by distance like the NPC it extends.
+[[fact]]
+key = "udp.relevancy.roco_moniment_base_c.always_relevant"
+value = false
+source = "not read: as BP_NPC_Base_C (udp.relevancy.bp_npc_base_c.always_relevant), its super class, until a live read of Default__RocoMoniment_Base_C"
+status = "guessed"
+
+# bOnlyRelevantToOwner of the Monument of Fate: false, every player near it sees it.
+[[fact]]
+key = "udp.relevancy.roco_moniment_base_c.only_relevant_to_owner"
+value = false
+source = "a monument has no owning connection (spawned by the level's monomentSpawner_C), so an owner-only one would reach nobody"
+status = "verified"
+
 # NetCullDistanceSquared of the class default object: a viewer sees an actor of the class while its squared distance (cm^2) is below this value.
 [[fact]]
 key = "udp.relevancy.merchant_proxy_c.net_cull_distance_sq"
@@ -1325,6 +1390,12 @@ value = 3
 source = "WBP_ExchangeItem.ExchangeResult cases 3, 4 and 5: 'Item materials do not match!' (RE8-14)"
 status = "verified"
 
+[[fact]]
+key = "udp.exchange_item.result.not_a_chest"
+value = 4
+source = "WBP_ExchangeItem.ExchangeResult case 4, the text of cases 3 and 5: 'Item materials do not match!' (RE8-14); the official server sends 4 to a Server_ExchangeItemRun that names an item without an exchange group (an equipment piece; recording of 2026-12-25, docs/phase-11/p11-d-recordings-sweep.md P11-053)"
+status = "observed"
+
 # Client_CrossExchangeResult.ResultCode: the codes OnCrossExchangeResult (SocialSystemComponent_C) gives a
 # text of their own.
 [[fact]]
@@ -1411,6 +1482,21 @@ key = "udp.helper.server_utc_offset_s"
 value = 10800
 source = "AutomaticAttack_C 'Free charges reset daily ({1}:{2}0 Server Time UTC +3)'; patch notes 9.2.0 (22:00 Turkish time); decision K219 (5)"
 status = "verified"
+
+# The Death Valley centre, where the ROW Assistant cannot be started (PN 9.5.0; P11-020): the client leaves the
+# refusal to the server (RE docs/phase-11/re-p11-020-rowa-start-refusal.md on phase-4-item), and K421 (2) takes the
+# centre as a radius around the spawn points of the Nation Crystal (the Monument of Fate) of Death Valley.
+[[fact]]
+key = "udp.helper.centre_npc"
+value = 65001
+source = "K421 (2) (user, 2026-12-31): the Death Valley Nation Crystal 65001, the Monument of Fate of monomentSpawner_C (K415 (10), content 1032); its points come from content.spawn_point"
+status = "verified"
+
+[[fact]]
+key = "udp.helper.centre_radius_cm"
+value = 10000
+source = "K421 (2): a radius around the Nation Crystal, its size guessed (100 m on the ground plane); no client asset names the centre's bounds (P11-020)"
+status = "guessed"
 
 # The refusal texts of s2c 0x83.
 [[fact]]
@@ -1909,3 +1995,32 @@ key = "udp.localized_message.switch"
 value = 4
 source = "docs/phase-9/re-clientreceivelocalizedmessage-switch.md: all 746 MMOPlayerController_C.ClientReceiveLocalizedMessage calls of the official recording of 2026-12-22 (build layer 2026-12-17) carry Switch 4"
 status = "observed"
+
+# --- The GM panel's rewards (P11-024; docs/phase-9/re-p9-190-522-c8-gm-hide.md) ---------------------
+# Server_GmGiveRewardEx.iRewardType: WBP_RAP_UserPage passes one fixed byte per reward button, each reading
+# its own textbox (txtExpText, txtGoldText, txtRpText, txtAcpText). RP is the battle point (the quest
+# table's RP column is copied into QuestLog.RewardBattlePoint, docs/data/tables/quest.md), ACP the action
+# points (the clan socket's deposit kinds, docs/protocol/socketio.md).
+[[fact]]
+key = "udp.gm.reward_type.experience"
+value = 1
+source = "docs/phase-9/re-p9-190-522-c8-gm-hide.md 'iRewardType labels' (RE 7b6631e44): ExecuteUbergraph_WBP_RAP_UserPage, the Exp change button reads txtExpText and calls Server_GmGiveRewardEx(name, 1, amount)"
+status = "verified"
+
+[[fact]]
+key = "udp.gm.reward_type.gold"
+value = 2
+source = "docs/phase-9/re-p9-190-522-c8-gm-hide.md 'iRewardType labels' (RE 7b6631e44): the Gold change button reads txtGoldText and calls Server_GmGiveRewardEx(name, 2, amount)"
+status = "verified"
+
+[[fact]]
+key = "udp.gm.reward_type.battle_points"
+value = 3
+source = "docs/phase-9/re-p9-190-522-c8-gm-hide.md 'iRewardType labels' (RE 7b6631e44): the Rp change button reads txtRpText and calls Server_GmGiveRewardEx(name, 3, amount); RP = battle points (docs/data/tables/quest.md column battle_point = RP)"
+status = "verified"
+
+[[fact]]
+key = "udp.gm.reward_type.action_points"
+value = 4
+source = "docs/phase-9/re-p9-190-522-c8-gm-hide.md 'iRewardType labels' (RE 7b6631e44): the Acp change button reads txtAcpText and calls Server_GmGiveRewardEx(name, 4, amount); ACP = action points (docs/protocol/socketio.md deposit kind ACP)"
+status = "verified"

@@ -147,7 +147,7 @@ fn session() -> Value {
     json!({
         "character_id": KNOWN_CHARACTER.to_string(),
         "session_key": KNOWN_SESSION,
-        "hash": ro_social::registration_hash(KNOWN_CHARACTER, KNOWN_SESSION),
+        "hash": ro_social::registration_hash(&support::chat_salt(), KNOWN_CHARACTER, KNOWN_SESSION),
     })
 }
 
@@ -192,22 +192,8 @@ async fn unknown_event_is_logged_not_fatal() {
     let server = start().await;
     let mut client = SioClient::connect(server.clan, CLAN, Some(&server.cert), "").await;
     client.emit("noSuchEventForTest", json!({"a": 1})).await;
-    // A known event the server does not model: the shortcuts of the character, whose meaning is not
-    // known (Phase 7 modelled `kingdom` and K319 built `item-failed-pool`, which stood here before).
-    const NOT_MODELED: &str = "character-shortcuts";
-    assert!(
-        ro_protocol::socketio::Service::Clan
-            .client_events()
-            .contains(&NOT_MODELED),
-        "vacuum guard: a known event"
-    );
-    assert_eq!(
-        ro_protocol::matrix::socketio_record("clan", ro_protocol::Dir::C2S, NOT_MODELED)
-            .map(|r| r.impl_state),
-        Some(ro_protocol::matrix::Impl::None),
-        "vacuum guard: an event no handler serves"
-    );
-    client.emit(NOT_MODELED, json!({})).await;
+    // No clan request of the catalog is left without a handler since the skill bar profiles (`character-shortcuts`,
+    // P11 forum WP-3.3) were built; an unknown event stands for the unserved ones.
     client.emit("get-server", json!({})).await;
     let (event, data) = client.next_event().await;
     assert_eq!(
@@ -217,12 +203,6 @@ async fn unknown_event_is_logged_not_fatal() {
     wait_for_log(&[
         "event=noSuchEventForTest",
         "kind=\"unknown\"",
-        "event ignored",
-    ])
-    .await;
-    wait_for_log(&[
-        "event=character-shortcuts",
-        "kind=\"not modeled\"",
         "event ignored",
     ])
     .await;
@@ -580,59 +560,16 @@ async fn a_port_configured_twice_is_refused() {
 
 // --- Development wire log (Task 41) ------------------------------------------------------------
 
-/// Waits (bounded) until the wire log has an event of `record`; returns every event so far.
-async fn wire_until(rx: &WireReceiver, seen: &mut Vec<WireEvent>, record: &str) {
-    let deadline = tokio::time::Instant::now() + std::time::Duration::from_secs(10);
-    loop {
-        while let Some(event) = rx.try_recv() {
-            seen.push(event);
-        }
-        if seen.iter().any(|e| e.record_id() == record) {
-            return;
-        }
-        assert!(
-            tokio::time::Instant::now() < deadline,
-            "no wire event of {record}: {seen:?}"
-        );
-        tokio::time::sleep(std::time::Duration::from_millis(20)).await;
-    }
-}
-
-fn line_of(seen: &[WireEvent], record: &str) -> String {
-    format_event(seen.iter().find(|e| e.record_id() == record).unwrap())
-}
-
 /// The wire log of the side services (Task 41): an event whose record is not implemented is written with its JSON
-/// text, and an implemented one is not. Every clan and subevent record but `character-shortcuts` (and the s2c
-/// `shout-monsterinfo`) is implemented by now, so a request of that record stands for the unserved ones, and the
-/// shard name (`get-server`, implemented) for the served ones.
+/// text, and an implemented one is not. Every clan and subevent request record is implemented by now (the last one,
+/// `character-shortcuts`, by P11 forum WP-3.3): the unserved line is tested in ro-protocol's `wire_dump` tests, and
+/// here the shard name (`get-server`) and the subevent sign-in stand for the served ones.
 #[tokio::test]
-async fn unserved_events_are_written_to_the_wire_log_and_served_ones_are_not() {
+async fn served_events_are_not_written_to_the_wire_log() {
     let (wire, rx) = WireDump::channel(256);
     let server = start_wired(wire).await;
     let mut seen = Vec::new();
-
-    // A clan request the server knows and does not serve: written with its JSON text, outcome ignored.
     let mut clan = SioClient::connect(server.clan, CLAN, Some(&server.cert), "").await;
-    let record = "socketio:clan.c2s.character_shortcuts";
-    assert_eq!(
-        ro_protocol::matrix::record(record).map(|r| r.impl_state),
-        Some(ro_protocol::matrix::Impl::None),
-        "the test needs a clan request no handler serves"
-    );
-    clan.emit("character-shortcuts", json!({})).await;
-    wire_until(&rx, &mut seen, record).await;
-    let line = line_of(&seen, record);
-    assert!(
-        line.starts_with(&format!(
-            "[SIO-IN rec={record} impl=none phase=11 peer=sid:"
-        )),
-        "{line}"
-    );
-    assert!(
-        line.contains(" outcome=ignored service=clan event=character-shortcuts "),
-        "{line}"
-    );
 
     // A served request and its reply are not written.
     clan.emit("get-server", json!({})).await;

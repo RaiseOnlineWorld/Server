@@ -169,6 +169,7 @@ impl Work {
             skill_unlock: None,
             quest: None,
             recovery: None,
+            broken_pool: None,
         };
         write_log(&mut self.characters.economy_log, &rows);
         Ok(())

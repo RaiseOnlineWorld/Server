@@ -130,7 +130,7 @@ impl Metrics {
     /// Counts a committed job; a fence writes nothing and counts nowhere.
     fn count_commit(&self, work: &Work, unix_millis: i64) {
         match work {
-            Work::Save(_) => self.saves.increment(1),
+            Work::Save(_) | Work::Points { .. } => self.saves.increment(1),
             Work::Items(record) => {
                 self.item_txns.increment(1);
                 economy::count(&record.log);

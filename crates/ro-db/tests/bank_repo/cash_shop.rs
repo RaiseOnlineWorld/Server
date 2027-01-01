@@ -631,3 +631,29 @@ async fn every_waiting_order_stays_in_the_box_however_many_are_newer() {
     );
     assert!(listed.len() <= usize::try_from(ro_db::ORDER_PAGE_LIMIT + 1).unwrap());
 }
+
+/// K212 and the official Turkish list of 2023-01 (forum F 16524, K411 (17); content/1015): the premiums, Magic
+/// Puppet, Power Up, Redemption Scroll and the two Skill Recovery Scrolls cannot be given as gifts.
+#[tokio::test]
+async fn the_official_gift_ban_list_is_not_giftable() {
+    let (db, _, _, _) = pg().await;
+    let refused: Vec<i32> = sqlx::query_scalar(
+        "SELECT cash_shop_product_id FROM content.cash_shop_product WHERE NOT is_giftable \
+         ORDER BY cash_shop_product_id",
+    )
+    .fetch_all(db.pool())
+    .await
+    .unwrap();
+    assert_eq!(
+        refused,
+        [265, 285, 304, 305, 306, 307, 315, 321, 329, 334, 486]
+    );
+    let giftable: bool = sqlx::query_scalar(
+        "SELECT is_giftable FROM content.cash_shop_product WHERE cash_shop_product_id = $1",
+    )
+    .bind(PRODUCT)
+    .fetch_one(db.pool())
+    .await
+    .unwrap();
+    assert!(giftable, "vacuum guard: an ordinary product stays giftable");
+}

@@ -72,3 +72,6 @@ The official player log numbers the operations of the Clan Bank with `EClanBanka
 ## 6. Verification
 
 `crates/ro-db/tests/clan_repo.rs`: the sum of the rows equals the balances after every step (`money_steps`).
+
+Code added on 2026-12-29 (WP-2.9, official F 17974): `ClanLogEvent` 29 `MaterialDestroyed` (the leader or an assistant
+destroyed a material of the Warehouse; its row has the material, the pieces taken as a negative delta and 0 after it).

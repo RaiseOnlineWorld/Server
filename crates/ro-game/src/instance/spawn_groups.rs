@@ -57,6 +57,22 @@ impl Instance {
         self.remove_detached(owner, bodies);
     }
 
+    /// Holds the level's own groups off for `owner` while its event runs: their bodies vanish without a kill
+    /// and nothing of them respawns until [`Self::release_level_groups`]. The groups of events stay.
+    pub fn hold_off_level_groups(&mut self, owner: SpawnOwner) {
+        let bodies = self.spawns.hold_off_level_groups(owner);
+        self.remove_detached(owner, bodies);
+    }
+
+    /// Brings back the level's own groups `owner` held off, as at the instance's start; returns the bodies
+    /// scheduled.
+    pub fn release_level_groups(&mut self, owner: SpawnOwner) -> u64 {
+        let now = self.tick_at;
+        let scheduled = self.spawns.release_level_groups(owner, &mut self.rng, now);
+        tracing::info!(?owner, scheduled, "level spawn groups back");
+        scheduled
+    }
+
     /// Removes the bodies without a kill: no death funnel, so no loot and no experience.
     fn remove_detached(&mut self, owner: SpawnOwner, bodies: Vec<NpcKey>) {
         let removed = bodies.len();

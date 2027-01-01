@@ -57,7 +57,7 @@ pub use record::{
     BoxEntry, ClaimReason, Destination, Goods, ListingKind, MarketChange, MarketRecord, NewListing,
     Offer, SaleReasons,
 };
-pub(super) use rows::insert_claim;
+pub(super) use rows::{free_slot, in_box, insert_claim, insert_item_claim};
 
 use super::character::CharacterItem;
 use super::social::SocialRepoError;

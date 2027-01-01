@@ -9,12 +9,14 @@
 //! **Who is inside.** A player who left keeps its score for a return, but has no place while it is away.
 //! Whoever left `expelled_after_leaves` times does not come back (PN 10.0.3).
 //!
-//! **Another class after a death** (official, PN 10.0.0 (122): "The ability to play the same class continuously in the
-//! Deathmatch event has been removed. Now you will have to choose another class when you die."): a dead fighter's new
-//! character must be of another class than the one it died with. "Class" is read as the class family of the
-//! prepared character (Warrior, Rogue, Mage, Priest: the thousands of its job), not the single job: the client's window
-//! greys out the whole family after a death (RE, peer 1bdb3fa00). The choice before the fight and the first choice of
-//! a stay are free (`guessed`).
+//! **One class for everyone** (official: PN 10.0.6 began it for the 17:00 round, each room getting one random class
+//! for all; PN 11.0.0 made every round play one class for all, the newest rule, and the official guide F 20151 of 2026
+//! describes the same): a room of prepared characters draws one class family at its start ([`MatchRules::class`]), and
+//! every character of the room is of it, before the fight and after every death. "Class" is the class family of the
+//! prepared character (Warrior, Rogue, Mage, Priest: the thousands of its job); which job of the family a player takes
+//! stays its own choice (`guessed`). The rule of PN 10.0.0 (122), another class after each death, is older and no
+//! longer held. How the official client is told the room's class is not known (RE question); a choice of another
+//! class is refused and the player is told the room's class in our own text (`guessed`).
 //!
 //! **The same victim again and again** counts like any other (K252 (3)): no limit of the official server is known. A
 //! match in which a player has most of its kills from one victim is only written to the log, in one line
@@ -54,6 +56,8 @@ pub struct MatchRules {
     pub points_per_kill: u32,
     /// Whoever left this often stays out; `None` = no limit.
     pub expelled_after_leaves: Option<NonZeroU8>,
+    /// The class family every character of the room is of (PN 11.0.0); `None` = any class.
+    pub class: Option<CharacterClass>,
 }
 
 impl MatchRules {
@@ -69,6 +73,7 @@ impl MatchRules {
             winning_points: event.winning_score,
             points_per_kill: POINTS_PER_KILL,
             expelled_after_leaves: config.expelled_after_leaves,
+            class: None,
         })
     }
 }
@@ -104,9 +109,9 @@ pub enum ChoiceRefusal {
     /// A living player in the fight keeps its character (guessed): a change would heal it.
     #[error("no change of character during the fight")]
     Fighting,
-    /// A dead fighter picks the class it died with (PN 10.0.0 (122)).
-    #[error("a dead fighter must choose another class")]
-    SameClass,
+    /// The room plays another class (PN 11.0.0): the one every character of it is of.
+    #[error("the room plays {0:?}")]
+    OtherClass(CharacterClass),
     /// The match is over.
     #[error("the match is over")]
     Over,
@@ -224,7 +229,7 @@ impl Match {
     }
 
     /// Whether the player may choose a character of `class` now: before the fight, as long as it has none, and
-    /// while it is dead, then of another class than the one it died with.
+    /// while it is dead; always of the room's class, where it has one (PN 11.0.0).
     ///
     /// # Errors
     /// [`ChoiceRefusal`].
@@ -243,11 +248,16 @@ impl Match {
         match self.phase(now) {
             MatchPhase::Over => Err(ChoiceRefusal::Over),
             MatchPhase::Fight if fighter.has_character && !is_dead => Err(ChoiceRefusal::Fighting),
-            MatchPhase::Fight if fighter.has_character && fighter.class == Some(class) => {
-                Err(ChoiceRefusal::SameClass)
-            }
-            MatchPhase::Fight | MatchPhase::Preparation => Ok(()),
+            MatchPhase::Fight | MatchPhase::Preparation => match self.rules.class {
+                Some(room) if room != class => Err(ChoiceRefusal::OtherClass(room)),
+                _ => Ok(()),
+            },
         }
+    }
+
+    /// The class family every character of the room is of; `None` = any.
+    pub fn class(&self) -> Option<CharacterClass> {
+        self.rules.class
     }
 
     /// The player plays a prepared character of `class` now.
@@ -273,13 +283,18 @@ impl Match {
                 .is_some_and(|fighter| fighter.is_inside && fighter.has_character)
     }
 
-    /// `victim` died by `killer`; `None` = by nobody. Counts in the fight only. Returns whether the points
-    /// ended the match with it.
+    /// `victim` died by `killer`; `None` = by nobody. Counts in the fight only, and only the death of a player that
+    /// plays a prepared character (the first spawn of Death Valley's mode puts a player down before it chose one, F
+    /// 20151). Returns whether the points ended the match with it.
     pub fn died(&mut self, victim: CharacterId, killer: Option<CharacterId>, now: Instant) -> bool {
         if self.phase(now) != MatchPhase::Fight {
             return false;
         }
-        let Some(fallen) = self.fighters.get_mut(&victim).filter(|f| f.is_inside) else {
+        let Some(fallen) = self
+            .fighters
+            .get_mut(&victim)
+            .filter(|f| f.is_inside && f.has_character)
+        else {
             return false;
         };
         fallen.deaths = fallen.deaths.saturating_add(1);

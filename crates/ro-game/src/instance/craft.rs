@@ -15,6 +15,7 @@ use super::Instance;
 use crate::buff::BuffType;
 use crate::craft::dismantle::{self, DismantleNotice, DismantleRefusal};
 use crate::craft::exchange::{self, CraftNotice, CraftRefusal};
+use crate::craft::grandmaster::grand_master_level;
 use crate::craft::wire::{CraftCall, craft_result, craft_status, dismantle_result};
 use crate::effect::Effect;
 use crate::gm::is_full_gm;
@@ -173,15 +174,23 @@ impl Instance {
         }
     }
 
-    /// Changes the experience of `kind` by `change` and tells it.
+    /// Changes the experience of `kind` by `change` and tells it. A changed grand master level (the lowest
+    /// crafting level, [`grand_master_level`]) changes the title's bonuses: the recalc follows.
     pub(super) fn profession_changed(&mut self, id: PlayerId, kind: CraftSytemType, change: i64) {
+        let content = Arc::clone(&self.session.content);
         let Some(placed) = self.players.get_mut(id) else {
             return;
         };
         let player = &mut placed.player;
-        if player.professions.change_experience(kind, change).is_some() {
-            let call = player.profession_experience(kind, change);
-            self.craft_call(id, call);
+        let grade_before = grand_master_level(&player.professions, &content);
+        if player.professions.change_experience(kind, change).is_none() {
+            return;
+        }
+        let call = player.profession_experience(kind, change);
+        let grade_moved = grand_master_level(&player.professions, &content) != grade_before;
+        self.craft_call(id, call);
+        if grade_moved && let Some(stats) = self.refresh_player_stats(id) {
+            self.push_progression_stats(id, stats);
         }
     }
 

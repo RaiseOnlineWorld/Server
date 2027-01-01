@@ -6,8 +6,19 @@
 //! **Which castle.** The castle war whose row names the owner at the boot, or the war whose winner the service
 //! wrote at its end. Without an owner nothing is collected.
 //!
-//! **Not here yet:** the leader's withdrawal (`RewardClaim::CastleTax`, Task 23b) and the castle window's view of
-//! the balance (`CDWOptions`); P9-491 names them as still open.
+//! **Weekly** (K409 (7), PN 10.0.6: "the 3% tax share will be assigned to the winning clan on a weekly basis"): what
+//! the minute writes is the share not yet assigned; at the first minute of a new week of the event zone (Monday 00:00,
+//! `guessed`) the service asks the database to move it into the balance the owner may take
+//! ([`ro_db::EventStateRepo::assign_tax`]). The database keeps the week it assigned, so a restart never assigns a week
+//! twice; the service only remembers which week it asked for last.
+//!
+//! **The castle tax window** (P11-104, RE ed81c7d1b: `CDW_MainTaxMenu` over the clan socket's `cdw`): `stats` and
+//! `history` read the castle's row and show its owner and balance, `history` with the castle's tax history (K418 (1),
+//! RE 67fa7689b: every withdrawal and weekly collection, written by the database with its gold, the newest
+//! [`HISTORY_PAGE`] of them); `manage` `withdraw` takes gold of the balance for the
+//! leader of the owner clan ([`check_withdrawal`] on what the clans say of the caller, then the database asks owner and
+//! balance again) and puts it into the leader's My Orders box in the same transaction (as a king's gift, `guessed`); the
+//! market reads that box again. The castle window's replicated view (`CDWOptions`) is the holders' (P9-491).
 
 use std::time::Instant;
 
@@ -20,8 +31,11 @@ use tokio::sync::mpsc;
 use super::EventService;
 use crate::deadline::lock_until;
 use crate::event::castle_war::tax::{
-    CollectedTax, TaxLedger, TaxShare, TaxWriteEnd, WRITE_INTERVAL, balance_cap,
+    CollectedTax, HISTORY_PAGE, TaxLedger, TaxShare, TaxWindowAnswer, TaxWindowAsk,
+    TaxWindowRefusal, TaxWindowRequest, TaxWriteEnd, WRITE_INTERVAL, WithdrawalRefusal,
+    balance_cap, check_withdrawal,
 };
+use crate::world::event::schedule::week_start;
 
 /// The castle whose owner collects, with the settings of its war.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -53,6 +67,8 @@ pub(super) struct CastleTax {
     castle: Option<TaxedCastle>,
     ledger: TaxLedger,
     write_at: Instant,
+    /// The start of the last week the service asked to assign (Unix seconds); `None` = none since the boot.
+    assigned_week: Option<i64>,
 }
 
 impl CastleTax {
@@ -62,6 +78,7 @@ impl CastleTax {
             castle,
             ledger: TaxLedger::new(castle.and(owner)),
             write_at: lock_until(now, WRITE_INTERVAL),
+            assigned_week: None,
         }
     }
 }
@@ -94,6 +111,50 @@ impl EventService {
         self.castle_tax.write_at = lock_until(now, WRITE_INTERVAL);
         // What fails goes out with the next minute.
         self.write_tax().await;
+        self.assign_tax_when_due().await;
+    }
+
+    /// At the first minute of a new week the share not yet assigned goes to the balance (K409 (7)); a week the
+    /// database assigned already moves nothing. A failed assignment is asked again the next minute.
+    async fn assign_tax_when_due(&mut self) {
+        let Some(castle) = self.castle_tax.castle else {
+            return;
+        };
+        let at = self.wall();
+        let Some(week) = week_start(at.as_second(), self.deps.zone) else {
+            return;
+        };
+        if self
+            .castle_tax
+            .assigned_week
+            .is_some_and(|asked| asked >= week)
+        {
+            return;
+        }
+        let event_id = castle.key.event.0;
+        match self
+            .deps
+            .runs
+            .assign_tax(castle.key, week, castle.cap, at)
+            .await
+        {
+            Ok(balance) => {
+                self.castle_tax.assigned_week = Some(week);
+                if let Some(balance) = balance {
+                    tracing::info!(
+                        event_id,
+                        week_start = week,
+                        balance = balance.0,
+                        "the castle's weekly share of the tax is assigned"
+                    );
+                }
+            }
+            Err(error) => tracing::warn!(
+                event_id,
+                %error,
+                "the castle's weekly share of the tax is not assigned"
+            ),
+        }
     }
 
     /// Writes the whole gold of the collected share. Only gold that certainly was not written stays in memory; a
@@ -179,5 +240,94 @@ impl EventService {
             self.take_tax(tax);
         }
         self.write_tax().await;
+    }
+}
+
+impl EventService {
+    /// A request of the castle tax window (P11-104). Its row is read for every request, so the window shows what the
+    /// database holds; nothing of it is kept in memory (K171: a read per opening of the window, and of its history
+    /// page, a write per withdrawal).
+    pub(super) async fn tax_window(&mut self, ask: TaxWindowAsk) -> TaxWindowAnswer {
+        let Some(castle) = self.castle_tax.castle else {
+            return TaxWindowAnswer::unowned(ask.request);
+        };
+        let event_id = castle.key.event.0;
+        let state = match self.deps.runs.castle(castle.key).await {
+            Ok(state) => state,
+            Err(error) => {
+                tracing::warn!(event_id, %error, "the castle's tax balance is not read");
+                return TaxWindowAnswer {
+                    owner: None,
+                    balance: Gold(0),
+                    refusal: Some(TaxWindowRefusal::Unavailable),
+                    history: Vec::new(),
+                };
+            }
+        };
+        let (owner, balance) = state.map_or((None, Gold(0)), |state| (state.owner, state.balance));
+        let shown = |balance: Gold, refusal: Option<TaxWindowRefusal>| TaxWindowAnswer {
+            owner,
+            balance,
+            refusal,
+            history: Vec::new(),
+        };
+        let gold = match ask.request {
+            TaxWindowRequest::Stats => return shown(balance, None),
+            TaxWindowRequest::History => {
+                // K418 (1): the page lists the castle's movements; read with the row, kept nowhere (K171).
+                return match self.deps.runs.tax_history(castle.key, HISTORY_PAGE).await {
+                    Ok(history) => TaxWindowAnswer {
+                        history,
+                        ..shown(balance, None)
+                    },
+                    Err(error) => {
+                        tracing::warn!(event_id, %error, "the castle's tax history is not read");
+                        shown(balance, Some(TaxWindowRefusal::Unavailable))
+                    }
+                };
+            }
+            TaxWindowRequest::Withdraw(gold) => gold,
+        };
+        let clan = match check_withdrawal(ask.who, owner, balance, gold) {
+            Ok((clan, _)) => clan,
+            Err(why) => return shown(balance, Some(TaxWindowRefusal::Withdrawal(why))),
+        };
+        let at = self.wall();
+        match self
+            .deps
+            .runs
+            .withdraw_tax(castle.key, clan, ask.character, gold, at)
+            .await
+        {
+            Ok(Some(left)) => {
+                tracing::info!(
+                    event_id,
+                    clan_id = clan.0,
+                    character_id = ask.character.0,
+                    gold = gold.0,
+                    balance = left.0,
+                    "castle tax taken into the leader's box"
+                );
+                if let Some(boxes) = &self.deps.boxes {
+                    boxes.read_again(ask.character);
+                }
+                shown(left, None)
+            }
+            // Between the read and the write another withdrawal or a new owner came first.
+            Ok(None) => shown(
+                balance,
+                Some(TaxWindowRefusal::Withdrawal(WithdrawalRefusal::Balance)),
+            ),
+            Err(error) => {
+                tracing::warn!(
+                    event_id,
+                    character_id = ask.character.0,
+                    gold = gold.0,
+                    %error,
+                    "castle tax withdrawal not written, or its outcome is not known"
+                );
+                shown(balance, Some(TaxWindowRefusal::Unavailable))
+            }
+        }
     }
 }

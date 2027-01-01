@@ -87,6 +87,9 @@ pub struct Parts<'a> {
     /// Where the market tells the tax of its committed sales: the event service's share of the castle owner
     /// (Phase 7 Task 23b, P9-491).
     pub taxes: tokio::sync::mpsc::UnboundedSender<ro_game::event::castle_war::tax::CollectedTax>,
+    /// Who holds which king's title, as the ranking service publishes it: the market spares the Trader its tax
+    /// (K412 (8)).
+    pub kings: tokio::sync::watch::Receiver<Arc<ro_game::world::ranking::title::KingTitles>>,
 }
 
 /// The running services.
@@ -135,7 +138,8 @@ pub async fn start(parts: Parts<'_>) -> Result<SocialServices, DbError> {
     .await?
     .following(parts.content.clone())
     .refusing_orders_for(parts.not_ordered.iter().copied())
-    .reporting_tax(parts.taxes);
+    .reporting_tax(parts.taxes)
+    .sparing_tax_by_title(parts.kings);
     // Before the owner's task takes it: the instances look at its merchants once a tick.
     let merchants = market.merchants();
     let window = MarketWindow::new(
@@ -219,6 +223,11 @@ impl SocialServices {
     /// The clans' owner.
     pub fn clans(&self) -> ClanHandle {
         self.clans.clone()
+    }
+
+    /// The market as the keeper of the My Orders boxes: another service that writes an entry tells it (K409 (9)).
+    pub fn boxes(&self) -> Arc<dyn ro_game::social::clan::BoxKeeper> {
+        Arc::new(self.market.clone())
     }
 
     /// Lets the clan sockets reach the clans and the auction sockets the market, starts the friends and the party board, and gives the way of

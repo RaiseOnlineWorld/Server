@@ -8,15 +8,16 @@ use ro_content::{
     ClassStart, Content, CountKey, GoldKey, MagicId, MsKey, Nation, PlayerClass, PremiumKind, Race,
 };
 use ro_db::{
-    IdentityChange, RaceMapping, ResetPoints, ServiceChange, SkillMove, SkillTreeMapping,
-    SkillUnlockChange, StoredIdentity, valid_character_name,
+    IdentityChange, NationMapExit, RaceMapping, ResetPoints, ServiceChange, SkillMove,
+    SkillTreeMapping, SkillUnlockChange, StoredIdentity, valid_character_name,
 };
 use ro_protocol::enums::{EPremiumType, ServerEconomyReason};
 use ro_util::{Gold, ItemId};
 
 use super::codes::{BattlePointCode, JobCode, NameCode, NationCode, RaceCode, SkillTransferCode};
 use super::{
-    CharacterService, NAME_SCROLL, NATION_SCROLL, RACE_SCROLL, SKILL_SCROLL, job as buttons,
+    CharacterService, NAME_SCROLL, NATION_CHANGE_EXIT, NATION_SCROLL, RACE_SCROLL, SKILL_SCROLL,
+    job as buttons, maps_of,
 };
 use crate::gm::character::{self, Identity, is_playable};
 use crate::item::protection::is_protected;
@@ -204,9 +205,17 @@ pub fn nation(player: &Player, content: &Content, to: Nation) -> Result<Planned,
         })
         .filter(|to| character::recalc_allows(player, content, to.class, to.race))
         .ok_or(NationCode::Failed)?;
-    let change = ServiceChange::Identity {
+    let Some(exit) = nation_map_exit(content, player.nation, to) else {
+        tracing::error!(
+            character_id = player.character.0,
+            "no town point of the new nation in Dorion: the nation change is refused"
+        );
+        return Err(NationCode::Failed);
+    };
+    let change = ServiceChange::Nation {
         from: stored(player),
         change,
+        exit,
     };
     Ok(Planned {
         txn: pay(player, content, at, change).ok_or(NationCode::Failed)?,
@@ -215,6 +224,20 @@ pub fn nation(player: &Player, content: &Content, to: Nation) -> Result<Planned,
             used: i32::from(at.index()),
             account_quests: false,
         },
+    })
+}
+
+/// Where a nation change from `from` to `to` puts the account's characters that stand on a map of `from` (K411 (12)):
+/// the first town point of `to` in the default level of [`NATION_CHANGE_EXIT`] (`guessed`: the official server refuses
+/// the change until they are in Dorion, F 31136, so no landing was ever seen). `None` when the content has no such
+/// point.
+pub fn nation_map_exit(content: &Content, from: Nation, to: Nation) -> Option<NationMapExit> {
+    let level = content.zones.default_level(NATION_CHANGE_EXIT)?;
+    let point = content.zones.start_point(&level.level_path, to)?;
+    Some(NationMapExit {
+        zones: maps_of(from).iter().map(|zone| zone.0).collect(),
+        zone: NATION_CHANGE_EXIT.0,
+        position: point.location_cm.round().as_ivec3().to_array(),
     })
 }
 
@@ -542,7 +565,7 @@ pub fn coupon(
     // As the mirror after the commit does: ended premiums leave first.
     let mut premiums = player.premiums.clone();
     premiums.refresh(now_s);
-    if let Err(error) = premiums.give(kind, seconds, now_s, &content.premiums) {
+    if let Err(error) = premiums.use_coupon(kind, seconds, now_s, &content.premiums) {
         tracing::debug!(character_id = player.character.0, %error, "coupon refused");
         return None;
     }

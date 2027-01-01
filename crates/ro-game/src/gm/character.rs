@@ -92,6 +92,8 @@ pub enum CharacterChange {
     AddAttackDamage(i32),
     /// The engine's cheat move on the own pawn of a full GM (Phase 8 Task 21).
     CheatMove(CheatMove),
+    /// P11-024: experience, battle points or action points of the panel's reward buttons ([`super::reward`]).
+    Reward(super::Reward),
 }
 
 /// The engine's cheat moves of a character (`ACharacter::ClientCheatFly`, `ClientCheatGhost`,
@@ -153,6 +155,7 @@ impl CharacterChange {
             Self::Quests(order) => order.name(),
             Self::AddAttackDamage(_) => "add_attack_damage",
             Self::CheatMove(_) => "cheat_move",
+            Self::Reward(reward) => reward.name(),
         }
     }
 
@@ -173,6 +176,7 @@ impl CharacterChange {
             }
             Self::Nation(nation) if !is_playable(nation) => Err(GmError::OutOfRange("nation")),
             Self::DebugCall { repeat, .. } => super::debug_call::check_repeat(repeat),
+            Self::Reward(reward) => reward.check(),
             _ => Ok(()),
         }
     }

@@ -199,6 +199,7 @@ async fn registered_player_cannot_trade() {
             event: "war".to_owned(),
             starts_in: 600,
             is_squad: false,
+            locks_market: false,
         };
         let over = RegistrationNotice::Over(RegistrationEnd::Own);
         for notice in [registered, over] {

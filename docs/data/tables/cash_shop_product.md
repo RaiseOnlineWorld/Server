@@ -7,7 +7,7 @@ Mapping: [`../mapping/cash_shop_product.toml`](../mapping/cash_shop_product.toml
 | Kind | server_owned (an import never touches it; an operator changes prices and stock) |
 | Task group | Phase 4, Task 25 |
 | Table status | observed |
-| Approval | approved 2026-12-20 (K196; `_approvals.md`); migrations content 0054, and 0055 for the products of K200; `is_giftable`: 2026-12-22, K212, migration content/0057 |
+| Approval | approved 2026-12-20 (K196; `_approvals.md`); migrations content 0054, and 0055 for the products of K200; `is_giftable`: 2026-12-22, K212, migration content/0057; the official ban list: content/1015 (K411 (17)) |
 | Extractor | none |
 | Rows | 373: every product of the official shop on 2026-12-20; 371 on sale (548 Watcher since content 0292, G-P8-71), 2 not |
 
@@ -44,7 +44,7 @@ none
 | `required_level` | — | integer | "Required level"; NULL = not named | — | — | yes | observed | 1, 50, 55, 60 and 70 |
 | `is_on_sale` | — | boolean | the shop offers it | — | — | no | verified | K196 (2): false while a row of the product is not certain; default false |
 | `sort_order` | — | integer | place in the shop's full list, from 0 | — | — | no | observed | the 55 Glory Shop products are not in the shop's full list; they follow it |
-| `is_giftable` | — | boolean | it can be given as a gift | — | — | no | observed | false for 315 and 486, whose text says "Eşya hediye edilemez." (this item cannot be given). That every other product can be given is K212's rule; only products sold for Cash are offered as gifts (section 4, decision 7) |
+| `is_giftable` | — | boolean | it can be given as a gift | — | — | no | observed | false for 315 and 486, whose text says "Eşya hediye edilemez." (this item cannot be given); since content/1015 also for the premiums 285, 304-307, 329, Magic Puppet 265, Power Up 334 and Redemption Scroll 321, the official Turkish list of 2023-01 (forum F 16524, K411 (17)). Every other product can be given (K212's rule); only products sold for Cash are offered as gifts (section 4, decision 7) |
 
 ### 2a. Guessed columns
 

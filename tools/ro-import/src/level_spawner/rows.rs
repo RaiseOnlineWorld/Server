@@ -1,6 +1,7 @@
 //! The rows of the 14h tables the seed writes, one struct per table, with the columns of the migration
-//! (`migrations/archive/content/0008_events_spawns.sql`, now in the baseline). The timestamps the seed never sets (`event_schedule`
-//! `valid_from`, `valid_until`) are left out: the seed writes them NULL and never compares them.
+//! (`migrations/archive/content/0008_events_spawns.sql`, now in the baseline). `event_schedule.valid_until`, which the
+//! seed never sets, is left out: the seed writes it NULL and never compares it. `valid_from` is carried as Unix seconds:
+//! the anchor of an `interval` schedule (the castle war's two-week rhythm, K409 (6)).
 //! `start_at` is carried as Unix seconds (the workspace builds sqlx without a date type).
 
 use serde_json::{Map, Value};
@@ -157,7 +158,7 @@ pub struct EventDefinition {
     pub provenance: Provenance,
 }
 
-/// `content.event_schedule` without `valid_from` / `valid_until` (see the module documentation).
+/// `content.event_schedule` without `valid_until` (see the module documentation).
 #[derive(Debug, Clone, PartialEq)]
 pub struct EventSchedule {
     pub event_id: i32,
@@ -168,6 +169,8 @@ pub struct EventSchedule {
     pub end_minute_of_day: Option<i16>,
     /// `start_at` of a `once` schedule, Unix seconds.
     pub start_at_seconds: Option<i64>,
+    /// `valid_from`, Unix seconds: the first start of an `interval` schedule.
+    pub valid_from_seconds: Option<i64>,
     pub interval_minutes: Option<i32>,
     pub interval_maximum_minutes: Option<i32>,
     pub random_delay_maximum_minutes: Option<i32>,

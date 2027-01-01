@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.event_state\n               SET data = jsonb_set(data, '{tax_pending}', to_jsonb(\n                       COALESCE((data ->> 'tax_pending')::int8, 0)\n                       + GREATEST(0, LEAST($5::int8, $6::int8 - COALESCE(gold_balance, 0)\n                           - COALESCE((data ->> 'tax_pending')::int8, 0))))),\n                   updated_at = TIMESTAMPTZ 'epoch' + $7::int8 * INTERVAL '1 microsecond'\n               WHERE event_id = $1 AND zone_id IS NOT DISTINCT FROM $2::int4 AND channel_number = $3 AND owner_clan_id = $4\n               RETURNING (data ->> 'tax_pending')::int8 AS \"pending!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "pending!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int2",
+        "Int4",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "58e6edef47cac21f337d8c50e373a5f29615a89f0cedfda5f4e362c6eab42692"
+}

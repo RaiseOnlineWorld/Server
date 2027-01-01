@@ -210,3 +210,57 @@ Since content 9005 (K268, 2026-12-23) the generated migrations give these rows t
 ## 10. The Christmas monsters (content 0177, K268)
 
 Snowman 62002 and Chestmunch 62006 of client 17.0.0: level 70, HP 200 and MP 25 observed (the server's monster entries of the official recording of 2026-12-22, 15 each); the rest by the rule of section 7 (title, family type and rank from the client template: 0, 0, 0 and 0, 13, 0). Content 9005 gives them K244 (3)'s attack and defence and the Snowman its measured swing interval (3090 ms, rough). The Snowman takes a fixed 20 per hit officially (`docs/phase-5/monster-stats-measured.md` section 2.1); no column here expresses it, so our server computes its damage from the defence until a family type does.
+
+## 11. The dungeon monsters (content 0927, P11, 2026-12-30)
+
+230 rows × 31 values: every monster a selectable difficulty of the nine dungeons of `DT_DungeonInfoDB` spawns (the
+`dungeonSpawner_C` lists, the index is the difficulty; the held `2ndBoss` slots; the final bosses, Kaleb's switched-off
+`1Goblinler` among them; Kaleb's wave lists). Before, no dungeon monster had a row (content 0311, gap G-P5-20), so a
+room left every one of them out ("dungeon monster without combat values"). Written by
+`tools/monster-calibration/dungeon_rows.py` from the snapshot of build 2026-12-23; a monster with a hand-written row
+or one a field or boss point spawns is left to its own row.
+
+**Rule r1d (level):** the base level of a difficulty is the lowest entry level of its `DT_DungeonInfoDB` range (the top
+of the range where anyone enters, `1-85`); `NOT ACTIVE` and difficulties past the table's list count not.
+
+- Land of Despair (15000) EASY: the level the official server sent (observed 2026-12-26, K357).
+- Land of Despair's other difficulties: the EASY level of the same slot + (base level − 55).
+- Every other dungeon: base level − 3 for a regular monster, + 9 for a boss (rank 255): the rounded mean offsets of the
+  measured Land of Despair EASY monsters (regulars 44 … 60, boss 64, against 55).
+- A monster several difficulties or slots name takes the lowest level they give.
+
+The other values follow section 7 with K244 (3) attack and defence (K245 (4): bosses too) and no drop level limit
+(K242 (5)), as section 9. **K414 (6) (user, 2026-12-30):** the 27 HARD, HELL and DEATH monsters of Land of Despair take
+the measured value of their EASY twin (the EASY monster of the same slot) times the ratio of the K400 fit's curve
+between the two levels, for HP (exp(−1.0407 ln L + 0.5996 ln² L)), MP (L^1.265), attack (exp(0.5662 ln L + 0.2745
+ln² L)) and defence (L^1.150), and the twin's swing interval: a harder difficulty is never weaker than EASY. 132 cells,
+`guessed`, basis "K414 (6) …" (`tools/capture-content/base.py` `DERIVED`: no target of the calibration). Ogre 91001's
+attack was only seen, so the attack of its three twins stays with the rule and the fit (monotone in the level). Then the generators put the measured EASY values over them (content 9018: HP, MP, attack,
+defence, poison resistance, swing interval, K357 (9), tagged "Land of Despair EASY") and the K400 calibration fits
+every other value nobody measured (content 9019). `tools/monster-calibration/test_dungeon_rows.py` recomputes the
+migration; `crates/ro-content/tests/phase7_events_real/dungeon_monsters.rs` checks that every monster of every selectable
+difficulty can fight.
+
+## 12. Death Valley's monument and portals (content 1032, K415 (10), 2026-12-30)
+
+4 rows × 31 values: Nation Crystal 65001 (the Monument of Fate of `monomentSpawnernat7_0`, also Arden Valley's monument)
+and the portals Acid 65014, Lava 65015 and Void 65016 (`PortalTimeSpawner_C` of `L_IsleOfConquest_Revize`; RE A8). The
+user chose to spawn them now as persistent guessed spawns (`SpawnerClass::stands_with_its_level`), so they need combat
+values. Level 93 by rule r1b (a boss point without a kill quest: the highest level of Death Valley + 5; they stand on
+`bossPoint_C`); every other value the section 7 row of that level (the values of
+`tools/monster-calibration/dungeon_rows.py` `values`), title, family and rank the template's (0, 0, 0); all guessed. The
+K400 calibration then fitted what nobody measured (content 9020: the swing interval and the other fitted columns of
+the four). Haddar's and Hagard's portals (65012, 65013) have no row and do not spawn.
+
+## 13. The guard tower 100000 (content 1040, Phase 11 BATCH21-M, 2026-12-31)
+
+1 row × 32 values: NPC 100000, the `SSid` of every placed `AICharacter_ChildKule_C` (the guard towers). Its name `Tower`, level 70,
+maximum HP 1,000,000 and MP 2000 and box drop type 0 are observed (the 26 `Tower` monster entries of the Death Valley
+recording D6A-V, `docs/phase-3/observation-offline.md` section 3); attack, defence, hit, evade and resistances follow
+section 7 at level 70 (K244 (3) attack and defence); experience 0, money 0 and item −1 (no reward: the level's
+`LootExp`, `LootCoin` and `LootLoyalty` are 0 on every tower); title, family and rank the template's (0, 23, 0);
+`attack_delay` 1240 ms (r15). The monster entry sends the name instead of the template's `Oracle` (K420: `npc_stat.name`
+where set). Everything but the observed five is guessed
+(`docs/phase-11/guessed-values-batch21-towers.md`). The K400 calibration has not been run over this row.
+Content 1041 adds its `npc_type` 62 (guessed): the `NpcType` of the `InitNpcClinet` a tower's body sends after its
+open, which the client writes to `+0xF14` and its `isGuardTower()` reads (62 or 63; RE 924a958e6, cbcca1b50).

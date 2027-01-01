@@ -134,3 +134,79 @@ async fn the_list_names_the_item_its_flag_and_its_price() {
         assert!(matches!(&s.lines().await[..], [(_, false)]), "{what}");
     }
 }
+
+/// The claim of a kept item of the Item-recovery window (K319): its item arrives through the Auction House box
+/// (official forum F 31073). Once the claim committed, the market reads the claimer's box again, so the box the
+/// player is shown holds it (the refund of a clan's way); a refused claim tells the market nothing.
+#[tokio::test]
+async fn a_committed_claim_tells_the_market_to_read_the_box_again() {
+    use std::sync::Arc;
+
+    use ro_db::{ItemTxnRecord, KeptItem, RecoverableItem, RecoverableSource, RecoveryWrite};
+    use ro_game::instance::InstanceInput;
+    use ro_game::item::ItemTxnFailure;
+    use ro_game::item_recovery::{ClaimOrder, ClaimRefusal, ClaimReply};
+    use ro_game::social::MarketCommand;
+
+    use crate::link::{Market, ports_to};
+
+    /// What the sale paid for the kept sword.
+    const PAID: i64 = 700;
+    let mut s = services().await;
+    let market = Arc::new(Market::default());
+    s.told_world.social.set(ports_to(market.clone())).unwrap();
+    let me = s.player().character;
+    let rereads = || {
+        let asks = market.0.lock().unwrap();
+        asks.iter()
+            .filter(|ask| matches!(ask, MarketCommand::Reread(who) if *who == me))
+            .count()
+    };
+    let row = |s: &crate::Services| RecoverableItem {
+        id: 4,
+        kept: KeptItem {
+            source: RecoverableSource::Sold,
+            item: held(9, FREE_SWORD, 1).to_row().unwrap(),
+            sale_price: PAID,
+            price: PAID,
+        },
+        kept_at: s.now() - jiff::SignedDuration::from_mins(10),
+        claimed_at: None,
+    };
+    let claim = |s: &mut crate::Services| {
+        let (reply, answer) = tokio::sync::oneshot::channel();
+        let entry = row(&*s);
+        s.h.input(InstanceInput::ItemRecoveryClaim(Box::new(ClaimOrder {
+            character: me,
+            entry,
+            terms: None,
+            reply,
+        })));
+        answer
+    };
+    let is_claim = |record: &ItemTxnRecord| {
+        matches!(&record.recovery, Some(RecoveryWrite::Claim { id: 4, .. }))
+            && record.ops.is_empty()
+    };
+
+    let mut answer = claim(&mut s);
+    assert_eq!(rereads(), 0, "nothing before the commit");
+    let record = s.answer(Ok(()));
+    assert!(is_claim(&record), "the claim's transaction: {record:?}");
+    assert_eq!(answer.try_recv(), Ok(ClaimReply::Claimed));
+    assert_eq!(rereads(), 1);
+    assert_eq!(s.player().gold, Gold(PURSE.0 - PAID));
+
+    // Refused by the database: the box is as it was, the market is not told.
+    let mut refused = claim(&mut s);
+    let record = s.answer(Err(ItemTxnFailure::Conflict));
+    assert!(
+        is_claim(&record),
+        "vacuum guard: the claim reached the writer"
+    );
+    assert_eq!(
+        refused.try_recv(),
+        Ok(ClaimReply::Refused(ClaimRefusal::NotCommitted))
+    );
+    assert_eq!(rereads(), 1);
+}

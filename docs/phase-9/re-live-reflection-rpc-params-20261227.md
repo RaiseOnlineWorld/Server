@@ -56,10 +56,17 @@ dword = `0x08E3C754` (next dword `0x0000000A`). Compared against the live `MMOIn
 client's active server id is plainly **1**, and the `0x14BEEB514` global (`0x08E3C754`) does **not** hold it
 — the global is **not** the ServerId mirror. Either P8-N4-2's "ActiveServer = server id" identification is
 off, or `0x08E3C754`/`0x0A` is a different field (a packed value / low pointer / counter). The "takes the
-`/servers` id vs stays 1" question is therefore moot for this address: it tracks neither. Still needs a
-correct writer-code anchor (peer's group A suggests finding it via its writer) — the earlier address does
-not carry the server id. (ServerId and serverList ID are plain ints; the instance's socket URLs were live
-LAN addresses and are deliberately omitted.)
+`/servers` id vs stays 1" question is therefore moot for this address: it tracks neither. (ServerId and
+serverList ID are plain ints; the instance's socket URLs were live LAN addresses and are deliberately
+omitted.)
+
+**Writer search (row 3, Ghidra):** `get_xrefs_to 0x14BEEB514` returns **no references** in the 12-23 image
+— confirming the worklist's note that it is reached via a computed pointer / indexed table, not a direct
+store, so the writer is not statically pinnable from the address alone. **Net: P8-N4-2 is closed as
+"not the active-server id."** The real active server id is the replicated `MMOInstance.ServerId` (= 1 live);
+`0x14BEEB514` holds something else (value `0x08E3C754`, no static writer) and the "ActiveServer = /servers
+id" identification should be dropped. Pinning what `0x14BEEB514` actually is would need a live
+value-scan/watchpoint, not static RE.
 
 ## Not done
 - Zone-TCP s2c **opcode→handler map** and the `0x8f/0xd0`, `0x3f/0x46`, `0x81` field layouts (P9-540/541,

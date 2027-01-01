@@ -58,6 +58,7 @@ impl Instance {
             gm_notices: None,
             announce_rare_drops: false,
             upgrade_captcha_every: crate::upgrade::tally::DEFAULT_EVERY,
+            gathering_captcha_every: crate::captcha::GATHERED_FOR_CAPTCHA,
             random_captcha_every: None,
             macro_captchas_off: false,
             inbound,
@@ -124,6 +125,7 @@ impl Instance {
             quest_settings: crate::quest::rules::QuestSettings::default(),
             duels: crate::duel::DuelBook::default(),
             events: super::event::Events::default(),
+            sevenfold_slots: crate::event::sevenfold::slot::SlotWatch::default(),
             bonuses: crate::event::bonus::BonusUpdate::default(),
             stalls: super::stall::Stalls::default(),
             wheel,
@@ -558,6 +560,8 @@ impl Instance {
         self.events.note_entry(character);
         self.metrics.set_players(self.players.len());
         self.file_player(id);
+        // A notice of an open registration that came before the player (user 2026-12-31).
+        self.tell_waiting_notices(id, character, now);
         Ok(id)
     }
 
@@ -589,6 +593,7 @@ impl Instance {
         self.events.note_leave(character, reason);
         self.left_the_war(character, removed.player.clan.as_ref().map(|tag| tag.id));
         self.left_five_clan(character, removed.player.clan.as_ref().map(|tag| tag.id));
+        self.left_sevenfold(character);
         self.by_character.remove(&character);
         self.metrics.set_players(self.players.len());
         // It disappears for every observer in this tick (Task 14).

@@ -23,6 +23,10 @@
 //! - **s2c 0x81 `magic_trigger_update_base`** (Phase 9, G-P3-85): a trigger's charges are back to none;
 //!   the client calls `OnUpdateMagicTrigger(TriggerBaseNum, 0)` (`docs/phase-8/re-combat-records.md` RE8-12;
 //!   never captured, guessed).
+//! - **s2c 0x81 `magic_trigger_execute`** (Phase 11, P11-061): a trigger fired and did its work; the client's
+//!   `OnExecuteMagicTrigger(TriggerExecType, BaseTriggerNum, TargetName)` with the row's
+//!   `EMagicTriggerExecutionTypes` (`docs/phase-11/re-p11-061-magictrigger-enum-values.md` on phase-4-item;
+//!   never captured, the moment guessed).
 //! - **s2c 0x21 `magic_attack_arrow_apply`** (Task 25b): the release of an arrow skill to the caster
 //!   and its observers, one per cast (`official-session-mining.md` §13: 42 of 42), with the aimed
 //!   target; the client spawns the projectile from it (`blk3` R3-06, handler `0x145640510`).
@@ -33,11 +37,12 @@
 use glam::Vec3;
 use ro_content::MagicId;
 use ro_protocol::enums::{
-    MagicOpcodeBluePrint, ReplicationType, SkillFailedType, UserStatus, UserStatusBehaviour,
+    EMagicTriggerExecutionTypes, MagicOpcodeBluePrint, ReplicationType, SkillFailedType,
+    UserStatus, UserStatusBehaviour,
 };
 use ro_protocol::tcp::{
     ActorSkillEffect, BpU8U32U8Update, MagicAttackArrowApply, MagicAttackResult,
-    MagicTriggerUpdateBase, MagicTriggerUpdateCharge, MagicType3StunActor,
+    MagicTriggerExecute, MagicTriggerUpdateBase, MagicTriggerUpdateCharge, MagicType3StunActor,
     MagicType3StunTimeDamageActor, MagicType3TimeDamageSelf, PartyMemberStatusUpdate,
     SkillCastPhaseBroadcast, SkillLockRemovedBroadcast,
 };
@@ -212,6 +217,20 @@ pub fn trigger_charge(base: i32, charges: i32) -> TcpMessage {
 pub fn trigger_reset(base: i32) -> TcpMessage {
     TcpMessage::MagicTriggerUpdateBase(MagicTriggerUpdateBase {
         trigger_base_num: base,
+    })
+}
+
+/// s2c 0x81 `magic_trigger_execute`: the trigger `base` fired with its `execution` type on the unit named
+/// `target_name` (an ASCII name as it is, another one as its bytes: the client widens each byte, `0x141418080`).
+pub fn trigger_execute(
+    execution: EMagicTriggerExecutionTypes,
+    base: i32,
+    target_name: &str,
+) -> TcpMessage {
+    TcpMessage::MagicTriggerExecute(MagicTriggerExecute {
+        trigger_exec_type: execution,
+        base_trigger_num: base,
+        target_name: crate::combat::records::ansi(target_name),
     })
 }
 

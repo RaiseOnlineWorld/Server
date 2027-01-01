@@ -16,6 +16,7 @@ use ro_util::ItemSerial;
 
 use crate::buff::profession::Raised;
 use crate::craft::fishing::is_doubled;
+use crate::craft::grandmaster::grand_master_level;
 use crate::item::{Container, SlotRef};
 use crate::player::Player;
 use crate::player::stats::class_category;
@@ -37,10 +38,6 @@ const TURN_BOUNDS_S: (f64, f64) = (1.0, 100.0);
 
 /// How much longer a turn takes without a premium, or with Elite (patch notes 9.2.0: 20 s instead of 10).
 const WITHOUT_PREMIUM: f64 = 2.0;
-
-/// The grand master level of every player: the system does not exist yet, so a node that asks for one
-/// refuses everybody.
-const GRAND_MASTER_LEVEL: i32 = 0;
 
 const PERCENT: i64 = 100;
 
@@ -163,6 +160,9 @@ pub struct GatherMemory {
     pub teleport_skill_at: Option<Instant>,
     /// When it last changed the channel, in this login session.
     pub channel_change_at: Option<Instant>,
+    /// The materials it gathered since the last gathering captcha was asked, in this stay
+    /// ([`crate::captcha::GATHERED_FOR_CAPTCHA`]).
+    pub gathered_since_captcha: u32,
 }
 
 /// The wait that keeps `player` from gathering for `kind` at `now` (`0x145674780`, `0x1457CB380`): the
@@ -277,7 +277,7 @@ pub fn admitted(
         GatherStop::ActionPointsHigh,
     )?;
     within(
-        GRAND_MASTER_LEVEL,
+        grand_master_level(&player.professions, content),
         node.grand_master_level,
         GatherStop::GrandMasterLow,
         GatherStop::GrandMasterHigh,

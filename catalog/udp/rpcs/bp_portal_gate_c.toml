@@ -1,0 +1,15 @@
+# The portal gates' own RPC the server calls (BATCH21-L). Declared by BP_PortalGate_C; the element classes the server
+# opens (BP_PortalGate_Toxic_C, _Lava01_C, _Void_C) own no net field, so it has the same index on each of their channels
+# and is written with their cache size. ServerDebug, the class's other net function, is not recorded: a debug multicast
+# the server has no use for.
+
+[[rpc]]
+class = "BP_PortalGate_C"
+name = "SpawnInit"
+phase = 11
+impl = "implemented"
+direction = "s2c"
+kind = "multicast"
+reliable = true
+source = "read live in client build 2026-12-23 (UE5CEDumper, 2026-12-31, BATCH21-L): BP_PortalGate_C.SpawnInit, flags 0x0C0040C0 (FUNC_Net | FUNC_NetReliable | FUNC_NetMulticast | BlueprintCallable | BlueprintEvent), no parameter (num_parms 0, parms_size 0). RE c3ed68fb5 (docs/phase-11/re-p11-batch21l-portal-spawn-fx.md on phase-4-item): the gate's FX components (PortalFX, PortalFX1, PortalFX2, NS_HangingSpark) are hidden in the class default object and turned on only by the SpawnInit -> PortalActive path of the ubergraph, which also sets IsActivePoral and InitSucces and seeds RegionSkillTimes; a gate spawned without it stands dark. The server calls it once on each connection's channel of a gate after the open, and again when the gate comes back (guessed, docs/phase-11/guessed-values-b21l.md)"
+status = "observed"

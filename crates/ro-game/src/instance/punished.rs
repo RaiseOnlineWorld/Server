@@ -106,6 +106,14 @@ impl Instance {
             || (action == PunishedAction::Teleport && self.five_clan_forbids_teleport(id))
     }
 
+    /// [`Self::forbids_action`] for a Summoning Scroll (warp 35) the player `id` casts or is brought by: a teleport
+    /// punishment forbids it; in Titan's Arena it is allowed (F20957 rule 9) but for a player in a base (rule 7,
+    /// [`Self::five_clan_forbids_party_summon`]), where the other teleports stay off.
+    pub fn forbids_party_summon(&self, id: PlayerId) -> bool {
+        self.is_forbidden(id, PunishedAction::Teleport.kind())
+            || self.five_clan_forbids_party_summon(id)
+    }
+
     /// Apply of [`crate::effect::Effect::PunishedNotice`]: the player `id` is told the client's line of the
     /// punishment that forbids `action`; nothing when none holds by now.
     pub(super) fn tell_punished(&mut self, id: PlayerId, action: PunishedAction) {

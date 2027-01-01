@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.castle_tax_history\n             (event_id, zone_id, channel_number, clan_id, character_id, kind, amount, created_at)\n         VALUES ($1, $2::int4, $3, $4, $5, $6, $7, TIMESTAMPTZ 'epoch' + $8::int8 * INTERVAL '1 microsecond')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int4",
+        "Int2",
+        "Int4",
+        "Int8",
+        "Int2",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "22587e18842140ce48e2a9a24fa9880ee1a8a8ddbeadb8d87582268e8c347696"
+}

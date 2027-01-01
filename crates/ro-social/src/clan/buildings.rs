@@ -76,11 +76,18 @@ pub(super) async fn on_event(
         }
         GetWarehouse::EVENT => {
             let request = sio::decode::<GetWarehouse>(tap, SERVICE, GetWarehouse::EVENT, payload);
-            match request.map(|request| request.action.unwrap_or_default()) {
-                Some(action) if action == "delete" => {
-                    seat.act(socket, Some(ClanAct::NotYet)).await;
+            match request.map(|request| (request.action.unwrap_or_default(), request.entry_id)) {
+                Some((action, entry)) if action == "delete" => {
+                    // WP-2.9: the entry goes; the window then reads the list it shows again.
+                    let act = entry
+                        .and_then(|entry| entry.as_i64())
+                        .map(ClanAct::DestroyMaterial);
+                    if seat.act(socket, act).await {
+                        let reply = warehouse(&seat.yard().await, "list");
+                        sio::emit(tap, socket, SERVICE, WarehouseReply::EVENT, &reply);
+                    }
                 }
-                Some(action) => {
+                Some((action, _)) => {
                     let reply = warehouse(&seat.yard().await, &action);
                     sio::emit(tap, socket, SERVICE, WarehouseReply::EVENT, &reply);
                 }

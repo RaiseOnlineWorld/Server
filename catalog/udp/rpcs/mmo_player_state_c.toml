@@ -966,7 +966,7 @@ status = "verified"
 name = "ZoneName"
 type = "fstring"
 meaning = "zone display name"
-value_source = "zone:name"
+value_source = "zone:name, as the 0x35 zone_name: \"<Zone> n\" on a channel (official \"Dorion 1\"), \"<Name>-<zone>\" on a room's server (official \"LandOfDespair-15000\" 2026-12-26, \"SnowWar-18501\" 2026-12-25; K409 (11))"
 
 [[rpc.params]]
 name = "ZoneNumber"

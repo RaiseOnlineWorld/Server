@@ -32,11 +32,13 @@ const fn prepared(zone: i32, level: &'static str, points: usize, spawnable: usiz
 /// Packages 3 (dungeons), 4 (arenas) and 6 (provisional numbers), in zone order.
 const PREPARED: [Prepared; 16] = [
     prepared(-2, "/Game/Maps/Deathmatch/MAP/L_MageTournement", 8, 0),
-    prepared(-1, "/Game/Maps/BloodValley/L_BloodValley", 45, 0),
-    // Balrog 21005, the one boss point of the closed zones (content 0311)
-    // Export v10: the arena's boss point and its five Five Clan crystals (the mode spawns them; the report counts them
-    // apart).
-    prepared(2500, "/Game/Maps/ClanBoss5v5/L_ClanBoss_5v5", 1 + 5, 1),
+    // Phase 11 BATCH21-M (content 1040): its 42 placed guard towers stand with the level; in the event's room a player
+    // with a side is no tower's target (`ro_game::ai::tower`), the event's own crystal and team towers stay its own.
+    prepared(-1, "/Game/Maps/BloodValley/L_BloodValley", 45, 42),
+    // Balrog 21005, the one boss point of the closed zones (content 0311), in its fight's own group since content 0985
+    // (only Titan's Arena brings it, F20957), so it spawns nothing by itself. Export v10: the arena's boss point and its
+    // five Five Clan crystals (the mode spawns them; the report counts them apart).
+    prepared(2500, "/Game/Maps/ClanBoss5v5/L_ClanBoss_5v5", 1 + 5, 0),
     prepared(8000, "/Game/Maps/ClanBoss/L_ClanBoss", 1, 0),
     prepared(8500, "/Game/Maps/Svaland/L_Svaland", 39, 0),
     prepared(9000, "/Game/Maps/KalebDungeon/L_KalebDungeon", 38, 0),
@@ -64,7 +66,7 @@ const PREPARED: [Prepared; 16] = [
 ];
 
 /// Every level of the three packages loads with its ground, its landing and its spawns; only field slots and boss
-/// points can spawn, the classes of Phase 7 are loaded and stay off.
+/// points (and Blood Valley's guard towers, content 1040) can spawn, the classes of Phase 7 are loaded and stay off.
 #[tokio::test]
 async fn every_level_boots_with_ground_and_its_spawns() {
     let (_db, c) = content().await;
@@ -89,10 +91,11 @@ async fn every_level_boots_with_ground_and_its_spawns() {
         assert_eq!(spawnable, p.spawnable, "{}: spawnable", p.level);
         if let Some(l) = report.level(p.level) {
             assert!(
-                l.spawnable
-                    .iter()
-                    .all(|s| matches!(s.class, SpawnerClass::FieldSlot | SpawnerClass::Boss)),
-                "{}: only field slots and boss points spawn",
+                l.spawnable.iter().all(|s| matches!(
+                    s.class,
+                    SpawnerClass::FieldSlot | SpawnerClass::Boss | SpawnerClass::Tower
+                )),
+                "{}: only field slots, boss points and guard towers spawn",
                 p.level
             );
         }
@@ -112,9 +115,10 @@ async fn every_level_boots_with_ground_and_its_spawns() {
     }
     // Balrog has a combat-ready row (content 0311)
     assert!(c.npc_stats.is_combat_ready(NpcId(21_005)));
-    // vacuum guard: the points of the sixteen levels, one of them spawning; export v10 adds the arena's five crystals
-    // (the castle war's level is an event level of zone 5000 since K399 (1): `the_castle_war_level_is_an_event_level`)
-    assert_eq!((points, spawning), (320 + 5, 1));
+    // vacuum guard: the points of the sixteen levels, none spawning by itself (the arena's boss waits for its fight,
+    // content 0985) but Blood Valley's 42 guard towers (content 1040); export v10 adds the arena's five crystals (the
+    // castle war's level is an event level of zone 5000 since K399 (1): `the_castle_war_level_is_an_event_level`)
+    assert_eq!((points, spawning), (320 + 5, 42));
 }
 
 /// The zones whose entry content 0310 closes: packages 3, 4 and 6 of this branch and the two closed zones of

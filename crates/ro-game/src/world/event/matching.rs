@@ -11,9 +11,19 @@
 //!   filled from the next lower group, whoever of that came first. No place of the own group goes to a lower one.
 //!   A party belongs to the group of its highest member, so that nobody brings a strong friend to weaker players
 //!   (`guessed`).
-//! - As many players as possible play; among equal choices whoever came first plays.
+//! - As many players as possible play; among equal choices whoever came first plays. An event that admits by the
+//!   season battle-point ranking (official, PN 3.3.1 and the guide F 12820 for Crystal Fortress War) lets the higher
+//!   ranked play first instead; a party stands at the rank of its best member (`guessed`, like its level group), and of
+//!   equal rank whoever came first plays.
+//! - An event that keeps parties apart (Blood Valley, official guide F 13020) matches parties with parties and players
+//!   alone with players alone: each makes its own rooms.
 //! - Then entries of equal size are exchanged as long as that evens out the classes, and after them the
 //!   gear scores.
+//! - An event whose parties the server makes by level (official for Inferno Temple, F 18698: "by level, not by gear
+//!   score") lets the highest levels play first, among equal levels whoever came first, and evens out the levels in
+//!   place of the gear scores. A party belongs to the level of its highest member (`guessed`, as for the groups).
+//! - The rooms of an event where everybody fights everybody are filled evenly ([`free_rooms`]); the Mount Race and
+//!   Deathmatch deal their players at random ([`free_rooms_at_random`], official).
 
 use std::cmp::Reverse;
 use std::collections::BTreeSet;
@@ -37,6 +47,10 @@ pub struct Member {
     pub gear_score: u32,
     /// Its level group, 1 = the lowest; 0 where levels do not count.
     pub group: u8,
+    /// Its battle points of the season (`loyalty_monthly`): its rank where the event admits by the ranking.
+    pub season_points: i64,
+    /// Its level.
+    pub level: u8,
 }
 
 /// A player alone or a party.
@@ -53,6 +67,46 @@ impl Entry {
     fn group(&self) -> u8 {
         self.members.iter().map(|m| m.group).max().unwrap_or(0)
     }
+
+    /// The rank in the season ranking: the battle points of the best member (`guessed` for a party).
+    fn standing(&self) -> i64 {
+        self.members
+            .iter()
+            .map(|m| m.season_points)
+            .max()
+            .unwrap_or(i64::MIN)
+    }
+
+    /// Whether it is a party, not a player alone.
+    fn is_party(&self) -> bool {
+        self.members.len() > 1
+    }
+
+    /// The level: that of the highest member.
+    fn level(&self) -> u8 {
+        self.members.iter().map(|m| m.level).max().unwrap_or(0)
+    }
+}
+
+/// Which entries a match is made of.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Pool {
+    /// Every entry.
+    All,
+    /// Parties only.
+    Parties,
+    /// Players alone only.
+    Alone,
+}
+
+impl Pool {
+    fn takes(self, entry: &Entry) -> bool {
+        match self {
+            Self::All => true,
+            Self::Parties => entry.is_party(),
+            Self::Alone => !entry.is_party(),
+        }
+    }
 }
 
 /// How an event makes its teams.
@@ -66,6 +120,12 @@ pub struct MatchRules {
     pub by_nation: bool,
     /// A party plays complete or not at all (an event with a rule for the party).
     pub whole_party_only: bool,
+    /// The higher season battle-point ranking plays first (PN 3.3.1); else whoever came first.
+    pub by_ranking: bool,
+    /// Parties fight parties and players alone fight players alone, each in rooms of their own (F 13020).
+    pub parties_apart: bool,
+    /// The server makes the parties by level: the highest levels play first and the teams are evened out by level.
+    pub by_level: bool,
 }
 
 /// Two teams for one room.
@@ -184,6 +244,14 @@ impl Queue {
         }
     }
 
+    /// The season battle points of a registered character are `points` now: they decide its rank at the start.
+    pub fn set_season_points(&mut self, character: CharacterId, points: i64) {
+        let mut members = self.entries.iter_mut().flat_map(|entry| &mut entry.members);
+        if let Some(member) = members.find(|m| m.character == character) {
+            member.season_points = points;
+        }
+    }
+
     /// Whether the character is registered here.
     pub fn holds(&self, character: CharacterId) -> bool {
         self.entries
@@ -223,14 +291,27 @@ impl Queue {
         let mut matches = Vec::new();
         // No loop takes an entry of a higher group: the groups of now are those of the end.
         let groups: BTreeSet<u8> = self.entries.iter().map(Entry::group).collect();
+        let pools: &[Pool] = if self.rules.parties_apart {
+            &[Pool::Parties, Pool::Alone]
+        } else {
+            &[Pool::All]
+        };
         for group in groups.into_iter().rev() {
-            self.match_group(group, rng, &mut matches);
+            for pool in pools {
+                self.match_group(group, *pool, rng, &mut matches);
+            }
         }
         matches
     }
 
-    fn match_group(&mut self, group: u8, rng: &mut impl rand::Rng, matches: &mut Vec<Match>) {
-        while let Some(teams) = self.best_teams(group) {
+    fn match_group(
+        &mut self,
+        group: u8,
+        pool: Pool,
+        rng: &mut impl rand::Rng,
+        matches: &mut Vec<Match>,
+    ) {
+        while let Some(teams) = self.best_teams(group, pool) {
             let ids = |team: &[usize]| -> Vec<CharacterId> {
                 team.iter()
                     .filter_map(|index| self.entries.get(*index))
@@ -252,23 +333,40 @@ impl Queue {
         }
     }
 
-    /// The entries of `group`, in the order they came.
-    fn of_group(&self, group: u8) -> impl Iterator<Item = usize> {
-        self.entries
+    /// The entries of `group` that `pool` takes, the first to play first: in the order they came, or by the ranking
+    /// where the event admits by it (of equal rank in the order they came).
+    fn of_group(&self, group: u8, pool: Pool) -> Vec<usize> {
+        let mut indices: Vec<usize> = self
+            .entries
             .iter()
             .enumerate()
-            .filter(move |(_, entry)| entry.group() == group)
+            .filter(|(_, entry)| entry.group() == group && pool.takes(entry))
             .map(|(index, _)| index)
+            .collect();
+        if self.rules.by_ranking {
+            // A stable sort keeps the order of arrival among equals.
+            indices.sort_by_key(|index| {
+                Reverse(self.entries.get(*index).map_or(i64::MIN, Entry::standing))
+            });
+        }
+        if self.rules.by_level {
+            // A stable sort: among equal levels the order of arrival stands.
+            indices.sort_by_key(|index| Reverse(self.entries.get(*index).map_or(0, Entry::level)));
+        }
+        indices
     }
 
     /// The largest match of `group`: even teams, or uneven ones among those who accept them when more can play so.
     /// `None` = nobody of the group can play any more.
-    fn best_teams(&self, group: u8) -> Option<Teams> {
-        let own: BTreeSet<usize> = self.of_group(group).collect();
+    fn best_teams(&self, group: u8, pool: Pool) -> Option<Teams> {
+        let first = self.of_group(group, pool);
+        let own: BTreeSet<usize> = first.iter().copied().collect();
         // The lowest group, and an event without groups, has nobody below it.
         let lower = group.checked_sub(1).filter(|lower| *lower > 0);
-        let filling = lower.into_iter().flat_map(|lower| self.of_group(lower));
-        let everybody: Vec<usize> = own.iter().copied().chain(filling).collect();
+        let filling = lower
+            .into_iter()
+            .flat_map(|lower| self.of_group(lower, pool));
+        let everybody: Vec<usize> = first.into_iter().chain(filling).collect();
         let willing: Vec<usize> = everybody
             .iter()
             .copied()
@@ -330,9 +428,13 @@ impl Queue {
     }
 
     /// The best pair of teams made of `candidates` whose sizes differ by `difference` at most: as many players of `own`
-    /// as possible, at least one, then as many as possible. It is a table of the sizes the first n candidates can fill,
-    /// each with the most players of `own` in it, read backwards. A later candidate is taken only when the earlier ones
-    /// cannot do the same without it.
+    /// as possible, at least one, then as many as possible. It is one table of the sizes the candidates can fill, each
+    /// with the most players of `own` in it and the step that reached that first; a later candidate is taken only when
+    /// the earlier ones cannot do the same without it, and of two sides team A first.
+    ///
+    /// The table has (team size + 1)² cells and is filled in place, from the largest sizes down, so that each cell reads
+    /// the candidates before the current one only; the steps that reached a cell are kept apart, one for each
+    /// improvement. Its memory does not grow with the candidates times the table (Blood Valley: sides of 160).
     fn fill(
         &self,
         candidates: &[usize],
@@ -348,68 +450,82 @@ impl Queue {
                 0
             }
         };
-        let mut layers = vec![vec![None::<usize>; width.checked_mul(width)?]];
-        if let Some(empty) = layers.first_mut().and_then(|layer| layer.first_mut()) {
-            *empty = Some(0);
+        let mut best = vec![None::<Reached>; width.checked_mul(width)?];
+        if let Some(empty) = best.first_mut() {
+            *empty = Some(Reached {
+                players: 0,
+                step: None,
+            });
         }
+        let mut steps: Vec<Step> = Vec::new();
         for candidate in candidates {
             let size = self.size(*candidate);
+            if size == 0 {
+                continue;
+            }
             let (in_a, in_b) = self.sides(*candidate);
-            let before = layers.last()?;
-            let mut layer = before.clone();
-            for a in 0..width {
-                for b in 0..width {
-                    let Some(players) = before.get(cell(a, b)).copied().flatten() else {
+            let gain = gain(*candidate);
+            for a in (0..width).rev() {
+                for b in (0..width).rev() {
+                    let from = |rest: Option<(usize, usize)>| {
+                        let (rest_a, rest_b) = rest?;
+                        let before = best.get(cell(rest_a, rest_b)).copied().flatten()?;
+                        Some((before.players.checked_add(gain)?, before.step))
+                    };
+                    let via_a = if in_a {
+                        from(a.checked_sub(size).map(|rest| (rest, b)))
+                    } else {
+                        None
+                    };
+                    let via_b = if in_b {
+                        from(b.checked_sub(size).map(|rest| (a, rest)))
+                    } else {
+                        None
+                    };
+                    let (players, to_a, before) = match (via_a, via_b) {
+                        (Some(a_side), Some(b_side)) if b_side.0 > a_side.0 => {
+                            (b_side.0, false, b_side.1)
+                        }
+                        (Some(a_side), _) => (a_side.0, true, a_side.1),
+                        (None, Some(b_side)) => (b_side.0, false, b_side.1),
+                        (None, None) => continue,
+                    };
+                    let Some(slot) = best.get_mut(cell(a, b)) else {
                         continue;
                     };
-                    let players = Some(players + gain(*candidate));
-                    if in_a
-                        && a + size < width
-                        && let Some(reached) = layer.get_mut(cell(a + size, b))
-                    {
-                        *reached = (*reached).max(players);
+                    if slot.is_some_and(|now| now.players >= players) {
+                        continue;
                     }
-                    if in_b
-                        && b + size < width
-                        && let Some(reached) = layer.get_mut(cell(a, b + size))
-                    {
-                        *reached = (*reached).max(players);
-                    }
+                    *slot = Some(Reached {
+                        players,
+                        step: Some(steps.len()),
+                    });
+                    steps.push(Step {
+                        candidate: *candidate,
+                        to_a,
+                        before,
+                    });
                 }
             }
-            layers.push(layer);
         }
         let minimum = self.rules.minimum_team_size.max(1);
-        let full = layers.last()?;
-        let (mut players, mut a, mut b) = (minimum..width)
+        let (_, a, b) = (minimum..width)
             .flat_map(|a| (minimum..width).map(move |b| (a, b)))
             .filter(|(a, b)| a.abs_diff(*b) <= difference)
-            .filter_map(|(a, b)| Some((full.get(cell(a, b)).copied().flatten()?, a, b)))
+            .filter_map(|(a, b)| Some((best.get(cell(a, b)).copied().flatten()?.players, a, b)))
             .filter(|(players, _, _)| *players > 0)
             .max_by_key(|(players, a, b)| (*players, a + b, Reverse(a.abs_diff(*b)), *a))?;
 
         let mut teams = Teams::default();
-        for (position, candidate) in candidates.iter().enumerate().rev() {
-            let before = layers.get(position)?;
-            let could = |a: usize, b: usize, players: usize| {
-                before.get(cell(a, b)).copied().flatten() == Some(players)
-            };
-            if could(a, b, players) {
-                continue;
-            }
-            let size = self.size(*candidate);
-            let (in_a, _) = self.sides(*candidate);
-            players = players.checked_sub(gain(*candidate))?;
-            if in_a
-                && a.checked_sub(size)
-                    .is_some_and(|rest| could(rest, b, players))
-            {
-                a -= size;
-                teams.a.push(*candidate);
+        let mut next = best.get(cell(a, b)).copied().flatten()?.step;
+        while let Some(at) = next {
+            let step = steps.get(at)?;
+            if step.to_a {
+                teams.a.push(step.candidate);
             } else {
-                b = b.checked_sub(size)?;
-                teams.b.push(*candidate);
+                teams.b.push(step.candidate);
             }
+            next = step.before;
         }
         teams.a.reverse();
         teams.b.reverse();
@@ -443,7 +559,7 @@ impl Queue {
         }
     }
 
-    /// How far the teams are apart: players of each class, then gear score.
+    /// How far the teams are apart: players of each class, then gear score (by level: the levels).
     fn unevenness(&self, teams: &Teams) -> (u64, u64) {
         let a = self.strength(&teams.a);
         let b = self.strength(&teams.b);
@@ -453,7 +569,12 @@ impl Queue {
             .zip(&b.classes)
             .map(|(a, b)| a.abs_diff(*b))
             .sum();
-        (classes, a.gear_score.abs_diff(b.gear_score))
+        let second = if self.rules.by_level {
+            a.levels.abs_diff(b.levels)
+        } else {
+            a.gear_score.abs_diff(b.gear_score)
+        };
+        (classes, second)
     }
 
     fn strength(&self, team: &[usize]) -> Strength {
@@ -466,6 +587,7 @@ impl Queue {
             strength.gear_score = strength
                 .gear_score
                 .saturating_add(u64::from(member.gear_score));
+            strength.levels = strength.levels.saturating_add(u64::from(member.level));
             if let Some(count) = strength
                 .classes
                 .get_mut(usize::from(u8::from(member.class)))
@@ -494,6 +616,40 @@ pub fn free_rooms(players: &[CharacterId], least: usize, most: usize) -> Vec<Vec
     filled
 }
 
+/// A cell of the table of `Queue::fill`: the most players of the own group these sizes hold, and the step that reached
+/// them first; `None` = the empty start.
+#[derive(Debug, Clone, Copy)]
+struct Reached {
+    players: usize,
+    step: Option<usize>,
+}
+
+/// A candidate taken into a team on the way to a cell, and the step before it.
+#[derive(Debug, Clone, Copy)]
+struct Step {
+    candidate: usize,
+    to_a: bool,
+    before: Option<usize>,
+}
+
+/// [`free_rooms`] for `players` in an order drawn from `rng`: the official free-for-all events deal their rooms at
+/// random, not by the order of the registration (Mount Race PN 6.1.2, 30 Aug 2023; Deathmatch PN 9.5.0, 21 Aug 2024).
+/// The sizes of the rooms stay those of [`free_rooms`].
+pub fn free_rooms_at_random(
+    players: &[CharacterId],
+    least: usize,
+    most: usize,
+    rng: &mut impl rand::Rng,
+) -> Vec<Vec<CharacterId>> {
+    let mut drawn = players.to_vec();
+    // Fisher-Yates: each place takes one of the players not placed yet, every order equally likely.
+    for place in (1..drawn.len()).rev() {
+        let other = rng.random_range(0..=place);
+        drawn.swap(place, other);
+    }
+    free_rooms(&drawn, least, most)
+}
+
 /// Two teams as indices into the entries.
 #[derive(Debug, Clone, Default)]
 struct Teams {
@@ -513,6 +669,8 @@ impl Teams {
 struct Strength {
     classes: [u64; CLASSES],
     gear_score: u64,
+    /// The levels of the members together.
+    levels: u64,
 }
 
 #[cfg(test)]

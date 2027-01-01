@@ -273,6 +273,59 @@ fn blinking_player_cannot_attack_or_be_attacked() {
     );
 }
 
+/// Phase 11 BATCH21-M: a guard tower (an NPC of a nation's faction) protects its nation: a player of that nation and
+/// the tower are no enemies in either direction, whatever the zone allows, and a player of the other nation is the
+/// tower's enemy and the tower its, even where the zone keeps the two nations apart.
+#[test]
+fn a_guard_tower_and_its_own_nation_are_no_enemies() {
+    let tower = unit_at(Vec3::ZERO, Faction(Nation::Karus));
+    let karus = unit_at(Vec3::X * 100.0, Faction(Nation::Karus));
+    let elmorad = unit_at(Vec3::X * 100.0, Faction(Nation::Elmorad));
+    let (tower_fields, player_fields) = (monster(20), player(57, 511, 136));
+    let as_tower = Combatant {
+        who: who(9),
+        unit: &tower,
+        fields: &tower_fields,
+        can_attack: true,
+        can_be_attacked: true,
+        sitting: false,
+    };
+    let as_player = |n, unit| Combatant {
+        who: who(n),
+        unit,
+        fields: &player_fields,
+        can_attack: true,
+        can_be_attacked: true,
+        sitting: false,
+    };
+    let war = ZoneRules {
+        attack_same_nation: true,
+        attack_other_nation: true,
+    };
+    for rules in [ZoneRules::default(), war] {
+        assert_eq!(
+            validate(&as_tower, &as_player(1, &karus), &rules),
+            Err(TargetRefusal::Friendly),
+            "{rules:?}"
+        );
+        assert_eq!(
+            validate(&as_player(1, &karus), &as_tower, &rules),
+            Err(TargetRefusal::Friendly),
+            "{rules:?}"
+        );
+        assert_eq!(
+            validate(&as_tower, &as_player(2, &elmorad), &rules),
+            Ok(()),
+            "{rules:?}"
+        );
+        assert_eq!(
+            validate(&as_player(2, &elmorad), &as_tower, &rules),
+            Ok(()),
+            "{rules:?}"
+        );
+    }
+}
+
 #[test]
 fn same_faction_target_is_refused_outside_pvp_rules() {
     let a = unit_at(Vec3::ZERO, Faction(Nation::Karus));

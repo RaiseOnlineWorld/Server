@@ -130,5 +130,6 @@ pub fn plan(
         shards: Vec::new(),
         gold,
         points: None,
+        splits: false,
     }))
 }

@@ -20,6 +20,7 @@ pub mod definition;
 pub mod dungeon;
 pub mod reward;
 pub mod schedule;
+pub mod temple;
 
 use definition::{EventDefinition, EventDefinitionRow};
 use reward::{CalendarList, CalendarRewardRow, CalendarRewardTable, RewardRow, RewardTable};
@@ -369,6 +370,19 @@ impl EventTable {
     /// The spawn groups the event adds or takes away.
     pub fn spawns(&self, event: EventId) -> &[EventSpawn] {
         self.spawns.get(&event).map_or(&[], Vec::as_slice)
+    }
+
+    /// Whether a time-boss event (`boss_time`) adds the spawn group `code`: its boss draws its loot owner among
+    /// the attackers (K411 (22)).
+    pub fn is_time_boss_group(&self, code: &str) -> bool {
+        self.definitions
+            .values()
+            .filter(|event| event.module == definition::EventModuleKind::BossTime)
+            .any(|event| {
+                self.spawns(event.id)
+                    .iter()
+                    .any(|spawn| spawn.action == SpawnAction::Add && spawn.spawn_group == code)
+            })
     }
 
     /// What the events pay at their end (`content.event_completion_reward`).

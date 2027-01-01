@@ -336,6 +336,69 @@ pub(crate) fn captured_opens(
     Ok(found)
 }
 
+/// One captured property update of a spawned NPC's actor channel (`BP_NPC_Base_C`, [`captured_npc_updates`]): the
+/// actor's property tape of a bunch that is not its open, bit for bit after the engine's reassembly (P11-103).
+#[derive(Debug, Clone)]
+pub(crate) struct CapturedNpcUpdate {
+    /// Index of the zone session in the capture (chronological).
+    pub(crate) session: usize,
+    /// Capture frame of the bunch (of its first piece, when partial).
+    pub(crate) frame: u64,
+    /// The actor channel.
+    pub(crate) channel: u32,
+    /// The property tape, LSB first.
+    pub(crate) tape: Vec<u8>,
+    /// Number of bits of the tape.
+    pub(crate) tape_bits: usize,
+}
+
+/// What [`captured_npc_updates`] found: the updates and the player names the sessions showed, which the converter's
+/// leak scan looks for.
+#[derive(Debug, Default)]
+pub(crate) struct CapturedNpcUpdates {
+    /// The capture's file name.
+    pub(crate) file: String,
+    /// The updates, in capture order.
+    pub(crate) updates: Vec<CapturedNpcUpdate>,
+    /// The player names of the sessions' player states.
+    pub(crate) player_names: Vec<FString>,
+}
+
+/// Every property update of a spawned NPC's actor channel, in capture order, walked as [`walk_zone`] walks (P11-103).
+///
+/// # Errors
+/// The capture is refused ([`check_capture`]) or does not read.
+pub(crate) fn captured_npc_updates(path: &Path) -> Result<CapturedNpcUpdates, ConvertError> {
+    let (canonical, bytes) = check_capture(path)?;
+    let datagrams = read_datagrams(&bytes)?;
+    let file = canonical
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let whole = find_whole_sessions(&file, &datagrams);
+    let origin = whole.sessions.first().map_or(0, |s| s.start_ns);
+    let mut report = String::new();
+    let mut found = CapturedNpcUpdates {
+        file,
+        ..CapturedNpcUpdates::default()
+    };
+    for (n, session) in whole.sessions.iter().enumerate() {
+        let joined = whole.joined.get(n).copied().unwrap_or(0);
+        let w = Walker {
+            keep_npc_updates: true,
+            ..Walker::default()
+        };
+        let w = walk_session(n, session, joined, origin, &mut report, w);
+        found.updates.extend(
+            w.npc_updates
+                .into_iter()
+                .map(|u| CapturedNpcUpdate { session: n, ..u }),
+        );
+        found.player_names.extend(w.player_names);
+    }
+    Ok(found)
+}
+
 /// What a channel holds while its partial bunch is being assembled.
 struct Pending {
     bits: BitWriter,
@@ -482,8 +545,12 @@ struct Walker {
     opens: Vec<CapturedOpen>,
     /// The open of a kept class whose bunch is being read: its property tape comes next.
     pending_open: Option<CapturedOpen>,
-    /// The player names of the session's player states (kept with the opens).
+    /// The player names of the session's player states (kept with the opens and the NPC updates).
     player_names: Vec<FString>,
+    /// Whether the property updates of the spawned NPCs' channels are kept ([`captured_npc_updates`]).
+    keep_npc_updates: bool,
+    /// The spawned NPCs' property updates kept.
+    npc_updates: Vec<CapturedNpcUpdate>,
     /// NetGUID → the NetGUID of its outer, from the exports.
     outers: HashMap<u64, u64>,
     /// What the session shows of each archetype, by its label.
@@ -1126,6 +1193,20 @@ impl Walker {
                 if object_class.name == "SocialGameState_C" {
                     self.social_props(at, p.frame, &payload, payload_bits);
                 }
+                // A spawned NPC's update tape, kept for `convert-npc-updates` (P11-103).
+                if self.keep_npc_updates
+                    && !p.open
+                    && h.object == ContentObject::Actor
+                    && class.name == ro_protocol::udp::BP_NPC_BASE_C.name
+                {
+                    self.npc_updates.push(CapturedNpcUpdate {
+                        session: 0,
+                        frame: p.frame,
+                        channel: ch,
+                        tape: payload.clone(),
+                        tape_bits: payload_bits,
+                    });
+                }
                 // A spawned NPC's tape, listed with `--npc-props` (Phase 3 Task 20).
                 if h.object == ContentObject::Actor
                     && class.name == ro_protocol::udp::BP_NPC_BASE_C.name
@@ -1175,7 +1256,7 @@ impl Walker {
                     self.opens.push(open);
                 }
                 if h.object == ContentObject::Actor
-                    && !self.open_classes.is_empty()
+                    && (!self.open_classes.is_empty() || self.keep_npc_updates)
                     && object_class.name == MmoPlayerStateCRep::CLASS.name
                 {
                     self.player_name(&payload, payload_bits);

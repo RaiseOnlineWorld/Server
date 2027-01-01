@@ -1,0 +1,53 @@
+target = "game.character_stat_preset"
+kind = "dynamic"
+status = "verified"
+basis = "client Blueprints SaveLoadProfil_C, SaveLoadInfo_C and SaveLoadText_C (RE A3 629f3ae50, af8fe7df3; K415 (3)): the clan socket's character-shortcuts with action stats; one row per preset is our layout (game 1011)"
+origin = "clan socket character-shortcuts"
+
+[[column]]
+target = "character_id"
+ty = "bigint"
+note = "owner: the clan socket's verified character, never a key of the client (foreign key game.character)"
+
+[[column]]
+target = "profile"
+original = "index"
+ty = "smallint"
+note = "the preset 1# to 4#: `index` with save, `slot` with delete and in a load entry; check 1..4"
+
+[[column]]
+target = "strength"
+original = "str"
+ty = "smallint"
+note = "as the client sent it, a text; check >= 0"
+
+[[column]]
+target = "stamina"
+original = "sta"
+ty = "smallint"
+note = "as the client sent it, a text; check >= 0"
+
+[[column]]
+target = "dexterity"
+original = "dex"
+ty = "smallint"
+note = "as the client sent it, a text; check >= 0"
+
+[[column]]
+target = "charisma"
+original = "cha"
+ty = "smallint"
+note = "as the client sent it, a text; check >= 0"
+
+[[column]]
+target = "intelligence"
+original = "int"
+ty = "smallint"
+note = "as the client sent it, a text; check >= 0"
+
+[[column]]
+target = "saved_at"
+ty = "timestamptz"
+status = "guessed"
+basis = "server: new"
+note = "when the preset was saved, server clock"

@@ -86,6 +86,7 @@ pub(super) fn txn(character: CharacterId, gold: i64, reward: RewardWrite) -> Ite
         sign_in: None,
         bingo: None,
         recovery: None,
+        broken_pool: None,
     }
 }
 

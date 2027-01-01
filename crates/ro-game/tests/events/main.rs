@@ -25,6 +25,7 @@ mod zone_join;
 
 mod arena;
 mod death_match;
+mod death_valley;
 mod wire;
 mod world_seats;
 
@@ -42,7 +43,9 @@ use ro_content::event::reward::ResultKey;
 use ro_content::{Content, ValueStatus};
 use ro_db::moderation::{PunishmentOwner, PunishmentRow};
 use ro_db::{EventRoomRunId, EventRunId, RunMemory};
-use ro_game::event::message::{Attach, EventInput, EventReport, EventReporter, NewScripts};
+use ro_game::event::message::{
+    Attach, EventInput, EventReport, EventReporter, NewScripts, NoticeKind,
+};
 use ro_game::event::registration::{RegistrationEnd, RegistrationNotice, RegistrationRpc};
 use ro_game::event::run::{RoomFacts, RunKey, RunSetup};
 use ro_game::event::script::{
@@ -642,8 +645,8 @@ async fn a_score_change_reaches_the_members() {
     );
 }
 
-/// A notice before an event reaches every player of the instance once, with the event's number on the wire, its
-/// minutes and its name (s2c 0x37 `event_notify`); an event whose number cannot go out is not told.
+/// A notice before an event reaches every player of the instance once, with the event's number on the wire, the
+/// seconds until its start and its name (s2c 0x37 `event_notify`); an event whose number cannot go out is not told.
 // covers: tcp:0x37:event_notify
 #[tokio::test]
 async fn a_notice_before_an_event_reaches_the_players() {
@@ -659,7 +662,9 @@ async fn a_notice_before_an_event_reaches_the_players() {
         s.h.input(InstanceInput::Event(EventInput::Announce(Announcement {
             event,
             name: "Blood Valley".to_owned(),
-            minutes: 10,
+            seconds: 600,
+            kind: NoticeKind::JoinWindow,
+            to: None,
         })));
     }
     s.h.ack();
@@ -674,8 +679,329 @@ async fn a_notice_before_an_event_reaches_the_players() {
             })
             .collect();
     assert_eq!(notices.len(), 1, "{notices:?}");
-    assert_eq!((notices[0].event_id, notices[0].finish_minutes), (6, 10));
+    // The client counts the second field down as seconds, whatever its name (user 2026-12-31).
+    assert_eq!((notices[0].event_id, notices[0].finish_minutes), (6, 600));
     assert_eq!(notices[0].event_name, Utf8String::from("Blood Valley"));
+}
+
+/// The event of the report of 2026-12-31: the Inferno Temple from level 84 (`content/0950`).
+const TEMPLE: EventId = EventId(-9);
+
+/// The notices of `scene` that reached the viewer since the last look.
+async fn notices_of(s: &mut Scene) -> Vec<ro_protocol::tcp::EventNotify> {
+    s.h.tcp
+        .drain()
+        .await
+        .into_iter()
+        .filter_map(|m| match m {
+            TcpMessage::EventNotify(notice) => Some(notice),
+            _ => None,
+        })
+        .collect()
+}
+
+/// A scene whose content holds the Inferno Temple from level 84, its notices drained.
+async fn temple_scene() -> Scene {
+    let content = common::content_builder(common::dorion())
+        .events(EventRows {
+            definitions: vec![
+                definition(WAR, "war", "team_war", "instance"),
+                definition(FESTIVAL, "festival", "seasonal", "attach"),
+                EventDefinitionRow {
+                    minimum_level: Some(84),
+                    ..definition(TEMPLE, "inferno_temple", "team_war", "instance")
+                },
+            ],
+            ..EventRows::default()
+        })
+        .build()
+        .unwrap();
+    let stage = Stage {
+        content: Some(content),
+        ..Stage::default()
+    };
+    let mut s = scene_with(
+        Script::default(),
+        false,
+        festival(None, RunMemory::default()),
+        stage,
+    )
+    .await;
+    let _ = s.h.tcp.drain().await;
+    s
+}
+
+/// User 2026-12-31: a level-80 character got the notice of the Inferno Temple (from level 84), could not register,
+/// and its client asked again and again. A notice reaches only a player that may enter the event, also the one
+/// that names a player who came while the registration is open.
+// covers: tcp:0x37:event_notify
+#[tokio::test]
+async fn a_notice_reaches_only_who_may_enter_the_event() {
+    use ro_game::event::message::Announcement;
+    let mut s = temple_scene().await;
+    let viewer = s.h.viewer;
+    let character = s.h.character;
+    let notice = |to| Announcement {
+        event: TEMPLE,
+        name: "Inferno Temple".to_owned(),
+        seconds: 240,
+        kind: NoticeKind::JoinWindow,
+        to,
+    };
+    for level in [80, 85] {
+        s.h.instance.player_mut(viewer).unwrap().level = level;
+        for to in [None, Some(character)] {
+            s.h.input(InstanceInput::Event(EventInput::Announce(notice(to))));
+            s.h.ack();
+        }
+        let told: Vec<(i32, i32)> = notices_of(&mut s)
+            .await
+            .iter()
+            .map(|n| (n.event_id, n.finish_minutes))
+            .collect();
+        if level == 80 {
+            assert_eq!(told, [], "level 80 may not enter the temple");
+        } else {
+            assert_eq!(
+                told,
+                [(9, 240), (9, 240)],
+                "vacuum guard: level 85 hears both"
+            );
+        }
+    }
+    // A notice for another player reaches nobody here.
+    s.h.input(InstanceInput::Event(EventInput::Announce(notice(Some(
+        CharacterId(character.0 + 1),
+    )))));
+    s.h.ack();
+    assert_eq!(notices_of(&mut s).await.len(), 0);
+}
+
+/// User 2026-12-31: a level-80 character raised to the Deathmatch's level during its registration heard nothing of
+/// it until the next notice, a minute before the start. A level up tells the notices that came and that the player
+/// may enter now, with the seconds left until the start, once.
+// covers: tcp:0x37:event_notify
+#[tokio::test]
+async fn a_level_up_tells_the_notice_of_an_event_the_player_may_enter_now() {
+    use ro_game::event::message::Announcement;
+    use ro_game::gm::GmReply;
+    let mut s = temple_scene().await;
+    let viewer = s.h.viewer;
+    s.h.instance.player_mut(viewer).unwrap().level = 80;
+    s.h.input(InstanceInput::Event(EventInput::Announce(Announcement {
+        event: TEMPLE,
+        name: "Inferno Temple".to_owned(),
+        seconds: 240,
+        kind: NoticeKind::JoinWindow,
+        to: None,
+    })));
+    s.h.ack();
+    assert_eq!(notices_of(&mut s).await.len(), 0, "level 80 may not enter");
+    s.h.clock.advance(Duration::from_secs(60));
+    let mut answer = gm_level(&mut s, 84);
+    assert_eq!(
+        answer.try_recv(),
+        Ok(GmReply::Done),
+        "vacuum guard: the level is 84"
+    );
+    let told: Vec<(i32, i32)> = notices_of(&mut s)
+        .await
+        .iter()
+        .map(|n| (n.event_id, n.finish_minutes))
+        .collect();
+    assert_eq!(told, [(9, 180)], "the seconds left until the start");
+    let mut answer = gm_level(&mut s, 85);
+    assert_eq!(answer.try_recv(), Ok(GmReply::Done));
+    assert_eq!(notices_of(&mut s).await.len(), 0, "told once");
+}
+
+/// The join windows and the system lines of notices that reached the viewer since the last look: the windows as
+/// (event, seconds), the lines as their text.
+async fn windows_and_lines(s: &mut Scene) -> (Vec<(i32, i32)>, Vec<String>) {
+    let mut windows = Vec::new();
+    let mut lines = Vec::new();
+    for message in s.h.tcp.drain().await {
+        match message {
+            TcpMessage::EventNotify(notice) => {
+                windows.push((notice.event_id, notice.finish_minutes))
+            }
+            TcpMessage::WriteLogFromServer(line) => {
+                lines.push(line.log_text.to_str().unwrap().to_owned());
+            }
+            _ => {}
+        }
+    }
+    (windows, lines)
+}
+
+/// Sends a GM's level for the viewer of `s` and returns the answer.
+fn gm_level(s: &mut Scene, level: i32) -> oneshot::Receiver<ro_game::gm::GmReply> {
+    use ro_game::gm::{CharacterChange, GmAction, GmOrder};
+    let (reply, answer) = oneshot::channel();
+    let action = GmAction::Change {
+        character: s.h.character,
+        change: CharacterChange::Level(level),
+    };
+    s.h.input(InstanceInput::Gm(Box::new(GmOrder { action, reply })));
+    s.h.ack();
+    answer
+}
+
+/// K419 (user 2026-12-31): the notices before the registration opens are a system line, not the join window, and
+/// only for who may enter the event; a level up does not bring a line back.
+// covers: tcp:0x37:event_notify
+#[tokio::test]
+async fn a_notice_before_the_registration_is_a_line_for_who_may_enter() {
+    use ro_game::event::message::Announcement;
+    use ro_game::gm::GmReply;
+    let mut s = temple_scene().await;
+    let viewer = s.h.viewer;
+    let line = Announcement {
+        event: TEMPLE,
+        name: "Inferno Temple".to_owned(),
+        seconds: 600,
+        kind: NoticeKind::Line,
+        to: None,
+    };
+    s.h.instance.player_mut(viewer).unwrap().level = 80;
+    s.h.input(InstanceInput::Event(EventInput::Announce(line.clone())));
+    s.h.ack();
+    assert_eq!(
+        windows_and_lines(&mut s).await,
+        (vec![], vec![]),
+        "level 80 may not enter"
+    );
+    let mut answer = gm_level(&mut s, 84);
+    assert_eq!(answer.try_recv(), Ok(GmReply::Done));
+    let (windows, _) = windows_and_lines(&mut s).await;
+    assert_eq!(windows, [], "a line opens no window, also after a level up");
+    s.h.input(InstanceInput::Event(EventInput::Announce(line)));
+    s.h.ack();
+    let (windows, lines) = windows_and_lines(&mut s).await;
+    assert_eq!(windows, []);
+    assert_eq!(
+        lines,
+        ["Inferno Temple starts in 10 minutes."],
+        "vacuum guard: the line"
+    );
+}
+
+/// K419 (user 2026-12-31): when the registration closes or the event is called off, the join windows close
+/// (`event_notify` with -1), but those of the registered on their way into a room; a level up after it opens none.
+// covers: tcp:0x37:event_notify
+#[tokio::test]
+async fn a_closed_registration_closes_the_join_windows() {
+    use ro_game::event::message::Announcement;
+    use ro_game::gm::GmReply;
+    let mut s = temple_scene().await;
+    let viewer = s.h.viewer;
+    let character = s.h.character;
+    s.h.instance.player_mut(viewer).unwrap().level = 80;
+    s.h.input(InstanceInput::Event(EventInput::Announce(Announcement {
+        event: TEMPLE,
+        name: "Inferno Temple".to_owned(),
+        seconds: 240,
+        kind: NoticeKind::JoinWindow,
+        to: None,
+    })));
+    s.h.ack();
+    let close = |spare| {
+        InstanceInput::Event(EventInput::CloseWindows {
+            event: TEMPLE,
+            name: "Inferno Temple".to_owned(),
+            spare,
+        })
+    };
+    s.h.input(close(vec![character]));
+    s.h.ack();
+    assert_eq!(
+        windows_and_lines(&mut s).await.0,
+        [],
+        "a registered player keeps its window"
+    );
+    s.h.input(close(Vec::new()));
+    s.h.ack();
+    assert_eq!(
+        windows_and_lines(&mut s).await.0,
+        [(9, -1)],
+        "vacuum guard: the window closes"
+    );
+    let mut answer = gm_level(&mut s, 84);
+    assert_eq!(answer.try_recv(), Ok(GmReply::Done));
+    assert_eq!(
+        windows_and_lines(&mut s).await.0,
+        [],
+        "the registration is closed"
+    );
+}
+
+/// User 2026-12-31: a refused registration was asked for 8 times in 3 seconds, each answer bringing the next request.
+/// A refusal is answered once; a repeat too soon, or the same request again within the hold, is dropped without an
+/// answer, and only after the hold is it looked at again. Another request is looked at at once.
+// covers: rpc:MMOPlayerState_C.EventJoinButtonCallback
+#[tokio::test]
+async fn a_refused_registration_is_answered_once() {
+    use ro_protocol::rpcs::mmo_player_state_c as ps;
+    let mut s = scene(
+        Script::default(),
+        false,
+        festival(None, RunMemory::default()),
+    )
+    .await;
+    let (service, mut heard) = EventReporter::channel();
+    s.h.input(InstanceInput::Event(EventInput::Connect(service)));
+    s.h.ack();
+    let viewer = s.h.viewer;
+    let character = s.h.character;
+    let register = |event: i32| {
+        EventRpc::Registration(RegistrationRpc::Register {
+            event,
+            accept_unbalanced: false,
+        })
+    };
+    let mut asked = |s: &mut Scene, rpc| {
+        s.h.instance.event_rpc(viewer, rpc);
+        let mut requests = 0;
+        while let Ok(report) = heard.try_recv() {
+            if matches!(report, EventReport::Registration { by, .. } if by == character) {
+                requests += 1;
+            }
+        }
+        requests
+    };
+    let mark = s.h.client.delivered.len();
+    assert_eq!(
+        asked(&mut s, register(9)),
+        1,
+        "vacuum guard: the first request goes on"
+    );
+    s.h.input(InstanceInput::Event(EventInput::Registration {
+        character,
+        notice: RegistrationNotice::Refused(
+            ro_game::event::registration::RegistrationLine::Member {
+                character,
+                why: ro_game::world::event::registration::MemberRefusal::Level,
+            },
+        ),
+    }));
+    s.h.ack();
+    // At once, as the client did, and again after the shortest interval: held.
+    assert_eq!(asked(&mut s, register(9)), 0, "too soon");
+    s.later(Duration::from_millis(600));
+    assert_eq!(asked(&mut s, register(9)), 0, "the refusal holds");
+    let answers =
+        s.h.state_calls_since::<ps::EventJoinButtonCallbackParams>(mark);
+    assert_eq!(
+        answers.iter().map(|a| a.is_success).collect::<Vec<_>>(),
+        [false],
+        "the refusal is answered once"
+    );
+    // Another event is another request.
+    s.later(Duration::from_millis(600));
+    assert_eq!(asked(&mut s, register(6)), 1);
+    // After the hold the first one is looked at again.
+    s.later(Duration::from_secs(5));
+    assert_eq!(asked(&mut s, register(9)), 1);
 }
 
 /// A member presses the pause (`Player_PauseScore`): every member is told the pause with its name
@@ -878,6 +1204,7 @@ async fn a_withdrawal_is_known_before_the_service_answers() {
         event: "war".to_owned(),
         starts_in: 60,
         is_squad: false,
+        locks_market: false,
     };
     let over = RegistrationNotice::Over(RegistrationEnd::Own);
     for (notice, expected) in [
@@ -955,6 +1282,7 @@ async fn the_tcp_requests_of_a_registration_reach_the_service() {
             event: "war".to_owned(),
             starts_in: 60,
             is_squad: true,
+            locks_market: false,
         },
     }));
     s.h.ack();
@@ -1212,6 +1540,7 @@ async fn the_answers_to_a_registration_reach_the_client() {
             event: "war".to_owned(),
             starts_in: 60,
             is_squad: false,
+            locks_market: false,
         },
         RegistrationNotice::Refused(ro_game::event::registration::RegistrationLine::Closed),
         RegistrationNotice::Entering,

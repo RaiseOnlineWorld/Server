@@ -120,6 +120,7 @@ All `SocialSystemComponent_C` RPCs, GM-authority(0) gated.
 - **`ShowTopNotice`** = param of `Server_GmNotice(Message:fstring, ShowTopNotice:bool)` / `Server_GmNoticeGlobal(...)`: true → render as top banner, false → normal notice. GmNotice=zone scope, Global=server-wide.
 - **`ForceKill` / `AllSsid`** = params of `Server_GmKillNpc(pTarget:object, ForceKill:bool, AllSsid:bool)`: ForceKill = force-kill the targeted NPC; **AllSsid = kill EVERY instance (all server-side ids/spawns)** of that NPC, not just the targeted one.
 - **`Server_GmGiveRewardEx(strPlayerName:fstring, iRewardType:u8, iRewardCount:i64)`** — **iRewardType UNRESOLVED (needs-capture)**: raw ByteProperty, NO enum pointer; gives a typed numeric reward (sibling Server_GmGiveRewardItem gives items). Plausibly a currency kind (gold/coin/NP/BP/event-point) by analogy to GMBonusEventTypes, but NOT read.
+  **Resolved later (RE 7b6631e44, `docs/phase-9/re-p9-190-522-c8-gm-hide.md`):** the panel sends 1 experience, 2 gold, 3 RP (battle points), 4 ACP (action points); served by `ro_game::gm::reward` (P11-024).
 
 ### RE8-7 — reply params, command allow-list, spy/zblock/target
 - **`Client_OutputUserInfoDetails`** (s2c): UserName:fstring, PlayerClass:EPlayerClass, PlayerRace:ClassRace, PlayerNation:Nation — a player info-card; candidate reply to Server_GmGetUserInfo but ABSENT from all captures → needs-capture. `ClientGetUserInfo`/`ClientGetUserInfoFailed` are server-to-portal beacon calls, not the reply (`docs/phase-2/blockers.md` C-5 and R-14 row 5).

@@ -419,6 +419,10 @@ impl Work<'_> {
         let mut points = self.points(member)?;
         let held = self.clan(clan)?.clan.balances;
         let donated = self.remove_member(clan, member)?.donated;
+        // K411 (9): the work is thrown away with the refusal, as every refusal of a record.
+        if !RefundRule::covers(donated, held) {
+            return conflict(refusal::KICK_UNCOVERED);
+        }
         self.write(clan, Some(member), ClanLogEvent::Kicked, None);
         let paid = rule
             .refund(donated, held)
@@ -950,6 +954,25 @@ impl Work<'_> {
                     return conflict(refusal::STALE);
                 }
             }
+            ClanChange::DestroyMaterial {
+                clan,
+                by,
+                item_id,
+                held,
+            } => {
+                let lying = self
+                    .clan(*clan)?
+                    .materials
+                    .iter()
+                    .find(|m| m.item_id == *item_id);
+                let lying = lying.ok_or(ClanError::Conflict(refusal::MATERIALS))?.amount;
+                let all = i32::try_from(*held)
+                    .ok()
+                    .filter(|_| lying == *held)
+                    .ok_or(ClanError::Conflict(refusal::STALE))?;
+                let event = ClanLogEvent::MaterialDestroyed;
+                self.use_materials(*clan, *by, event, &[(*item_id, all)])?;
+            }
             ClanChange::BankDeposit {
                 clan,
                 member,
@@ -1236,6 +1259,7 @@ impl MemClanRepo {
                 skill_unlock: None,
                 quest: None,
                 recovery: None,
+                broken_pool: None,
             };
             write_log(&mut characters.economy_log, &rows);
         }

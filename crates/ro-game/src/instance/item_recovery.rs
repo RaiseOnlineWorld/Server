@@ -1,14 +1,17 @@
 //! Apply phase of a claim of a kept item (K319, [`crate::item_recovery`]): the server wiring hands the claim of
 //! a verified clan socket to the claimer's instance ([`InstanceInput::ItemRecoveryClaim`]). It is planned
-//! against the player's memory, started as one Exchange that carries the row's conditional mark
-//! (`ro_db::RecoveryWrite::Claim`), and answered once its commit arrived: the database decides that a row is
-//! bought back once. A player who may not act now (dead, stunned, busy, on its way or leaving) is refused
-//! before anything is planned. An unknown commit outcome disconnects the player (K145) and answers
-//! [`ClaimReply::Unknown`].
+//! against the player's memory with the month served now ([`RecoveryCalendar`]: the settings' daily reset
+//! minute and the player's server zone), started as one Exchange that pays and carries the row's conditional
+//! mark with the item for the Auction House box (`ro_db::RecoveryWrite::Claim`, official forum F 31073), and
+//! answered once its commit arrived: the database decides that a row is bought back once. A committed claim
+//! tells the market to read the claimer's box again (`MarketCommand::Reread`, as the refund of a clan does), so
+//! the box the player is shown holds the item. A player who may not act now (dead, stunned, busy, on its way
+//! or leaving) is refused before anything is planned. An unknown commit outcome disconnects the player (K145)
+//! and answers [`ClaimReply::Unknown`].
 //!
 //! The reclaim of a lost item (K319, K341 (3)): the clan socket's `item-recovery` buy of a lost row comes with
 //! the terms of its item's `content.item_recovery` row ([`crate::item_recovery::ClaimOrder::terms`]) and is
-//! planned by [`reclaim`] with the player's premium of now.
+//! planned by [`reclaim`] with the player's premium of now; its item goes into the box the same way.
 
 use std::sync::Arc;
 
@@ -17,7 +20,8 @@ use tokio::sync::oneshot;
 
 use super::{InputIndex, Instance, InstanceInput};
 use crate::item::{ItemTxnFailure, TxnId, TxnNotice};
-use crate::item_recovery::{ClaimRefusal, ClaimReply, claim, reclaim};
+use crate::item_recovery::{ClaimRefusal, ClaimReply, RecoveryCalendar, claim, reclaim};
+use crate::social::{Asker, MarketCommand};
 
 /// A claim that waits for its commit.
 #[derive(Debug)]
@@ -75,12 +79,19 @@ impl Instance {
             refuse(order.reply, ClaimRefusal::Busy);
             return;
         }
-        let Ok(now) = jiff::Timestamp::from_millisecond(self.clock.unix_millis()) else {
+        let player = &placed.player;
+        let calendar = RecoveryCalendar {
+            reset_minute_utc: self.quest_settings.daily_reset_minute_utc,
+            zone: player.server_zone,
+        };
+        let since = jiff::Timestamp::from_millisecond(self.clock.unix_millis())
+            .ok()
+            .and_then(|now| calendar.served_since(now));
+        let Some(since) = since else {
             refuse(order.reply, ClaimRefusal::Failed);
             return;
         };
         let content = Arc::clone(&self.session.content);
-        let player = &placed.player;
         let planned = match &order.terms {
             None => claim(
                 &player.inventory,
@@ -89,7 +100,7 @@ impl Instance {
                 &limits,
                 order.character,
                 &order.entry,
-                now,
+                since,
             ),
             Some(terms) => reclaim(
                 &player.inventory,
@@ -100,7 +111,7 @@ impl Instance {
                 &order.entry,
                 terms,
                 player.premiums.active().is_some(),
-                now,
+                since,
             ),
         };
         let txn = match planned {
@@ -140,6 +151,42 @@ impl Instance {
             .iter()
             .position(|w| w.character == character && w.txn == txn)?;
         Some(self.recovery_claims.swap_remove(index))
+    }
+
+    /// Apply phase, after the settle: answers `claim` with what its transaction came to. A committed claim put
+    /// its item into the claimer's Auction House box in the database: the market reads that box again, so the
+    /// box the player is shown holds it (F 31073; the clan refund's way). A full queue leaves the market's copy
+    /// as it was until its next read of the box.
+    pub(super) fn answer_recovery_claim(
+        &self,
+        claim: WaitingClaim,
+        result: Result<(), ItemTxnFailure>,
+    ) {
+        if result.is_ok() {
+            self.reread_box(claim.character);
+        }
+        claim.answer(result);
+    }
+
+    /// Tells the market to read the My Orders box of `character` again.
+    fn reread_box(&self, character: CharacterId) {
+        let (Some(id), Some(ports)) = (self.player_id(character), self.session.transfers.social())
+        else {
+            return;
+        };
+        let Some(placed) = self.players.get(id) else {
+            return;
+        };
+        let by = Asker {
+            character,
+            admission: placed.admission,
+        };
+        if !ports.market.send(by, MarketCommand::Reread(character)) {
+            tracing::warn!(
+                character_id = character.0,
+                "the market shows the recovered item in the box only at its next read of the box"
+            );
+        }
     }
 
     /// The claims of a player who left are dropped: a dropped reply tells the requester that the outcome is

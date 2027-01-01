@@ -8,6 +8,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use jiff::Timestamp;
 use ro_content::ItemTable;
 use ro_db::market::{
     ClaimContent, ClaimId, ClaimReason, ClaimRow, ListingId, ListingKind, ListingRow, MarketRows,
@@ -27,6 +28,11 @@ pub struct Shelf {
     pub listings: BTreeMap<ListingId, ListingRow>,
     /// The My Orders box.
     pub claims: BTreeMap<ClaimId, ClaimRow>,
+    /// When a piece of the marketplace sales was last bought: the seller's time on the auction socket (sweep A,
+    /// P11-029). In memory only: a shelf read again from the database has none until the next sale.
+    pub last_sold_at: Option<Timestamp>,
+    /// When goods were last given to one of the marketplace buy orders (the same for the buy orders, `guessed`).
+    pub last_filled_at: Option<Timestamp>,
 }
 
 /// The slots `pieces` of an item need: one per started stack.

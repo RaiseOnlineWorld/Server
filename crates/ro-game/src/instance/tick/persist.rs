@@ -113,14 +113,32 @@ impl Instance {
                 destination,
             } = departure;
             if player.is_detached() {
-                // The stored character stands as the save before this stay left it (Phase 7 Task 17).
+                // The stored character stands as the save before this stay left it (Phase 7 Task 17), but for the
+                // points the stay earned (F 20151, PN 11.0.4): they are its final write.
+                let points = period.and_then(|period| player.take_stay_points(period));
                 tracing::info!(
                     character_id = player.character.0,
                     admission = admission.get(),
                     reason = reason.as_str(),
+                    battle_points = points.map_or(0, |points| points.battle_points),
                     "player left without a save: the stay is detached from the stored character"
                 );
-                leave.report(SaveCommitted::Saved);
+                let Some(points) = points else {
+                    leave.report(SaveCommitted::Saved);
+                    continue;
+                };
+                let (done, committed) = oneshot::channel();
+                if !forward_final_save(committed, leave) {
+                    continue;
+                }
+                self.queue_final_job(
+                    PersistJob::DetachedPoints {
+                        character: player.character,
+                        points,
+                        done,
+                    },
+                    now,
+                );
                 continue;
             }
             let in_game = now.saturating_duration_since(joined_at);
@@ -169,23 +187,28 @@ impl Instance {
                 // the barrier opened.
                 continue;
             }
-            let job = PersistJob::FinalSave { snapshot, done };
-            if !self.unsent_final_saves.is_empty() {
-                // Older refused final saves go first.
-                self.unsent_final_saves.push_back(UnsentFinalSave {
-                    job,
-                    logged_at: now,
-                });
-                continue;
-            }
-            // The first refusal is logged by the queue itself.
-            match self.persist.try_enqueue(job) {
-                Ok(()) | Err(PersistFull::Stopped(_)) => {}
-                Err(PersistFull::Full(job)) => self.unsent_final_saves.push_back(UnsentFinalSave {
-                    job: *job,
-                    logged_at: now,
-                }),
-            }
+            self.queue_final_job(PersistJob::FinalSave { snapshot, done }, now);
+        }
+    }
+
+    /// Queues the final write `job` of a leaving player behind the older refused ones; one the queue refuses waits
+    /// in the instance.
+    fn queue_final_job(&mut self, job: PersistJob, now: Instant) {
+        if !self.unsent_final_saves.is_empty() {
+            // Older refused final saves go first.
+            self.unsent_final_saves.push_back(UnsentFinalSave {
+                job,
+                logged_at: now,
+            });
+            return;
+        }
+        // The first refusal is logged by the queue itself.
+        match self.persist.try_enqueue(job) {
+            Ok(()) | Err(PersistFull::Stopped(_)) => {}
+            Err(PersistFull::Full(job)) => self.unsent_final_saves.push_back(UnsentFinalSave {
+                job: *job,
+                logged_at: now,
+            }),
         }
     }
 

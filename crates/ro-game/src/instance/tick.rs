@@ -83,13 +83,14 @@ impl Instance {
         self.begin_zone_tick(now);
         // A fresh search budget, and the ways searched off the tick (Phase 8 Task 18).
         self.steering.begin_tick();
-        self.refresh_area_rates(now);
+        // The area rates and the Sevenfold slots are the first steps of apply (R-ARCH-2), before this tick's effects.
         phase!("apply", self.apply(&mut effects));
         phase!("after_apply", {
             self.tell_helpers();
             self.finish_expiry_sweep(now);
             self.serve_rewards(now);
             self.serve_dungeons(now);
+            self.end_sessions_after_nation_change(now);
             self.serve_spins();
             self.show_walk_styles(now);
             self.show_sign_ins(now);

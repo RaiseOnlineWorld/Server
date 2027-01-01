@@ -138,6 +138,11 @@ pub struct BoardEntry {
     pub title: String,
     /// Whether it leads a party and looks for members; otherwise it looks for a party.
     pub is_leader: bool,
+    /// Its state on the board, as [`BoardAnswer::State`] tells the own one (`seek_open`): 1 it leads a party and
+    /// looks for members, 2 it looks for a party. The window of the build of 2026-12-23 reads `seek_open` on every
+    /// entry (`docs/phase-11/sweep-r1-r8-client-expected-shapes.md` R2); that the value is the entry's own state is
+    /// `guessed` (the read does not say what the window does with it).
+    pub seek_open: i32,
     /// What the party is for (`EFindPartyType`).
     pub purpose: i32,
     /// The index of the class looked for, 0 for every class.
@@ -458,6 +463,7 @@ fn entry_json(entry: &BoardEntry) -> Value {
         "zone_id": entry.zone_id,
         "zone": entry.zone,
         "current": format!("{members}/{places}"),
+        "seek_open": entry.seek_open,
     })
 }
 

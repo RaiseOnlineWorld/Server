@@ -6,9 +6,15 @@
 //! purchase of its own (`guessed`).
 //! Because each part rounds up, a purchase in parts never pays less tax than the whole, and the buyer
 //! always pays the listed price.
+//!
+//! **A king's title may waive it** (K412 (8); official king guide F 18550): a seller whose title grants
+//! `FreeAhTax` pays none in the marketplace, one whose title grants `FreeMerchantTax` none at a hired merchant
+//! ([`MarketRules::seller_percent`]). Content 1005 gives both to the Trader (title 13); `FreeAllTax` counts as both
+//! ([`ro_content::KingTitle::grants`]). The seller is who gets the price: the owner of a listing of goods, the giver of
+//! goods to a buy order. A waived sale has a tax of 0, so the castle owner's share of it is nothing.
 
-use ro_content::{CountKey, GoldKey, MechanicSettings, PercentKey};
-use ro_protocol::enums::ItemFlag;
+use ro_content::{CountKey, GoldKey, KingTitle, MechanicSettings, PercentKey};
+use ro_protocol::enums::{EExternalBonusTypes, ItemFlag};
 use ro_util::ZoneId;
 
 use crate::item::ItemInstance;
@@ -25,6 +31,10 @@ pub struct MarketRules {
     pub tax_percent: u32,
     /// The same at a hired merchant: 2 (`GameShopTax`).
     pub merchant_tax_percent: u32,
+    /// The hired-merchant tax a room's server replicates as `GameShopTax`: 3 (the official room servers of Land of
+    /// Despair and of the Snowball War; `MarketRoomMerchantTaxPercent`). Only the window shows it: a room has no
+    /// hired merchant.
+    pub room_merchant_tax_percent: u32,
     /// The most gold the open orders of one kind of a character ask for together: 2,100,000,000 (client
     /// text C9).
     pub total_max: i64,
@@ -66,6 +76,7 @@ impl Default for MarketRules {
         Self {
             tax_percent: 3,
             merchant_tax_percent: 2,
+            room_merchant_tax_percent: 3,
             total_max: 2_100_000_000,
             seller_level_min: 40,
             order_hours: 24,
@@ -112,6 +123,7 @@ impl MarketRules {
         Self {
             tax_percent: mechanics.percent(PercentKey::MarketTaxPercent),
             merchant_tax_percent: mechanics.percent(PercentKey::MarketMerchantTaxPercent),
+            room_merchant_tax_percent: mechanics.percent(PercentKey::MarketRoomMerchantTaxPercent),
             total_max: mechanics.gold(GoldKey::MarketTotalMax).0,
             seller_level_min: i32::try_from(count(CountKey::MarketSellerLevelMin))
                 .unwrap_or(default.seller_level_min),
@@ -159,6 +171,16 @@ impl MarketRules {
         }
     }
 
+    /// The rate a seller holding the king's title `title` pays for a line of a merchant (`in_stall`) or an order of
+    /// the marketplace: 0 when the title grants the privilege of that place ([`tax_waiver`]), else [`Self::percent`].
+    pub fn seller_percent(&self, in_stall: bool, title: Option<&KingTitle>) -> u32 {
+        if title.is_some_and(|title| title.grants(tax_waiver(in_stall))) {
+            0
+        } else {
+            self.percent(in_stall)
+        }
+    }
+
     /// The tax of `percent` for a sale of `total` gold: rounded up, never more than the total. `None` for a total no
     /// sale has.
     pub fn tax(total: i64, percent: u32) -> Option<i64> {
@@ -178,6 +200,16 @@ impl MarketRules {
         unit_price
             .checked_mul(i64::from(pieces))
             .filter(|total| *total <= self.total_max)
+    }
+}
+
+/// The privilege of a king's title that spares a seller the tax of a line of a merchant (`in_stall`,
+/// `FreeMerchantTax`) or of an order of the marketplace (`FreeAhTax`).
+pub fn tax_waiver(in_stall: bool) -> EExternalBonusTypes {
+    if in_stall {
+        EExternalBonusTypes::FreeMerchantTax
+    } else {
+        EExternalBonusTypes::FreeAhTax
     }
 }
 
@@ -235,6 +267,60 @@ mod tests {
             }
         }
         assert!(dearer > 0, "vacuum guard: rounding was met");
+    }
+
+    /// K412 (8): the Trader (both privileges, as content 1005 seeds it) and a title with `FreeAllTax` pay nothing in
+    /// either place; a title with one privilege pays in the other place; a title without one, or none, pays as before.
+    #[test]
+    fn a_title_waives_the_tax_of_the_place_it_names() {
+        use EExternalBonusTypes as Kind;
+        use ro_content::king_title::KingTitleRow;
+        use ro_content::{KingTitleId, KingTitleTable, TitleBonus};
+        const TRADER: i16 = 13;
+        const ALL: i16 = 3;
+        const AUCTION: i16 = 5;
+        const PLAIN: i16 = 2;
+        let row = |title| KingTitleRow {
+            title,
+            name: format!("Title {title}"),
+            required_class: None,
+            required_gender: None,
+        };
+        let privilege = |title, kind| {
+            let bonus = TitleBonus {
+                kind,
+                value: 1,
+                is_percent: false,
+            };
+            (title, bonus)
+        };
+        let table = KingTitleTable::new(
+            [TRADER, ALL, AUCTION, PLAIN].map(row),
+            [
+                privilege(TRADER, Kind::FreeAhTax),
+                privilege(TRADER, Kind::FreeMerchantTax),
+                privilege(ALL, Kind::FreeAllTax),
+                privilege(AUCTION, Kind::FreeAhTax),
+            ],
+            [],
+        )
+        .unwrap();
+        let title = |number| KingTitleId::from_stored(number).and_then(|id| table.title(id));
+        let rules = MarketRules::default();
+        let rates = |held| [false, true].map(|in_stall| rules.seller_percent(in_stall, held));
+        assert_eq!(
+            rates(None),
+            [3, 2],
+            "vacuum guard: no title pays both rates"
+        );
+        assert_eq!(rates(title(TRADER)), [0, 0]);
+        assert_eq!(rates(title(ALL)), [0, 0]);
+        assert_eq!(rates(title(AUCTION)), [0, 2]);
+        assert_eq!(rates(title(PLAIN)), [3, 2]);
+        assert_eq!(
+            [false, true].map(tax_waiver),
+            [Kind::FreeAhTax, Kind::FreeMerchantTax]
+        );
     }
 
     #[test]

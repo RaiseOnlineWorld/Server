@@ -136,7 +136,8 @@ pub fn payments(
         .definition(event)
         .and_then(|definition| definition.config.completion_reward_count())
         .map_or(0, std::num::NonZeroU8::get);
-    let drawn = pool::draw(events.rewards().pool(event), &inside, draws, rng);
+    let rounds = pool::rounds(draws, rng);
+    let drawn = pool::draw(events.rewards().pool(event), &inside, rounds, rng);
     let mut payments = Payments::default();
     for who in participants {
         let mut gifts = promises(events, event, who, rng);

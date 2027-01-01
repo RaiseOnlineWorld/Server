@@ -15,6 +15,7 @@ use ro_content::Content;
 use ro_content::NavMeshes;
 use ro_content::event::config::EventConfig;
 use ro_content::event::definition::{EventDefinition, RunMode};
+use ro_game::broken_pool::desk::PoolDesk;
 use ro_game::cash_shop::token::ShopKey;
 use ro_game::event::dungeon::port::{DungeonDesk, DungeonInput, DungeonStart};
 use ro_game::gm::{GmForward, GmNotice};
@@ -183,6 +184,8 @@ pub(crate) struct InstanceFactory {
     pub seal_desk: SealDesk,
     pub shop_key: ShopKey,
     pub rewards: RewardDesk,
+    /// The desk that reads the New Year pool of broken items (K412 (3)).
+    pub broken_pool: PoolDesk,
     pub interest: InterestTuning,
     pub gm_forward: mpsc::Sender<GmForward>,
     pub gm_notices: mpsc::Sender<GmNotice>,
@@ -237,6 +240,7 @@ impl InstanceFactory {
                 seal_desk: Some(self.seal_desk.clone()),
                 shop_key: Some(self.shop_key.clone()),
                 rewards: Some(self.rewards.clone()),
+                broken_pool: Some(self.broken_pool.clone()),
             },
         };
         let handle = spawn_zone_instance(
@@ -371,7 +375,7 @@ impl RoomSpawner for ServerRooms {
                     content_error(format!("zone {} has no default level", plan.zone.0))
                 })?,
         };
-        let setup = ZoneSetup::for_level(
+        let mut setup = ZoneSetup::for_level(
             &self.content,
             plan.zone,
             &level,
@@ -381,6 +385,8 @@ impl RoomSpawner for ServerRooms {
             self.spawned_actor_ids,
         )
         .map_err(|error| content_error(error.to_string()))?;
+        // A room's server replicates its own merchant tax (P11 follow-ups, sweep A).
+        setup.room_market_taxes(&self.content);
         if setup.world_settings.is_none() && setup.level_actors.is_empty() {
             return Err(content_error(format!(
                 "zone {} level {level} has no WorldSettings or placed actor",

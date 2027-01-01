@@ -357,6 +357,8 @@ impl Instance {
             self.push_progression_stats(id, change);
         }
         self.save_progression(id);
+        // The new level may let it enter an event whose notice it was not told (user 2026-12-31).
+        self.tell_notices_now_open(id);
     }
 
     /// Runs Task 22's stat recalc on player `id` (its level, stats and worn items); `None` when it

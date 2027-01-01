@@ -845,7 +845,7 @@ meaning = "OnClearMagicTrigger.TriggerClearType: which trigger state is cleared.
 unit = "code"
 range = "0..=255; the values the meaning names"
 value_source = "server: clear type"
-note = "Evidence (captured values removed): Lambda 0x1456304F0: dl=[cap+8] goes to stub 0x1454FB260, whose FName is L\"<text>\" (global 0x14C334A58, init 0x1412067A0). Param order: TriggerClearType:Byte, WhoIsCalled:Str, CallerSkillID:Int."
+note = "Evidence (captured values removed): Lambda 0x1456304F0: dl=[cap+8] goes to stub 0x1454FB260, whose FName is L\"<text>\" (global 0x14C334A58, init 0x1412067A0). Param order: TriggerClearType:Byte, WhoIsCalled:Str, CallerSkillID:Int. P11-061 (RE dc1bf1758, docs/phase-11/re-p11-061-magictrigger-enum-values.md on phase-4-item): the image has no EMagicTriggerClearType enum (TriggerClearType is a plain int property); the clears live in EMagicTriggerExecutionTypes' 100 and 200 bands, and this byte's value set is not read (the OnClearMagicTrigger handler decode or a recording), so the record stays unbuilt (R-PROTO-1)."
 
 [[opcode.sub_opcodes.fields]]
 name = "caller_skill_id"
@@ -897,18 +897,19 @@ sub_id = 0x04
 direction = "s2c"
 name = "magic_trigger_execute"
 phase = 11
-impl = "none"
-source = "tcp-field-matrix.json: MAGIC_TRIGGER_EXECUTE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x145647460. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured (offline section 2; G-P3-85); the execution types, the executed magic and the type bytes' values are open, and Task 25 sends only `magic_trigger_update_charge`. Take-back: a capture of a trigger skill (a Rogue's) that holds this sub-opcode moves it to the phase then in progress. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close)."
+impl = "implemented"
+source = "tcp-field-matrix.json: MAGIC_TRIGGER_EXECUTE (data/tcp-field-layouts/op78-op84-login-ping-guild-npc.json), handler 0x145647460. Status: never captured (D1); client disassembly at the handler address, 3/5 fields cite client code in their evidence; no layout rests on Node code alone. Owning phase 8 (K121 U-1, Phase 3 Task 42 final review, K171 (5), docs/phase-3/row-triage.md): moved pending evidence: never captured (offline section 2; G-P3-85); the execution types, the executed magic and the type bytes' values are open, and Task 25 sends only `magic_trigger_update_charge`. Take-back: a capture of a trigger skill (a Rogue's) that holds this sub-opcode moves it to the phase then in progress. Owning phase 9 (K383: moved from phase 8, open at its close; P9-533). Owning phase 11 (K408: moved from phase 9, open at its close). Built in phase 11 (BATCH23-P, P11-061; RE 115262544 and dc1bf1758, docs/phase-11/re-p11-061-seven-combat-records.md and re-p11-061-magictrigger-enum-values.md on phase-4-item): a trigger that fires and works is told to its owner with this record, after the reset of its charges (0x81/0x01), with the row's ExecuteType, the trigger base and the name of the unit the last counted hit met (instance::triggers; guessed: the moment, the receiver and the order were never captured)."
 status = "guessed"
 
 [[opcode.sub_opcodes.fields]]
 name = "trigger_exec_type"
 type = "u8"
-meaning = "OnExecuteMagicTrigger.TriggerExecType."
+enum = "EMagicTriggerExecutionTypes"
+meaning = "OnExecuteMagicTrigger.TriggerExecType: the EMagicTriggerExecutionTypes value of the trigger's row (MAGIC_TRIGGER.ExecuteType): the low digit the action (1 basic attack, 2 archer attack, 3 magic attack, 4 buff or debuff, 5 recover), the 100 band clears the target's charges first, the 200 band clears one's own first; 100 and 200 clear only."
 unit = "code"
-range = "0..=255; the values the meaning names"
-value_source = "server: execution type"
-note = "Evidence (captured values removed): Lambda 0x1456313E0: dl=[cap+8], then stub 0x1454FF7E0, whose FName is L\"<text>\" (global 0x14C334B50, init 0x141206B80). Param order: TriggerExecType:Byte, BaseTriggerNum:Int, TargetName:Str."
+range = "the values of EMagicTriggerExecutionTypes: 0..=5, 100..=105, 200..=205"
+value_source = "content.magic_trigger execution_type of the fired trigger"
+note = "Evidence (captured values removed): Lambda 0x1456313E0: dl=[cap+8], then stub 0x1454FF7E0, whose FName is L\"<text>\" (global 0x14C334B50, init 0x141206B80). Param order: TriggerExecType:Byte, BaseTriggerNum:Int, TargetName:Str. P11-061 (RE dc1bf1758, docs/phase-11/re-p11-061-magictrigger-enum-values.md on phase-4-item; corrects P11-016's reading of RE f5b0f6cc9): the image holds the reflected enum EMagicTriggerExecutionTypes (enumerator array 0x149ed1c00), and the live trigger struct types ExecuteType with it; the byte carries one of its values."
 
 [[opcode.sub_opcodes.fields]]
 name = "base_trigger_num"

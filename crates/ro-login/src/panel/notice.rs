@@ -49,6 +49,20 @@ pub(super) enum Notice {
     EmailMailsWait,
     /// The confirmation mail is on its way.
     EmailMailed,
+    /// A new 2FA secret waits for its first code (K412 (2)).
+    TwoFactorStarted,
+    /// 2FA is on.
+    TwoFactorEnabled,
+    /// 2FA is off.
+    TwoFactorDisabled,
+    /// The code of the pending secret is wrong.
+    WrongTwoFactorCode,
+    /// Too many wrong codes of the pending secret.
+    TwoFactorCodeWait,
+    /// A 2FA code is not six digits.
+    BadTwoFactorCode,
+    /// The server has no TOTP key: 2FA is not offered.
+    TwoFactorUnavailable,
     Failed(PanelFailure),
 }
 
@@ -66,6 +80,9 @@ impl Notice {
                 | Self::CharacterBack
                 | Self::CharacterCame
                 | Self::EmailMailed
+                | Self::TwoFactorStarted
+                | Self::TwoFactorEnabled
+                | Self::TwoFactorDisabled
         )
     }
 
@@ -169,6 +186,33 @@ impl Notice {
                 "A mail with a link went to the address. Open the link within 24 hours to confirm it; until then the account keeps no address. Look in the spam folder too.",
                 "Verdiğin adrese bağlantı içeren bir e-posta gönderildi. Onaylamak için bağlantıyı 24 saat içinde aç; o zamana kadar hesaba adres kaydedilmez. İstenmeyen klasörüne de bak.",
             ),
+            Self::TwoFactorStarted => fixed(
+                "A new 2FA key was made. Add it to your authenticator app and type the app's code below to switch 2FA on.",
+                "Yeni bir 2FA anahtarı oluşturuldu. Anahtarı doğrulama uygulamana ekle ve 2FA'yı açmak için uygulamanın gösterdiği kodu aşağıya yaz.",
+            ),
+            Self::TwoFactorEnabled => fixed(
+                "2FA is on. Locking and unlocking items in the game now asks its 6-digit code. Your game session was ended.",
+                "2FA açıldı. Oyunda eşya kilitleme ve kilit açma artık 6 haneli kodu ister. Oyundaki oturumun kapatıldı.",
+            ),
+            Self::TwoFactorDisabled => fixed(
+                "2FA is off. Locking and unlocking items asks the item protection password again.",
+                "2FA kapatıldı. Eşya kilitleme ve kilit açma yeniden eşya koruma şifresini ister.",
+            ),
+            Self::WrongTwoFactorCode => fixed(
+                "The code is wrong. Check that your phone's clock is right and type the code the app shows now.",
+                "Kod yanlış. Telefonunun saatinin doğru olduğundan emin ol ve uygulamanın şu an gösterdiği kodu yaz.",
+            ),
+            Self::TwoFactorCodeWait => fixed(
+                "Too many wrong codes. Try again in an hour.",
+                "Çok fazla yanlış kod girildi. Bir saat sonra tekrar dene.",
+            ),
+            Self::BadTwoFactorCode => {
+                fixed("A 2FA code has 6 digits.", "2FA kodu 6 rakamdan oluşur.")
+            }
+            Self::TwoFactorUnavailable => fixed(
+                "Two-factor authentication is not available on this server.",
+                "İki aşamalı doğrulama bu sunucuda kullanılamıyor.",
+            ),
             Self::Failed(failure) => match failure {
                 PanelFailure::AccountGone => {
                     fixed("Please log in again.", "Lütfen tekrar giriş yap.")
@@ -183,9 +227,22 @@ impl Notice {
                     wait,
                 ),
                 PanelFailure::SealWait(wait) => waiting(
-                    "Too many wrong item protection passwords.",
-                    "Çok fazla yanlış eşya koruma şifresi girildi.",
+                    "Too many wrong item protection passwords or 2FA codes.",
+                    "Çok fazla yanlış eşya koruma şifresi veya 2FA kodu girildi.",
                     wait,
+                ),
+                PanelFailure::WrongTwoFactorCode(wait) if wait.is_zero() => fixed(
+                    "The 2FA code is wrong or was used already. Nothing was changed.",
+                    "2FA kodu yanlış veya daha önce kullanılmış. Hiçbir şey değiştirilmedi.",
+                ),
+                PanelFailure::WrongTwoFactorCode(wait) => waiting(
+                    "The 2FA code is wrong or was used already.",
+                    "2FA kodu yanlış veya daha önce kullanılmış.",
+                    wait,
+                ),
+                PanelFailure::TwoFactorChanged => fixed(
+                    "The 2FA stands differently by now. Look at this page again.",
+                    "2FA'nın durumu değişti. Bu sayfaya yeniden bak.",
                 ),
                 PanelFailure::NoSealPassword => fixed(
                     "This account has no item protection password yet. It is created in the game when you protect your first item.",

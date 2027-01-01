@@ -5,8 +5,13 @@
 //!
 //! The character is always the one the clan socket verified, never a name or id from the client. The claim
 //! names a row by its number: it is looked up among the rows the windows would list now, so a row of another
-//! character, a claimed row read before and a row too old never reach the instance as unclaimed; the instance
-//! checks it again, and the database takes the mark once.
+//! character, a claimed row read before and a row of an earlier month never reach the instance as unclaimed;
+//! the instance checks it again, and the database takes the mark once and puts the item into the claimer's
+//! Auction House box.
+//!
+//! What is listed (official forum F 31073, 2026-10-29): the last [`LISTED`] (100) items, kept in the month of now;
+//! the list starts again on the first day of each month ([`RecoveryCalendar`], with the server's daily reset
+//! minute and zone).
 //!
 //! The clan socket calls it through [`ro_social::RecoveryWindows`]
 //! (`docs/phase-9/re-k319-item-recovery-reclamation.md`): the Gift of Reclamation window lists the items lost in
@@ -27,7 +32,7 @@ use ro_content::ContentHandle;
 use ro_db::{DbError, RecoverableItem, RecoverableItems, RecoverableSource};
 use ro_game::instance::InstanceInput;
 use ro_game::item_recovery::{
-    ClaimOrder, ClaimRefusal, ClaimReply, LISTED, ReclaimTerms, kept_after, reclaim_terms,
+    ClaimOrder, ClaimRefusal, ClaimReply, LISTED, ReclaimTerms, RecoveryCalendar, reclaim_terms,
 };
 use ro_game::world::WorldHandle;
 use ro_social::{BuyRefusal, RecoveryClaim, RecoveryEntry, RecoveryWindow, RecoveryWindows};
@@ -74,34 +79,39 @@ pub struct RecoveryDesk<W: RecoveryWorld, R: RecoverableItems> {
     /// The content of now: the recovery rows that make a lost item reclaimable (K341 (3)).
     content: ContentHandle,
     clock: Arc<dyn Clock>,
+    /// When the month served begins (F 31073).
+    calendar: RecoveryCalendar,
 }
 
 impl<W: RecoveryWorld, R: RecoverableItems> RecoveryDesk<W, R> {
-    /// The desk over `world`, the kept items `items`, the content `content` and the injected clock.
+    /// The desk over `world`, the kept items `items`, the content `content`, the injected clock and the month
+    /// of the settings `calendar`.
     pub fn new(
         world: Arc<W>,
         items: Arc<R>,
         content: ContentHandle,
         clock: Arc<dyn Clock>,
+        calendar: RecoveryCalendar,
     ) -> Self {
         Self {
             world,
             items,
             content,
             clock,
+            calendar,
         }
     }
 
-    /// The oldest time served now (exclusive).
-    fn kept_after(&self) -> Result<Timestamp, DbError> {
+    /// The start of the month served now (inclusive).
+    fn kept_since(&self) -> Result<Timestamp, DbError> {
         Timestamp::from_millisecond(self.clock.unix_millis())
             .ok()
-            .and_then(kept_after)
+            .and_then(|now| self.calendar.served_since(now))
             .ok_or(DbError::StoredValue("server clock"))
     }
 
-    /// What the window of `source` lists for `character` now: the newest [`LISTED`] rows still served,
-    /// claimed ones included.
+    /// What the window of `source` lists for `character` now: the newest [`LISTED`] rows kept in the month
+    /// served, claimed ones included.
     ///
     /// # Errors
     /// The database's.
@@ -110,13 +120,13 @@ impl<W: RecoveryWorld, R: RecoverableItems> RecoveryDesk<W, R> {
         character: CharacterId,
         source: RecoverableSource,
     ) -> Result<Vec<RecoverableItem>, DbError> {
-        let after = self.kept_after()?;
-        self.items.kept(character, source, after, LISTED).await
+        let since = self.kept_since()?;
+        self.items.kept(character, source, since, LISTED).await
     }
 
     /// The rows the Item-recovery window lists for `character` now, each with the terms of its reclaim (`None`
-    /// for a sold row): the sold rows and the lost rows that have a recovery row (K341 (3)), newest first, at
-    /// most [`LISTED`].
+    /// for a sold or thrown-away row): the sold rows, the thrown-away rows (K412 (1); F 31073 lists the items
+    /// deleted or sold) and the lost rows that have a recovery row (K341 (3)), newest first, at most [`LISTED`].
     ///
     /// # Errors
     /// The database's.
@@ -125,12 +135,14 @@ impl<W: RecoveryWorld, R: RecoverableItems> RecoveryDesk<W, R> {
         character: CharacterId,
     ) -> Result<Vec<(RecoverableItem, Option<ReclaimTerms>)>, DbError> {
         let sold = self.list(character, RecoverableSource::Sold).await?;
+        let thrown = self.list(character, RecoverableSource::ThrownAway).await?;
         let lost = self
             .list(character, RecoverableSource::LostInUpgrade)
             .await?;
         let content = self.content.snapshot();
         let mut rows: Vec<(RecoverableItem, Option<ReclaimTerms>)> = sold
             .into_iter()
+            .chain(thrown)
             .map(|row| (row, None))
             .chain(lost.into_iter().filter_map(|row| {
                 let terms = reclaim_terms(&content.item_services, &row)?;
@@ -194,6 +206,7 @@ fn entry(row: &RecoverableItem, terms: Option<&ReclaimTerms>) -> RecoveryEntry {
         amount: row.kept.item.amount,
         price: terms.map_or(row.kept.price, |terms| terms.fee.0),
         claimed: row.claimed_at.is_some(),
+        kind: row.kept.source.code(),
     }
 }
 
@@ -280,7 +293,9 @@ mod tests {
         DbError, ItemRune, KeptItem, NewItemRow, RecoverableItem, RecoverableItems,
         RecoverableSource,
     };
-    use ro_game::item_recovery::{ClaimOrder, ClaimRefusal, ClaimReply, LISTED, ReclaimTerms};
+    use ro_game::item_recovery::{
+        ClaimOrder, ClaimRefusal, ClaimReply, LISTED, ReclaimTerms, RecoveryCalendar,
+    };
     use ro_protocol::enums::ItemFlag;
     use ro_util::{CharacterId, ClientBuild, Gold, ItemId, ManualClock};
 
@@ -288,9 +303,10 @@ mod tests {
 
     use super::{RecoveryDesk, RecoveryWorld, buy_refusal};
 
-    /// The clock: 1,800,000,000 s; seven days before it, the oldest time served.
+    /// The clock: 1,800,000,000 s (2027-01-15 08:00 UTC); the month served began at the daily reset of the game
+    /// day dated the first, 2027-01-01 19:00 UTC (22:00 Turkish time; F 31073).
     const NOW_S: i64 = 1_800_000_000;
-    const SEVEN_DAYS_S: i64 = 604_800;
+    const MONTH_START_S: i64 = 1_798_830_000;
     const HERO: CharacterId = CharacterId(10);
 
     /// An item without a recovery row.
@@ -301,6 +317,8 @@ mod tests {
     const FEE: i64 = 50_000;
     /// The guessed price a lost row is kept with: never what its reclaim costs.
     const KEPT_PRICE: i64 = 300;
+    /// The price of a thrown-away row (decided, K412 (1)).
+    const THROWN_PRICE: i64 = 1_000_000;
 
     fn at(second: i64) -> Timestamp {
         Timestamp::from_second(second).unwrap()
@@ -389,17 +407,18 @@ mod tests {
             &self,
             character: CharacterId,
             source: RecoverableSource,
-            kept_after: Timestamp,
+            kept_since: Timestamp,
             limit: i64,
         ) -> impl Future<Output = Result<Vec<RecoverableItem>, DbError>> + Send {
             self.reads
                 .lock()
                 .unwrap()
-                .push((character, source, kept_after, limit));
+                .push((character, source, kept_since, limit));
             let rows = self
                 .rows
                 .iter()
-                .filter(|r| character == HERO && r.kept.source == source && r.kept_at > kept_after)
+                .filter(|r| character == HERO && r.kept.source == source && r.kept_at >= kept_since)
+                .take(usize::try_from(limit).unwrap())
                 .cloned()
                 .collect();
             async move { Ok(rows) }
@@ -458,6 +477,7 @@ mod tests {
             }),
             content(),
             Arc::new(ManualClock::new(NOW_S * 1_000)),
+            RecoveryCalendar::default(),
         )
     }
 
@@ -474,7 +494,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn a_window_lists_its_source_since_seven_days_at_most_fifty() {
+    async fn a_window_lists_its_source_of_this_month_at_most_one_hundred() {
         let desk = desk(Plays::Nowhere);
         let sold = desk.list(HERO, RecoverableSource::Sold).await.unwrap();
         assert_eq!(sold, [row(5, RecoverableSource::Sold)]);
@@ -489,19 +509,71 @@ mod tests {
                 reclaimable(7, 1_800)
             ]
         );
-        assert_eq!(LISTED, 50);
+        assert_eq!(LISTED, 100, "F 31073: the last 100 items");
         assert_eq!(
             *desk.items.reads.lock().unwrap(),
             [
-                (HERO, RecoverableSource::Sold, at(NOW_S - SEVEN_DAYS_S), 50),
+                (HERO, RecoverableSource::Sold, at(MONTH_START_S), 100),
                 (
                     HERO,
                     RecoverableSource::LostInUpgrade,
-                    at(NOW_S - SEVEN_DAYS_S),
-                    50
+                    at(MONTH_START_S),
+                    100
                 ),
             ]
         );
+    }
+
+    /// F 31073: the list starts again on the first day of each month.
+    #[tokio::test]
+    async fn a_row_of_last_month_is_not_served_after_the_first() {
+        let mut last_month = row(5, RecoverableSource::Sold);
+        last_month.kept_at = at(MONTH_START_S - 1);
+        let mut first_moment = row(8, RecoverableSource::Sold);
+        first_moment.kept_at = at(MONTH_START_S);
+        let desk = desk_of(
+            Plays::Answers(ClaimReply::Claimed),
+            vec![last_month, first_moment.clone()],
+        );
+        assert_eq!(
+            desk.buyable(HERO).await.unwrap(),
+            [(first_moment, None)],
+            "the row kept at the first moment of the month is served, the one before it is not"
+        );
+        assert_eq!(
+            desk.claim(HERO, 5).await,
+            ClaimReply::Refused(ClaimRefusal::NotKept),
+            "last month's row never reaches the instance"
+        );
+        assert_eq!(desk.world.orders.lock().unwrap().len(), 0);
+        assert_eq!(
+            desk.claim(HERO, 8).await,
+            ClaimReply::Claimed,
+            "vacuum guard"
+        );
+    }
+
+    /// F 31073: the last 100 items; the 101st is not listed.
+    #[tokio::test]
+    async fn the_window_lists_one_hundred_items() {
+        let many: Vec<_> = (0..101)
+            .map(|n| {
+                let mut sold = row(300 + n, RecoverableSource::Sold);
+                sold.kept_at = at(NOW_S - 1_000 - n);
+                sold
+            })
+            .collect();
+        let desk = desk_of(Plays::Answers(ClaimReply::Claimed), many);
+        let rows = desk.buyable(HERO).await.unwrap();
+        assert_eq!(rows.len(), 100);
+        assert_eq!(rows.first().map(|(r, _)| r.id), Some(300), "the newest");
+        assert_eq!(rows.last().map(|(r, _)| r.id), Some(399));
+        assert_eq!(
+            desk.claim(HERO, 400).await,
+            ClaimReply::Refused(ClaimRefusal::NotKept),
+            "the 101st, the oldest, is not listed"
+        );
+        assert_eq!(desk.claim(HERO, 399).await, ClaimReply::Claimed);
     }
 
     #[tokio::test]
@@ -517,24 +589,100 @@ mod tests {
             "the lost row 6 has no recovery row: not listed"
         );
 
-        // At most fifty, the newest of both sources.
+        // At most a hundred, the newest of both sources.
         let mut many = Vec::new();
-        for n in 0..30 {
+        for n in 0..60 {
             let mut sold = row(100 + n, RecoverableSource::Sold);
             sold.kept_at = at(NOW_S - 1_000 - 2 * n);
             many.push(sold);
             many.push(reclaimable(200 + n, 1_001 + 2 * n));
         }
         let rows = desk_of(Plays::Nowhere, many).buyable(HERO).await.unwrap();
-        assert_eq!(rows.len(), 50);
+        assert_eq!(rows.len(), 100);
         assert_eq!(
             rows.iter().take(4).map(|(r, _)| r.id).collect::<Vec<_>>(),
             [100, 200, 101, 201]
         );
         assert_eq!(
             rows.last().map(|(r, _)| r.id),
-            Some(224),
-            "the 25th of each"
+            Some(249),
+            "the 50th of each"
+        );
+    }
+
+    /// K412 (1): a thrown-away row of [`PLAIN`] kept `ago_s` seconds ago, at its flat price.
+    fn thrown(id: i64, ago_s: i64) -> RecoverableItem {
+        let mut row = row(id, RecoverableSource::ThrownAway);
+        row.kept.sale_price = 0;
+        row.kept.price = THROWN_PRICE;
+        row.kept_at = at(NOW_S - ago_s);
+        row
+    }
+
+    /// F 31073 and K412 (1): the Item-recovery window lists the thrown-away rows beside the sold ones, newest first,
+    /// within the month and the 100; a buy of one goes to the instance without terms (its own price, 1,000,000)
+    /// and its item lands in the Auction House box like a sold one's.
+    #[tokio::test]
+    async fn a_thrown_away_row_is_listed_beside_the_sold_ones_and_bought_for_one_million() {
+        let mut last_month = thrown(9, 0);
+        last_month.kept_at = at(MONTH_START_S - 1);
+        let rows = vec![
+            row(5, RecoverableSource::Sold),
+            thrown(8, 600),
+            row(6, RecoverableSource::LostInUpgrade),
+            last_month,
+        ];
+        let desk = desk_of(Plays::Answers(ClaimReply::Claimed), rows);
+        assert_eq!(
+            desk.buyable(HERO).await.unwrap(),
+            [
+                (thrown(8, 600), None),
+                (row(5, RecoverableSource::Sold), None)
+            ],
+            "the thrown-away row of last month is not listed, nor the lost row without a recovery row"
+        );
+        assert_eq!(
+            desk.rows(HERO.0, RecoveryWindow::ItemRecovery).await,
+            Some(vec![
+                RecoveryEntry {
+                    id: 8,
+                    item_id: PLAIN,
+                    amount: 1,
+                    price: THROWN_PRICE,
+                    claimed: false,
+                    kind: RecoverableSource::ThrownAway.code(),
+                },
+                RecoveryEntry {
+                    id: 5,
+                    item_id: PLAIN,
+                    amount: 1,
+                    price: KEPT_PRICE,
+                    claimed: false,
+                    kind: RecoverableSource::Sold.code(),
+                },
+            ])
+        );
+        assert_eq!(
+            desk.rows(HERO.0, RecoveryWindow::FailedPool).await,
+            Some(vec![RecoveryEntry {
+                id: 6,
+                item_id: PLAIN,
+                amount: 1,
+                price: KEPT_PRICE,
+                claimed: false,
+                kind: RecoverableSource::LostInUpgrade.code(),
+            }]),
+            "the Gift of Reclamation pool lists only losses"
+        );
+        assert_eq!(desk.claim(HERO, 8).await, ClaimReply::Claimed);
+        assert_eq!(
+            *desk.world.orders.lock().unwrap(),
+            [(HERO, thrown(8, 600), None)]
+        );
+        assert_eq!(
+            desk.claim(HERO, 9).await,
+            ClaimReply::Refused(ClaimRefusal::NotKept),
+            "last month's thrown-away row never reaches the instance"
         );
     }
 
@@ -589,12 +737,18 @@ mod tests {
     #[tokio::test]
     async fn the_clan_socket_sees_each_window_its_rows_as_entries() {
         let desk = desk(Plays::Nowhere);
+        // Rows 5 sold; 6 and 7 lost in an upgrade (`type` 1 and 2).
         let seen = |id: i64, item_id: i32, price: i64, claimed: bool| RecoveryEntry {
             id,
             item_id,
             amount: 1,
             price,
             claimed,
+            kind: if id == 5 {
+                RecoverableSource::Sold.code()
+            } else {
+                RecoverableSource::LostInUpgrade.code()
+            },
         };
         assert_eq!(
             desk.rows(HERO.0, RecoveryWindow::ItemRecovery).await,

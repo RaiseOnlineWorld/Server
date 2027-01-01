@@ -22,6 +22,8 @@ mod refused;
 mod session_end;
 mod shape;
 mod sio;
+mod skill_bar;
+mod stat_preset;
 mod subevent;
 mod tickets;
 pub mod tls;
@@ -40,7 +42,7 @@ use tokio_rustls::TlsAcceptor;
 
 pub use actor::{ActorDirectory, ClanCharacter, NoActors, SessionKey};
 pub use auction::{
-    MarketGood, MarketList, MarketSeller, MarketService, MarketSlot, registration_hash,
+    ChatSalt, MarketGood, MarketList, MarketSeller, MarketService, MarketSlot, registration_hash,
 };
 pub use chat::binding::{
     ChatDirectory, ChatGroup, ChatHandshake, ChatIdentity, ChatScope, NoChatDirectory,
@@ -54,13 +56,18 @@ pub use chat::notice::{
 pub use chat::presence::{Presence, PresenceSink, PresenceUpdate};
 pub use clan::ClanSockets;
 pub use clan::boss::{BossAsk, BossDesk, BossRoom};
+pub use clan::castle_tax::{
+    CastleTaxDesk, CastleTaxMove, CastleTaxRequest, CastleTaxRow, CastleTaxShown,
+};
 pub use clan::games::{GameDesk, LuckyAnswer};
 pub use clan::king::KingDesk;
 pub use clan::service::{
-    ApplicationView, Asked, BuildingBonus, BuildingEffect, BuildingView, CapePay, CapeShelf,
-    CapeView, ClanAct, ClanAmounts, ClanForm, ClanGood, ClanMemberView, ClanMoney, ClanRole,
-    ClanSearch, ClanService, ClanTerms, ClanView, ClanYard, Construction, Need,
+    ApplicationView, Asked, BankLog, BankLogRow, BankMove, BuildingBonus, BuildingEffect,
+    BuildingView, CapePay, CapeShelf, CapeView, ClanAct, ClanAmounts, ClanForm, ClanGood,
+    ClanMemberView, ClanMoney, ClanRole, ClanSearch, ClanService, ClanTerms, ClanView, ClanYard,
+    Construction, Need,
 };
+pub use clan::sevenfold::{GateInfo as SevenfoldGateView, SevenfoldDesk};
 pub use clan::{king, lucky, spin};
 pub use companions::{
     BoardAnswer, BoardAsk, BoardDraft, BoardEntry, BoardFilter, CompanionDesk, CompanionSockets,
@@ -72,6 +79,8 @@ pub use config::{
 pub use recovery::{BuyRefusal, RecoveryClaim, RecoveryEntry, RecoveryWindow, RecoveryWindows};
 pub use session_end::SessionSockets;
 pub use sio::MAX_MESSAGE_BYTES;
+pub use skill_bar::{SkillBarDesk, SkillBarProfile, SkillBarRefusal, SkillBarShortcut};
+pub use stat_preset::{PresetRefusal, PresetStats, StatPreset, StatPresetDesk};
 pub use tickets::{TicketDesk, TicketLine, TicketNote, TicketRefusal, TicketThread};
 pub use tls::{TlsConfig, TlsError};
 pub use violation::{REPORT_QUEUE, SocialReport, SocialViolation, VIOLATIONS_TOTAL};
@@ -167,6 +176,8 @@ pub struct SocialServer {
     reports: Option<mpsc::Receiver<SocialReport>>,
     recovery: recovery::RecoverySlot,
     tickets: tickets::TicketSlot,
+    skill_bars: skill_bar::SkillBarSlot,
+    stat_presets: stat_preset::StatPresetSlot,
     mutes: MuteSink,
     companions: CompanionSockets,
     clans: ClanSockets,
@@ -228,12 +239,15 @@ impl SocialServer {
                     market: market.clone(),
                     directory: Arc::clone(&directory),
                     lookups: Arc::new(std::sync::Mutex::new(cfg.rate())),
+                    salt: cfg.chat_salt.clone(),
                 },
             },
         );
         let (clan_layer, clan_io) = sio::socket_io();
         let recovery: recovery::RecoverySlot = Arc::new(std::sync::OnceLock::new());
         let tickets: tickets::TicketSlot = Arc::new(std::sync::OnceLock::new());
+        let skill_bars: skill_bar::SkillBarSlot = Arc::new(std::sync::OnceLock::new());
+        let stat_presets: stat_preset::StatPresetSlot = Arc::new(std::sync::OnceLock::new());
         let clan_slot = clan::ClanSlot::default();
         let clans = ClanSockets::new(clan_io.clone(), clan_slot.clone());
         let desk = companions::DeskSlot::default();
@@ -265,6 +279,8 @@ impl SocialServer {
                 reports,
                 recovery: Arc::clone(&recovery),
                 tickets: Arc::clone(&tickets),
+                skill_bars: Arc::clone(&skill_bars),
+                stat_presets: Arc::clone(&stat_presets),
                 companions: desk,
                 clans: clan_slot,
                 market: market.clone(),
@@ -312,6 +328,8 @@ impl SocialServer {
             reports: Some(reports_rx),
             recovery,
             tickets,
+            skill_bars,
+            stat_presets,
             mutes: links.mutes,
             companions,
             clans,
@@ -369,6 +387,22 @@ impl SocialServer {
     pub fn open_tickets(&self, desk: Arc<dyn TicketDesk>) {
         if self.tickets.set(desk).is_err() {
             tracing::warn!("the ticket window was opened already, a second desk is ignored");
+        }
+    }
+
+    /// Opens the skill bar profiles of the clan socket (`character-shortcuts`, F 20690, RE-3.1) over `desk`: until then
+    /// their requests are answered as errors. The first call counts; a later one is ignored (logged).
+    pub fn open_skill_bars(&self, desk: Arc<dyn SkillBarDesk>) {
+        if self.skill_bars.set(desk).is_err() {
+            tracing::warn!("the skill bar profiles were opened already, a second desk is ignored");
+        }
+    }
+
+    /// Opens the stat presets of the clan socket (`character-shortcuts` with `action` `stats`, K415 (3)) over `desk`:
+    /// until then their requests are answered as errors. The first call counts; a later one is ignored (logged).
+    pub fn open_stat_presets(&self, desk: Arc<dyn StatPresetDesk>) {
+        if self.stat_presets.set(desk).is_err() {
+            tracing::warn!("the stat presets were opened already, a second desk is ignored");
         }
     }
 

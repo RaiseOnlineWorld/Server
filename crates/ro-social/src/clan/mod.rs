@@ -5,13 +5,15 @@
 //! exactly the character its `character_id` claims, with its clan. The members and the changes of a clan are
 //! [`seat`]'s (Phase 6 Task 11), its buildings and donations [`buildings`]' (Task 12b), over the
 //! [`service::ClanService`] the server puts in. The lucky draw and the spin board are [`games`]' (Phase 7 Tasks 28
-//! and 30b), the kingdom window is [`king`]'s (Task 36), the clan boss [`boss`]'s (Task 11c).
+//! and 30b), the kingdom window is [`king`]'s (Task 36), the clan boss [`boss`]'s (Task 11c), the Sevenfold gate [`sevenfold`]'s (BATCH18-G).
 //! `item-failed-pool` and `item-recovery` go to [`crate::recovery`] (K319), `clan-tickets` to
-//! [`crate::tickets`] (K301 (3)). An event the catalog refuses on purpose ends before all of them
-//! ([`crate::refused`]). `nation-change` is [`nation`]'s (K384 (5)). Every other clan event is logged by name
+//! [`crate::tickets`] (K301 (3)), `character-shortcuts` to [`crate::skill_bar`] (F 20690, RE-3.1). An event
+//! the catalog refuses on purpose ends before all of them ([`crate::refused`]). `nation-change` is [`nation`]'s (K384 (5)). The Clan Bank log window's `clan-bank` is [`bank_log`]'s (P11-034). The castle tax window's `cdw` is [`castle_tax`]'s (P11-104). Every other clan event is logged by name
 //! and ignored: its keys, or those of its answer, are not known (R-PROTO-1).
 
+mod bank_log;
 mod buildings;
+pub mod castle_tax;
 pub mod games;
 mod nation;
 mod rename;
@@ -23,6 +25,7 @@ mod wire;
 pub mod boss;
 pub mod king;
 pub mod lucky;
+pub mod sevenfold;
 pub mod spin;
 
 use std::sync::{Arc, Mutex, OnceLock, PoisonError};
@@ -54,6 +57,8 @@ use crate::listener::PeerAddr;
 use crate::recovery::{self, RecoverySeat, RecoverySlot};
 use crate::refused::RefusedEvents;
 use crate::sio::{self, SioTap};
+use crate::skill_bar::{self, SkillBarSeat, SkillBarSlot};
+use crate::stat_preset::StatPresetSlot;
 use crate::tickets::{self, TicketSeat, TicketSlot};
 use crate::violation::{Reports, SocialViolation};
 
@@ -87,6 +92,10 @@ pub(crate) struct ClanState {
     pub recovery: RecoverySlot,
     /// The ticket desk of the server, once it opened it (K301 (3)).
     pub tickets: TicketSlot,
+    /// The skill bar profiles of the server, once it opened them (F 20690, RE-3.1).
+    pub skill_bars: SkillBarSlot,
+    /// The stat presets of the server, once it opened them (K415 (3)).
+    pub stat_presets: StatPresetSlot,
     /// Who answers for the friends and the party board (Phase 6 Tasks 8 and 14).
     pub companions: DeskSlot,
     /// Who answers for the clans (Phase 6 Task 11).
@@ -183,6 +192,10 @@ async fn on_connect(socket: SocketRef, state: Arc<ClanState>) {
     let handler_bound = Arc::clone(&bound);
     let recovery_seat = Arc::new(RecoverySeat::new(Arc::clone(&state.recovery)));
     let ticket_seat = Arc::new(TicketSeat::new(Arc::clone(&state.tickets)));
+    let skill_bar_seat = Arc::new(SkillBarSeat::new(
+        Arc::clone(&state.skill_bars),
+        Arc::clone(&state.stat_presets),
+    ));
     let seat = Arc::new(Seat::new(state.companions.clone()));
     let handler_seat = Arc::clone(&seat);
     let clan_seat = Arc::new(ClanSeat::new(
@@ -199,6 +212,7 @@ async fn on_connect(socket: SocketRef, state: Arc<ClanState>) {
             let bound = Arc::clone(&handler_bound);
             let recovery_seat = Arc::clone(&recovery_seat);
             let ticket_seat = Arc::clone(&ticket_seat);
+            let skill_bar_seat = Arc::clone(&skill_bar_seat);
             let seat = Arc::clone(&handler_seat);
             let clan_seat = Arc::clone(&handler_clan_seat);
             let refused = Arc::clone(&refused);
@@ -234,6 +248,15 @@ async fn on_connect(socket: SocketRef, state: Arc<ClanState>) {
                         return;
                     }
                     tickets::on_event(&tap, &socket, payload, bound.get(), &ticket_seat).await;
+                    return;
+                }
+                if skill_bar::takes(&event) {
+                    if !skill_bar_seat.in_time(&socket)
+                        || !still_plays(&bound, &clan_seat, &socket).await
+                    {
+                        return;
+                    }
+                    skill_bar::on_event(&tap, &socket, payload, bound.get(), &skill_bar_seat).await;
                     return;
                 }
                 if Seat::takes(&event) {
@@ -329,7 +352,8 @@ async fn on_connect(socket: SocketRef, state: Arc<ClanState>) {
     }
 }
 
-/// Whether the session of a verified socket still plays its character (P9-603): the item windows, the tickets,
+/// Whether the session of a verified socket still plays its character (P9-603): the item windows, the tickets, the
+/// skill bar profiles,
 /// the friends and the board act for the character of the handshake, so each of their requests asks again, as the
 /// clan requests do. A socket that was never verified passes; its request is refused by its own handler.
 async fn still_plays(

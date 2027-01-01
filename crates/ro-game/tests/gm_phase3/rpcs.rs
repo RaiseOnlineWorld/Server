@@ -271,7 +271,11 @@ fn phase3_gm_rpcs_round_trip_and_malformed_ones_are_refused() {
             plain: true,
         }),
         Some(GmCall::GetUserInventory { name: ali() }),
-        Some(GmCall::NotOffered(NotOffered::Reward)),
+        Some(GmCall::GiveReward {
+            name: ali(),
+            kind: 1,
+            amount: 100,
+        }),
         Some(GmCall::AddAttackDamage {
             name: ali(),
             damage: 10,

@@ -438,6 +438,18 @@ impl UpgradeTable {
             .collect()
     }
 
+    /// The +1 form of `item` (K412 (3), the New Year pool of broken items): the item of its ladder at grade 1; a refined
+    /// item goes down its refined steps, is restored to its plain form at the first one (`+7.1` → `+7`, guessed for
+    /// the pool) and goes on down. `None` when its ladder reaches no plain +1.
+    pub fn first_grade(&self, item: ItemId) -> Option<ItemId> {
+        self.results.first_grade(item)
+    }
+
+    /// The grade in the name of `def` (`Sunshard (+7.2)` is 7); 0 for a name without one.
+    pub fn grade(def: &ItemDef) -> i32 {
+        graded_name(&def.item.name).map_or(0, |name| name.grade)
+    }
+
     /// Whether `item` is a shard that some upgrade takes.
     pub fn is_shard(&self, item: ItemId) -> bool {
         self.shards.contains(&item)

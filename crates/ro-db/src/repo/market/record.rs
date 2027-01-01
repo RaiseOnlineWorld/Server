@@ -47,6 +47,18 @@ pub enum ClaimReason {
     Expired,
     /// Half of the gold a removed clan member donated (K227 (1)).
     ClanRefund,
+    /// A prize of a lucky draw round (K409 (9): official, the Auction House inbox).
+    LuckyDraw,
+    /// What a called-off lucky draw round gives back (K409 (9)).
+    LuckyDrawRefund,
+    /// An item bought back from the item recovery: it arrives through the Auction House box (official forum
+    /// F 31073, 2026-10-29; `crate::RecoveryWrite::Claim`).
+    Recovered,
+    /// Gold a king sent from the treasury (official F 18550; WP-2.2, K412 (5)).
+    KingdomGift,
+    /// Castle tax gold the leader of the owner clan took in the castle tax window (P11-104; that it waits in the box
+    /// is `guessed`).
+    CastleTax,
 }
 
 impl ClaimReason {
@@ -58,6 +70,11 @@ impl ClaimReason {
             Self::Cancelled => 3,
             Self::Expired => 4,
             Self::ClanRefund => 5,
+            Self::LuckyDraw => 6,
+            Self::LuckyDrawRefund => 7,
+            Self::Recovered => 8,
+            Self::KingdomGift => 9,
+            Self::CastleTax => 10,
         }
     }
 
@@ -69,6 +86,11 @@ impl ClaimReason {
             Self::Cancelled,
             Self::Expired,
             Self::ClanRefund,
+            Self::LuckyDraw,
+            Self::LuckyDrawRefund,
+            Self::Recovered,
+            Self::KingdomGift,
+            Self::CastleTax,
         ]
         .into_iter()
         .find(|reason| reason.code() == code)

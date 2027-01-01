@@ -526,6 +526,7 @@ impl<R: ClanRepo + 'static> Owner for Clans<R> {
             ClanCommand::ReadAgain => own().into_iter().collect(),
             ClanCommand::Donate { .. }
             | ClanCommand::DonateMaterial { .. }
+            | ClanCommand::DestroyMaterial(_)
             | ClanCommand::Upgrade(_)
             | ClanCommand::Repair(_)
             | ClanCommand::ActivateBonus(_)
@@ -577,6 +578,7 @@ impl<R: ClanRepo + 'static> Owner for Clans<R> {
             ClanCommand::DonateMaterial { item, count } => {
                 self.donate_material(by, item, count, at)
             }
+            ClanCommand::DestroyMaterial(item) => self.destroy_material(by, item, at),
             ClanCommand::Upgrade(building) => self.upgrade(by, building, at),
             ClanCommand::Repair(building) => self.repair(by, building, at),
             ClanCommand::ActivateBonus(kind) => self.activate(by, kind, at),

@@ -53,6 +53,7 @@ pub mod animal;
 pub mod appearance;
 pub mod audit;
 pub mod awake;
+pub mod broken_pool;
 pub mod buff;
 pub mod captcha;
 pub mod cash_shop;
