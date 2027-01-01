@@ -12,6 +12,8 @@ Mapping: [`../mapping/king_event.toml`](../mapping/king_event.toml). Treasury: [
 The king guide F 18550: XP, gold and battle point events (active) and gathering XP and crafting XP events (passive);
 the amount by a slider; each lasts at most 3 hours; paid from the treasury. The prices and the ranges are not known
 (RE-2.4): they are mechanic settings (guessed). Kept so that a restart keeps a running event.
+An event still running when a new reign begins runs to its end, and the new king cannot start a second one of its
+kind meanwhile (K424 (2)): the server reads the running events of every reign of the nation (`KingdomRepo::running_events`).
 
 | Column | Type | Meaning | Null | Status |
 |---|---|---|---|---|

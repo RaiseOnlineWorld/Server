@@ -146,3 +146,70 @@ async fn a_nation_change_is_stamped_on_the_account() {
         "no such clan"
     );
 }
+
+/// K424 (2) (review r2-lifecycle-4): a king's event still running when a new reign begins runs to its end, so the
+/// running events are read for every reign of the nation, not only the newest.
+#[tokio::test]
+async fn an_event_of_the_last_reign_runs_on_in_the_new_one() {
+    /// Catalog enum `Nation`: the other nation.
+    const ELMORAD: i32 = 2;
+    let w = world().await;
+    let elections = KingElectionRepo::new(w.db.pool().clone());
+    let kingdoms = KingdomRepo::new(w.db.pool().clone());
+    let king = w.character("King", 0).await;
+    let first = elections.start(KARUS, &times(0)).await.unwrap().unwrap();
+    assert!(
+        elections
+            .close(first, Some(king), Some(&times(24 * HOUR)), at(3 * HOUR))
+            .await
+            .unwrap()
+    );
+    let event = StoredKingEvent {
+        kind: 1,
+        value: 20,
+        price: 30,
+        starts_at: at(26 * HOUR),
+        ends_at: at(29 * HOUR),
+    };
+    assert!(
+        kingdoms
+            .start_event(first, &event, at(26 * HOUR))
+            .await
+            .unwrap()
+            .is_some()
+    );
+    let second = elections.open().await.unwrap()[0].id;
+    assert!(
+        elections
+            .close(second, None, None, at(27 * HOUR))
+            .await
+            .unwrap()
+    );
+    assert_eq!(
+        kingdoms.kingdoms().await.unwrap()[0].election,
+        second,
+        "vacuum guard: the new reign is the nation's kingdom"
+    );
+    assert_eq!(
+        kingdoms.events(second, at(28 * HOUR)).await.unwrap(),
+        [],
+        "vacuum guard: the new reign itself started nothing"
+    );
+    assert_eq!(
+        kingdoms.running_events(KARUS, at(28 * HOUR)).await.unwrap(),
+        [event]
+    );
+    assert_eq!(
+        kingdoms
+            .running_events(ELMORAD, at(28 * HOUR))
+            .await
+            .unwrap(),
+        [],
+        "the other nation's kingdom has none"
+    );
+    assert_eq!(
+        kingdoms.running_events(KARUS, at(29 * HOUR)).await.unwrap(),
+        [],
+        "it ends at its end"
+    );
+}

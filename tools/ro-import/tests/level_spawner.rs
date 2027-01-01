@@ -357,7 +357,7 @@ async fn spawn_totals(pool: &PgPool) {
     // build 2026-12-23 (P9-460): 30 levels with the new L_HaddarLighlandsNew, 2,064 BP_SpawnerSlot_C (12-04:
     // 1,891), 99 spawners with a pointList (97), 1,466 of their entries without a radius (1,444), 2,334 points
     // without a yaw (2,159)
-    let cases: [(&str, i64); 13] = [
+    let cases: [(&str, i64); 14] = [
         // spawn_point.md: 29 levels in 12-04; export v9 adds L_CastleDefenceWar (the castle war's crystal and doors;
         // Titan's Arena of v10 had its boss point already)
         (
@@ -405,10 +405,17 @@ async fn spawn_totals(pool: &PgPool) {
             "SELECT count(*) FROM content.spawn_point WHERE yaw IS NULL",
             2334 + 4 + 5,
         ),
-        // spawn_point.md: 43 disabled slots and the two event NPCs, 9 final bosses; entry status by IsLoadDB (246 spawners)
+        // spawn_point.md: 43 disabled slots and the two event NPCs, 9 final bosses; entry status by IsLoadDB (246 spawners).
+        // K423 (4): the monuments and portals outside the Death Valley zone are off: Arden Valley's monument and the two
+        // portals of each of Haddar's and Hagard's four levels.
         (
             "SELECT count(*) FROM content.spawn_point WHERE NOT is_enabled",
-            43 + 2,
+            43 + 2 + 1 + 4 * 2,
+        ),
+        (
+            "SELECT count(*) FROM content.spawn_point WHERE NOT is_enabled \
+             AND spawner_class IN ('monomentSpawner_C', 'PortalTimeSpawner_C')",
+            1 + 4 * 2,
         ),
         (
             "SELECT count(*) FROM content.spawn_point WHERE is_final_boss",

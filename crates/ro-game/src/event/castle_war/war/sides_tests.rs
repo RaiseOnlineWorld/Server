@@ -327,3 +327,35 @@ fn nobody_fights_in_the_preparation_and_after_the_end() {
     war.advance(at(70));
     assert_eq!(view_of(&war).side_of(side(WOLVES, None)), None);
 }
+
+/// K424 (5): when the clan that holds the castle disbands during the war, its former allies outside the first places of
+/// the ranking are put out, as with an alliance change; a former ally of the ranking stays and attacks.
+#[test]
+fn a_disbanded_owners_former_allies_outside_the_ranking_are_put_out() {
+    let ranked_ally = WarClan {
+        place: Some(3),
+        ..clan(BEARS, Some(OWNER))
+    };
+    let mut war = war(Some(OWNER));
+    war.enter(Some(clan(OWNER, Some(OWNER))), false).unwrap();
+    war.enter(Some(unranked_former_ally()), false).unwrap();
+    war.enter(Some(ranked_ally), false).unwrap();
+    war.enter(Some(clan(WOLVES, None)), false).unwrap();
+    assert!(war.advance(at(10)));
+    assert!(
+        war.defends(&unranked_former_ally()),
+        "vacuum guard: the ally defends"
+    );
+    assert_eq!(war.take_put_out(), [], "vacuum guard: nobody is out yet");
+    war.owner_disbanded();
+    assert_eq!(war.take_put_out(), [OWNER_ALLY]);
+    assert!(!war.captured(OWNER_ALLY, at(12)), "it takes no part");
+    assert_eq!(
+        war.enter(Some(unranked_former_ally()), false),
+        Err(WarRefusal::Rank)
+    );
+    assert!(
+        war.captured(BEARS, at(13)),
+        "a former ally of the ranking attacks"
+    );
+}

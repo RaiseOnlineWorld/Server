@@ -14,7 +14,51 @@ use crate::event::castle_war::war::{WarClan, WarEnd};
 use crate::event::message::EventInput;
 use crate::instance::InstanceId;
 
+/// The next clan the clans' owner tells as disbanded; never ends while nobody tells any.
+pub(super) async fn heard_disband(
+    disbands: &mut Option<tokio::sync::mpsc::UnboundedReceiver<ClanId>>,
+) -> Option<ClanId> {
+    match disbands {
+        Some(disbands) => disbands.recv().await,
+        None => std::future::pending().await,
+    }
+}
+
 impl EventService {
+    /// `clan` was disbanded (K425 (b)): when it owns the castle of the running war, the castle is free and the clans of
+    /// its side outside the ranking are put out ([`CastleWar::owner_disbanded`], K424 (5)), as when an alliance
+    /// changes. A castle nobody destroys in that war stays without an owner at its end ([`Self::end_war_when_over`]).
+    ///
+    /// [`CastleWar::owner_disbanded`]: crate::event::castle_war::war::CastleWar::owner_disbanded
+    ///
+    /// Outside a war (K426) the castle of a disbanded owner has no owner until the next war: its row is written without
+    /// one, as the end of a war writes its winner ([`Self::write_owner`]), and its share of the tax goes to nobody.
+    pub(super) async fn clan_disbanded(&mut self, clan: ClanId) {
+        if self.world_events.war_owner_disbanded(clan) {
+            tracing::info!(
+                clan_id = clan.0,
+                "the castle's owner was disbanded during the war: the castle is free"
+            );
+            self.put_out_clans().await;
+            return;
+        }
+        if self.castle.clan != Some(clan) || self.world_events.war_runs() {
+            return;
+        }
+        let Some((war_event, zone)) = self.castle_row else {
+            tracing::warn!(
+                clan_id = clan.0,
+                "the disbanded owner's castle has no known row: the owner stays"
+            );
+            return;
+        };
+        tracing::info!(
+            clan_id = clan.0,
+            "the castle's owner was disbanded: the castle has no owner until the next war"
+        );
+        self.write_owner(war_event, zone, None).await;
+    }
+
     /// A war that is over ends its run; its winner owns the castle, written before the run ends.
     pub(super) async fn end_war_when_over(&mut self) {
         let Some((ticket, war_event, zone, end)) = self.world_events.war_over() else {
@@ -76,6 +120,7 @@ impl EventService {
                     clan: winner,
                     alliance,
                 };
+                self.castle_row = Some((war_event, zone));
                 // From now on the winner gets the share of the tax (Task 23b, P9-491).
                 self.tax_owner_changed(war_event, key, winner);
             }
@@ -111,8 +156,8 @@ impl EventService {
         }
     }
 
-    /// The clans the war took no part of any more (an owner's player brought another alliance than the stored one):
-    /// every instance sends their players out of its zone.
+    /// The clans the war took no part of any more (an owner's player brought another alliance than the stored one, or
+    /// the owner's clan was disbanded): every instance sends their players out of its zone.
     async fn put_out_clans(&mut self) {
         let clans = self.world_events.war_put_out();
         if clans.is_empty() {

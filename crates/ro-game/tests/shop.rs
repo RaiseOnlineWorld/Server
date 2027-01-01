@@ -55,6 +55,8 @@ mod content_change;
 mod error_texts;
 #[path = "shop/gates.rs"]
 mod gates;
+#[path = "shop/kingdom_tax.rs"]
+mod kingdom_tax;
 #[path = "shop/prices.rs"]
 mod prices;
 #[path = "shop/purchases.rs"]
@@ -170,7 +172,15 @@ fn content() -> Content {
 
 /// [`content`] with the item rows `defs`.
 fn content_of(defs: Vec<ItemDef>) -> Content {
-    let mut builder = common::content_builder(common::dorion());
+    // Hagard Castle as a zone of its own, for the kingdom's tax (WP-2.2, `shop/kingdom_tax.rs`); its instance in these
+    // tests runs Dorion's level ([`shop_in`]). It gets no level row, as Exile Island in `bank.rs`: a level loaded by
+    // two zones makes a same-zone gate destination ambiguous.
+    let hagard = ro_content::ZoneDefinition {
+        zone_id: zone_join::HAGARD,
+        zone_name: "Hagard Castle".to_owned(),
+        ..common::dorion()
+    };
+    let mut builder = common::content_builder(common::dorion()).zone(hagard);
     for d in defs {
         builder = builder.item_base(base(d.item.item_id)).item_def(d.clone());
         if ![UNLISTED, TEST_CAPE, NEGATIVE_PRICE].contains(&d.item.item_id) {
@@ -265,10 +275,21 @@ impl ro_game::world::TransferPort for UnansweredTransfers {
 /// A joined player with 1000 gold and an empty inventory, 5 m from the merchant; the test shop
 /// `test_shop_open`; World never answers a zone transfer.
 async fn shop_with(test_shop_open: bool) -> Shop {
+    shop_at(test_shop_open, zone_join::DORION).await
+}
+
+/// [`shop`] in the zone `zone`: Dorion's level, with `zone`'s rules.
+async fn shop_in(zone: ZoneId) -> Shop {
+    shop_at(true, zone).await
+}
+
+async fn shop_at(test_shop_open: bool, zone: ZoneId) -> Shop {
     let recorder = PrometheusBuilder::new().build_recorder();
     let metrics = recorder.handle();
     let (persist, jobs) = PersistHandle::unattached(NonZeroUsize::new(64).unwrap());
-    let h = Harness::new_using(setup(), &tuning(128, 0), Some(&recorder), move |deps| {
+    let mut setup = setup();
+    setup.zone = zone;
+    let h = Harness::new_using(setup, &tuning(128, 0), Some(&recorder), move |deps| {
         deps.session.content = Arc::new(content());
         deps.persist = persist;
         deps.items.serials = Some(Box::new(CountingSerials::starting_at(5_000)));

@@ -165,6 +165,10 @@ impl<C: CharacterRepo + 'static> World<C> {
                 self.end_account(account, cause);
                 let _ = reply.send(Ok(()));
             }
+            Request::EndAccountAfterClanNationChange { account, reply } => {
+                self.end_account_after_clan_nation_change(account);
+                let _ = reply.send(Ok(()));
+            }
             Request::KickAccountCharacter { account, reply } => {
                 self.kick_account_character(account, reply);
             }

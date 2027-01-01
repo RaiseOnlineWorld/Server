@@ -264,3 +264,51 @@ async fn a_zone_change_before_the_session_end_saves_in_dorion_and_ends_the_sessi
     let end = session_end(&mut ends).await;
     assert_eq!((end.character, end.cause), (s.h.character, "kicked"));
 }
+
+/// K423 (6), K391 (2): World drops an online member of a clan that moved to the other nation, telling the instance of
+/// the change first. A member standing on a map of the nation left is saved in Dorion at the new nation's town, as the
+/// database put the clan's other characters there; one standing elsewhere is saved where it stands.
+#[tokio::test]
+async fn a_clan_nation_change_saves_a_member_on_its_old_nations_map_in_dorion() {
+    use ro_game::instance::{InstanceInput, LeaveReason};
+    for (zone, moved) in [(2000, true), (7000, false)] {
+        let mut s = with(NATION_SCROLL).await;
+        s.player_mut().zone = ZoneId(zone);
+        let before = s.player().unit.position;
+        let character = s.player().character;
+        let notice = InstanceInput::ClanNationChanged {
+            character,
+            admission: s.h.admission,
+        };
+        s.h.inbound.try_send(notice).unwrap();
+        s.leave(LeaveReason::Replaced);
+        s.h.tick();
+        assert!(s.h.instance.player(s.h.viewer).is_none(), "{zone}");
+        let saved = final_save(&mut s);
+        if moved {
+            assert_eq!(
+                (saved.zone_id, saved.channel, saved.position),
+                (7000, Some(1), dorion_town(&s, Nation::Elmorad))
+            );
+        } else {
+            assert_eq!(
+                (saved.zone_id, saved.position),
+                (zone, before),
+                "vacuum guard: not on a map of the nation left"
+            );
+        }
+    }
+}
+
+/// Without the notice, the same leave saves the member where it stands: the notice moves it (vacuum guard).
+#[tokio::test]
+async fn a_replaced_leave_alone_saves_a_member_where_it_stands() {
+    use ro_game::instance::LeaveReason;
+    let mut s = with(NATION_SCROLL).await;
+    s.player_mut().zone = ZoneId(2000);
+    let before = s.player().unit.position;
+    s.leave(LeaveReason::Replaced);
+    s.h.tick();
+    let saved = final_save(&mut s);
+    assert_eq!((saved.zone_id, saved.position), (2000, before));
+}

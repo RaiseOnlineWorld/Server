@@ -92,7 +92,7 @@ A guessed column is ours: the client defines nothing for it.
 ## 5. Open questions
 
 - What happens to the balances of a disbanded clan was question U10 of the plan; K273 (4) answered it: a clan whose treasury holds gold (or whose Clan Bank holds coins or items) cannot be disbanded, so no gold is lost. Its other balances (battle points, cash, action points) the repository still loses, with a diary row each.
-- The values of `application_type` are the selected index of the client's combo box: 0 Join (an applicant who meets the level and battle points joins at once), 1 Request (the leader accepts; the default), 2 Decline (no applications) (RE-2.2, phase-4/re e04f8ab25, 2026-12-29; catalog facts `socketio.clan.application_type`; built by WP-2.4). This answers the `application_type` half of question R2.
+- The values of `application_type` are the selected index of the client's combo box: 0 Join (an applicant who meets the level and battle points joins at once), 1 Request (the leader accepts; the default), 2 Decline (no applications) (RE-2.2, phase-4/re e04f8ab25, 2026-12-29; catalog facts `socketio.clan.application_type`; built by WP-2.4). This answers the `application_type` half of question R2. A clan founded in game before Phase 11 stored 0 from the old default, which then meant nothing; game migration 1046 turns those clans into Request (K424 (1)).
 - Answered: the wire's `Flag` is an `EClanTypeFlag`, a plain byte of 8 bits with no enum attached (`docs/phase-4/re-live-batch2-20261223.md` P6-R6b; P9-298, G-P6-03 closed); the recorded clan has 1.
 - The grade of a clan without a Main Hall is in no source; the caller gives it.
 

@@ -727,6 +727,19 @@ async fn scene_taxed(
     content: Arc<Content>,
     taxes: Option<mpsc::UnboundedReceiver<ro_game::event::castle_war::tax::CollectedTax>>,
 ) -> Scene {
+    scene_told(f, runs, rounds, hunts, content, taxes, None).await
+}
+
+/// [`scene_taxed`] that also hears the clans' disbands from `disbands` (K425 (b), K426).
+async fn scene_told(
+    f: Fixture,
+    runs: Arc<Runs>,
+    rounds: Arc<Rounds>,
+    hunts: Arc<Hunts>,
+    content: Arc<Content>,
+    taxes: Option<mpsc::UnboundedReceiver<ro_game::event::castle_war::tax::CollectedTax>>,
+    disbands: Option<mpsc::UnboundedReceiver<ro_util::ClanId>>,
+) -> Scene {
     let races = Arc::new(collection_race::Races::default());
     let (events, inbox) = EventDirectorHandle::channel();
     let service = EventService::boot(
@@ -743,6 +756,7 @@ async fn scene_taxed(
             lucky_news: None,
             castle_war_news: None,
             taxes,
+            disbands,
             seeds: Box::new(StdRng::seed_from_u64(6)),
             boxes: None,
             scripts: Arc::new(DataOnlyEvents),

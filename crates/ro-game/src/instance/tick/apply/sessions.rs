@@ -42,6 +42,10 @@ impl Instance {
                     ),
                 }
             }
+            Effect::ClanNationChanged {
+                character,
+                admission,
+            } => self.clan_nation_changed(character, admission),
             Effect::KickNotice {
                 character,
                 admission,

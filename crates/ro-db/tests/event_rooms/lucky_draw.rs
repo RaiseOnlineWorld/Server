@@ -7,7 +7,8 @@ use ro_db::market::{ClaimContent, ClaimReason};
 use ro_db::{
     BoxLine, FinishRound, ItemRepo, ItemRepoError, ItemRune, LuckyDrawRepo, LuckyResult,
     LuckyTicket, MARKET_CLAIM_CONTAINER, MarketRepo, NewItemRow, PendingReward, PendingRewardRepo,
-    PgItemRepo, PgMarketRepo, PgPendingRewardRepo, RewardWrite, StoredRound, TicketRow,
+    PgItemRepo, PgMarketRepo, PgPendingRewardRepo, RewardContent, RewardItem, RewardSource,
+    RewardWrite, StoredRound, TicketRow,
 };
 
 use super::rewards::txn;
@@ -360,4 +361,114 @@ async fn seeded_lucky_draw_rows_name_their_status() {
     .execute(pool)
     .await;
     assert!(refused.is_err(), "a draw without a status was stored");
+}
+
+/// Fills the My Orders box (container 101) of `character` with `items` filler items in slots 0 up, serials from `first`.
+async fn fill_box(w: &World, character: CharacterId, first: i64, items: i32) {
+    let (container, _) = MARKET_CLAIM_CONTAINER;
+    let last = first + i64::from(items) - 1;
+    // runtime: test support (K81). The item's key to its slot is checked at the commit.
+    sqlx::raw_sql(sqlx::AssertSqlSafe(format!(
+        "BEGIN; \
+         INSERT INTO game.item_instance (item_serial, item_id, amount) \
+         SELECT s, {SEEDED}, 1 FROM generate_series({first}::int8, {last}::int8) AS s; \
+         INSERT INTO game.inventory_slot (item_serial, container, character_id, slot_number) \
+         SELECT s, {container}, {character}, (s - {first})::int4 \
+         FROM generate_series({first}::int8, {last}::int8) AS s; \
+         COMMIT;",
+        character = character.0,
+    )))
+    .execute(w.db.pool())
+    .await
+    .unwrap();
+}
+
+/// The entries of the player's My Orders box as stored: gold and the item serial, by entry.
+async fn entries(w: &World, character: CharacterId) -> Vec<(i64, Option<i64>)> {
+    // runtime: test support (K81)
+    sqlx::query_as(
+        "SELECT gold, item_serial FROM game.market_claim WHERE character_id = $1 ORDER BY market_claim_id",
+    )
+    .bind(character.0)
+    .fetch_all(w.db.pool())
+    .await
+    .unwrap()
+}
+
+/// Review lens-tests-1 (`guessed`, lucky_box.rs): a winner whose My Orders box has no free slot gets the prize item in
+/// the pending reward store (it comes to the bag), with its item, pieces, duration and end; the gold of the same prize
+/// is an entry of the box all the same, and no item is made in the box. Vacuum guard: the same prize for a winner with
+/// one free slot lands in the box.
+#[tokio::test]
+async fn a_prize_item_for_a_full_box_waits_in_the_pending_store() {
+    let h = box_hall().await;
+    seed_item(&h.w).await;
+    let (full, roomy) = (
+        h.w.character("Full", 1_000).await,
+        h.w.character("Roomy", 1_000).await,
+    );
+    assert!(h.buy(full, 1).await && h.buy(roomy, 1).await);
+    let (_, slots) = MARKET_CLAIM_CONTAINER;
+    fill_box(&h.w, full, 8_800_000, slots).await;
+    fill_box(&h.w, roomy, 8_900_000, slots - 1).await;
+    h.draws.close_sales(h.run, at(END)).await.unwrap();
+    let ends = at(90_000);
+    let prize = |serial| {
+        BoxLine::Item(Box::new(NewItemRow {
+            serial,
+            item_id: SEEDED,
+            amount: 3,
+            duration: 7,
+            remaining_rental_time: 0,
+            expires_at: Some(ends),
+            item_flag: 2,
+            is_test_shop_item: false,
+            runes: [ItemRune::default(); 4],
+        }))
+    };
+    let drawn = LuckyResult::Drawn {
+        method: 2,
+        seed: [7; 32],
+        winners: vec![(full, 1), (roomy, 2)],
+    };
+    let mut finish = h.finish(drawn, &[]);
+    finish.payouts = vec![
+        (full, vec![prize(7_700_001), BoxLine::Gold(5)]),
+        (roomy, vec![prize(7_700_002), BoxLine::Gold(6)]),
+    ];
+    assert!(h.draws.finish(&finish).await.unwrap());
+
+    // The full box: the gold is an entry, the item waits for the bag as it was drawn.
+    assert_eq!(entries(&h.w, full).await, [(5, None)]);
+    let waiting: Vec<(RewardSource, RewardContent)> = h
+        .waiting(full)
+        .await
+        .into_iter()
+        .map(|reward| (reward.source, reward.content))
+        .collect();
+    let expected = RewardContent::Item(RewardItem {
+        item: ItemId(SEEDED),
+        count: 3,
+        duration: 7,
+        remaining_rental_time: 0,
+        expiration_time: i32::try_from(ends.as_second()).unwrap(),
+        flag: 2,
+    });
+    assert_eq!(waiting, [(RewardSource::LuckyDraw, expected)]);
+    // runtime: test support (K81)
+    let made: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM game.item_instance WHERE item_serial = $1")
+            .bind(7_700_001_i64)
+            .fetch_one(h.w.db.pool())
+            .await
+            .unwrap();
+    assert_eq!(made, 0, "no item is made in a full box");
+
+    // One free slot: the item lands in the box under its serial, nothing waits.
+    assert_eq!(
+        entries(&h.w, roomy).await,
+        [(0, Some(7_700_002)), (6, None)],
+        "vacuum guard"
+    );
+    assert_eq!(h.waiting(roomy).await, []);
 }

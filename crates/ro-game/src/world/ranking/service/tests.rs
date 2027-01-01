@@ -321,14 +321,21 @@ impl RankingLedger for Memory {
         ready(newest.into_values().collect())
     }
 
+    /// The events of every reign of `nation` that have not ended, as ro-db's `running_events`.
     fn king_events(
         &self,
-        election: i64,
+        nation: i32,
         now: Timestamp,
     ) -> RankingFuture<'_, Vec<ro_db::StoredKingEvent>> {
         let table = self.0.lock().unwrap();
+        let of_nation = |election: i64| {
+            table
+                .kingdoms
+                .iter()
+                .any(|kingdom| kingdom.election == election && kingdom.nation == nation)
+        };
         let events = table.king_events.iter();
-        let running = events.filter(|(of, event)| *of == election && event.ends_at > now);
+        let running = events.filter(|(of, event)| of_nation(*of) && event.ends_at > now);
         ready(running.map(|(_, event)| *event).collect())
     }
 
@@ -1125,6 +1132,97 @@ async fn the_new_king_rules_the_new_reigns_treasury_at_once() {
         gold_of(1),
         TREASURY_AFTER_ELECTION.0 - LEFT_BY_THE_LAST_REIGN
     );
+}
+
+/// K424 (2) (review r2-lifecycle-4): a king's event still running when a new reign begins runs to its end; the new king
+/// cannot start a second one of the same kind meanwhile, and may once it ended.
+#[tokio::test]
+async fn the_last_kings_event_runs_to_its_end_in_the_new_reign() {
+    use crate::world::ranking::kingdom::{KingEventKind, KingdomBoard};
+    use jiff::SignedDuration;
+    const WHEN_READ: Duration = Duration::from_secs(86_400 + 570);
+    let mut s = voting().await;
+    let read_at = wall(&*s.clock)
+        .checked_add(SignedDuration::try_from(WHEN_READ).unwrap())
+        .unwrap();
+    // The last reign's king started an experience event shortly before the count; it ends three hours later.
+    let started = read_at.checked_sub(SignedDuration::from_mins(5)).unwrap();
+    let ends_at = started.checked_add(SignedDuration::from_hours(3)).unwrap();
+    {
+        let mut table = s.memory.0.lock().unwrap();
+        table.kingdoms.push(ro_db::StoredKingdom {
+            election: 0,
+            nation: 1,
+            tax_percent: 0,
+            gold: 1_000_000_000,
+        });
+        table.king_events.push((
+            0,
+            ro_db::StoredKingEvent {
+                kind: KingEventKind::Experience.code(),
+                value: 20,
+                price: 100_000_000,
+                starts_at: started,
+                ends_at,
+            },
+        ));
+    }
+    // One vote for the rival, so the count crowns it and a new reign begins (an election without a vote crowns
+    // nobody; as the treasury test).
+    let vote = KingAsk::Vote { candidate: RIVAL };
+    let voted = s.service.answer_king(CharacterId(3), vote).await.unwrap();
+    assert!(matches!(voted, KingAnswer::Done(_)), "{voted:?}");
+    let running_xp = |answer: KingAnswer| {
+        let KingAnswer::KingEvents(views) = answer else {
+            panic!("{answer:?}");
+        };
+        views
+            .iter()
+            .find(|view| view.offer.kind == KingEventKind::Experience)
+            .and_then(|view| view.running)
+    };
+    s.passes(WHEN_READ).await;
+    let before = s.service.answer_king(HERO, KingAsk::KingEvents).await;
+    assert_eq!(
+        running_xp(before.unwrap()),
+        Some((20, ends_at)),
+        "vacuum guard: the last reign's event is read"
+    );
+    s.passes(Duration::from_secs(30)).await;
+    assert_eq!(
+        s.memory.0.lock().unwrap().crowned,
+        [(1, Some(RIVAL))],
+        "vacuum guard: the count is made and a new reign begins"
+    );
+    // The kingdoms are read again with the count and once more a minute later: the event stays.
+    s.passes(kingdom::TAX_WRITE_INTERVAL).await;
+    let after = s.service.answer_king(RIVAL, KingAsk::KingEvents).await;
+    assert_eq!(running_xp(after.unwrap()), Some((20, ends_at)));
+    let board: Vec<Arc<KingdomBoard>> = std::iter::from_fn(|| s.hall.try_recv().ok())
+        .filter_map(|input| match input {
+            InstanceInput::Event(EventInput::Ranking(RankingInput::Kingdoms(board))) => Some(board),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        board.last().map(|board| board.lunaskar.events.len()),
+        Some(1),
+        "the instances keep the event"
+    );
+    let start = |id| KingAsk::StartEvent { id, value: 10 };
+    let xp = KingEventKind::Experience.code();
+    let second = s.service.answer_king(RIVAL, start(xp)).await.unwrap();
+    assert!(matches!(second, KingAnswer::Refused(_)), "{second:?}");
+    let other = KingEventKind::Gold.code();
+    let gold = s.service.answer_king(RIVAL, start(other)).await.unwrap();
+    assert!(
+        matches!(gold, KingAnswer::Done(_)),
+        "vacuum guard: the new king may start another kind; {gold:?}"
+    );
+    // Once the last king's event has ended, the new king may start one of its kind.
+    s.passes(Duration::from_secs(3 * 60 * 60)).await;
+    let later = s.service.answer_king(RIVAL, start(xp)).await.unwrap();
+    assert!(matches!(later, KingAnswer::Done(_)), "{later:?}");
 }
 
 /// Two characters of one account, of which the service has heard only one: the row decides, and the count has one vote.

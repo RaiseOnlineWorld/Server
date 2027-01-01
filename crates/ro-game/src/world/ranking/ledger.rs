@@ -131,13 +131,10 @@ pub trait RankingLedger: Send + Sync {
         Box::pin(std::future::ready(Ok(Vec::new())))
     }
 
-    /// The events of a reign that run at `now` or later ([`KingdomRepo::events`]).
-    fn king_events(
-        &self,
-        election: i64,
-        now: Timestamp,
-    ) -> RankingFuture<'_, Vec<StoredKingEvent>> {
-        let _ = (election, now);
+    /// The events of every reign of a nation (catalog enum `Nation`) that run at `now` or later: a king's event still
+    /// running when a new reign begins runs to its end (K424 (2); [`KingdomRepo::running_events`]).
+    fn king_events(&self, nation: i32, now: Timestamp) -> RankingFuture<'_, Vec<StoredKingEvent>> {
+        let _ = (nation, now);
         Box::pin(std::future::ready(Ok(Vec::new())))
     }
 
@@ -354,12 +351,8 @@ impl RankingLedger for PgRankingLedger {
         Box::pin(self.kingdoms.kingdoms())
     }
 
-    fn king_events(
-        &self,
-        election: i64,
-        now: Timestamp,
-    ) -> RankingFuture<'_, Vec<StoredKingEvent>> {
-        Box::pin(self.kingdoms.events(election, now))
+    fn king_events(&self, nation: i32, now: Timestamp) -> RankingFuture<'_, Vec<StoredKingEvent>> {
+        Box::pin(self.kingdoms.running_events(nation, now))
     }
 
     fn set_kingdom_tax(

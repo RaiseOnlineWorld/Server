@@ -150,11 +150,16 @@ pub(super) enum Request {
     GmSessions {
         reply: Reply<Vec<(AccountId, i32)>>,
     },
-    /// The account's password was changed (Phase 8 Task 12), or its clan moved to the other nation (K391 (2)).
+    /// The account's password was changed (Phase 8 Task 12), or another reason ends it.
     EndAccount {
         account: AccountId,
         /// Why, for the log.
         cause: &'static str,
+        reply: Reply<()>,
+    },
+    /// The clan of the account's character moved to the other nation (K391 (2), K423 (6)).
+    EndAccountAfterClanNationChange {
+        account: AccountId,
         reply: Reply<()>,
     },
     /// The account's newer login asks for the end of its stay in the game (K365).
@@ -1219,8 +1224,9 @@ impl WorldHandle {
         self.ask(|reply| Request::GmSessions { reply }).await
     }
 
-    /// [`Self::end_account`] for another reason, which `cause` names for the log: the clan of the account's
-    /// character moved to the other nation (K391 (2)), so its next entry loads the new identity.
+    /// [`Self::end_account`] for another reason, which `cause` names for the log (a GM switched the account's 2FA off,
+    /// its authority was changed in the database). A clan's nation change has its own call,
+    /// [`Self::end_account_after_clan_nation_change`].
     pub async fn end_account_because(
         &self,
         account: AccountId,
@@ -1232,6 +1238,18 @@ impl WorldHandle {
             reply,
         })
         .await
+    }
+
+    /// [`Self::end_account`] because the clan of the account's character moved to the other nation (K391 (2)), so its
+    /// next entry loads the new identity; its player leaves with its final save in Dorion when it stands on a map of
+    /// the nation left, as the database put the clan's other characters there (K423 (6)). Answered once no session of
+    /// before is good any more; the player may still be saving then.
+    pub async fn end_account_after_clan_nation_change(
+        &self,
+        account: AccountId,
+    ) -> Result<(), WorldError> {
+        self.ask(|reply| Request::EndAccountAfterClanNationChange { account, reply })
+            .await
     }
 
     /// Ends the stay of `account`'s character in the game (K365: one account, one character in the game; the

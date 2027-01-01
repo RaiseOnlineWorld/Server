@@ -4,7 +4,8 @@
 //! orderly stop. The rules of the ledger are in `event/castle_war/tax.rs`: gold may go missing, never appear.
 //!
 //! **Which castle.** The castle war whose row names the owner at the boot, or the war whose winner the service
-//! wrote at its end. Without an owner nothing is collected.
+//! wrote at its end. Without an owner nothing is collected: also after the owner's clan was disbanded outside a war
+//! (K426), until the next war has a winner.
 //!
 //! **Weekly** (K409 (7), PN 10.0.6: "the 3% tax share will be assigned to the winning clan on a weekly basis"): what
 //! the minute writes is the share not yet assigned; at the first minute of a new week of the event zone (Monday 00:00,

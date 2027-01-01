@@ -188,10 +188,10 @@ async fn sevenfolds_slots_are_the_seven_monsters_of_re_a7_in_spheres_of_200() {
     );
 }
 
-/// The level of each package: ground, the spawns that stand there today (field slots with complete rows, and Arden
-/// Valley's monument since K415 (10) gave Nation Crystal 65001 its row, content 1032; the guard towers since Phase 11
-/// BATCH21-M gave NPC 100000 its row, content 1040: 26 in Arden Valley, 37 in Sevenfold; the seasonal Santa Claus has
-/// no row), and the placed NPCs.
+/// The level of each package: ground, the spawns that stand there today (field slots with complete rows; the guard
+/// towers since Phase 11 BATCH21-M gave NPC 100000 its row, content 1040: 26 in Arden Valley, 37 in Sevenfold; Arden
+/// Valley's monument is off, since a monument stands only in the Death Valley zone, K423 (4); the seasonal Santa Claus
+/// has no row), and the placed NPCs.
 #[tokio::test]
 async fn every_package_level_boots_with_ground_and_its_spawns() {
     let (_db, c) = content().await;
@@ -200,7 +200,7 @@ async fn every_package_level_boots_with_ground_and_its_spawns() {
     // level, spawnable field slots, their bodies, placed NPCs
     for (level, slots, bodies, npcs) in [
         (NARUNGARD_LEVEL, 0, 0, 10),
-        (ARDEN_VALLEY_LEVEL, 7 + 1 + 26, 33 + 1 + 26, 6),
+        (ARDEN_VALLEY_LEVEL, 7 + 26, 33 + 26, 6),
         (EXILE_ISLAND_LEVEL, 0, 0, 2),
         (SEVENFOLD_LEVEL, 47 + 37, 47 + 37, 11),
     ] {
@@ -209,10 +209,11 @@ async fn every_package_level_boots_with_ground_and_its_spawns() {
             .level(level)
             .map_or(&[][..], |r| r.spawnable.as_slice());
         assert_eq!(spawnable.len(), slots, "{level}");
-        assert!(spawnable.iter().all(|p| matches!(
-            p.class,
-            SpawnerClass::FieldSlot | SpawnerClass::Monument | SpawnerClass::Tower
-        )));
+        assert!(
+            spawnable
+                .iter()
+                .all(|p| matches!(p.class, SpawnerClass::FieldSlot | SpawnerClass::Tower))
+        );
         let count: u32 = spawnable
             .iter()
             .flat_map(|p| p.entries.iter().map(|e| u32::from(e.count)))
@@ -236,7 +237,14 @@ async fn every_package_level_boots_with_ground_and_its_spawns() {
             .count()
     };
     assert_eq!(of(ARDEN_VALLEY_LEVEL, SpawnerClass::Tower), 26);
+    // K423 (4): Arden Valley's monument is there, switched off (content 1047, the seed's rule).
     assert_eq!(of(ARDEN_VALLEY_LEVEL, SpawnerClass::Monument), 1);
+    let monument_on = c
+        .spawns
+        .for_level(ARDEN_VALLEY_LEVEL)
+        .iter()
+        .any(|p| p.class == SpawnerClass::Monument && p.is_enabled);
+    assert!(!monument_on, "Arden Valley's monument is off");
     assert_eq!(of(SEVENFOLD_LEVEL, SpawnerClass::Tower), 37);
     assert_eq!(of(NARUNGARD_LEVEL, SpawnerClass::Boss), 1);
     // K390 (3), export v9: the castle war's crystal and four doors, and the Sevenfold monument of Death Valley.

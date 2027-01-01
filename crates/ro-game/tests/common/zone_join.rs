@@ -42,6 +42,9 @@ use tokio::sync::mpsc;
 use tokio_util::codec::{Decoder, Encoder};
 
 pub const DORION: ZoneId = ZoneId(crate::common::DORION);
+/// Hagard Castle, where a purchase from an NPC pays the king's tax of either nation (WP-2.2): a setup of this zone
+/// runs as its instance's zone.
+pub const HAGARD: ZoneId = ZoneId(4000);
 pub const ENDPOINT: EndpointId = EndpointId(1);
 pub const QUEUE: usize = 64;
 pub const TICK_HZ: u32 = 30;
@@ -592,8 +595,9 @@ async fn zone_with_player_in(
     let channel = ChannelNo::new(u16::try_from(setup.channel).unwrap()).unwrap();
     let def = InstanceDef {
         name: format!("Dorion {channel}"),
-        // Exile Island has rules by its zone; every other setup is Dorion's.
-        zone: if setup.zone == ro_game::jail::JAIL_ZONE {
+        // Exile Island and Hagard Castle have rules by their zone (the jail; the kingdom tax of WP-2.2, K412 (7));
+        // every other setup is Dorion's.
+        zone: if [ro_game::jail::JAIL_ZONE, HAGARD].contains(&setup.zone) {
             setup.zone
         } else {
             DORION

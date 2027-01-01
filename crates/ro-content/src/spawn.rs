@@ -128,7 +128,8 @@ impl SpawnerClass {
 
     /// Whether a point of this class stands with its level from the start and comes back after its entry's times, like a
     /// field slot of one body (K415 (10), user 2026-12-30): the Monument of Fate (`monomentSpawner_C`, Nation Crystal
-    /// 65001 of Death Valley and Arden Valley) and the portals (`PortalTimeSpawner_C`, Death Valley's Acid 65014, Lava
+    /// 65001 of Death Valley; Arden Valley's point is off, K423 (4): the seed and content 1047 switch every monument and
+    /// portal outside the Death Valley zone off) and the portals (`PortalTimeSpawner_C`, Death Valley's Acid 65014, Lava
     /// 65015 and Void 65016), on their `bossPoint_C`. A point stands only where its NPC can fight (content 1032 gives
     /// the four their rows). `guessed`: RE A8 says the monument is present from the level's load and re-registered on
     /// its RegTime; the portals' time window comes from the official server at run time and is not known, so they keep

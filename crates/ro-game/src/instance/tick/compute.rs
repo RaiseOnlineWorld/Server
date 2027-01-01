@@ -88,6 +88,13 @@ impl Instance {
                     admission: *admission,
                     reason: *reason,
                 }),
+                InstanceInput::ClanNationChanged {
+                    character,
+                    admission,
+                } => out.push(Effect::ClanNationChanged {
+                    character: *character,
+                    admission: *admission,
+                }),
                 InstanceInput::Tcp {
                     character,
                     admission,

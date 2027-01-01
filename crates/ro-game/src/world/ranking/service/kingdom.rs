@@ -94,7 +94,9 @@ fn event_of(stored: &StoredKingEvent) -> Option<KingEvent> {
 }
 
 impl RankingService {
-    /// Reads the kingdoms and their running events; at the boot and with every write of the taxes.
+    /// Reads the kingdoms and their running events; at the boot, with every write of the taxes and after each count.
+    /// The events are those of every reign of the nation: one still running when a new reign begins runs to its end,
+    /// and the new king cannot start a second one of its kind meanwhile (K424 (2), review r2-lifecycle-4).
     pub(super) async fn load_kingdoms(&mut self) -> Result<(), DbError> {
         let now = wall(&*self.deps.clock);
         let mut reigns = BTreeMap::new();
@@ -105,7 +107,7 @@ impl RankingService {
             let events = self
                 .deps
                 .ledger
-                .king_events(stored.election, now)
+                .king_events(stored.nation, now)
                 .await?
                 .iter()
                 .filter_map(event_of)

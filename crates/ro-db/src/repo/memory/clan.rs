@@ -33,6 +33,7 @@ use crate::repo::item::ItemTxnRecord;
 use crate::repo::market::ClaimReason;
 use crate::repo::pieces::STACK_MISSED;
 use crate::repo::points::{CASH_REFUSED, NO_POINT_OWNER, POINTS_REFUSED, PointDelta};
+use crate::repo::service::NationMapExit;
 
 #[derive(Debug, Clone, Default)]
 struct Clans {
@@ -117,8 +118,9 @@ struct Effects {
     )>,
     /// Gold for the box of a removed member.
     boxed: Option<(CharacterId, i64)>,
-    /// The accounts a clan nation change moves, and the end of their logins' pause.
-    nation: Option<(Vec<IdentityChange>, Timestamp)>,
+    /// The accounts a clan nation change moves, the end of their logins' pause, and where their characters on the old
+    /// nation's maps go (K423 (6)).
+    nation: Option<(Vec<IdentityChange>, Timestamp, NationMapExit)>,
 }
 
 /// The copy a record works on, beside the characters it reads.
@@ -763,7 +765,7 @@ impl Work<'_> {
             })
             .collect();
         Ok(Effects {
-            nation: Some((moved, change.logins_paused_until)),
+            nation: Some((moved, change.logins_paused_until, change.exit.clone())),
             ..Effects::default()
         })
     }
@@ -1210,7 +1212,7 @@ impl MemClanRepo {
         if let Some(side) = &record.character_side {
             self.characters.apply_in(&mut characters, side)?;
         }
-        if let Some((moved, until)) = &effects.nation {
+        if let Some((moved, until, exit)) = &effects.nation {
             // Checked by the work above; a failure here undoes the characters it changed.
             let before = characters.clone();
             for change in moved {
@@ -1226,6 +1228,7 @@ impl MemClanRepo {
             for change in moved {
                 if let IdentityChange::Nation { account, .. } = change {
                     self.characters.accounts.pause_login(*account, *until);
+                    super::items::leave_nation_maps(&mut characters, *account, exit);
                 }
             }
         }

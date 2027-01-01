@@ -87,6 +87,8 @@ pub struct Parts<'a> {
     /// Where the market tells the tax of its committed sales: the event service's share of the castle owner
     /// (Phase 7 Task 23b, P9-491).
     pub taxes: tokio::sync::mpsc::UnboundedSender<ro_game::event::castle_war::tax::CollectedTax>,
+    /// Where the clans tell every disband: the event service frees the castle of a running war (K425 (b)).
+    pub disbands: tokio::sync::mpsc::UnboundedSender<ro_util::ClanId>,
     /// Who holds which king's title, as the ranking service publishes it: the market spares the Trader its tax
     /// (K412 (8)).
     pub kings: tokio::sync::watch::Receiver<Arc<ro_game::world::ranking::title::KingTitles>>,
@@ -163,7 +165,8 @@ pub async fn start(parts: Parts<'_>) -> Result<SocialServices, DbError> {
         .await?
         .following(parts.content.clone())
         .with_boxes(Arc::new(market.clone()))
-        .with_serials(parts.bank_serials);
+        .with_serials(parts.bank_serials)
+        .reporting_disbands(parts.disbands);
     let news = clans.news();
     // K298 (3): World places a player beside its clan. Before the owner's task starts, so every projection
     // that passes World later is newer than this roster.

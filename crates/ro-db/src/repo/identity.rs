@@ -335,7 +335,8 @@ async fn write_points(
     Ok(())
 }
 
-/// Turns the skill bar of `character` into the counterpart skills of `tree`, or empties it without one.
+/// Turns the skill bar of `character` into the counterpart skills of `tree`, or empties it without one. The saved
+/// profiles 1# to 4# of the Save/Load window follow the live bar (K424 (6)).
 async fn leave_skill_tree(
     tx: &mut sqlx::PgConnection,
     character: CharacterId,
@@ -348,6 +349,12 @@ async fn leave_skill_tree(
         )
         .execute(&mut *tx)
         .await?;
+        sqlx::query!(
+            "DELETE FROM game.character_skillbar_profile WHERE character_id = $1",
+            character.0
+        )
+        .execute(&mut *tx)
+        .await?;
         return Ok(());
     };
     let (from, to): (Vec<i32>, Vec<i32>) = tree.skills.iter().copied().unzip();
@@ -355,6 +362,16 @@ async fn leave_skill_tree(
         "UPDATE game.character_skillbar AS b SET magic_id = t.counterpart
          FROM unnest($2::int4[], $3::int4[]) AS t(skill, counterpart)
          WHERE b.character_id = $1 AND b.magic_id = t.skill",
+        character.0,
+        &from[..],
+        &to[..],
+    )
+    .execute(&mut *tx)
+    .await?;
+    sqlx::query!(
+        "UPDATE game.character_skillbar_profile AS p SET magic_id = t.counterpart
+         FROM unnest($2::int4[], $3::int4[]) AS t(skill, counterpart)
+         WHERE p.character_id = $1 AND p.magic_id = t.skill",
         character.0,
         &from[..],
         &to[..],

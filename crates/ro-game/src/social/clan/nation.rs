@@ -10,7 +10,9 @@
 //! (both official), no accepted quest (guessed); the member accounts cannot log in for
 //! [`super::ClanRules::nation_pause`] (official). The skills unlocked in the old race have to be unlocked again;
 //! those unlocked earlier in the other race stay, since the unlocks are kept by skill (official forum guide).
-//! The server disconnects the online members after the commit (`ro-server` clans).
+//! The server disconnects the online members after the commit (`ro-server` clans). The members' characters that stand
+//! on a map of the nation left go to Dorion, as a paid change of one account puts them there (K423 (6), K411 (12)):
+//! the record carries the exit ([`nation_map_exit`]), and the instance saves an online member there as it leaves.
 
 use jiff::Timestamp;
 use ro_content::Nation;
@@ -20,12 +22,12 @@ use ro_util::CharacterId;
 use super::premium::has_premium;
 use super::rights::ClanRight;
 use super::{Clans, Judged, alone};
-use crate::character_service::plan::nation_counterparts;
+use crate::character_service::plan::{nation_counterparts, nation_map_exit};
 use crate::gm::character::is_playable;
 use crate::social::SocialRefusal;
 
 /// The nation of the stored number `nation`, and the other playable one.
-pub(super) fn other_nation(nation: i32) -> Option<(Nation, Nation)> {
+pub(crate) fn other_nation(nation: i32) -> Option<(Nation, Nation)> {
     let from = Nation::try_from(u8::try_from(nation).ok()?).ok()?;
     let to = match from {
         Nation::Karus => Nation::Elmorad,
@@ -70,6 +72,13 @@ impl<R> Clans<R> {
         if races.is_empty() {
             return Err(SocialRefusal::NationNoCounterpart);
         }
+        let Some(exit) = nation_map_exit(&self.content, from, to) else {
+            tracing::error!(
+                clan_id = id.0,
+                "no town point of the new nation in Dorion: the clan nation change is refused"
+            );
+            return Err(SocialRefusal::Invalid);
+        };
         let change = ClanChange::Nation(ClanNation {
             clan: id,
             by,
@@ -82,6 +91,7 @@ impl<R> Clans<R> {
             logins_paused_until: at
                 .checked_add(self.rules.nation_pause)
                 .map_err(|_| SocialRefusal::Invalid)?,
+            exit,
         });
         Ok(alone(change, at))
     }

@@ -174,6 +174,36 @@ impl KingdomRepo {
             .collect()
     }
 
+    /// The events of every reign of `nation` that have not ended at `now`, the oldest first: a king's event still
+    /// running when a new reign begins runs to its end (K424 (2)).
+    ///
+    /// # Errors
+    /// [`DbError`].
+    pub async fn running_events(
+        &self,
+        nation: i32,
+        now: Timestamp,
+    ) -> Result<Vec<StoredKingEvent>, DbError> {
+        let rows = sqlx::query!(
+            r#"SELECT e.kind, e.value, e.price, (extract(epoch FROM e.starts_at) * 1000000)::int8 AS "starts!", (extract(epoch FROM e.ends_at) * 1000000)::int8 AS "ends!" FROM game.king_event e JOIN game.kingdom_treasury t ON t.king_election_id = e.king_election_id WHERE t.nation = $1 AND e.ends_at > TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond' ORDER BY e.starts_at"#,
+            nation,
+            now.as_microsecond(),
+        )
+        .fetch_all(&self.pool)
+        .await?;
+        rows.into_iter()
+            .map(|row| {
+                Ok(StoredKingEvent {
+                    kind: row.kind,
+                    value: row.value,
+                    price: row.price,
+                    starts_at: timestamp("king_event.starts_at", row.starts)?,
+                    ends_at: timestamp("king_event.ends_at", row.ends)?,
+                })
+            })
+            .collect()
+    }
+
     /// Sets the tax of the reign of `election`; `false` = it has no treasury.
     ///
     /// # Errors

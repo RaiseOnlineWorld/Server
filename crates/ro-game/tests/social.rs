@@ -217,6 +217,8 @@ struct Fixture {
     boxes: Arc<Boxes>,
     news: broadcast::Receiver<ClanNews>,
     wire: mpsc::UnboundedReceiver<Sent>,
+    /// The clans whose disband the owner told, as the event service hears them (K425 (b)).
+    disbands: mpsc::UnboundedReceiver<ClanId>,
     clan: ClanId,
     leader: CharacterId,
     member: CharacterId,
@@ -376,12 +378,14 @@ impl Fixture {
         });
         let boxes = Arc::new(Boxes::default());
         let content = ContentHandle::new(content());
+        let (told_disbands, disbands) = mpsc::unbounded_channel();
         let owner = Clans::load(repo, content.snapshot(), rules)
             .await
             .unwrap()
             .following(content.clone())
             .with_boxes(boxes.clone())
-            .with_serials(Box::new(CountingSerials::starting_at(7_000)));
+            .with_serials(Box::new(CountingSerials::starting_at(7_000)))
+            .reporting_disbands(told_disbands);
         let news = owner.news();
         let (handle, _task) = spawn(
             owner,
@@ -405,6 +409,7 @@ impl Fixture {
             boxes,
             news,
             wire,
+            disbands,
             clan,
             leader,
             member,

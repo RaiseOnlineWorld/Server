@@ -62,6 +62,15 @@ pub enum InstanceInput {
         /// Why it leaves.
         reason: LeaveReason,
     },
+    /// K423 (6), K391 (2): the clan of the player moved to the other nation. World sends it right before the
+    /// [`InstanceInput::PlayerLeave`] that drops the player, so its leave saves it in Dorion when it stands on a map of
+    /// the nation left. Never dropped: World delivers it with `send().await`.
+    ClanNationChanged {
+        /// The player's character.
+        character: CharacterId,
+        /// Its admission; another one was loaded with the new nation itself.
+        admission: AdmissionId,
+    },
     /// A decoded zone TCP message from a player's client.
     Tcp {
         /// The sending character.
@@ -354,6 +363,7 @@ impl InstanceInput {
             Self::UdpAttach(attach) => Some(attach.character),
             Self::UdpDetached { character, .. }
             | Self::PlayerLeave { character, .. }
+            | Self::ClanNationChanged { character, .. }
             | Self::Tcp { character, .. }
             | Self::Udp { character, .. }
             | Self::Violation { character, .. }

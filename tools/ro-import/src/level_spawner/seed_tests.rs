@@ -664,3 +664,101 @@ fn the_crystal_return_migration_holds_the_seed_values() {
     }
     assert_eq!(compared, 2, "vacuum guard: both crystals are compared");
 }
+
+/// K423 (4) (user 2027-01-01): the monuments and portals stand persistently (K415 (10)) only in the levels of the
+/// Death Valley zone. Arden Valley's monument and a portal of another zone are seeded off, the reason in their basis;
+/// a field slot beside them keeps its switch.
+#[test]
+fn monuments_and_portals_stand_only_in_the_death_valley_zone() {
+    const ARDEN: &str = "/Game/Maps/ArdenValley/L_ArdenValley";
+    let placed = |level: &str, class, name: &str| {
+        let mut s = spawner(
+            level,
+            class,
+            name,
+            vec![vec![member(65001, 7200.0, 7200.0)]],
+        );
+        s.points = vec![BossPoint {
+            name: "p".to_owned(),
+            position: [0.0, 0.0, 0.0],
+            radius: 0.0,
+        }];
+        s
+    };
+    let valley = level(
+        ISLE,
+        vec![
+            placed(ISLE, SpawnerClass::Monument, "monomentSpawnernat7_0"),
+            placed(ISLE, SpawnerClass::Portal, "PortalTimeSpawner_C_0"),
+        ],
+    );
+    let arden = level(
+        ARDEN,
+        vec![
+            placed(ARDEN, SpawnerClass::Monument, "monomentSpawnernat7_0"),
+            placed(ARDEN, SpawnerClass::Portal, "PortalTimeSpawner_C_0"),
+            spawner(
+                ARDEN,
+                SpawnerClass::FieldSlot,
+                "Field",
+                vec![vec![member(65001, 60.0, 60.0)]],
+            ),
+        ],
+    );
+    let mut context = context(&[65001]);
+    context
+        .zone_levels
+        .insert(ARDEN.to_owned(), BTreeSet::from([3500]));
+    let seed = seed(&[valley, arden], &context);
+    assert!(seed.errors.is_empty(), "{:?}", seed.errors);
+    let mut points: Vec<(&str, &str, bool)> = seed
+        .points
+        .iter()
+        .map(|p| {
+            (
+                p.level_path.as_str(),
+                p.slot_object_name.as_str(),
+                p.is_enabled,
+            )
+        })
+        .collect();
+    points.sort_unstable();
+    assert_eq!(
+        points,
+        [
+            (ARDEN, "Field", true),
+            (ARDEN, "PortalTimeSpawner_C_0", false),
+            (ARDEN, "monomentSpawnernat7_0", false),
+            (ISLE, "PortalTimeSpawner_C_0", true),
+            (ISLE, "monomentSpawnernat7_0", true),
+        ]
+    );
+    let off: Vec<&str> = seed
+        .points
+        .iter()
+        .filter(|p| !p.is_enabled)
+        .map(|p| p.provenance.basis.as_str())
+        .collect();
+    assert_eq!(off.len(), 2, "vacuum guard");
+    for basis in off {
+        assert!(basis.ends_with(super::seed::MONUMENT_OFF), "{basis}");
+    }
+}
+
+/// Content 1047 switches off on a database seeded before the points the seed writes off (K423 (4)), with the same
+/// reason.
+#[test]
+fn the_monument_migration_holds_the_seed_rule() {
+    const MIGRATION: &str =
+        include_str!("../../../../migrations/content/1047_monuments_only_in_death_valley.sql");
+    assert!(MIGRATION.contains(&format!(
+        "row_basis = row_basis || '{}'",
+        super::seed::MONUMENT_OFF.replace('\'', "''")
+    )));
+    assert!(MIGRATION.contains("spawner_class IN ('monomentSpawner_C', 'PortalTimeSpawner_C')"));
+    assert!(MIGRATION.contains(&format!(
+        "m.zone_id = {}",
+        super::seed::PERSISTENT_MONUMENT_ZONE
+    )));
+    assert!(MIGRATION.contains("SET is_enabled = false,"));
+}

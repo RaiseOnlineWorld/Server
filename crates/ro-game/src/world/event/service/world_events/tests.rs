@@ -461,6 +461,59 @@ fn a_former_ally_outside_the_ranking_is_put_out_when_the_owner_arrives() {
     );
 }
 
+/// K425 (b), K424 (5): the clan that holds the castle disbands during the war: the castle is free, and the clans of
+/// its side outside the ranking are put out once. Vacuum guards: nothing without a war, and nothing for the disband of
+/// another clan.
+#[test]
+fn the_owners_disband_frees_the_castle_and_puts_out_its_side() {
+    let entering = |id: i32, alliance: Option<i32>, place: Option<u32>| {
+        Some((
+            WarClan {
+                id: ro_util::ClanId(id),
+                alliance: alliance.map(ro_util::ClanId),
+                place,
+            },
+            format!("Clan{id}"),
+        ))
+    };
+    let mut events = WorldEvents::default();
+    assert!(!events.war_owner_disbanded(ro_util::ClanId(1)), "no war");
+    let owner = CastleOwner {
+        clan: Some(ro_util::ClanId(1)),
+        alliance: Some(1),
+    };
+    events.begin(RunTicket(9), &castle_war(), owner, at(0));
+    events
+        .war_entry(entering(1, Some(1), None), false, at(0))
+        .unwrap();
+    events
+        .war_entry(entering(3, Some(1), None), false, at(0))
+        .unwrap();
+    events
+        .war_entry(entering(4, None, Some(1)), false, at(0))
+        .unwrap();
+    assert_eq!(events.war_put_out(), [], "the owner's side came in");
+    assert!(
+        !events.war_owner_disbanded(ro_util::ClanId(4)),
+        "not the owner"
+    );
+    assert_eq!(events.war_put_out(), [], "vacuum guard: nobody out");
+    assert!(events.war_owner_disbanded(ro_util::ClanId(1)));
+    assert_eq!(
+        events.war_put_out(),
+        [ro_util::ClanId(1), ro_util::ClanId(3)],
+        "the disbanded clan and its former ally, both without a place"
+    );
+    assert!(
+        !events.war_owner_disbanded(ro_util::ClanId(1)),
+        "the castle has no owner any more"
+    );
+    assert_eq!(
+        events.war_entry(entering(3, Some(1), None), false, at(MINUTE)),
+        Err(WarRefusal::Rank)
+    );
+}
+
 fn five_clan() -> EventDefinition {
     use std::num::NonZeroU8;
 

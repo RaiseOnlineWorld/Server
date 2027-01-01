@@ -33,11 +33,14 @@ use crate::unit::{PlayerId, UnitRef};
 use crate::violation::{Severity, ViolationKind};
 use crate::world::ChannelNo;
 
-/// A paid nation change whose player is to leave (K411 (13)): the nation it left and when its session ends.
+/// A nation change whose player is to leave (K411 (13)): the nation it left, the one it has now and when its session
+/// ends. A paid change of its own account, or its clan's whole change (K423 (6)), which World follows with the leave.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) struct NationLeft {
     /// The nation before the change.
     pub(super) from: Nation,
+    /// The nation after it. A clan's change leaves the player's own nation as it was in memory: it leaves first.
+    pub(super) to: Nation,
     /// When the session ends ([`NATION_CHANGE_SESSION_END`] after the result).
     pub(super) ends_at: Instant,
 }
@@ -59,17 +62,17 @@ fn move_saved_place(player: &mut Player, zone: ZoneId, position: Vec3) {
     }
 }
 
-/// K411 (12): `player`, which left the nation `from` and leaves the instance, is saved in Dorion when the place its
-/// save writes (the issued transfer's `destination`, else where it stands) is a map of `from`, as the database put
-/// the account's other characters there; the destination is dropped then. Whatever way it leaves (review
-/// instance-1).
+/// K411 (12): `player`, which left the nation `left.from` for `left.to` and leaves the instance, is saved in Dorion at
+/// the town of `left.to` when the place its save writes (the issued transfer's `destination`, else where it stands) is
+/// a map of `left.from`, as the database put the account's other characters there; the destination is dropped then.
+/// Whatever way it leaves (review instance-1), and after its clan's change too (K423 (6)).
 pub(super) fn leave_old_nation_map(
     content: &Content,
     player: &mut Player,
-    from: Nation,
+    left: NationLeft,
     destination: &mut Option<Destination>,
 ) {
-    let Some(exit) = plan::nation_map_exit(content, from, player.nation) else {
+    let Some(exit) = plan::nation_map_exit(content, left.from, left.to) else {
         return;
     };
     let saved_in = destination.map_or_else(
@@ -367,8 +370,38 @@ impl Instance {
         if let (Some(from), Some(placed)) = (from, self.players.get_mut(id))
             && placed.nation_left.is_none()
         {
-            placed.nation_left = Some(NationLeft { from, ends_at });
+            let to = placed.player.nation;
+            placed.nation_left = Some(NationLeft { from, to, ends_at });
         }
+    }
+
+    /// K423 (6), K391 (2): the clan of the player of `character` and `admission` moved to the other nation. World has
+    /// ended its login session and drops it right after: its leave saves it in Dorion when it stands on a map of the
+    /// nation left ([`leave_old_nation_map`]), as the database put the clan's other characters there. A nation change
+    /// of its own waiting for its end keeps its nations. Nothing when the player is another admission or not here.
+    pub(super) fn clan_nation_changed(
+        &mut self,
+        character: ro_util::CharacterId,
+        admission: crate::world::AdmissionId,
+    ) {
+        let now = self.tick_at;
+        let ends_at = now.checked_add(NATION_CHANGE_SESSION_END).unwrap_or(now);
+        let placed = self
+            .player_id(character)
+            .and_then(|id| self.players.get_mut(id))
+            .filter(|placed| placed.admission == admission);
+        let Some(placed) = placed else {
+            return;
+        };
+        if placed.nation_left.is_some() {
+            return;
+        }
+        let Some((from, to)) =
+            crate::social::clan::other_nation(i32::from(u8::from(placed.player.nation)))
+        else {
+            return;
+        };
+        placed.nation_left = Some(NationLeft { from, to, ends_at });
     }
 
     /// After apply: the sessions whose nation change was [`NATION_CHANGE_SESSION_END`] ago end (K411 (13), F 31136).

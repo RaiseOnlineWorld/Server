@@ -36,3 +36,8 @@ none
 Primary key (`character_id`, `profile`, `bar`, `slot`). A save replaces the whole profile; a profile without a row is not
 saved (an empty save leaves none: guessed). The once-in-10-minutes load limit is no column: its last load lives in the
 server's memory per character (K171).
+
+The profiles follow the live bar (`game.character_skillbar`, K424 (6)) in an identity change's transaction
+(`ro-db` `repo/identity.rs`): a class change empties every profile of the character; a nation change turns the old
+class's skills into their counterparts where the counterpart class has the same tree, and empties every profile
+where it has none.

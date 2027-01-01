@@ -205,6 +205,43 @@ fn a_test_shop_item_is_never_pooled() {
     assert_eq!(pooled(&content, &item, bracers(3, 7), RUN), None);
 }
 
+/// K424 (4): neither is a time-limited item nor a bound one; a pooled item comes out of a box as a fresh, tradeable
+/// one for any player, so only an item its owner could trade is pooled.
+#[test]
+fn a_timed_or_bound_item_is_never_pooled() {
+    use ro_protocol::enums::ItemFlag;
+    let content = content();
+    let open = held(bracers(3, 6));
+    let mut binds_later = open;
+    binds_later.flag = ItemFlag::ItemFlagNotBound;
+    for item in [&open, &binds_later] {
+        assert!(
+            pooled(&content, item, bracers(3, 7), RUN).is_some(),
+            "vacuum guard: an open item is pooled ({:?})",
+            item.flag
+        );
+    }
+    let mut timed = open;
+    timed.expires_at = Some(jiff::Timestamp::from_second(1_797_000_000).unwrap());
+    assert_eq!(pooled(&content, &timed, bracers(3, 7), RUN), None, "timed");
+    for flag in [
+        ItemFlag::ItemFlagBound,
+        ItemFlag::ItemFlagSoulbound,
+        ItemFlag::ItemFlagSoulboundlock,
+        ItemFlag::ItemFlagNotTrade,
+        ItemFlag::ItemFlagNotTrademerchant,
+        ItemFlag::ItemFlagNotTrademerchantbank,
+    ] {
+        let mut bound = open;
+        bound.flag = flag;
+        assert_eq!(
+            pooled(&content, &bound, bracers(3, 7), RUN),
+            None,
+            "{flag:?}"
+        );
+    }
+}
+
 /// The New Year runs when its status line reached the instance; another season does not count.
 #[test]
 fn the_new_year_runs_only_with_the_line_of_its_own_event() {

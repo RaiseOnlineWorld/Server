@@ -275,6 +275,7 @@ impl<R> Clans<R> {
                 self.bank_lock.forget(clan);
                 let members = self.remove(clan);
                 self.forget_strangers();
+                self.tell_disbanded(clan);
                 Some(members)
             }
             ClanChange::Cape {

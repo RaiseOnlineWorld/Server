@@ -1,31 +1,36 @@
 # Phase 12 — open items collected at the close of Phase 11 (2027-01-01)
 
-Phase 12 is **not started**. This page collects everything left open when Phase 11 stopped, so the next phase can begin from one list. User decisions are in `docs/brainstorm/2026-12-06-decision-log.md` (up to K424).
+Phase 12 is **not started**. This page collects everything left open when Phase 11 stopped, so the next phase can begin from one list. User decisions are in `docs/brainstorm/2026-12-06-decision-log.md` (up to K426).
 
 ## 1. Code state at the handover
 
 | Branch | Head | State |
 |---|---|---|
-| `phase-11-ahead` | see `git log` (BATCH24 merged, a17b0ec13 or later) | Green (CI affected + heavy). The working code. |
+| `phase-11-ahead` | see `git log` | Green (CI affected + heavy + codegen). The working code. |
 | `phase-11/batch25` | castle lever via `ServerRecvObjeTrigger`, nameless Say/Yell in the castle war room | **Merged** into `phase-11-ahead` (4e637f0e9) after 7946 tests and the codegen checks passed. |
-| `phase-11/b26-game-events` | review fixes (items-1 test-shop pool, event-1/2/3, r2-lifecycle-1/2/5, r2-client-input-2, r2-tick-2/3/4) | Written, **not compiled or tested** (low RAM). Hand-written `.sqlx` file for `end_detached_stay`. |
-| `phase-11/b26-game-world` | review fixes (world-1/2, instance-1, game-rest-1/2, r2-persistence-1/3, r2-tick-1) | Written, not compiled or tested. |
-| `phase-11/b26-db-moderation` (8b177edbf) | db-3, auth-web-3, r2-persistence-4/5, r2-lifecycle-3, r2-events-time-2, K423 (3) (ban counts only registration events), K423 (5) note | Written, not compiled or tested. Hand-written `.sqlx` files (run `cargo sqlx prepare` if the codegen check differs). |
-| `phase-11/b26-auth-social` (b42f5095d) | auth-web-1/2, social-desks-1..4, r2-gm-auth-1 (2FA session held until the code), r2-gm-auth-2 (pending 2FA key bound to its panel session), K423 (1)/(2) (password change clears the pending key; switching on asks the password) | Written, not compiled or tested. Security-relevant: test first in Phase 12. Hand-written `.sqlx` file. |
-| `phase-11/b26-content-rows` (cecc065b9) | content-protocol-1 (Thunderbreath-only random loot), tools-1, P11-028 code, 4 open-list rows closed | Written, not compiled or tested; needs heavy. |
+| `phase-11/batch26` | the five review-fix branches `b26-game-events`, `b26-game-world`, `b26-db-moderation`, `b26-auth-social`, `b26-content-rows` (the review rows of section 3, K423 (1)/(2)/(3)/(5)) | **Merged** into `phase-11-ahead` (0fa510fb8, 2027-01-01) after 8890 tests (quick, db, heavy, golden, codegen), the Python tools, the generators' checks and the legacy import rerun passed; the `.sqlx` files are regenerated. A test character name was replaced afterwards (0640339a6). |
+| `phase-11/batch27` | `b27-game` (K424 (2)(4)(5), K425, K426, lens-tests-2/3) and `b27-data` (K424 (1)(6), K423 (4)(6), lens-tests-1; migrations game 1046 and content 1047) | **Merged** into `phase-11-ahead` (2027-01-01) after 7764 tests (quick, db, heavy, codegen), the Python tools, the generators' checks and the legacy import rerun passed. |
 
-Phase 12 step 1: join batch25, then the five b26 branches into one batch, run generate + sqlx prepare + `ci -Scope affected,heavy,codegen` + the legacy import rerun, fix the reds, merge, deploy.
+Phase 12 step 1 (join batch25 and the five b26 branches, fix the reds, merge) is done; BATCH27 followed.
 
-## 2. Decisions to implement (not yet in code)
+## 2. Decisions to implement
 
-- **K424 (1)** migrate clans with application_type 0 to 1 (Request).
-- **K424 (2)** a king's running event survives a new reign; the new king cannot start a second one of the same kind (needs a by-nation query of running events).
+Done (BATCH27, merged 2027-01-01):
+
+- **K424 (1)** clans with application_type 0 become 1 (Request): game migration 1046.
+- **K424 (2)** a king's running event survives a new reign; the new king cannot start a second one of the same kind (the running events read by nation).
 - **K424 (4)** the New Year broken-item pool also refuses expiring and bound items.
 - **K424 (5)** a disbanding castle holder's former allies outside the ranking are put out.
 - **K424 (6)** saved skill-bar profiles follow the live bar on class and nation change.
-- **K423 (4)** persistent monument/portal spawns only in the zone 6000 levels: needs a seed rule in `tools/ro-import` level_spawner, a content migration and heavy count updates (not started).
-- **K423 (6)** a whole-clan nation change moves members' characters on their old nation's maps to Dorion: needs the `NationMapExit` from ro-game in `ro-db repo/clan/nation.rs`, the memory repo, and moving online members in-game (not started).
+- **K423 (4)** persistent monument/portal spawns only in the zone 6000 levels: content migration 1047, with the seed rule and the heavy counts.
+- **K423 (6)** a whole-clan nation change moves the members' characters on their old nation's maps to Dorion.
+- **K425 (b)** a disband reaches the running castle war and frees the castle.
+- **K426** a disbanded owner leaves the castle without an owner until the next war.
 - **K424 (3)** and **K423 (5)** need no code (readings recorded).
+
+Still open:
+
+- The skill-bar profile load reply's `data` key (proto-1 in section 3): each `results[i].data` must be a JSON object; not coded, blocked on RE of the object's keys.
 
 ## 3. Review of the Phase 11 code
 
@@ -40,9 +45,9 @@ Phase 12 step 1: join batch25, then the five b26 branches into one batch, run ge
 
 ### Tests lens results (partial, stopped at the handover)
 Untested Phase 11 behaviour to cover first in Phase 12:
-- **lens-tests-1 (medium)**: `ro-db/src/repo/lucky_box.rs` — a winner whose My Orders box is full: the prize or refund should go to the pending reward store; no test fills the box.
-- **lens-tests-2 (medium)**: `ro-game/src/instance/kill_coin.rs` — the Kill Coin party share and the "bag full, no coin" branch; the only test has a lone killer.
-- **lens-tests-3 (medium)**: `ro-game/src/instance/inventory.rs` — the kingdom tax through an instance (NPC purchase charges it, the KingdomTax report fills the treasury).
+- **lens-tests-1 (medium), test added in BATCH27**: `ro-db/src/repo/lucky_box.rs` — a winner whose My Orders box is full: the prize or refund should go to the pending reward store; no test fills the box.
+- **lens-tests-2 (medium), test added in BATCH27**: `ro-game/src/instance/kill_coin.rs` — the Kill Coin party share and the "bag full, no coin" branch; the only test has a lone killer.
+- **lens-tests-3 (medium), test added in BATCH27**: `ro-game/src/instance/inventory.rs` — the kingdom tax through an instance (NPC purchase charges it, the KingdomTax report fills the treasury).
 - Not yet matched to tests: instance/event (death_valley, temple, sevenfold_*, five_clan), instance/broken_pool, world/event/service (castle_tax, registration, world_sevenfold), magic/teleport_area, ai/tower, ro-server nameless_chat / sevenfold_gate / event_ban, ro-login gm_two_factor.
 
 ## 4. Open-list rows carried over

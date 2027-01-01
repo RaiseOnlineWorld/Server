@@ -616,7 +616,7 @@ impl Instance {
             super::character_service::leave_old_nation_map(
                 &self.session.content,
                 &mut removed.player,
-                left.from,
+                left,
                 &mut destination,
             );
         }

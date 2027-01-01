@@ -139,6 +139,7 @@ impl Instance {
             | Effect::PunishedNotice { .. }
             | Effect::Admit { .. }
             | Effect::Leave { .. }
+            | Effect::ClanNationChanged { .. }
             | Effect::KickNotice { .. }
             | Effect::LeaveAll { .. }
             | Effect::AttachUdp { .. }

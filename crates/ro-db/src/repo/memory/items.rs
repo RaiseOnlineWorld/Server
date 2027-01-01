@@ -39,7 +39,8 @@ use crate::repo::recoverable_item::{
     RecoverableSource, RecoveryWrite,
 };
 use crate::repo::service::{
-    BATTLE_POINTS_HELD, NOT_A_NATION_CHANGE, SERVICE_STALE, ServiceChange, StoredIdentity,
+    BATTLE_POINTS_HELD, NOT_A_NATION_CHANGE, NationMapExit, SERVICE_STALE, ServiceChange,
+    StoredIdentity,
 };
 use crate::repo::sign_in::SIGN_IN_REFUSED;
 
@@ -663,19 +664,23 @@ impl MemCharacterRepo {
                 change: IdentityChange::Nation { account, .. },
                 exit,
                 ..
-            }) => {
-                for (row, deleted) in &mut state.rows {
-                    if !*deleted && row.account == *account && exit.zones.contains(&row.zone_id) {
-                        row.zone_id = exit.zone;
-                        row.channel = None;
-                        row.position = glam::IVec3::from_array(exit.position);
-                    }
-                }
-            }
+            }) => leave_nation_maps(state, *account, exit),
             Some(ServiceChange::Identity { .. } | ServiceChange::Nation { .. }) | None => {}
         }
         write_log(&mut state.economy_log, txn);
         Ok(())
+    }
+}
+
+/// Puts every living character of `account` that stands on one of `exit.zones` at `exit`, its channel forgotten, as
+/// Postgres does after a nation change (K411 (12); every member account of a whole clan's change, K423 (6)).
+pub(super) fn leave_nation_maps(state: &mut Characters, account: AccountId, exit: &NationMapExit) {
+    for (row, deleted) in &mut state.rows {
+        if !*deleted && row.account == account && exit.zones.contains(&row.zone_id) {
+            row.zone_id = exit.zone;
+            row.channel = None;
+            row.position = glam::IVec3::from_array(exit.position);
+        }
     }
 }
 

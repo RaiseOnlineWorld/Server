@@ -25,6 +25,13 @@ const SOURCE_FILE: &str = "data/levels/level-actors.jsonl";
 /// The group suffixes (`spawn_group.md` section "Rows").
 const LEVEL_GROUP: &str = "level";
 const HOUR_WINDOW_GROUP: &str = "hour_window";
+/// The zone whose levels keep their monuments and portals (K423 (4), user 2027-01-01): Death Valley
+/// (`content.zone_definition`, `content.zone_map`).
+pub(super) const PERSISTENT_MONUMENT_ZONE: i32 = 6000;
+/// The end of the `row_basis` of a monument or portal the seed writes off ([`PERSISTENT_MONUMENT_ZONE`]); content 1047
+/// appends the same text on a database seeded before.
+pub(super) const MONUMENT_OFF: &str = "; off: K423 (4), a monument or portal stands persistently (K415 (10)) only in \
+     the levels of the Death Valley zone 6000";
 /// Monsters that stand in a level only while an event runs. The migration of the event owns the group and its
 /// `event_spawn` row (or, for Titan's Arena, the setting that names the group); nothing attaches the group to a zone.
 const SEASONS: [Season; 3] = [
@@ -489,6 +496,8 @@ fn add_spawner(
             ),
         });
     }
+    let stands = monument_stands(level, spawner, context);
+    let off = if stands { "" } else { MONUMENT_OFF };
     seed.points.push(SpawnPoint {
         level_path: level.level_path.clone(),
         slot_object_name: spawner.name.clone(),
@@ -502,7 +511,7 @@ fn add_spawner(
         position_z: spawner.position[2],
         yaw: spawner.yaw,
         radius,
-        is_enabled: slot.is_none_or(|s| s.is_enabled),
+        is_enabled: slot.is_none_or(|s| s.is_enabled) && stands,
         is_map_npc: slot.is_some_and(|s| s.is_map_npc),
         hide_on_world_map: slot.is_some_and(|s| s.hide_on_world_map),
         is_final_boss: slot.is_some_and(|s| s.is_final_boss),
@@ -513,7 +522,7 @@ fn add_spawner(
         provenance: Provenance::new(
             RowStatus::Verified,
             format!(
-                "{SOURCE_FILE}: actor {} ({}), properties resolved by the export",
+                "{SOURCE_FILE}: actor {} ({}), properties resolved by the export{off}",
                 spawner.source_reference,
                 spawner.class.class_name()
             ),
@@ -522,6 +531,17 @@ fn add_spawner(
     seed.entries.extend(entries);
     seed.locations.extend(locations);
     Ok(())
+}
+
+/// Whether `spawner` of `level` may stand: a monument or a portal stands persistently (K415 (10)) only in a level of the
+/// Death Valley zone (K423 (4)), so Arden Valley's monument and the portals of Haddar and Hagard are written off. Every
+/// other class is not judged here.
+fn monument_stands(level: &LevelSpawners, spawner: &Spawner, context: &Context) -> bool {
+    !matches!(spawner.class, SpawnerClass::Monument | SpawnerClass::Portal)
+        || context
+            .zone_levels
+            .get(&level.level_path)
+            .is_some_and(|zones| zones.contains(&PERSISTENT_MONUMENT_ZONE))
 }
 
 /// The monster of a season's event in place of the level's (K331); the times stay the level's.

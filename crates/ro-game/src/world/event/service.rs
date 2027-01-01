@@ -34,7 +34,7 @@ use ro_db::{
     OpenRunError, RunMemory, RunStart,
 };
 use ro_protocol::enums::EevtRoomStatement;
-use ro_util::{Clock, EventId, ZoneId};
+use ro_util::{ClanId, Clock, EventId, ZoneId};
 use tokio::sync::{mpsc, oneshot};
 use tokio::time::MissedTickBehavior;
 
@@ -120,6 +120,9 @@ pub struct EventDeps {
     /// The tax of the market's committed sales, whose share the castle's owner gets (Phase 7 Task 23b, P9-491).
     /// `None` = no market tells it.
     pub taxes: Option<mpsc::UnboundedReceiver<CollectedTax>>,
+    /// The clans that were disbanded, as the clans' owner tells them (K425 (b)): a running castle war frees the castle
+    /// of a disbanded owner. `None` = nobody tells.
+    pub disbands: Option<mpsc::UnboundedReceiver<ClanId>>,
     /// Draws the seeds of the lucky draw and the serials of its box items: unguessable, unlike `rng`.
     pub seeds: Box<dyn rand::CryptoRng + Send>,
     /// The market's owner of the My Orders boxes, told to read a box again after a lucky draw put its prizes or
@@ -179,6 +182,11 @@ pub struct EventService {
     castle_tax: CastleTax,
     /// Where the market tells the tax of its sales (taken out of [`EventDeps::taxes`]).
     taxes: Option<mpsc::UnboundedReceiver<CollectedTax>>,
+    /// Where the clans tell their disbands (taken out of [`EventDeps::disbands`]).
+    disbands: Option<mpsc::UnboundedReceiver<ClanId>>,
+    /// The castle war whose row names [`Self::castle`]'s owner: read at the boot, or the war whose winner the service
+    /// wrote; `None` = no row names an owner.
+    castle_row: Option<(EventId, Option<ZoneId>)>,
 }
 
 /// The reason in the row of an occurrence.
@@ -237,6 +245,7 @@ impl EventService {
         let (reporter, reports) = EventReporter::channel();
         let registrations = Registrations::new(&deps.world);
         let taxes = deps.taxes.take();
+        let disbands = deps.disbands.take();
         let now = deps.clock.now();
         let mut service = Self {
             deps,
@@ -257,9 +266,12 @@ impl EventService {
             world_events: WorldEvents::default(),
             castle_tax: CastleTax::new(None, None, now),
             taxes,
+            disbands,
+            castle_row: None,
         };
-        let (castle, taxed) = castle_owner(&*service.deps.runs, &service.deps.content).await?;
+        let (castle, row, taxed) = castle_owner(&*service.deps.runs, &service.deps.content).await?;
         service.castle = castle;
+        service.castle_row = row.map(|(event, zone)| (event, Some(zone)));
         service.castle_tax = CastleTax::new(taxed, castle.clan, now);
         let open = service.deps.runs.open_ones().await?;
         let stored: Vec<StoredRun> = open
@@ -321,6 +333,7 @@ impl EventService {
                 },
                 heard = self.registrations.hear() => self.take_heard(heard).await,
                 Some(tax) = heard_tax(&mut self.taxes) => self.take_tax(tax),
+                Some(clan) = world_war::heard_disband(&mut self.disbands) => self.clan_disbanded(clan).await,
                 _ = tick.tick() => self.pass().await,
             }
         }
@@ -930,14 +943,14 @@ struct Start {
 
 /// The owner of the castle ([`CastleOwner`]): the first castle war by its number whose row names one. Its row
 /// belongs to the whole zone: the castle war is one for all channels. With it the castle whose owner gets the
-/// share of the tax (P9-491); `None` = nobody owns a castle.
+/// share of the tax (P9-491) and the war whose row names the owner; `None` = nobody owns a castle.
 ///
 /// # Errors
 /// [`DbError`]: the boot stops, as with every record it reads.
 async fn castle_owner(
     runs: &dyn RunLedger,
     content: &Content,
-) -> Result<(CastleOwner, Option<TaxedCastle>), DbError> {
+) -> Result<(CastleOwner, Option<(EventId, ZoneId)>, Option<TaxedCastle>), DbError> {
     let mut wars: Vec<(EventId, ZoneId)> = content
         .events
         .definitions()
@@ -958,10 +971,14 @@ async fn castle_owner(
                 clan_id = owner.wire().0,
                 "the castle has an owner"
             );
-            return Ok((owner, TaxedCastle::of(content, event, key)));
+            return Ok((
+                owner,
+                Some((event, zone)),
+                TaxedCastle::of(content, event, key),
+            ));
         }
     }
-    Ok((CastleOwner::default(), None))
+    Ok((CastleOwner::default(), None, None))
 }
 
 /// Where the memory of an attached event is kept: the row of its zone and channel, or for an event of the whole

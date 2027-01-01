@@ -22,7 +22,8 @@
 //!   runs, K353 (2)), so the owner's alliance of the stored row gives way to the one its players bring. A clan the
 //!   stored alliance let in as the owner's ally that attacks then, and is not among the first of the ranking, takes no
 //!   part any more: its players are put out ([`CastleWar::take_put_out`]) and its next one is refused (`guessed`,
-//!   `docs/phase-11/guessed-values-b26.md`).
+//!   `docs/phase-11/guessed-values-b26.md`). The same befalls the owner's former allies outside the ranking when the
+//!   owner's clan disbands during the war (K424 (5), [`CastleWar::owner_disbanded`]).
 //!
 //! A stop of the server ends the war and leaves the castle to its owner (`world/event/restart.rs`).
 
@@ -395,10 +396,18 @@ impl CastleWar {
         }
     }
 
-    /// The owner's clan is disbanded: the castle is free, and its former allies attack like everybody else.
+    /// The clan that owns the castle in this war; `None` = nobody, or its clan was disbanded.
+    pub const fn owner(&self) -> Option<ClanId> {
+        self.owner
+    }
+
+    /// The owner's clan is disbanded: the castle is free, and its former allies attack like everybody else. Those not
+    /// among the first of the ranking take no part any more, as with an alliance change (K424 (5)); so does the
+    /// disbanded clan's own party when it came in without a place (a player without a clan never takes part, PN 10.0.0).
     pub fn owner_disbanded(&mut self) {
         self.owner = None;
         self.alliance = None;
+        self.put_out_former_allies();
     }
 
     /// A player of `clan` takes the monument. `false` = nothing changes: no fight runs, the clan takes no part, or its
@@ -654,7 +663,10 @@ mod tests {
         war.owner_disbanded();
         assert!(!war.defends(&clan(ALLY, 1)));
         assert_eq!(war.status().holder, None);
-        assert!(war.captured(ALLY, at(12)), "the former ally is alone");
+        // K424 (5): the former owner's side outside the ranking takes no part any more.
+        assert_eq!(war.take_put_out(), [OWNER, ALLY]);
+        assert!(!war.captured(ALLY, at(12)), "the former ally is out");
+        assert!(war.captured(BEARS, at(12)));
         assert!(war.captured(WOLVES, at(40)));
         war.advance(at(60));
         assert_eq!(war.end(), Some(WarEnd::Decided(Some(WOLVES))));

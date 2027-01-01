@@ -53,11 +53,12 @@ use ro_db::clan::{ClanAuthority, ClanChange, ClanState};
 use ro_db::{CharacterItem, ClanRepo, DbError};
 use ro_protocol::enums::EClanBankaCloseReason;
 use ro_util::{CharacterId, ClanId};
-use tokio::sync::broadcast;
+use tokio::sync::{broadcast, mpsc};
 
 pub use alliance::AllyRequest;
 pub use event::ClanEvent;
 pub use lists::{ClanQuery, OpenApplication};
+pub(crate) use nation::other_nation;
 pub use refund::BoxKeeper;
 pub use sweep::{CLAN_SWEEP_CLOCK, spawn_clan_sweep};
 pub use types::{
@@ -305,6 +306,9 @@ pub struct Clans<R> {
     /// A castle war runs ([`ClanCommand::CastleWar`]): alliances do not change. Memory only; a start of the
     /// server ends a war (`world/event/restart.rs`).
     castle_war: bool,
+    /// Hears of every clan that was disbanded, once its end is committed or read back (K425 (b)): the event service
+    /// frees the castle of a running war. `None` = nobody.
+    disbands: Option<mpsc::UnboundedSender<ClanId>>,
 }
 
 impl<R: ClanRepo + 'static> Clans<R> {
@@ -335,6 +339,7 @@ impl<R: ClanRepo + 'static> Clans<R> {
             news: broadcast::channel(NEWS).0,
             boxes: None,
             castle_war: false,
+            disbands: None,
         };
         for state in states {
             clans.put(state);
@@ -391,6 +396,27 @@ impl<R> Clans<R> {
             .iter()
             .map(|(member, clan)| (*member, *clan))
             .collect()
+    }
+
+    /// Tells `to` of every clan that is disbanded (K425 (b)): the event service frees the castle of a running war.
+    #[must_use]
+    pub fn reporting_disbands(self, to: mpsc::UnboundedSender<ClanId>) -> Self {
+        Self {
+            disbands: Some(to),
+            ..self
+        }
+    }
+
+    /// `clan` is disbanded: whoever listens hears it ([`Self::reporting_disbands`]).
+    fn tell_disbanded(&self, clan: ClanId) {
+        if let Some(to) = &self.disbands
+            && to.send(clan).is_err()
+        {
+            tracing::warn!(
+                clan_id = clan.0,
+                "the event service did not hear of the disband"
+            );
+        }
     }
 
     /// What the clan sockets have to push. A listener that fell behind misses it: the client reads the
@@ -779,6 +805,10 @@ impl<R: ClanRepo + 'static> Owner for Clans<R> {
             ClanKey::Clan(id) => self.clans.get(&id).cloned(),
             ClanKey::Of(_) => None,
         };
+        // A clan memory held that the database no longer has was disbanded (an answer that was lost).
+        if let (ClanKey::Clan(id), Some(_), None) = (key, &old, &row) {
+            self.tell_disbanded(id);
+        }
         let before: BTreeSet<CharacterId> = match key {
             ClanKey::Clan(id) => self.remove(id).into_iter().collect(),
             ClanKey::Of(_) => BTreeSet::new(),

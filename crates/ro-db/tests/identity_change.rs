@@ -13,6 +13,7 @@
 )]
 
 use glam::Vec3;
+use ro_db::skillbar_profile::PgSkillBarProfiles;
 use ro_db::test_support::TestDb;
 use ro_db::{
     AccountPremium, AccountPremiumSave, AccountRepo, Appearance, CharacterIdentity,
@@ -1076,6 +1077,115 @@ async fn a_class_change_empties_the_skill_bar() {
     );
     repo.save_snapshot(&save(110, 110_001)).await.unwrap();
     assert_eq!(bar(&repo, row.id).await, [110_001], "vacuum guard");
+}
+
+/// Saves the profile `profile` of `character` as the skills `skills` of bar 0, from slot 0 on. The skills
+/// exist once `set_bar` ran.
+async fn save_profile(db: &TestDb, character: ro_util::CharacterId, profile: i16, skills: &[i32]) {
+    let shortcuts: Vec<ro_db::CharacterShortcut> = (0_i16..)
+        .zip(skills)
+        .map(|(slot, magic_id)| ro_db::CharacterShortcut {
+            bar: 0,
+            slot,
+            magic_id: *magic_id,
+        })
+        .collect();
+    PgSkillBarProfiles::new(db.pool().clone())
+        .save(character, profile, &shortcuts)
+        .await
+        .unwrap();
+}
+
+/// Every saved profile of `character`: the profile and its skills by bar and slot.
+async fn profiles(db: &TestDb, character: ro_util::CharacterId) -> Vec<(i16, Vec<i32>)> {
+    PgSkillBarProfiles::new(db.pool().clone())
+        .load(character)
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|p| (p.profile, p.shortcuts.iter().map(|s| s.magic_id).collect()))
+        .collect()
+}
+
+/// K424 (6): the saved profiles 1# to 4# follow the live bar through a nation change, in its transaction: the
+/// old class's skills turn into their counterparts where the counterpart class has the same tree, every profile
+/// of a class without one is emptied. A refused change leaves them.
+#[tokio::test]
+async fn a_nation_change_takes_the_saved_skill_bar_profiles_along() {
+    let (db, _, repo, account) = account("profiles").await;
+    let warrior = karus(&repo, account, "Dabrin", 8, 106).await;
+    let mage = karus(&repo, account, "Mirel", 16, 110).await;
+    set_bar(&db, warrior.id, &[106_001]).await;
+    save_profile(&db, warrior.id, 1, &[106_002, 500_001, 106_001]).await;
+    save_profile(&db, warrior.id, 3, &[106_001]).await;
+    save_profile(&db, mage.id, 2, &[110_001, 500_001]).await;
+    let change = |races| IdentityChange::Nation {
+        account,
+        nation: ELMORAD,
+        races,
+        trees: vec![SkillTreeMapping {
+            class: 106,
+            skills: vec![(106_001, 206_001), (106_002, 206_002)],
+        }],
+    };
+    let refused = repo.change_identity(&change(vec![to_elmorad()[0]])).await;
+    assert!(matches!(refused, Err(IdentityError::NoCounterpart(_))));
+    let warrior_before = vec![(1, vec![106_002, 500_001, 106_001]), (3, vec![106_001])];
+    assert_eq!(
+        profiles(&db, warrior.id).await,
+        warrior_before,
+        "vacuum guard"
+    );
+    assert_eq!(
+        profiles(&db, mage.id).await,
+        [(2, vec![110_001, 500_001])],
+        "vacuum guard"
+    );
+    repo.change_identity(&change(to_elmorad())).await.unwrap();
+    assert_eq!(
+        profiles(&db, warrior.id).await,
+        [(1, vec![206_002, 500_001, 206_001]), (3, vec![206_001])]
+    );
+    assert_eq!(profiles(&db, mage.id).await, Vec::<(i16, Vec<i32>)>::new());
+}
+
+/// K424 (6): another class inside the nation empties every saved profile of the character with its bar; a new
+/// race of the same class keeps them, and another character's profiles stay.
+#[tokio::test]
+async fn a_class_change_empties_the_saved_skill_bar_profiles() {
+    let (db, _, repo, account) = account("classprofiles").await;
+    let row = karus(&repo, account, "Dabrin", 8, 106).await;
+    let other = karus(&repo, account, "Tarik", 8, 106).await;
+    set_bar(&db, row.id, &[106_001]).await;
+    save_profile(&db, row.id, 1, &[106_001]).await;
+    save_profile(&db, row.id, 4, &[106_002, 500_001]).await;
+    save_profile(&db, other.id, 2, &[106_001]).await;
+    let to = |race, class, points| IdentityChange::Character {
+        character: row.id,
+        race,
+        class,
+        points,
+    };
+    repo.change_identity(&to(15, 106, None)).await.unwrap();
+    assert_eq!(
+        profiles(&db, row.id).await,
+        [(1, vec![106_001]), (4, vec![106_002, 500_001])],
+        "the same class keeps them"
+    );
+    let points = ResetPoints {
+        stats: [50, 40, 50, 80, 70],
+        stat_points: 10,
+        skill_points: 3,
+    };
+    repo.change_identity(&to(16, 110, Some(Box::new(points))))
+        .await
+        .unwrap();
+    assert_eq!(profiles(&db, row.id).await, Vec::<(i16, Vec<i32>)>::new());
+    assert_eq!(
+        profiles(&db, other.id).await,
+        [(2, vec![106_001])],
+        "another character's stay"
+    );
 }
 
 /// A save of `row` as `class`, everything else as stored.

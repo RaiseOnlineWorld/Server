@@ -348,6 +348,17 @@ impl<C: CharacterRepo + 'static> World<C> {
     /// player of an instance that has ended is left to that instance's shutdown, which reports its
     /// final save.
     pub(super) fn drop_old_player(&self, account: AccountId) {
+        self.drop_player(account, false);
+    }
+
+    /// [`Self::drop_old_player`] after the account's clan moved to the other nation (K423 (6)): the instance hears of
+    /// the change first, so the leave saves the player in Dorion when it stands on a map of the nation left.
+    pub(super) fn drop_player_after_clan_nation_change(&self, account: AccountId) {
+        self.drop_player(account, true);
+    }
+
+    /// [`Self::drop_old_player`]; with `clan_nation_changed`, [`InstanceInput::ClanNationChanged`] goes first.
+    fn drop_player(&self, account: AccountId, clan_nation_changed: bool) {
         let Some(player) = self.in_game.get(&account) else {
             return;
         };
@@ -370,6 +381,14 @@ impl<C: CharacterRepo + 'static> World<C> {
         );
         let admission = player.admission;
         tokio::spawn(async move {
+            if clan_nation_changed {
+                let notice = InstanceInput::ClanNationChanged {
+                    character,
+                    admission,
+                };
+                // In queue order: the notice reaches the instance before the leave.
+                let _ = tx.send(notice).await;
+            }
             let leave = InstanceInput::PlayerLeave {
                 character,
                 admission,

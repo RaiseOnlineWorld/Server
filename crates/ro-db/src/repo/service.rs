@@ -206,12 +206,13 @@ async fn change_identity(
 
 /// Puts every living character of `account` that stands on one of `exit.zones` at `exit` (K411 (12)); its channel is
 /// forgotten, so its next login takes one (as the jail stores a character). Runs after the nation change, in its
-/// transaction, which holds the account and its characters.
-async fn leave_nation_maps(
+/// transaction, which holds the account and its characters: a paid change of one account, or every member account of
+/// a whole clan's change (K423 (6), `clan::nation`).
+pub(crate) async fn leave_nation_maps(
     tx: &mut sqlx::PgConnection,
     account: AccountId,
     exit: &NationMapExit,
-) -> Result<(), ItemRepoError> {
+) -> Result<(), sqlx::Error> {
     let [x, y, z] = exit.position;
     sqlx::query!(
         "UPDATE game.character

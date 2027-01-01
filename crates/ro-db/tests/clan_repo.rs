@@ -25,8 +25,9 @@ use ro_db::market::{ClaimContent, ClaimReason};
 use ro_db::{
     AccountRepo, CharacterRepo, CharacterRow, ClanRepo, EconomyLogEntry, IdentityChange,
     ItemOpRecord, ItemRepo, ItemRepoError, ItemTxnRecord, LogCounterpart, LoggedCurrency,
-    MarketRepo, NewItemRow, PgCharacterDeletion, PgClanRepo, PgEconomyLog, PgItemRepo, PointChange,
-    PointDelta, PointPeriod, RaceMapping, ServiceChange, SocialRepoError, StoredIdentity, TxnFault,
+    MarketRepo, NationMapExit, NewItemRow, PgCharacterDeletion, PgClanRepo, PgEconomyLog,
+    PgItemRepo, PointChange, PointDelta, PointPeriod, RaceMapping, ServiceChange, SocialRepoError,
+    StoredIdentity, TxnFault,
 };
 use ro_util::{CharacterId, ClanId};
 use social_support::*;
@@ -1722,7 +1723,18 @@ fn clan_nation(clan: ClanId, cast: &Cast, price: i64) -> ClanRecord {
         },
         free: price == 0,
         logins_paused_until: at(600),
+        exit: old_maps_exit(),
     }))
+}
+
+/// The exit of the test's clan nation changes (K423 (6)): the characters of the test stand in `ZONE`, which plays the
+/// map of the nation left; they go to another point of it, so a moved one is told from one that stayed.
+fn old_maps_exit() -> NationMapExit {
+    NationMapExit {
+        zones: vec![ZONE],
+        zone: ZONE,
+        position: [10, -20, 30],
+    }
 }
 
 /// Asserts that `result` is the conflict `reason`.
@@ -1792,6 +1804,12 @@ async fn clan_nation_steps(
         (before.clan.nation, before.clan.balances.cash),
         (KARUS, 500)
     );
+    let place = |stored: &CharacterRow| (stored.zone_id, stored.position.to_array());
+    let stood = (ZONE, [1, 2, 3]);
+    for who in [leader, member, alt, cast.c.id] {
+        let stored = characters.load(who).await.unwrap().unwrap();
+        assert_eq!(place(&stored), stood, "vacuum guard: {}", stored.name);
+    }
 
     clans.commit(&clan_nation(clan, cast, 300)).await.unwrap();
     let after = state(clans, clan).await;
@@ -1812,6 +1830,16 @@ async fn clan_nation_steps(
         );
     }
     unchanged(&characters.load(cast.c.id).await.unwrap().unwrap());
+    // K423 (6): every character of a member account on a map of the nation left goes to the exit, the alt too; a
+    // character of another account stays.
+    let exit = (ZONE, [10, -20, 30]);
+    for who in [leader, member, alt] {
+        let stored = characters.load(who).await.unwrap().unwrap();
+        assert_eq!(place(&stored), exit, "{}", stored.name);
+        assert_eq!(stored.channel, None, "{}", stored.name);
+    }
+    let outsider = characters.load(cast.c.id).await.unwrap().unwrap();
+    assert_eq!(place(&outsider), stood, "another account's stays");
     for (login, paused) in [
         ("SocialA", Some(at(600))),
         ("SocialB", Some(at(600))),
@@ -1852,6 +1880,11 @@ async fn clan_nation_steps(
             price: Balances::default(),
             free,
             logins_paused_until: at(700),
+            // Nobody stands on a map of the nation left now.
+            exit: NationMapExit {
+                zones: Vec::new(),
+                ..old_maps_exit()
+            },
         }))
     };
     // Without a premium there is no free change.
@@ -1998,4 +2031,49 @@ async fn a_bought_clan_name_waits_and_shows() {
 async fn a_bought_clan_name_in_memory_follows_the_same_steps() {
     let world = mem().await;
     rename_steps(&world.clans, &world.cast).await;
+}
+
+/// K424 (1), review r2-persistence-2: before Phase 11 every clan founded in game stored the join rule 0, which had no
+/// meaning then and means Join now (an applicant joins at once). Game migration 1046 turns those clans into Request,
+/// the client's default; a clan that holds Request or Decline keeps it.
+#[tokio::test]
+async fn clans_of_the_old_join_rule_become_request_clans() {
+    let world = pg().await;
+    let pool = world.db.pool().clone();
+    let cast = &world.cast;
+    let old = found(&world.clans, cast.a.id, "Oldies").await;
+    let closed = found(&world.clans, cast.b.id, "Closed").await;
+    let asking = found(&world.clans, cast.c.id, "Asking").await;
+    for (clan, rule) in [(old, 0_i16), (closed, 2), (asking, 1)] {
+        sqlx::query("UPDATE game.clan SET application_type = $2 WHERE clan_id = $1")
+            .bind(clan.0)
+            .bind(rule)
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    let rules = || {
+        let pool = pool.clone();
+        async move {
+            let mut rules = Vec::new();
+            for clan in [old, closed, asking] {
+                let rule: i16 =
+                    sqlx::query_scalar("SELECT application_type FROM game.clan WHERE clan_id = $1")
+                        .bind(clan.0)
+                        .fetch_one(&pool)
+                        .await
+                        .unwrap();
+                rules.push(rule);
+            }
+            rules
+        }
+    };
+    assert_eq!(rules().await, [0, 2, 1], "vacuum guard: the rules before");
+    sqlx::raw_sql(include_str!(
+        "../../../migrations/game/1046_clan_join_rule_request.sql"
+    ))
+    .execute(&pool)
+    .await
+    .unwrap();
+    assert_eq!(rules().await, [1, 2, 1]);
 }

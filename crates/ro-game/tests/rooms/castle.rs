@@ -163,6 +163,76 @@ async fn taxed_scene(runs: Arc<Runs>) -> (Scene, mpsc::UnboundedSender<Collected
     (s, taxes)
 }
 
+/// The service over `runs` with the castles of [`castle_content`], hearing the market's tax and the clans' disbands.
+async fn told_scene(
+    runs: Arc<Runs>,
+) -> (
+    Scene,
+    mpsc::UnboundedSender<CollectedTax>,
+    mpsc::UnboundedSender<ClanId>,
+) {
+    let (taxes, heard) = mpsc::unbounded_channel();
+    let (disbands, disbands_heard) = mpsc::unbounded_channel();
+    let s = scene_told(
+        fixture(),
+        runs,
+        Arc::default(),
+        Arc::default(),
+        castle_content(),
+        Some(heard),
+        Some(disbands_heard),
+    )
+    .await;
+    (s, taxes, disbands)
+}
+
+/// The owner the row of [`CASTLE`] names.
+async fn owner_of(runs: &Runs) -> Option<ClanId> {
+    runs.castle(key(CASTLE, 0))
+        .await
+        .unwrap()
+        .and_then(|castle| castle.owner)
+}
+
+/// K426: the clan that holds the castle is disbanded while no castle war runs: the castle has no owner until the next
+/// war. Its row is written without an owner (a restart finds none), every channel hears it, and its share of the tax
+/// goes to nobody. Vacuum guards: the disband of another clan changes nothing, and the owner's share was collected
+/// before.
+#[tokio::test(start_paused = true)]
+async fn a_disbanded_owner_leaves_the_castle_without_an_owner() {
+    let runs = Arc::new(Runs::default());
+    runs.castle_row(key(CASTLE, 0), owned(Some(41), Some(7)));
+    let (s, taxes, disbands) = told_scene(Arc::clone(&runs)).await;
+    let mut dorion = s.f.channel(DORION, 1, DORION_ENDPOINT, 10).await;
+    pass().await;
+    let owner = CastleOwner {
+        clan: Some(ClanId(41)),
+        alliance: Some(7),
+    };
+    assert_eq!(castles_told(&mut dorion), [owner]);
+    taxes.send(tax(1_000)).unwrap();
+    s.f.clock.advance(Duration::from_secs(61));
+    pass().await;
+    assert_eq!(
+        runs.deposits(),
+        [deposit(41, 30)],
+        "vacuum guard: the owner's share"
+    );
+    assert_eq!(castles_told(&mut dorion), [], "told once");
+    disbands.send(ClanId(99)).unwrap();
+    pass().await;
+    assert_eq!(castles_told(&mut dorion), [], "another clan's disband");
+    assert_eq!(owner_of(&runs).await, Some(ClanId(41)));
+    disbands.send(ClanId(41)).unwrap();
+    pass().await;
+    assert_eq!(owner_of(&runs).await, None, "the row has no owner");
+    assert_eq!(castles_told(&mut dorion), [CastleOwner::default()]);
+    taxes.send(tax(1_000)).unwrap();
+    s.f.clock.advance(Duration::from_secs(61));
+    pass().await;
+    assert_eq!(runs.deposits(), [deposit(41, 30)], "no share for anybody");
+}
+
 /// P9-491 (Phase 7 Task 23b, K229 (3)): the owner of the castle gets 3 % of the tax of the sales, counted in
 /// hundredths of a gold and written once a minute in whole gold; what is not whole yet waits for the next minute.
 #[tokio::test(start_paused = true)]

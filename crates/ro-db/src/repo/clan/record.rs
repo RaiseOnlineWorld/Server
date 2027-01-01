@@ -11,6 +11,7 @@ use crate::repo::item::{ItemOpRecord, ItemTxnRecord};
 use crate::repo::market::moves_pieces_and_gold;
 use crate::repo::pieces;
 use crate::repo::points::{PointChange, PointDelta, PointPeriod};
+use crate::repo::service::NationMapExit;
 use crate::repo::trade::writes_what_it_logs;
 
 /// What a clan says about itself and who may ask to join (`create-clan`).
@@ -108,7 +109,9 @@ impl RefundRule {
 }
 
 /// The whole clan moves to the other nation with every account of its members (K391 (2)): each account goes through
-/// the character nation change ([`crate::IdentityChange::Nation`]), all or nothing, and its logins wait.
+/// the character nation change ([`crate::IdentityChange::Nation`]), all or nothing, and its logins wait. The members'
+/// characters that stand on a map of the nation left go to Dorion, as a paid change of one account puts them there
+/// (K423 (6), K411 (12)).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ClanNation {
     /// The clan.
@@ -130,6 +133,8 @@ pub struct ClanNation {
     pub free: bool,
     /// No member account logs in before this time (10 minutes, official forum guide).
     pub logins_paused_until: Timestamp,
+    /// Where every living character of a member account that stands on a map of `from` goes (K423 (6)).
+    pub exit: NationMapExit,
 }
 
 /// One change of a clan.

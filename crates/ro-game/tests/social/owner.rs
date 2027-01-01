@@ -134,6 +134,29 @@ async fn an_unknown_disband_is_read_back() {
     }
     told.sort();
     assert_eq!(told, [f.leader, f.member, f.scout]);
+    // K425 (b): the clan read back as gone is told to the event service, as a committed disband is.
+    assert_eq!(f.disbands.try_recv(), Ok(f.clan));
+    assert!(f.disbands.try_recv().is_err(), "told once");
+}
+
+/// K425 (b): a committed disband is told to the event service once, so that a running castle war frees the castle of
+/// a disbanded owner. Vacuum guard: a refused disband tells nothing.
+#[tokio::test(start_paused = true)]
+async fn a_disband_is_told_to_the_event_service() {
+    let mut f = Fixture::new().await;
+    let refused = f.ask(f.member, ClanCommand::Disband);
+    assert_eq!(refused.await.unwrap(), Err(SocialRefusal::NotAllowed));
+    tokio::time::sleep(SETTLED).await;
+    assert!(
+        f.disbands.try_recv().is_err(),
+        "vacuum guard: not disbanded"
+    );
+    let asked = f.ask(f.leader, ClanCommand::Disband);
+    assert_eq!(asked.await.unwrap(), Ok(ClanAnswer::Done));
+    tokio::time::sleep(SETTLED).await;
+    assert!(f.look().await.is_none(), "the clan is gone");
+    assert_eq!(f.disbands.try_recv(), Ok(f.clan));
+    assert!(f.disbands.try_recv().is_err(), "told once");
 }
 
 #[tokio::test(start_paused = true)]

@@ -34,6 +34,8 @@ pub(super) struct PlayParts<'a> {
     /// The tax of the market's sales, for the castle owner's share (P9-491).
     pub(super) taxes:
         tokio::sync::mpsc::UnboundedReceiver<ro_game::event::castle_war::tax::CollectedTax>,
+    /// The clans that were disbanded, for a running castle war (K425 (b)).
+    pub(super) disbands: tokio::sync::mpsc::UnboundedReceiver<ro_util::ClanId>,
     /// The market's owner of the My Orders boxes: a lucky draw pays into them (K409 (9)).
     pub(super) boxes: Arc<dyn ro_game::social::clan::BoxKeeper>,
     /// Where the ranking service publishes the book of the king's titles for the market (K412 (8)).
@@ -59,6 +61,7 @@ pub(super) async fn start_games_events_and_rankings(parts: PlayParts<'_>) -> Res
         instances,
         server_zone,
         taxes,
+        disbands,
         boxes,
         kings,
     } = parts;
@@ -114,6 +117,7 @@ pub(super) async fn start_games_events_and_rankings(parts: PlayParts<'_>) -> Res
             lucky_news: Some(lucky_news),
             castle_war_news: Some(castle_war_news),
             taxes: Some(taxes),
+            disbands: Some(disbands),
             seeds: csprng()?,
             boxes: Some(Arc::clone(&boxes)),
             scripts: event_scripts,

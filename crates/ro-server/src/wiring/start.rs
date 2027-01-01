@@ -123,6 +123,9 @@ pub(crate) async fn start_game(
         .map_err(|e| BootError::Config(e.to_string()))?;
     // The market tells the tax of its sales to the event service: the castle owner's share (P9-491).
     let (taxes, taxes_heard) = tokio::sync::mpsc::unbounded_channel();
+    // The clans tell their disbands to the event service: a running castle war frees a disbanded owner's castle
+    // (K425 (b)).
+    let (disbands, disbands_heard) = tokio::sync::mpsc::unbounded_channel();
     // The ranking service publishes the book of the king's titles to the market (K412 (8)); nobody holds a title
     // until the service is booted below.
     let (kings, kings_read) = tokio::sync::watch::channel(Arc::default());
@@ -138,6 +141,7 @@ pub(crate) async fn start_game(
         server_zone,
         clan_rename_delay: cfg.social.clan_rename_delay(),
         taxes,
+        disbands,
         kings: kings_read,
     })
     .await?;
@@ -569,6 +573,7 @@ pub(crate) async fn start_game(
         instances: &instances,
         server_zone,
         taxes: taxes_heard,
+        disbands: disbands_heard,
         boxes: services.boxes(),
         kings,
     })

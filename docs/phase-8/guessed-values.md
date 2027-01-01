@@ -919,6 +919,7 @@ higher during the New Year event go into a server-wide pool as +1; the Christmas
 | the wheel's answer names the Stocking as lot 1 (droprate 9,000) and a pooled item as lot 2 (droprate 1,000) | `ro_game::broken_pool::present_opening` | the box has no client lots (`RATE_INFO_EXCHANGE`); the droprates are the official 90 % and 10 % in the ten-thousandths of `loot::chest` |
 | a desk failure or a full desk queue keeps the box (not opened) instead of giving the Stocking | `ro_game::instance` `open_present_box`, `settle_pool_draws` | a failed read must not change the odds; the player may open the box again |
 | a box whose draw the database refused (another box drew the row first) is kept and answered as refused | `ro_db::POOL_ITEM_TAKEN` | spec 11.4: nothing changes on a refused transaction; the player may open it again |
+| "bound" in K424 (4) is read as every flag the trade refuses (bound, soulbound, not-trade and the like); the rule is the trade's own `may_not_be_traded`, which also refuses time-limited and test-shop items | `ro_game::broken_pool::pooled` | a pooled item comes out of a box fresh and tradeable for any player, so only an item its owner could trade is pooled; the user named time-limited and bound items (K424 (4)) |
 
 ## Web shop showroom (Phase 11 BATCH17, BATCH18-D; RE-1.1, RE 1444b32a6, RE 704dec615, RE 9be702e4f, RE 58bec2b50)
 

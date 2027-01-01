@@ -1,6 +1,7 @@
 //! The whole clan moves to the other nation (K391 (2), the official forum guide) in Postgres: every account of its
 //! members, offline members included, goes through the character nation change ([`identity::change_in`]) in the
-//! record's one transaction, or nothing changes.
+//! record's one transaction, or nothing changes. Their characters that stand on a map of the nation left go to the
+//! record's exit in Dorion, as a paid change of one account puts them there (K423 (6), K411 (12)).
 //!
 //! **Lock order** (the module's: the account, the character, then the clan): the member accounts by number, their
 //! living characters by number, then the clan. The members are read before the locks and once more after the
@@ -22,6 +23,7 @@ use super::record::ClanNation;
 use super::{ClanError, bank, refusal};
 use crate::repo::character::EQUIPMENT_CONTAINER;
 use crate::repo::identity::{self, IdentityChange, IdentityError};
+use crate::repo::service;
 
 /// Applies `change` in the caller's transaction.
 pub(super) async fn change(
@@ -105,6 +107,7 @@ pub(super) async fn change(
         identity::change_in(tx, &moved, at)
             .await
             .map_err(identity_refused)?;
+        service::leave_nation_maps(tx, AccountId(*account), &change.exit).await?;
     }
     sqlx::query!(
         "UPDATE game.account

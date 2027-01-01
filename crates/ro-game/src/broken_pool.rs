@@ -8,8 +8,9 @@
 //! **Into the pool** ([`pooled`]): the anvil's Exchange that destroys the item ([`crate::upgrade::Attempt`]) carries
 //! [`ro_db::BrokenPoolWrite::Pool`] when the New Year event runs on the server ([`running_new_year`]: the status
 //! line of the event [`NEW_YEAR_EVENT`] that reaches every instance), the attempt's result is +7 or higher
-//! ([`POOL_FROM_GRADE`]), the item is of one of [`POOLED_QUALITIES`] and the test shop did not give it (K59: a
-//! pooled item comes out of a box as a fresh, tradeable one). The row is written in the database transaction of the
+//! ([`POOL_FROM_GRADE`]), the item is of one of [`POOLED_QUALITIES`] and its owner could trade it: not from the
+//! test shop (K59), not time-limited and not bound (K424 (4)); a pooled item comes out of a box as a fresh,
+//! tradeable one. The row is written in the database transaction of the
 //! failure (K171), beside the Gift of Reclamation's kept item.
 //!
 //! **Out of the pool** ([`roll`], [`draws_the_pool`], [`present_opening`]): opening a [`PRESENT_BOX`] rolls once; on
@@ -39,6 +40,7 @@ use crate::item::{
 use crate::loot::chest::{ChestOpening, WonLot};
 use crate::player::Player;
 use crate::random_stream::FRandomStream;
+use crate::trade::offer::may_not_be_traded;
 
 /// The code of the New Year event (`content.event_definition.code`, content 0542: `event_start christmas`).
 pub const NEW_YEAR_EVENT: &str = "christmas";
@@ -90,15 +92,16 @@ pub fn running_new_year(lines: &[StatusLine], content: &Content) -> Option<Event
 
 /// What a failed attempt of the item `held` towards `target` writes into the pool of `run` (module
 /// documentation): `None` when the attempt was below +7, the item is of another quality, its ladder reaches no plain
-/// +1, or the test shop gave it (K59: a test-shop item never leaves its owner, and a pooled item comes out of a box
-/// as a fresh, tradeable one for any player).
+/// +1, or its owner could not trade it: the test shop gave it (K59), it is time-limited or bound (K424 (4)). A pooled
+/// item comes out of a box as a fresh, tradeable one for any player, so the trade's own rule decides
+/// ([`may_not_be_traded`]; that every flag the trade refuses counts as bound is `guessed`).
 pub fn pooled(
     content: &Content,
     held: &ItemInstance,
     target: ItemId,
     run: EventRunId,
 ) -> Option<BrokenItem> {
-    if held.is_test_shop_item {
+    if may_not_be_traded(held).is_some() {
         return None;
     }
     let broken = held.item;

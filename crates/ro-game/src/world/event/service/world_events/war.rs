@@ -99,6 +99,26 @@ impl WorldEvents {
             .unwrap_or_default()
     }
 
+    /// Whether a castle war runs: one began and is not over (a war that is over keeps its last status).
+    pub(in super::super) fn war_runs(&self) -> bool {
+        self.war
+            .as_ref()
+            .is_some_and(|running| running.machine.end().is_none())
+    }
+
+    /// `clan` was disbanded (K425 (b)): when it owns the castle of the running war, the castle is free and the clans
+    /// of its side outside the ranking take no part any more ([`CastleWar::owner_disbanded`], K424 (5)); whether it
+    /// did. The put-out clans wait for [`Self::war_put_out`]. A war that is over changes no more.
+    pub(in super::super) fn war_owner_disbanded(&mut self, clan: ClanId) -> bool {
+        let Some(running) = self.war.as_mut().filter(|running| {
+            running.machine.end().is_none() && running.machine.owner() == Some(clan)
+        }) else {
+            return false;
+        };
+        running.machine.owner_disbanded();
+        true
+    }
+
     /// A player of `clan` left the war's zone.
     pub(in super::super) fn war_left(&mut self, clan: ClanId) {
         if let Some(running) = &mut self.war {

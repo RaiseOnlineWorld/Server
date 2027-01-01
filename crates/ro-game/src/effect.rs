@@ -343,6 +343,15 @@ pub enum Effect {
         /// Why.
         reason: LeaveReason,
     },
+    /// K423 (6): the clan of the player of `admission` moved to the other nation; pushed right before the
+    /// [`Effect::Leave`] World sends, so the leave saves the player in Dorion when it stands on a map of the nation
+    /// left. Nothing when the character's player is another admission or is not here.
+    ClanNationChanged {
+        /// The member's character.
+        character: CharacterId,
+        /// Its admission.
+        admission: AdmissionId,
+    },
     /// The player of `admission` is told why it is kicked (`ClientWasKicked`, K393) when its link closes: pushed
     /// right before the [`Effect::Leave`] of a GM's or the admin API's kick. Nothing when the character's player
     /// is another admission or is not here.

@@ -306,7 +306,8 @@ impl<R: CharacterRepo + 'static, C: ClanRepo + 'static> ClanDesk<R, C> {
 
     /// After a clan nation change (K391 (2)): every account of the clan's members leaves the game and its login
     /// session ends, so that its next entry loads the new nation; the database pauses its logins (official 10
-    /// minutes). A zone login in progress ends too, so nobody enters with the identity of before.
+    /// minutes). A zone login in progress ends too, so nobody enters with the identity of before. A member standing on
+    /// a map of the nation left is saved in Dorion as it leaves, where the database put the offline ones (K423 (6)).
     async fn disconnect_members(&self, state: &ClanState) {
         let mut accounts = Vec::new();
         for member in &state.members {
@@ -322,8 +323,11 @@ impl<R: CharacterRepo + 'static, C: ClanRepo + 'static> ClanDesk<R, C> {
             }
         }
         for account in accounts {
-            let cause = "its clan moved to the other nation";
-            if let Err(error) = self.world.end_account_because(account, cause).await {
+            if let Err(error) = self
+                .world
+                .end_account_after_clan_nation_change(account)
+                .await
+            {
                 tracing::warn!(
                     target: subsystem::SOCIAL,
                     account_id = account.0,
