@@ -7,7 +7,7 @@
 //! **Taxes** come from the instances after their purchase committed ([`RankingReport::KingdomTax`]) and are written
 //! once a minute ([`TAX_WRITE_INTERVAL`]) and before the service ends, as the castle owner's share (K171: no write per
 //! purchase). Gold may go missing, never appear: an amount whose write fails is given up. The reigns are read again
-//! with every write, so a new reign is known within a minute.
+//! with every write and after each count of an election, which opens the new reign's treasury.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -184,7 +184,7 @@ impl RankingService {
     }
 
     /// Writes the collected taxes into the treasuries of the reigns they belong to.
-    async fn write_taxes(&mut self) {
+    pub(super) async fn write_taxes(&mut self) {
         let now = wall(&*self.deps.clock);
         for (nation, tax) in std::mem::take(&mut self.kingdoms.pending) {
             let Some((election, _)) = self.kingdoms.reigns.get(&nation) else {
@@ -332,7 +332,12 @@ impl RankingService {
             kingdom.set_treasury(Gold(after));
         }
         tracing::info!(by = by.0, to = to.0, gold, "gold of the treasury sent");
-        self.gift_waits(to).await;
+        // The market holds the boxes in memory and reads them only at its start: it reads this one again now, also
+        // for a player who does not play (review r2-persistence-3).
+        match &self.deps.boxes {
+            Some(boxes) => boxes.read_again(to),
+            None => self.gift_waits(to).await,
+        }
         Ok(KingAnswer::Done("The gold is sent."))
     }
 

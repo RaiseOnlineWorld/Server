@@ -369,6 +369,7 @@ impl<C: CharacterRepo + 'static> World<C> {
             last_premium_switch: self.sessions.last_premium_switch(account),
             last_job_change: self.sessions.last_job_change(character),
             upgrades_counted: self.sessions.upgrades_counted(character),
+            gathered_counted: self.sessions.gathered_counted(character),
             last_channel_change: self.sessions.last_channel_change(account, character),
             captcha_owed: self.sessions.captcha_owed(character),
             guard: LeaveGuard {

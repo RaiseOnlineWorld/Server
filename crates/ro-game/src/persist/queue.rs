@@ -112,6 +112,8 @@ pub(super) enum Work {
         character: CharacterId,
         /// What is added.
         points: ro_db::PointDelta,
+        /// Where a zone transfer sent the player.
+        exit: Option<ro_db::StayExit>,
     },
     /// A payment to a social service ([`PersistJob::Social`]).
     Social {
@@ -347,9 +349,14 @@ impl From<PersistJob> for Queued {
             PersistJob::DetachedPoints {
                 character,
                 points,
+                exit,
                 done,
             } => Self {
-                work: Work::Points { character, points },
+                work: Work::Points {
+                    character,
+                    points,
+                    exit,
+                },
                 reply: Reply::Save(SaveDone(Some(done))),
             },
             // The leader's part; `Queues::push` numbers it and queues its follower.
@@ -512,7 +519,8 @@ impl Queues {
 
     /// The head job of `id` is a save whose commit failed, so it may have committed (K173 (1)): its
     /// item decrements and its points are dropped, so its retry does not write them twice. Whether it
-    /// had any. The points of a detached stay are emptied the same way: its retry writes nothing and reports.
+    /// had any. The points of a detached stay are emptied the same way: its retry writes only its exit, if it has one, and
+    /// reports.
     pub(super) fn strip_head_differences(&mut self, id: CharacterId) -> bool {
         let Some(head) = self
             .by_character

@@ -83,6 +83,7 @@
 | [phase-11/guessed-values-b23p.md](phase-11/guessed-values-b23p.md) | Guessed values of Phase 11 BATCH23-P (the magic trigger execution record) |
 | [phase-11/guessed-values-b24q.md](phase-11/guessed-values-b24q.md) | Guessed values of Phase 11 BATCH24-Q (a game master's dungeon visit, Titan's Arena's refused skills) |
 | [phase-11/guessed-values-b25r.md](phase-11/guessed-values-b25r.md) | Guessed values of Phase 11 BATCH25-R (the castle lever, the castle war's nameless chat) |
+| [phase-11/guessed-values-b26.md](phase-11/guessed-values-b26.md) | Guessed values of Phase 11 BATCH26, one section per package (the fixes of the 2027-01-01 review) |
 | [phase-9/triage-2026-12-25.md](phase-9/triage-2026-12-25.md) | Phase 9 triage of the open rows (K345): writable now, waiting for RE or a recording, user questions, owned by another phase |
 | [phase-9/mount-race-plan.md](phase-9/mount-race-plan.md) | The mount race in the event director (K390 (3)): entry, course, event mount, ranking, end and rewards, what is guessed |
 | [phase-9/world-events-plan.md](phase-9/world-events-plan.md) | The director runs the castle war, Sevenfold and the Five Clan crystal (K390 (3)): the plan per event, the rounds and what is blocked |

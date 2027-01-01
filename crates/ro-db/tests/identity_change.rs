@@ -17,10 +17,10 @@ use ro_db::test_support::TestDb;
 use ro_db::{
     AccountPremium, AccountPremiumSave, AccountRepo, Appearance, CharacterIdentity,
     CharacterProgress, CharacterRepo, CharacterRow, CharacterSnapshot, EconomyLogEntry, GoldChange,
-    IdentityChange, IdentityError, ItemRepo, ItemRepoError, ItemTxnRecord, MORPH_ARRAY_LEN,
-    NationMapExit, NewCharacter, PasswordHash, PgAccountRepo, PgCharacterRepo, PgItemRepo,
-    PointDelta, PointPeriod, RaceMapping, ReasonCode, ResetPoints, ServiceChange, SkillTreeMapping,
-    StartGrant, StoredIdentity,
+    IdentityChange, IdentityError, ItemRepo, ItemRepoError, ItemTxnRecord, KingdomRepo,
+    MORPH_ARRAY_LEN, NationMapExit, NewCharacter, PasswordHash, PgAccountRepo, PgCharacterRepo,
+    PgItemRepo, PointDelta, PointPeriod, RaceMapping, ReasonCode, ResetPoints, ServiceChange,
+    SkillTreeMapping, StartGrant, StoredIdentity,
 };
 use ro_util::AccountId;
 
@@ -207,6 +207,40 @@ async fn a_nation_change_moves_every_character_of_the_account() {
     assert_eq!(identity_of(&repo, &warrior).await, (ELMORAD, 10, 206));
     assert_eq!(identity_of(&repo, &mage).await, (ELMORAD, 5, 210));
     assert_eq!(account_nation(&accounts, "Nations").await, Some(ELMORAD));
+}
+
+/// K412 (5), R-ARCH-8 (review r2-persistence-5): the nation change stamps `game.account.nation_changed_at` with
+/// the repository's injected clock, the clock the 72-hour election ban and the 5-day season prize rule read it
+/// against, not with the database's own time.
+#[tokio::test]
+async fn a_nation_change_is_stamped_with_the_injected_clock() {
+    let (db, accounts, _, account) = account("Stamped").await;
+    // 2020-09-13: far from the database's own time, so only the injected clock can have written it.
+    const CHANGED_MS: i64 = 1_600_000_000_000;
+    let repo = PgCharacterRepo::with_clock(
+        db.pool().clone(),
+        std::sync::Arc::new(ro_util::ManualClock::new(CHANGED_MS)),
+    );
+    karus(&repo, account, "StWarrior", 8, 106).await;
+    let kingdoms = KingdomRepo::new(db.pool().clone());
+    assert_eq!(
+        kingdoms.account_changed_at(account.0).await.unwrap(),
+        None,
+        "vacuum guard: never changed"
+    );
+    repo.change_identity(&IdentityChange::Nation {
+        account,
+        nation: ELMORAD,
+        races: to_elmorad(),
+        trees: Vec::new(),
+    })
+    .await
+    .unwrap();
+    assert_eq!(account_nation(&accounts, "Stamped").await, Some(ELMORAD));
+    assert_eq!(
+        kingdoms.account_changed_at(account.0).await.unwrap(),
+        Some(jiff::Timestamp::from_millisecond(CHANGED_MS).unwrap())
+    );
 }
 
 /// K163: a character whose race has no counterpart in the new nation refuses the whole change:

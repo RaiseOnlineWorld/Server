@@ -296,12 +296,22 @@ impl SpawnManager {
     }
 
     fn detach(&mut self, codes: &BTreeSet<String>, leave: Leave) -> Vec<NpcKey> {
+        self.detach_but(codes, leave, |_| false)
+    }
+
+    /// [`Self::detach`], but the bodies of the points `keeps` names stand on, and their spawns still come.
+    fn detach_but(
+        &mut self,
+        codes: &BTreeSet<String>,
+        leave: Leave,
+        keeps: impl Fn(&SpawnPointDef) -> bool,
+    ) -> Vec<NpcKey> {
         self.groups.retain(|code, _| !codes.contains(code));
         let points: BTreeSet<usize> = self
             .points
             .iter()
             .enumerate()
-            .filter(|(_, point)| codes.contains(&point.group.code))
+            .filter(|(_, point)| codes.contains(&point.group.code) && !keeps(point))
             .map(|(index, _)| index)
             .collect();
         self.queue.drop_spawns(|body| points.contains(&body.point));
@@ -320,7 +330,10 @@ impl SpawnManager {
 
     /// Holds the level's own groups off for `owner` (an event during which the zone has no monsters: Death
     /// Valley's Deathmatch mode, official guide F 20151) and returns their bodies to remove now: their spawns and
-    /// respawns are dropped, the groups of events stay. Nothing when `owner` holds them already.
+    /// respawns are dropped, the groups of events stay. The placed pawns of the world events stay too
+    /// ([`SpawnerClass::is_event_pawn`]: the Sevenfold monument stands on Death Valley's level, and a Sevenfold
+    /// occurrence waits for its fall; review r2-lifecycle-2); one that dies meanwhile comes back with the release.
+    /// Nothing when `owner` holds them already.
     pub(crate) fn hold_off_level_groups(&mut self, owner: SpawnOwner) -> Vec<NpcKey> {
         if self.held_off.contains_key(&owner) {
             return Vec::new();
@@ -331,7 +344,7 @@ impl SpawnManager {
             .filter(|(_, group)| group.owner.is_none())
             .map(|(code, _)| code.clone())
             .collect();
-        let bodies = self.detach(&codes, Leave::Now);
+        let bodies = self.detach_but(&codes, Leave::Now, |point| point.class.is_event_pawn());
         self.held_off.insert(owner, codes);
         bodies
     }

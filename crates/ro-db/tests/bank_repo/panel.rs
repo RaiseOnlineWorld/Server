@@ -7,7 +7,7 @@ use ro_db::seal_reset::{AFTER_PASSWORD_CHANGE, OPEN_FOR, WAIT};
 use ro_db::{
     AccountEventKind, AccountEventSource, AccountRepo, CashPurchase, GiftRecipient, KickRow,
     NewAccountEvent, NewKick, PANEL_ORDERS_PER_PAGE, PanelError, PasswordHash, PgAccountEvents,
-    PgAccountPanel, PgAccountRepo, PgCashShop, PgPool, SealReset,
+    PgAccountPanel, PgAccountRepo, PgCashShop, PgPool, SealReset, TwoFactor,
 };
 use ro_util::AccountId;
 
@@ -222,6 +222,74 @@ async fn a_password_changes_only_from_the_judged_one() {
     assert_eq!(
         kinds(&pool, account).await,
         [AccountEventKind::PasswordChanged]
+    );
+}
+
+/// K423 (2): a password change also deletes a pending 2FA secret (set, not yet enabled), so a setup that
+/// somebody started with the old password cannot be finished; a secret that is on stays on, and another
+/// account's pending secret stays.
+#[tokio::test]
+async fn a_password_change_deletes_the_pending_2fa_secret_only() {
+    let (db, _, _, c) = pg().await;
+    let pool = db.pool().clone();
+    let (panel, accounts) = (
+        PgAccountPanel::new(pool.clone()),
+        PgAccountRepo::new(pool.clone()),
+    );
+    let (account, stranger) = (c.first.account, c.stranger.account);
+    let [new, other, _] = hashes();
+    let (pending, enabled, foreign) = (vec![1_u8; 69], vec![2_u8; 69], vec![3_u8; 69]);
+    let before = accounts
+        .find_by_login("BankOwner")
+        .await
+        .unwrap()
+        .unwrap()
+        .password_hash;
+    panel
+        .start_two_factor(account, &pending, at())
+        .await
+        .unwrap();
+    panel
+        .start_two_factor(stranger, &foreign, at())
+        .await
+        .unwrap();
+    // Vacuum guard: the setup stands before the change.
+    assert_eq!(
+        panel.two_factor(account).await.unwrap(),
+        TwoFactor::Pending(pending.clone())
+    );
+    panel
+        .change_password(account, &before, &new, at())
+        .await
+        .unwrap();
+    assert_eq!(panel.two_factor(account).await.unwrap(), TwoFactor::Off);
+    let late = panel.enable_two_factor(account, &pending, at()).await;
+    assert!(
+        matches!(late, Err(PanelError::TwoFactorChanged)),
+        "{late:?}"
+    );
+    assert_eq!(
+        panel.two_factor(stranger).await.unwrap(),
+        TwoFactor::Pending(foreign),
+        "another account"
+    );
+
+    // A secret that is on is no pending one: the change keeps it.
+    panel
+        .start_two_factor(account, &enabled, at())
+        .await
+        .unwrap();
+    panel
+        .enable_two_factor(account, &enabled, at())
+        .await
+        .unwrap();
+    panel
+        .change_password(account, &new, &other, at())
+        .await
+        .unwrap();
+    assert_eq!(
+        panel.two_factor(account).await.unwrap(),
+        TwoFactor::Enabled(enabled)
     );
 }
 

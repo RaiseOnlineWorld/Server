@@ -536,6 +536,36 @@ async fn the_login_gateway_and_the_clan_directory_reach_world() {
     server.running.shutdown(StopCause::Requested).await;
 }
 
+/// r2-gm-auth-1 (K414 (4)): the login gateway has World hold the session of a login that waits for its 2FA code. No
+/// check takes its key and the account's live session stays, until the gateway releases it; then it replaces the
+/// live one, as a login does.
+#[tokio::test]
+async fn the_login_gateway_holds_a_2fa_session_until_it_is_released() {
+    let db = TestDb::pooled().await;
+    let server = start(&db).await;
+    let (account, _) = account_with_character(&db, "Defne").await;
+    let gateway = LoginGateway::new(server.running.world().clone(), HashMap::new());
+    let live = gateway.open_session(&account).await.unwrap();
+    let from = std::net::IpAddr::from([198, 51, 100, 7]);
+    let held = gateway.hold_session_from(&account, from).await.unwrap();
+    assert_eq!(
+        gateway.session(&held).await,
+        Err(ro_login::GatewayError::SessionRejected)
+    );
+    assert_eq!(
+        gateway.session(&live).await.unwrap(),
+        account.id,
+        "the live session stays"
+    );
+    gateway.release_session(&held, Some(from)).await.unwrap();
+    assert_eq!(gateway.session(&held).await.unwrap(), account.id);
+    assert_eq!(
+        gateway.session(&live).await,
+        Err(ro_login::GatewayError::SessionRejected)
+    );
+    server.running.shutdown(StopCause::Requested).await;
+}
+
 /// Phase 6 Task 19: the one way of a punishment on a booted server. The caller is verified from the row of its
 /// account at every call; a ban of a player that is online ends its connection and its session, and its next
 /// login is refused until the ban is lifted.
@@ -616,6 +646,49 @@ async fn a_player_cannot_punish_and_a_gm_bans_one_that_is_online() {
     assert_eq!(given.iter().filter(about).count(), 2);
     let refused = common::ring_lines("punishment not changed");
     assert_eq!(refused.iter().filter(about).count(), 3);
+    server.running.shutdown(StopCause::Requested).await;
+}
+
+/// K413 (3), review auth-web-3: the admin route `event_ban` answers the events left as stored. A second, smaller ban
+/// leaves the larger one standing, and the answer names that one, not the number the GM typed.
+#[tokio::test]
+async fn an_event_ban_answers_the_events_left_that_stand() {
+    let db = TestDb::pooled().await;
+    let server = start(&db).await;
+    let (_, character) = account_with_character(&db, "Ali").await;
+    let (gm, _) = account_with_character(&db, "Judge").await;
+    sqlx::query("UPDATE game.account SET authority = 0 WHERE account_id = $1")
+        .bind(gm.id.0)
+        .execute(db.pool())
+        .await
+        .unwrap();
+    let http = reqwest::Client::new();
+    let ban = async |events: u8| {
+        let line = format!("Judge {} {events} sabotaged the war", character.0);
+        let args: Vec<&str> = line.split_whitespace().collect();
+        let answer = http
+            .post(admin_url(&server, "/cmd/event_ban"))
+            .json(&json!({ "args": args }))
+            .send()
+            .await
+            .unwrap();
+        assert!(answer.status().is_success(), "{events}");
+        answer.json::<Value>().await.unwrap()
+    };
+    let first = ban(5).await;
+    assert_eq!(first["character_id"], json!(character.0));
+    assert_eq!(first["events_left"], json!(5));
+    let second = ban(3).await;
+    assert_eq!(second["character_id"], json!(character.0));
+    assert_eq!(second["events_left"], json!(5), "the larger ban stands");
+    let left: i16 = sqlx::query_scalar(
+        "SELECT events_left FROM game.character_event_ban_by_count WHERE character_id = $1",
+    )
+    .bind(character.0)
+    .fetch_one(db.pool())
+    .await
+    .unwrap();
+    assert_eq!(left, 5);
     server.running.shutdown(StopCause::Requested).await;
 }
 

@@ -283,6 +283,16 @@ impl World {
     }
 
     async fn occurrence(&self, event: EventId, group: Option<&str>) -> EventRunId {
+        self.occurrence_started(event, group, at(0)).await
+    }
+
+    /// [`Self::occurrence`] that starts at `started`.
+    async fn occurrence_started(
+        &self,
+        event: EventId,
+        group: Option<&str>,
+        started: Timestamp,
+    ) -> EventRunId {
         self.occurrences
             .open(&NewEventRun {
                 event,
@@ -294,7 +304,7 @@ impl World {
                 exclusive_group: group.map(str::to_owned),
                 state: WAITING,
                 ends_at: None,
-                at: at(0),
+                at: started,
             })
             .await
             .unwrap()
@@ -891,10 +901,11 @@ async fn a_gm_ban_counted_in_events_ends_after_its_events() {
         repo.banned_by_count(&[ali, gm_hero]).await.unwrap(),
         [(ali, 2)]
     );
-    // The closure takes the world by reference, so it can run once per event.
+    // The closure takes the world by reference, so it can run once per event. Each occurrence begins after
+    // the ban (the next events).
     let w = &w;
     let close = |event: EventId, reason: EndReason| async move {
-        let run = w.occurrence(event, None).await;
+        let run = w.occurrence_started(event, None, at(10)).await;
         assert!(
             w.occurrences
                 .close(run, reason, COMPLETED, at(20))
@@ -923,4 +934,252 @@ async fn a_gm_ban_counted_in_events_ends_after_its_events() {
         [],
         "its last event"
     );
+}
+
+/// Review auth-web-3: a ban answers the events left as stored. A smaller second order leaves the larger ban, and the
+/// answer names it (5, not the 3 typed); a larger one replaces it.
+#[tokio::test]
+async fn a_gm_ban_answers_the_events_left_as_stored() {
+    let w = world().await;
+    let (ali, gm_hero) = (w.character("Ali", 0).await, w.character("Gm", 0).await);
+    let gm = full_gm(&w, gm_hero).await;
+    let repo = EventBanRepo::new(w.db.pool().clone());
+    let events = |count: u8| std::num::NonZeroU8::new(count).unwrap();
+    let mut answers = Vec::new();
+    for (count, second) in [(5, 5), (3, 6), (7, 7)] {
+        let answer = repo
+            .ban_by_count(gm, ali, events(count), "sabotage", at(second))
+            .await
+            .unwrap();
+        answers.push(answer);
+    }
+    assert_eq!(answers, [Ok(5), Ok(5), Ok(7)]);
+    assert_eq!(repo.banned_by_count(&[ali]).await.unwrap(), [(ali, 7)]);
+}
+
+/// The account of `character`, made a full GM (authority 0).
+async fn full_gm(w: &World, character: CharacterId) -> ro_util::AccountId {
+    // runtime: test support (K81)
+    let account: i64 = sqlx::query_scalar(
+        "UPDATE game.account SET authority = 0
+         WHERE account_id = (SELECT account_id FROM game.character WHERE character_id = $1)
+         RETURNING account_id",
+    )
+    .bind(character.0)
+    .fetch_one(w.db.pool())
+    .await
+    .unwrap();
+    ro_util::AccountId(account)
+}
+
+/// K413 (3) with F 19955's "the next events" (review db-3): an occurrence that was already running when a GM gave
+/// the ban never kept the character out (its registration had closed at its start), so its end does not count the
+/// ban down; the next occurrence, which begins after the ban, does.
+#[tokio::test]
+async fn a_gm_ban_counts_only_the_events_that_begin_after_it() {
+    let w = world().await;
+    let (ali, gm_hero) = (w.character("Ali", 0).await, w.character("Gm", 0).await);
+    let gm = full_gm(&w, gm_hero).await;
+    let repo = EventBanRepo::new(w.db.pool().clone());
+    let three = std::num::NonZeroU8::new(3).unwrap();
+    // It began at 0; the GM bans at 50, while it runs.
+    let running = w.occurrence_started(BLOOD_VALLEY, None, at(0)).await;
+    repo.ban_by_count(gm, ali, three, "misconduct", at(50))
+        .await
+        .unwrap()
+        .unwrap();
+    assert!(
+        w.occurrences
+            .close(running, EndReason::Completed, COMPLETED, at(60))
+            .await
+            .unwrap()
+    );
+    assert_eq!(
+        repo.banned_by_count(&[ali]).await.unwrap(),
+        [(ali, 3)],
+        "the occurrence under way is none of the next three"
+    );
+    let next = w.occurrence_started(CRYSTAL_FORTRESS, None, at(70)).await;
+    assert!(
+        w.occurrences
+            .close(next, EndReason::Completed, COMPLETED, at(80))
+            .await
+            .unwrap()
+    );
+    assert_eq!(
+        repo.banned_by_count(&[ali]).await.unwrap(),
+        [(ali, 2)],
+        "the first of the next three"
+    );
+}
+
+/// K423 (3): a GM's ban "for the next N events" counts down only on occurrences of events that take a
+/// registration (an instance run of a team war, mount race, deathmatch or castle war: the events the ban can bar).
+/// A lucky draw, a time boss, a bonus event, the hunt, or a team war run attached to a zone counts nothing.
+#[tokio::test]
+async fn a_gm_ban_counts_down_only_on_events_that_take_a_registration() {
+    let w = world().await;
+    let (ali, gm_hero) = (w.character("Ali", 0).await, w.character("Gm", 0).await);
+    let gm = full_gm(&w, gm_hero).await;
+    let repo = EventBanRepo::new(w.db.pool().clone());
+    let three = std::num::NonZeroU8::new(3).unwrap();
+    repo.ban_by_count(gm, ali, three, "misconduct", at(5))
+        .await
+        .unwrap()
+        .unwrap();
+    let unbarred = [
+        (EventId(-9101), "lucky_draw", "attach"),
+        (EventId(-9102), "boss_time", "attach"),
+        (EventId(-9103), "bonus", "attach"),
+        (EventId(-9104), "hunting_race", "attach"),
+        (EventId(-9105), "boss_hour_window", "attach"),
+        (EventId(-9106), "team_war", "attach"),
+    ];
+    for (event, module, run_mode) in unbarred {
+        // runtime: test support (K81)
+        sqlx::query(
+            "INSERT INTO content.event_definition (event_id, code, name, module, run_mode, priority, \
+             rule_override, configuration, configuration_version, row_status, row_basis) \
+             VALUES ($1, 'test_' || $1::text, 'Test', $2, $3, 0, '{}', '{}', 1, 'guessed', 'test')",
+        )
+        .bind(event.0)
+        .bind(module)
+        .bind(run_mode)
+        .execute(w.db.pool())
+        .await
+        .unwrap();
+        let run = w.occurrence_started(event, None, at(10)).await;
+        assert!(
+            w.occurrences
+                .close(run, EndReason::Completed, COMPLETED, at(20))
+                .await
+                .unwrap(),
+            "{module}"
+        );
+        assert_eq!(
+            repo.banned_by_count(&[ali]).await.unwrap(),
+            [(ali, 3)],
+            "{module} {run_mode} bars nobody, so it counts nothing"
+        );
+    }
+    // Vacuum guard: an event that takes a registration counts.
+    let barring = w.occurrence_started(BLOOD_VALLEY, None, at(30)).await;
+    assert!(
+        w.occurrences
+            .close(barring, EndReason::Completed, COMPLETED, at(40))
+            .await
+            .unwrap()
+    );
+    assert_eq!(repo.banned_by_count(&[ali]).await.unwrap(), [(ali, 2)]);
+}
+
+/// `game.event_run.started_at` is nullable, and `EventRunRepo::close` counts a ban down only when it was given by
+/// the start (review db-3). An occurrence without a recorded start shows no start the ban predates, so it counts
+/// no ban down, as a cancelled one that never began (guessed). `EventRunRepo::open` always writes the start, so
+/// only a row written outside it can lack one; the second occurrence, opened the normal way, proves the close
+/// path counts at all.
+#[tokio::test]
+async fn an_occurrence_without_a_start_counts_no_gm_ban_down() {
+    let w = world().await;
+    let (ali, gm_hero) = (w.character("Ali", 0).await, w.character("Gm", 0).await);
+    let gm = full_gm(&w, gm_hero).await;
+    let repo = EventBanRepo::new(w.db.pool().clone());
+    let three = std::num::NonZeroU8::new(3).unwrap();
+    repo.ban_by_count(gm, ali, three, "misconduct", at(50))
+        .await
+        .unwrap()
+        .unwrap();
+    let startless = w.occurrence_started(BLOOD_VALLEY, None, at(100)).await;
+    // runtime: test support (K81)
+    let cleared =
+        sqlx::query("UPDATE game.event_run SET started_at = NULL WHERE event_run_id = $1")
+            .bind(startless.0)
+            .execute(w.db.pool())
+            .await
+            .unwrap();
+    assert_eq!(cleared.rows_affected(), 1, "the start was taken away");
+    assert!(
+        w.occurrences
+            .close(startless, EndReason::Completed, COMPLETED, at(120))
+            .await
+            .unwrap()
+    );
+    assert_eq!(
+        repo.banned_by_count(&[ali]).await.unwrap(),
+        [(ali, 3)],
+        "no recorded start, no count"
+    );
+    let next = w.occurrence_started(CRYSTAL_FORTRESS, None, at(130)).await;
+    assert!(
+        w.occurrences
+            .close(next, EndReason::Completed, COMPLETED, at(140))
+            .await
+            .unwrap()
+    );
+    assert_eq!(
+        repo.banned_by_count(&[ali]).await.unwrap(),
+        [(ali, 2)],
+        "an occurrence with its start counts the ban down"
+    );
+}
+
+/// A second ban given while an occurrence runs (review db-3): the larger ban stands with its own time, so an older
+/// larger ban is still counted down by the occurrence it predates, and a newer ban at least as large is not. Deniz
+/// had 3 left from before the start and is banned for 2 during it: after it 2 are left (3 - 1). Ayse had 3 and is
+/// banned for 3 during it: 3 are left (the new order's next three).
+#[tokio::test]
+async fn a_second_gm_ban_keeps_the_time_of_the_ban_that_stands() {
+    let w = world().await;
+    let (deniz, ayse, gm_hero) = (
+        w.character("Deniz", 0).await,
+        w.character("Ayse", 0).await,
+        w.character("Gm", 0).await,
+    );
+    let gm = full_gm(&w, gm_hero).await;
+    let repo = EventBanRepo::new(w.db.pool().clone());
+    let events = |count: u8| std::num::NonZeroU8::new(count).unwrap();
+    for who in [deniz, ayse] {
+        assert_eq!(
+            repo.ban_by_count(gm, who, events(3), "first order", at(100))
+                .await
+                .unwrap(),
+            Ok(3)
+        );
+    }
+    let running = w.occurrence_started(BLOOD_VALLEY, None, at(110)).await;
+    // Review auth-web-3: the answer is the number stored, the larger ban's.
+    assert_eq!(
+        repo.ban_by_count(gm, deniz, events(2), "second order", at(115))
+            .await
+            .unwrap(),
+        Ok(3),
+        "the standing larger ban is what the GM is told"
+    );
+    assert_eq!(
+        repo.ban_by_count(gm, ayse, events(3), "second order", at(115))
+            .await
+            .unwrap(),
+        Ok(3)
+    );
+    assert!(
+        w.occurrences
+            .close(running, EndReason::Completed, COMPLETED, at(120))
+            .await
+            .unwrap()
+    );
+    assert_eq!(
+        repo.banned_by_count(&[deniz, ayse]).await.unwrap(),
+        [(deniz, 2), (ayse, 3)]
+    );
+    // The row is the ban that stands: Deniz's first order, Ayse's second.
+    // runtime: test support (K81)
+    let reasons: Vec<String> = sqlx::query_scalar(
+        "SELECT reason FROM game.character_event_ban_by_count
+         WHERE character_id = ANY($1) ORDER BY character_id",
+    )
+    .bind(vec![deniz.0, ayse.0])
+    .fetch_all(w.db.pool())
+    .await
+    .unwrap();
+    assert_eq!(reasons, ["first order", "second order"]);
 }

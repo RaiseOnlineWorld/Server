@@ -398,6 +398,8 @@ enum Loaded {
         account: SessionAccount,
         /// Where the login came from, when the login API knows it (a GM's session is bound to it).
         from: Option<std::net::IpAddr>,
+        /// The login waits for its 2FA code: the session is held (K414 (4), r2-gm-auth-1).
+        awaits_code: bool,
         punishments: Result<Vec<PunishmentRow>, DbError>,
         reply: oneshot::Sender<Result<SessionKey, WorldError>>,
     },

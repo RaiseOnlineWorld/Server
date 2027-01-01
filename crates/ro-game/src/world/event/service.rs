@@ -631,12 +631,21 @@ impl EventService {
             return self.begin_race(ticket, event).await;
         }
         if definition.run_mode == RunMode::Instance {
-            if self.open_rooms(ticket, event).await {
+            let (inside, registered) = self.open_rooms(ticket, event).await;
+            let has_room = !inside.is_empty();
+            let is_anyone_left_out = registered
+                .iter()
+                .any(|character| !inside.contains(character));
+            // K419: the windows the registration's close spared for the registered close too, but for those on
+            // the way into a room (review world-2: not ready, no place in a team, or kept outside at the start).
+            // The close goes to every instance, so it is sent only when somebody was left out.
+            if !has_room || is_anyone_left_out {
+                self.close_windows(event, inside).await;
+            }
+            if has_room {
                 return Vec::new();
             }
             tracing::info!(event_id = event.0, "no room opened: the event is cancelled");
-            // K419: the windows the registration's close spared for the registered close too.
-            self.close_windows(event, Vec::new()).await;
             return self.director.stop(ticket, EndCause::Cancelled);
         }
         // Attached: the next comparison brings it to its instances.

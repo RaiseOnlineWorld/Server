@@ -149,8 +149,8 @@ pub(super) struct Events {
     runs: Vec<Running>,
     host: EventHost,
     entered: Vec<CharacterId>,
-    /// Who left, and why.
-    left: Vec<(CharacterId, LeaveReason)>,
+    /// Who left, why, and its battle points (loyalty) as it left.
+    left: Vec<(CharacterId, LeaveReason, i64)>,
     deaths: Vec<(Fallen, Option<CharacterId>)>,
     /// Members of rooms have sides on their units.
     has_sides: bool,
@@ -210,9 +210,14 @@ impl Events {
         self.entered.push(character);
     }
 
-    /// `character` left the instance for `reason`.
-    pub(super) fn note_leave(&mut self, character: CharacterId, reason: LeaveReason) {
-        self.left.push((character, reason));
+    /// `character` left the instance for `reason` with `battle_points` (its loyalty then).
+    pub(super) fn note_leave(
+        &mut self,
+        character: CharacterId,
+        reason: LeaveReason,
+        battle_points: i64,
+    ) {
+        self.left.push((character, reason, battle_points));
         self.rankings.note_leave(character);
         self.refusals.forget(character);
         self.heard_notices.forget(character);
@@ -462,6 +467,7 @@ impl Instance {
             EventInput::FiveClan(view) => self.tell_five_clan(view),
             EventInput::FiveClanFall { clan } => self.five_clan_fall(clan),
             EventInput::PutOut { character } => self.put_out_of_the_war(character),
+            EventInput::PutOutClans { clans } => self.put_out_clans_of_the_war(&clans),
             EventInput::SevenfoldTravel { character } => self.sevenfold_travel_asked(character),
             EventInput::SevenfoldInfo { reply } => self.sevenfold_info(reply),
             EventInput::SevenfoldGo { character, zone } => self.sevenfold_go(character, zone, now),
@@ -674,7 +680,7 @@ impl Instance {
     /// The entries and leaves of this tick, in the order leave, then entry: who comes back in the tick its old
     /// connection ended is inside.
     fn take_moves(&mut self, events: &mut Events, now: Instant) {
-        for (character, reason) in std::mem::take(&mut events.left) {
+        for (character, reason, battle_points) in std::mem::take(&mut events.left) {
             // An older admission's leave after the newer entry.
             if self.by_character.contains_key(&character) {
                 continue;
@@ -689,6 +695,11 @@ impl Instance {
                     votes.leave(character, keeps_place);
                 }
                 let who = running.run.member(character).map(|member| member.player);
+                // What it gained up to its departure: a member away at the end keeps it (Blood Valley, F 13020;
+                // the end looks only at who is inside; `guessed`, `docs/phase-11/guessed-values-b26.md`).
+                if !running.run.state().is_over() {
+                    running.run.note_battle_points(character, battle_points);
+                }
                 if left_the_game
                     && !running.run.state().is_over()
                     && let (Some(player), Some(module)) = (who, &mut running.module)

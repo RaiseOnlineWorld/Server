@@ -604,6 +604,43 @@ async fn a_new_race_takes_the_default_look() {
     assert_eq!(p.snapshot().appearance, expected, "the next save writes it");
 }
 
+/// R-ARCH-7 and K411 (14) (review r2-persistence-4, r2-lifecycle-3): the gender change's transaction writes the race
+/// alone, so the default look is saved right after its commit, not at the next periodic save: a crash in between must
+/// not leave the new race with the old race's look, which no login repairs.
+#[tokio::test]
+async fn a_gender_change_saves_the_default_look_at_once() {
+    let mut s = with(RACE_SCROLL).await;
+    let snapshots = |s: &mut Services| -> Vec<ro_db::Appearance> {
+        std::iter::from_fn(|| s.jobs.try_recv().ok())
+            .filter_map(|job| match job {
+                PersistJob::Snapshot(snapshot) => Some(snapshot.appearance),
+                _ => None,
+            })
+            .collect()
+    };
+    let chosen = ro_db::Appearance {
+        hair_index: 4,
+        mask_scalar: 40,
+        morph_array: vec![7; ro_db::MORPH_ARRAY_LEN],
+        ..s.player().appearance.clone()
+    };
+    s.player_mut().appearance = chosen.clone();
+    s.h.tick();
+    assert_eq!(
+        snapshots(&mut s),
+        [],
+        "vacuum guard: no periodic save is due"
+    );
+    ask_race(&mut s, Race::OrcWarriorFemale);
+    s.answer(Ok(()));
+    s.h.tick();
+    let saved = snapshots(&mut s);
+    let p = s.player();
+    assert_eq!(p.race, Race::OrcWarriorFemale, "vacuum guard: committed");
+    assert_ne!(p.appearance, chosen, "vacuum guard: the look was reset");
+    assert_eq!(saved, std::slice::from_ref(&p.appearance));
+}
+
 /// The look stays with a refused gender change and with any other service.
 #[tokio::test]
 async fn only_a_gender_change_resets_the_look() {

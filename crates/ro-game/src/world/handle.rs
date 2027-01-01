@@ -87,7 +87,15 @@ pub(super) enum Request {
         account: SessionAccount,
         /// The address of the login, when the caller knows it (P9-288).
         from: Option<IpAddr>,
+        /// The login waits for its 2FA code: the session is held, not opened (K414 (4), r2-gm-auth-1).
+        awaits_code: bool,
         reply: Reply<SessionKey>,
+    },
+    ReleaseSession {
+        key: SessionKey,
+        /// The address of the request, when the caller knows it (P9-288).
+        from: Option<IpAddr>,
+        reply: Reply<()>,
     },
     Session {
         key: SessionKey,
@@ -570,6 +578,7 @@ impl WorldHandle {
         self.ask(|reply| Request::OpenSession {
             account,
             from: None,
+            awaits_code: false,
             reply,
         })
         .await
@@ -586,9 +595,42 @@ impl WorldHandle {
         self.ask(|reply| Request::OpenSession {
             account,
             from: Some(from),
+            awaits_code: false,
             reply,
         })
         .await
+    }
+
+    /// [`Self::open_session_from`] of a login that waits for its 2FA code (K414 (4), r2-gm-auth-1): a banned
+    /// account gets no key, as there; another gets a key that World holds. Until [`Self::release_session`] it
+    /// names no account and no character at any door, it replaces no session of the account (the owner's stays)
+    /// and no stay keeps it alive; a logout, its lifetime or the end of its account's sessions end it.
+    pub async fn hold_session_from(
+        &self,
+        account: SessionAccount,
+        from: IpAddr,
+    ) -> Result<SessionKey, WorldError> {
+        self.ask(|reply| Request::OpenSession {
+            account,
+            from: Some(from),
+            awaits_code: true,
+            reply,
+        })
+        .await
+    }
+
+    /// Opens the held session `session` once its login's 2FA code was taken, asked from `from`: from now on it
+    /// is the account's session and replaces the one the account had, as a login does. `CredentialRejected {
+    /// kind: SessionKey }` when World holds no such session (ended, expired, or a GM's asked from another address
+    /// than its login's, which ends it).
+    pub async fn release_session(
+        &self,
+        session: &SessionKey,
+        from: Option<IpAddr>,
+    ) -> Result<(), WorldError> {
+        let key = session.clone();
+        self.ask(|reply| Request::ReleaseSession { key, from, reply })
+            .await
     }
 
     /// The account of a live login session (the login API's check of the session a request
@@ -1098,6 +1140,7 @@ impl WorldHandle {
                 premium_switch: None,
                 job_change: None,
                 upgrades: None,
+                gathered: None,
                 captcha: None,
                 ledger: None,
             }))

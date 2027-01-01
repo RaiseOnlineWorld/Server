@@ -305,6 +305,12 @@ def slot_ids(items):
     return [npc for npc in found if isinstance(npc, int)]
 
 
+def point_ids(value):
+    """The `SSid` of a field or boss point: a list of SlotAIInfo structs, or one struct (every bossSpawner_C,
+    bossTimeSpawner_C, monomentSpawner_C and PortalTimeSpawner_C of the served export holds one, no list)."""
+    return slot_ids([value] if isinstance(value, dict) else value)
+
+
 def templates(root):
     out, plain = {}, set()
     for row in base.lines(base.find_up(root, MONSTER_INFO)):
@@ -347,7 +353,7 @@ def spawners(root, tmpl):
                         entries[path].append(Entry(npc, "wave:" + e["name"], index, rank(npc), False))
             elif "spawner" in klass.lower() or klass.startswith("BP_SpawnerSlot"):
                 for key in ("SIDSlotAIList", "SlotAIInfo"):
-                    elsewhere.update(slot_ids(p.get(key)))
+                    elsewhere.update(point_ids(p.get(key)))
                 for key in ("SpawnSId", "SSid", "SpawnSSid"):
                     if isinstance(p.get(key), int):
                         elsewhere.add(p[key])
@@ -381,6 +387,12 @@ def hand_rows(root):
         return base.monster_stats(Path(folder))
 
 
+def owned(found, hand, elsewhere):
+    """The [(npc, (level, basis))] of `found` this tool writes, by monster: not one with a row of its own (`hand`) and
+    not one the boot also spawns from a field or boss point (`elsewhere`, the npcs of every other spawner)."""
+    return [(npc, level) for npc, level in sorted(found.items()) if npc not in hand and npc not in elsewhere]
+
+
 def compute(root):
     root = Path(root)
     tmpl = templates(root)
@@ -394,9 +406,7 @@ def compute(root):
     for zone in sorted(DUNGEON_LEVELS):
         found = levels_of(run.entries[DUNGEON_LEVELS[zone]], run.selectable[zone],
                           measured if zone == SOLO_ZONE else {}, run.offsets)
-        for npc, (level, basis) in sorted(found.items()):
-            if npc in run.hand or npc in elsewhere:
-                continue  # a row of its own, or a monster the boot spawns elsewhere: not this tool's
+        for npc, (level, basis) in owned(found, run.hand, elsewhere):
             if npc not in tmpl:
                 raise base.InputError("monster %d of %s has no MonsterInfoDb row" % (npc, DUNGEON_LEVELS[zone]))
             if npc not in run.rows or level < run.rows[npc]["level"]:

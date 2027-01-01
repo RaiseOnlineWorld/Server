@@ -40,12 +40,13 @@ impl<C: CharacterRepo + 'static> World<C> {
         Err(WorldError::CredentialCollision { kind })
     }
 
-    /// `/login`: reads what the account is punished with, outside World's loop, then opens its session
-    /// ([`Loaded::Session`]).
+    /// `/login`: reads what the account is punished with, outside World's loop, then opens its session, or holds
+    /// it when the login `awaits_code` ([`Loaded::Session`]).
     pub(super) fn ask_session(
         &self,
         account: SessionAccount,
         from: Option<IpAddr>,
+        awaits_code: bool,
         reply: oneshot::Sender<Result<SessionKey, WorldError>>,
     ) {
         let repo = Arc::clone(&self.characters);
@@ -57,6 +58,7 @@ impl<C: CharacterRepo + 'static> World<C> {
                 .send(Loaded::Session {
                     account,
                     from,
+                    awaits_code,
                     punishments,
                     reply,
                 })
@@ -64,11 +66,13 @@ impl<C: CharacterRepo + 'static> World<C> {
         });
     }
 
-    /// The session of `account` that the login API asked for; none for a banned account.
+    /// The session of `account` that the login API asked for, held when the login `awaits_code`; none for a
+    /// banned account.
     fn finish_session(
         &mut self,
         account: SessionAccount,
         from: Option<IpAddr>,
+        awaits_code: bool,
         punishments: Result<Vec<PunishmentRow>, DbError>,
         now: Instant,
     ) -> Result<SessionKey, WorldError> {
@@ -80,27 +84,60 @@ impl<C: CharacterRepo + 'static> World<C> {
             );
             return Err(WorldError::Punished);
         }
-        self.open_session(account, from, now)
+        self.open_session(account, from, awaits_code, now)
     }
 
+    /// Opens a session for `account`, or holds it when its login `awaits_code` (K414 (4), r2-gm-auth-1): a held
+    /// session replaces nothing and names nobody until [`Self::release_session`].
     pub(super) fn open_session(
         &mut self,
         account: SessionAccount,
         from: Option<IpAddr>,
+        awaits_code: bool,
         now: Instant,
     ) -> Result<SessionKey, WorldError> {
         let key = self.draw(CredentialKind::SessionKey, new_session_key, |w, k| {
             w.sessions.contains(k) || w.tickets.contains(k, now)
         })?;
         let account_id = account.id;
-        if let Some(old) = self.sessions.open(account, key.clone(), from, now) {
-            self.tickets.remove(&old);
-            // The old session's zone transfer cannot be completed with the new key (review M-3).
-            self.teleport_hashes.remove_account(account_id);
-            tracing::info!(account_id = account_id.0, old = %old, "session replaced by a new login");
+        if awaits_code {
+            self.sessions.hold(account, key.clone(), from, now);
+            tracing::info!(account_id = account_id.0, session = %key, "session held until its 2fa code");
+            return Ok(key);
         }
+        let old = self.sessions.open(account, key.clone(), from, now);
+        self.replaced(account_id, old);
         tracing::info!(account_id = account_id.0, session = %key, "session opened");
         Ok(key)
+    }
+
+    /// The account's session `old`, if any, was replaced by a newer one: its ticket and its zone transfer die.
+    fn replaced(&mut self, account: AccountId, old: Option<SessionKey>) {
+        if let Some(old) = old {
+            self.tickets.remove(&old);
+            // The old session's zone transfer cannot be completed with the new key (review M-3).
+            self.teleport_hashes.remove_account(account);
+            tracing::info!(account_id = account.0, old = %old, "session replaced by a new login");
+        }
+    }
+
+    /// `/security` took the 2FA code of the login whose session `key` is held: it opens, asked from `from`, and
+    /// replaces the account's session as a login does. `CredentialRejected` when no such session is held (ended,
+    /// expired, or a GM's asked from elsewhere, which ends it).
+    pub(super) fn release_session(
+        &mut self,
+        key: &SessionKey,
+        from: Option<IpAddr>,
+        now: Instant,
+    ) -> Result<(), WorldError> {
+        let Some((account, old)) = self.sessions.release(key, from, now) else {
+            return Err(WorldError::CredentialRejected {
+                kind: CredentialKind::SessionKey,
+            });
+        };
+        self.replaced(account, old);
+        tracing::info!(account_id = account.0, session = %key, "held session opened: its 2fa code was taken");
+        Ok(())
     }
 
     /// Checks the session, then loads the character outside World's loop.
@@ -172,10 +209,11 @@ impl<C: CharacterRepo + 'static> World<C> {
             Loaded::Session {
                 account,
                 from,
+                awaits_code,
                 punishments,
                 reply,
             } => {
-                let result = self.finish_session(account, from, punishments, now);
+                let result = self.finish_session(account, from, awaits_code, punishments, now);
                 let _ = reply.send(result);
             }
             Loaded::Select {

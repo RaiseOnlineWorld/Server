@@ -99,6 +99,7 @@ impl EventService {
     ) {
         let now = self.wall();
         let Err(refusal) = self.world_events.war_entry(clan, is_punished, now) else {
+            self.put_out_clans().await;
             return;
         };
         tracing::info!(character_id = character.0, %refusal, "put out of the castle war");
@@ -107,6 +108,31 @@ impl EventService {
         };
         if let Some(place) = places.iter().find(|place| place.handle.id == instance) {
             send(&place.handle, event(EventInput::PutOut { character })).await;
+        }
+    }
+
+    /// The clans the war took no part of any more (an owner's player brought another alliance than the stored one):
+    /// every instance sends their players out of its zone.
+    async fn put_out_clans(&mut self) {
+        let clans = self.world_events.war_put_out();
+        if clans.is_empty() {
+            return;
+        }
+        tracing::info!(
+            clans = ?clans,
+            "former allies outside the ranking put out of the castle war"
+        );
+        let Ok(places) = self.deps.world.places().await else {
+            return;
+        };
+        for place in &places {
+            send(
+                &place.handle,
+                event(EventInput::PutOutClans {
+                    clans: clans.clone(),
+                }),
+            )
+            .await;
         }
     }
 }

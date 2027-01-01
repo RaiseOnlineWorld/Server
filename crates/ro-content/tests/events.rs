@@ -1352,10 +1352,13 @@ fn the_registration_opens_four_minutes_before_the_start() {
     );
 }
 
-/// K411 (22): the groups a time-boss event adds are known, so their boss draws its loot owner; a group of another
-/// event, one the time-boss event takes away, and an unknown one are not.
+/// K411 (22): Thunderbreath's loot goes to a random attacker or party; the other bosses keep K140. The groups a
+/// Thunderbreath time-boss event (`thunderbreath_time_boss_*`, the events K411 (21) schedules) adds are known, so
+/// their boss draws its loot owner. A group of another `boss_time` event (Ayaz Ata of Narungard, content 0542 and
+/// 0552), a group of another event, one the Thunderbreath event takes away, and an unknown one are not.
 #[test]
-fn the_groups_of_a_time_boss_event_are_known() {
+fn only_the_groups_of_a_thunderbreath_event_draw_their_loot_owner() {
+    const SANTA: EventId = EventId(-26);
     let spawn = |event: EventId, group: &str, action: &str| EventSpawnRow {
         event,
         spawn_group: group.to_owned(),
@@ -1364,32 +1367,42 @@ fn the_groups_of_a_time_boss_event_are_known() {
         stage_to: None,
         despawn_on_end: false,
     };
+    let time_boss = |event: EventId, code: &str| EventDefinitionRow {
+        code: code.to_owned(),
+        run_mode: "attach".to_owned(),
+        room_type: None,
+        ..definition(event, "boss_time", "{}")
+    };
     let c = build(EventRows {
         definitions: vec![
-            EventDefinitionRow {
-                run_mode: "attach".to_owned(),
-                room_type: None,
-                ..definition(OTHER, "boss_time", "{}")
-            },
+            time_boss(OTHER, "thunderbreath_time_boss_isle"),
+            time_boss(SANTA, "santa_narungard"),
             definition(EVENT, "team_war", "{}"),
         ],
         spawns: vec![
             spawn(OTHER, "L_IsleOfConquest_Revize/time_boss_23", "add"),
             spawn(OTHER, "L_IsleOfConquest_Revize/level", "suppress"),
+            spawn(SANTA, "L_Narungard/santa", "add"),
             spawn(EVENT, "L_KalebDungeon/arena", "add"),
         ],
         ..EventRows::default()
     })
     .unwrap();
+    // Vacuum guard: Ayaz Ata's event is a time-boss event of its own, so only the Thunderbreath rule leaves it out.
+    assert_eq!(
+        c.events.definition(SANTA).map(|d| d.module),
+        Some(EventModuleKind::BossTime)
+    );
     assert!(
         c.events
-            .is_time_boss_group("L_IsleOfConquest_Revize/time_boss_23")
+            .is_thunderbreath_group("L_IsleOfConquest_Revize/time_boss_23")
     );
     for group in [
+        "L_Narungard/santa",
         "L_IsleOfConquest_Revize/level",
         "L_KalebDungeon/arena",
         "L_Dorion/level",
     ] {
-        assert!(!c.events.is_time_boss_group(group), "{group}");
+        assert!(!c.events.is_thunderbreath_group(group), "{group}");
     }
 }

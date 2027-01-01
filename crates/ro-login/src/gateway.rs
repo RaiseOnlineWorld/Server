@@ -72,6 +72,33 @@ pub trait WorldGateway: Send + Sync + 'static {
         self.open_session(account)
     }
 
+    /// [`Self::open_session_from`] of a login that waits for its 2FA code (K414 (4), r2-gm-auth-1): a banned account
+    /// gets no key, as there; another gets a key whose session World only holds. Until [`Self::release_session`]
+    /// the key names no account and no character at any door ([`Self::session`] refuses it too), it replaces no
+    /// session of the account and no stay keeps it alive; [`Self::logout`] ends it. A gateway that cannot hold a
+    /// session refuses ([`GatewayError::Unavailable`]): a 2FA login never gets a session before its code.
+    fn hold_session_from(
+        &self,
+        account: &AccountRow,
+        from: IpAddr,
+    ) -> impl Future<Output = Result<SessionKey, GatewayError>> + Send {
+        let _ = (account, from);
+        async { Err(GatewayError::Unavailable) }
+    }
+
+    /// Opens the held session `session` once `/security` took its login's code, asked from `from`: it becomes the
+    /// account's session and replaces the one the account had, as a login does. [`GatewayError::SessionRejected`]
+    /// when World holds no such session (ended, expired, or a GM's asked from elsewhere than its login). A gateway
+    /// that cannot hold a session refuses ([`GatewayError::Unavailable`]).
+    fn release_session(
+        &self,
+        session: &SessionKey,
+        from: Option<IpAddr>,
+    ) -> impl Future<Output = Result<(), GatewayError>> + Send {
+        let _ = (session, from);
+        async { Err(GatewayError::Unavailable) }
+    }
+
     /// The login of `account` from `from` went through: it is written in the account's history with its
     /// shortened address (K300 (3)). The login does not wait for the write; a gateway without a history
     /// writes nothing.

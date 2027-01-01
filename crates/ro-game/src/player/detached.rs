@@ -10,7 +10,8 @@
 //! after the event, the guide F 20151 and the GM list F 31238 of 24 Dec 2026; PN 11.0.4 of 13 Nov 2025 made the death
 //! match save the action points): what the stay earned or lost of battle points and action points from
 //! its entry on, whichever characters it played, is added to the stored ones by the stay's final write
-//! ([`crate::persist::PersistJob::DetachedPoints`]).
+//! ([`crate::persist::PersistJob::DetachedPoints`]). So is the place a zone transfer sends it to: the login there
+//! loads the stored row, and World admits it only in the zone the row names (review r2-lifecycle-1).
 //!
 //! What it switches off, each in one place:
 //! - every save, the final one included (`instance/tick/persist.rs`);

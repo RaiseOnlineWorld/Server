@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO game.character_event_ban_by_count AS stood\n                 (character_id, events_left, given_by_account_id, given_at, reason)\n             VALUES ($1, $2, $3, TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond', $5)\n             ON CONFLICT (character_id) DO UPDATE\n             SET events_left = GREATEST(stood.events_left, EXCLUDED.events_left),\n                 given_by_account_id = CASE WHEN EXCLUDED.events_left >= stood.events_left\n                                            THEN EXCLUDED.given_by_account_id\n                                            ELSE stood.given_by_account_id END,\n                 given_at = CASE WHEN EXCLUDED.events_left >= stood.events_left\n                                 THEN EXCLUDED.given_at ELSE stood.given_at END,\n                 reason = CASE WHEN EXCLUDED.events_left >= stood.events_left\n                               THEN EXCLUDED.reason ELSE stood.reason END\n             RETURNING events_left",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "events_left",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "game.character_event_ban_by_count",
+            "name": "events_left"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int2",
+        "Int8",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "eeeba626fac3735170c39e8ecd3b7facb302c16f67374bf05ac838e1c932db57"
+}

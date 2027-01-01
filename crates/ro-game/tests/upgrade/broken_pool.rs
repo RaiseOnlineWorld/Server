@@ -191,6 +191,28 @@ async fn outside_the_new_year_or_after_a_success_nothing_is_pooled() {
     assert_eq!(success.broken_pool, None, "a success breaks nothing");
 }
 
+/// K59: a test-shop item never leaves its owner. One that breaks on its way to +7 during the New Year is not pooled,
+/// so no other player can draw it from a present box as a fresh, tradeable +1 (review items-1).
+#[tokio::test]
+async fn a_test_shop_item_that_breaks_during_the_new_year_is_not_pooled() {
+    let mut s = smith_with(pool_content()).await;
+    running(&mut s, &[(NEW_YEAR, RUN)]);
+    let [(at, mut item), scroll] = bracers_6();
+    item.is_test_shop_item = true;
+    s.set_items(&[(at, item), scroll]);
+    let job = s.attempt(&anvil(1, 0, &[1]), FAILS);
+    let record = s.answer(job, Ok(()));
+    assert!(
+        record.ops.iter().any(|op| matches!(
+            op,
+            ItemOpRecord::Delete { serial, .. } if *serial == item.serial.0
+        )),
+        "vacuum guard: the failure destroyed the test-shop item: {:?}",
+        record.ops
+    );
+    assert_eq!(record.broken_pool, None, "a test-shop item is not pooled");
+}
+
 /// A joined player with two present boxes in slot 0, the New Year running or not.
 async fn boxes(new_year: bool) -> (Smith, mpsc::Receiver<PoolQuery>) {
     let (mut s, queries) = smith_with_pool(pool_content(), FIRST_SERIAL).await;

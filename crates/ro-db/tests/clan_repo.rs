@@ -1742,7 +1742,7 @@ async fn clan_nation_steps(
     characters: &impl CharacterRepo,
     accounts: &impl AccountRepo,
     cast: &Cast,
-) {
+) -> ClanId {
     let (leader, member) = (cast.a.id, cast.b.id);
     let clan = found(clans, leader, "Movers").await;
     clans.commit(&join(clan, member)).await.unwrap();
@@ -1872,6 +1872,7 @@ async fn clan_nation_steps(
     assert_eq!((stored.nation, stored.race), (KARUS, cast.a.race));
     // The free change is used: another one is not free.
     conflict(clans.commit(&clan_nation(clan, cast, 0)).await);
+    clan
 }
 
 async fn diary_sum_cash(clans: &impl ClanRepo, clan: ClanId) -> i64 {
@@ -1883,7 +1884,7 @@ async fn diary_sum_cash(clans: &impl ClanRepo, clan: ClanId) -> i64 {
 async fn a_clan_moves_to_the_other_nation_with_every_member_account() {
     let world = pg().await;
     let accounts = ro_db::PgAccountRepo::new(world.db.pool().clone());
-    clan_nation_steps(
+    let clan = clan_nation_steps(
         &world.clans,
         &world.items,
         &world.characters,
@@ -1891,6 +1892,23 @@ async fn a_clan_moves_to_the_other_nation_with_every_member_account() {
         &world.cast,
     )
     .await;
+    // K412 (5), R-ARCH-8 (review r2-persistence-5): the clan and every member account are stamped with the time of
+    // the change's record (`at(2)`, the injected clock's), the one the election and season rules read it against.
+    let kingdoms = ro_db::KingdomRepo::new(world.db.pool().clone());
+    assert_eq!(kingdoms.clan_changed_at(clan.0).await.unwrap(), Some(at(2)));
+    for (login, stamped) in [
+        ("SocialA", Some(at(2))),
+        ("SocialB", Some(at(2))),
+        // vacuum guard: an account outside the clan is never stamped
+        ("SocialC", None),
+    ] {
+        let account = accounts.find_by_login(login).await.unwrap().unwrap().id;
+        assert_eq!(
+            kingdoms.account_changed_at(account.0).await.unwrap(),
+            stamped,
+            "{login}"
+        );
+    }
 }
 
 #[tokio::test]

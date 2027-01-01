@@ -95,6 +95,9 @@ pub struct RankingDeps {
     pub clock: Arc<dyn Clock>,
     /// When a season ends by itself; `None` = only by the operator.
     pub rule: Option<SeasonRule>,
+    /// The market's owner of the My Orders boxes, told to read a box again after a king's gold went into it, whether
+    /// its owner plays or not; `None` = only the instance of a player who plays is told.
+    pub boxes: Option<Arc<dyn crate::social::clan::BoxKeeper>>,
 }
 
 /// Why a command was not carried out.
@@ -624,9 +627,12 @@ impl RankingService {
                 changed.insert(place.character, at);
             }
         }
+        // The last days are those before the season's own end, even when it is closed later (a boot after a
+        // downtime, a retry); an operator's early close ends it now.
+        let season_end = self.ends_at.map_or(now, |end| end.min(now));
         let paid = super::prize::with_prize(
             &places,
-            now,
+            season_end,
             super::prize::NATION_CHANGE_WITHOUT_PRIZE,
             |character| changed.get(&character).copied(),
         );

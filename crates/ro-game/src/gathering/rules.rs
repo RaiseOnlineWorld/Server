@@ -160,7 +160,8 @@ pub struct GatherMemory {
     pub teleport_skill_at: Option<Instant>,
     /// When it last changed the channel, in this login session.
     pub channel_change_at: Option<Instant>,
-    /// The materials it gathered since the last gathering captcha was asked, in this stay
+    /// The materials it gathered since the last gathering captcha was asked; World carries the count from one stay
+    /// to the next (review r2-client-input-2)
     /// ([`crate::captcha::GATHERED_FOR_CAPTCHA`]).
     pub gathered_since_captcha: u32,
 }

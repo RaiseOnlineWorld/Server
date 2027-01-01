@@ -8,8 +8,9 @@
 //! **Into the pool** ([`pooled`]): the anvil's Exchange that destroys the item ([`crate::upgrade::Attempt`]) carries
 //! [`ro_db::BrokenPoolWrite::Pool`] when the New Year event runs on the server ([`running_new_year`]: the status
 //! line of the event [`NEW_YEAR_EVENT`] that reaches every instance), the attempt's result is +7 or higher
-//! ([`POOL_FROM_GRADE`]) and the item is of one of [`POOLED_QUALITIES`]. The row is written in the database
-//! transaction of the failure (K171), beside the Gift of Reclamation's kept item.
+//! ([`POOL_FROM_GRADE`]), the item is of one of [`POOLED_QUALITIES`] and the test shop did not give it (K59: a
+//! pooled item comes out of a box as a fresh, tradeable one). The row is written in the database transaction of the
+//! failure (K171), beside the Gift of Reclamation's kept item.
 //!
 //! **Out of the pool** ([`roll`], [`draws_the_pool`], [`present_opening`]): opening a [`PRESENT_BOX`] rolls once; on
 //! the 10 % the instance asks the [`desk`] for the oldest undrawn item of the running occurrence's pool off the tick
@@ -32,8 +33,8 @@ use ro_util::ItemId;
 use crate::event::message::StatusLine;
 use crate::item::protection::is_protected;
 use crate::item::{
-    Counterpart, EconomyReason, Exchange, Give, NewItem, Receive, SlotRef, TxnAction, TxnError,
-    TxnId, TxnLimits, TxnRequest, plan,
+    Counterpart, EconomyReason, Exchange, Give, ItemInstance, NewItem, Receive, SlotRef, TxnAction,
+    TxnError, TxnId, TxnLimits, TxnRequest, plan,
 };
 use crate::loot::chest::{ChestOpening, WonLot};
 use crate::player::Player;
@@ -87,14 +88,20 @@ pub fn running_new_year(lines: &[StatusLine], content: &Content) -> Option<Event
     })
 }
 
-/// What a failed attempt of `broken` towards `target` writes into the pool of `run` (module documentation): `None`
-/// when the attempt was below +7, the item is of another quality or its ladder reaches no plain +1.
+/// What a failed attempt of the item `held` towards `target` writes into the pool of `run` (module
+/// documentation): `None` when the attempt was below +7, the item is of another quality, its ladder reaches no plain
+/// +1, or the test shop gave it (K59: a test-shop item never leaves its owner, and a pooled item comes out of a box
+/// as a fresh, tradeable one for any player).
 pub fn pooled(
     content: &Content,
-    broken: ItemId,
+    held: &ItemInstance,
     target: ItemId,
     run: EventRunId,
 ) -> Option<BrokenItem> {
+    if held.is_test_shop_item {
+        return None;
+    }
+    let broken = held.item;
     let def = content.items.get(broken)?;
     let quality = def.gear.quality;
     if !POOLED_QUALITIES

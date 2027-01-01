@@ -88,6 +88,8 @@ const PEER: &str = "203.0.113.7:54321";
 #[derive(Default)]
 struct FakeWorld {
     sessions: Mutex<HashMap<SessionKey, AccountId>>,
+    /// The sessions of logins that wait for their 2FA code: no session yet (r2-gm-auth-1).
+    held: Mutex<HashMap<SessionKey, AccountId>>,
     opened: Mutex<Vec<SessionKey>>,
     /// The addresses the login API named (P9-288): `("open", login)` and `("session", request)`.
     froms: Mutex<Vec<(&'static str, std::net::IpAddr)>>,
@@ -95,23 +97,69 @@ struct FakeWorld {
     unavailable: AtomicBool,
     /// The accounts are banned.
     punished: AtomicBool,
+    /// A logout cannot be made (World cannot answer).
+    logout_fails: AtomicBool,
 }
 
-impl WorldGateway for FakeWorld {
-    async fn open_session(&self, account: &AccountRow) -> Result<SessionKey, GatewayError> {
+impl FakeWorld {
+    /// A new key, never repeated.
+    fn draw(&self) -> SessionKey {
+        let mut opened = self.opened.lock().unwrap();
+        let key = SessionKey::new(format!("{:020x}", opened.len() + 0xabc));
+        opened.push(key.clone());
+        key
+    }
+
+    fn may_open(&self) -> Result<(), GatewayError> {
         if self.unavailable.load(Ordering::SeqCst) {
             return Err(GatewayError::Unavailable);
         }
         if self.punished.load(Ordering::SeqCst) {
             return Err(GatewayError::Punished);
         }
-        let mut opened = self.opened.lock().unwrap();
-        let key = SessionKey::new(format!("{:020x}", opened.len() + 0xabc));
+        Ok(())
+    }
+
+    /// `key` becomes the one session of `account`.
+    fn open_as(&self, account: AccountId, key: SessionKey) {
         let mut sessions = self.sessions.lock().unwrap();
-        sessions.retain(|_, a| *a != account.id);
-        sessions.insert(key.clone(), account.id);
-        opened.push(key.clone());
+        sessions.retain(|_, a| *a != account);
+        sessions.insert(key, account);
+    }
+}
+
+impl WorldGateway for FakeWorld {
+    async fn open_session(&self, account: &AccountRow) -> Result<SessionKey, GatewayError> {
+        self.may_open()?;
+        let key = self.draw();
+        self.open_as(account.id, key.clone());
         Ok(key)
+    }
+
+    async fn hold_session_from(
+        &self,
+        account: &AccountRow,
+        from: std::net::IpAddr,
+    ) -> Result<SessionKey, GatewayError> {
+        self.froms.lock().unwrap().push(("hold", from));
+        self.may_open()?;
+        let key = self.draw();
+        self.held.lock().unwrap().insert(key.clone(), account.id);
+        Ok(key)
+    }
+
+    async fn release_session(
+        &self,
+        session: &SessionKey,
+        _from: Option<std::net::IpAddr>,
+    ) -> Result<(), GatewayError> {
+        if self.unavailable.load(Ordering::SeqCst) {
+            return Err(GatewayError::Unavailable);
+        }
+        let account = self.held.lock().unwrap().remove(session);
+        let account = account.ok_or(GatewayError::SessionRejected)?;
+        self.open_as(account, session.clone());
+        Ok(())
     }
 
     async fn session(&self, session: &SessionKey) -> Result<AccountId, GatewayError> {
@@ -161,7 +209,11 @@ impl WorldGateway for FakeWorld {
     }
 
     async fn logout(&self, session: &SessionKey) -> Result<(), GatewayError> {
+        if self.logout_fails.load(Ordering::SeqCst) {
+            return Err(GatewayError::Unavailable);
+        }
         self.sessions.lock().unwrap().remove(session);
+        self.held.lock().unwrap().remove(session);
         Ok(())
     }
 }

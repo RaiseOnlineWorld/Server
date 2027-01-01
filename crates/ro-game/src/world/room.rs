@@ -27,7 +27,7 @@ use std::time::Duration;
 use glam::Vec3;
 use ro_content::{EventSettingKey as Key, EventSettings, Nation};
 use ro_db::EventRoomRunId;
-use ro_protocol::enums::{EevtRoomType, RoomType};
+use ro_protocol::enums::RoomType;
 use ro_util::{CharacterId, EventId, ZoneId};
 
 use super::channels::{ChannelNo, ChannelRules};
@@ -83,8 +83,8 @@ pub struct RoomOpen {
     pub key: RoomKey,
     /// Its event.
     pub event: EventId,
-    /// `EEVTRoomType`; `None` = none the client knows.
-    pub room_type: Option<EevtRoomType>,
+    /// The `RoomType` of its zone (`crate::world::event::RoomPlan::room_type`).
+    pub room_type: RoomType,
     /// The zone's name, for the logs and the client's zone name.
     pub name: String,
     /// The rules of the zone's first channel.
@@ -148,8 +148,8 @@ pub struct RoomSeat {
     pub key: RoomKey,
     /// Its event.
     pub event: EventId,
-    /// `EEVTRoomType`; `None` = none the client knows.
-    pub room_type: Option<EevtRoomType>,
+    /// The `RoomType` of the room's zone, as the 0x31 block carries it ([`Self::wire_room_type`]).
+    pub room_type: RoomType,
     /// The player's team; `None` outside team events.
     pub team: Option<NonZeroU8>,
     /// Where the character is saved while it is inside: the place it came from (rule 10 of the plan).
@@ -178,20 +178,11 @@ impl RoomSeat {
         self.team.and_then(side_of_team)
     }
 
-    /// The `RoomType` of a room, as the 0x31 block and `game.character_event_room` carry it. Which of its
-    /// values goes with which event is guessed: `Dungeon` for the dungeons and clan bosses of
-    /// `EEVTRoomType` (100 and above), `Event` for the rest.
-    pub fn room_type_of(kind: Option<EevtRoomType>) -> RoomType {
-        const FIRST_DUNGEON: u8 = 100;
-        match kind {
-            Some(kind) if u8::from(kind) >= FIRST_DUNGEON => RoomType::Dungeon,
-            _ => RoomType::Event,
-        }
-    }
-
-    /// The 0x31 block's `RoomType` ([`Self::room_type_of`]).
+    /// The 0x31 block's `RoomType`: the one of the room's zone, which `ClientEventStartNotify` carries too (P11-028:
+    /// the level's room actor sets it, Dungeon in the dungeons and PartyvsParty in L_8v8Arena; the event rooms'
+    /// actors set none, so the native default, `guessed` Event as `zone_definition.room_type` holds it).
     pub fn wire_room_type(&self) -> RoomType {
-        Self::room_type_of(self.room_type)
+        self.room_type
     }
 
     /// The event's number on the wire: a provisional (negative) one is never sent, its positive

@@ -114,18 +114,36 @@ impl Instance {
             } = departure;
             if player.is_detached() {
                 // The stored character stands as the save before this stay left it (Phase 7 Task 17), but for the
-                // points the stay earned (F 20151, PN 11.0.4): they are its final write.
+                // points the stay earned (F 20151, PN 11.0.4): they are its final write. A zone transfer's destination
+                // goes with them, or World would refuse the login there: the stored row still names the zone the stay
+                // came into (review r2-lifecycle-1; Death Valley's mode puts its players out through one).
                 let points = period.and_then(|period| player.take_stay_points(period));
+                let exit = destination.map(|destination| ro_db::StayExit {
+                    zone_id: destination.zone.0,
+                    channel: Some(destination.channel.get()),
+                    position: destination.position,
+                });
                 tracing::info!(
                     character_id = player.character.0,
                     admission = admission.get(),
                     reason = reason.as_str(),
                     battle_points = points.map_or(0, |points| points.battle_points),
+                    zone_id = exit.map_or(0, |exit| exit.zone_id),
                     "player left without a save: the stay is detached from the stored character"
                 );
-                let Some(points) = points else {
-                    leave.report(SaveCommitted::Saved);
-                    continue;
+                let points = match (points, exit, period) {
+                    (Some(points), _, _) => points,
+                    (None, Some(_), Some(period)) => ro_db::PointDelta::none(period),
+                    (None, _, _) => {
+                        if exit.is_some() {
+                            tracing::error!(
+                                character_id = player.character.0,
+                                "no point period: the destination of a detached stay is not written"
+                            );
+                        }
+                        leave.report(SaveCommitted::Saved);
+                        continue;
+                    }
                 };
                 let (done, committed) = oneshot::channel();
                 if !forward_final_save(committed, leave) {
@@ -135,6 +153,7 @@ impl Instance {
                     PersistJob::DetachedPoints {
                         character: player.character,
                         points,
+                        exit,
                         done,
                     },
                     now,

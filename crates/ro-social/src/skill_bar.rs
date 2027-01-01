@@ -17,13 +17,13 @@
 //! The character is always the socket's verified one, never a key of the client.
 
 use std::sync::{Arc, OnceLock, PoisonError};
-use std::time::Instant;
 
 use futures::future::BoxFuture;
 use ro_protocol::socketio::{
     CharacterShortcuts, CharacterShortcutsError, CharacterShortcutsProfiles,
     CharacterShortcutsRemoved, CharacterShortcutsSaved,
 };
+use ro_util::Clock;
 use serde_json::{Value, json};
 use socketioxide::extract::SocketRef;
 use tokio::sync::Mutex;
@@ -284,26 +284,33 @@ pub(crate) struct SkillBarSeat {
     turn: Mutex<()>,
     /// The pace of the socket's requests: each one reads or writes the database.
     pace: std::sync::Mutex<Limiter>,
+    /// The time of the pace (R-ARCH-8: injected, never read from the system here).
+    clock: Arc<dyn Clock>,
 }
 
 impl SkillBarSeat {
-    /// The seat of a new socket at `desk` and `presets`.
-    pub(crate) fn new(desk: SkillBarSlot, presets: StatPresetSlot) -> Self {
+    /// The seat of a new socket at `desk` and `presets`, its pace timed by `clock`.
+    pub(crate) fn new(desk: SkillBarSlot, presets: StatPresetSlot, clock: Arc<dyn Clock>) -> Self {
         Self {
             desk,
             presets,
             turn: Mutex::new(()),
-            pace: std::sync::Mutex::new(Limiter::new(&RATE, Instant::now())),
+            pace: std::sync::Mutex::new(Limiter::new(&RATE, clock.now())),
+            clock,
         }
+    }
+
+    /// Whether the socket's next request comes within [`RATE`] now.
+    fn paced(&self) -> bool {
+        self.pace
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take(&RATE, self.clock.now())
     }
 
     /// Whether the socket's next request comes within [`RATE`]; a flood is recorded.
     pub(crate) fn in_time(&self, socket: &SocketRef) -> bool {
-        let is_in_time = self
-            .pace
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .take(&RATE, Instant::now());
+        let is_in_time = self.paced();
         if !is_in_time {
             SocialViolation::Flood.record(SERVICE, &socket.id, "skill bar requests");
         }
@@ -538,5 +545,33 @@ mod tests {
                 ]}),
             ]
         );
+    }
+
+    /// social-desks-4 (R-ARCH-8): the pace of a seat runs on the injected clock, so it can be driven: a burst of
+    /// [`super::RATE`], then one request each 500 ms (2 a second).
+    #[test]
+    fn the_pace_of_a_seat_follows_its_clock() {
+        use std::sync::{Arc, OnceLock};
+        use std::time::Duration;
+
+        use ro_util::ManualClock;
+
+        let clock = Arc::new(ManualClock::new(0));
+        let seat = super::SkillBarSeat::new(
+            Arc::new(OnceLock::new()),
+            Arc::new(OnceLock::new()),
+            clock.clone(),
+        );
+        let burst = usize::try_from(super::RATE.burst).unwrap();
+        assert_eq!(
+            (0..burst).filter(|_| seat.paced()).count(),
+            burst,
+            "vacuum guard: the burst passes"
+        );
+        assert!(!seat.paced(), "the burst is used up");
+        clock.advance(Duration::from_millis(499));
+        assert!(!seat.paced(), "not before 500 ms of the clock");
+        clock.advance(Duration::from_millis(1));
+        assert!(seat.paced(), "one more after 500 ms of the clock");
     }
 }

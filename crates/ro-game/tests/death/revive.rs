@@ -406,7 +406,7 @@ async fn a_team_room_revive_lands_at_the_points_of_the_team() {
         run: ro_db::EventRoomRunId(7),
         key: RoomKey { zone, room: 1 },
         event: EventId(-6),
-        room_type: None,
+        room_type: ro_protocol::enums::RoomType::Event,
         team: Some(team),
         home: HomePlace {
             zone,

@@ -549,7 +549,7 @@ async fn gm_in_room() -> (Gm, PlayerId, mpsc::UnboundedReceiver<EventReport>) {
             room: 1,
         },
         event: WAR,
-        room_type: None,
+        room_type: ro_protocol::enums::RoomType::Event,
         team: NonZeroU8::new(team),
         home: HomePlace {
             zone: ZoneId(7000),

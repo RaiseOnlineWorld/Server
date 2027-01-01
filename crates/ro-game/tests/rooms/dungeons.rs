@@ -670,7 +670,7 @@ async fn go_in(s: &mut Scene, player: Player) -> (Player, OpenedRoom) {
         run: view.run,
         key: view.key,
         event: EVENT,
-        room_type: None,
+        room_type: RoomType::None,
     };
     (Player { held, ..player }, room)
 }

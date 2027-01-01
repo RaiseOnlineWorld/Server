@@ -5,6 +5,7 @@
 
 use std::collections::BTreeSet;
 
+use ro_content::event::SpawnAction;
 use ro_content::{Nation, NpcStat, SpawnerClass, ValueStatus};
 use ro_import::seed::DEVELOPMENT_ZONES;
 use ro_util::{Gold, NpcId, ZoneId};
@@ -278,6 +279,24 @@ async fn every_package_level_boots_with_ground_and_its_spawns() {
             .get(NpcId(62018))
             .is_some_and(NpcStat::is_combat_ready)
     );
+    // K411 (22): Ayaz Ata's `boss_time` event (−26) does not make it Thunderbreath; it keeps the K140 owner. Every group
+    // the seeded Thunderbreath event of Death Valley adds does draw its owner.
+    assert!(!c.events.is_thunderbreath_group(&boss.group.code));
+    let thunderbreath = c
+        .events
+        .by_code("thunderbreath_time_boss_isle")
+        .expect("the Thunderbreath event of Death Valley");
+    let added: Vec<&str> = c
+        .events
+        .spawns(thunderbreath.id)
+        .iter()
+        .filter(|spawn| spawn.action == SpawnAction::Add)
+        .map(|spawn| spawn.spawn_group.as_str())
+        .collect();
+    assert!(!added.is_empty(), "the event adds its time-boss groups");
+    for group in added {
+        assert!(c.events.is_thunderbreath_group(group), "{group}");
+    }
 }
 
 /// A landing keeps the point's height; every spot of the disk needs ground at or below it, or the disk is lifted onto

@@ -10,6 +10,15 @@ use sqlx::PgPool;
 use super::timestamp;
 use crate::DbError;
 
+/// The `content.event_definition.run_mode` of the events that take a registration: they open rooms for players.
+pub const REGISTRATION_RUN_MODE: &str = "instance";
+
+/// The `content.event_definition.module` names of the events that take a registration when they run as
+/// [`REGISTRATION_RUN_MODE`] (the director's `takes_registration`, `ro_game::world::event::director`). Only these
+/// can bar a character, so only their occurrences count a GM's event ban down (K423 (3)); a lucky draw, a time
+/// boss, a bonus event or the hunt never does.
+pub const REGISTRATION_MODULES: [&str; 4] = ["team_war", "mount_race", "deathmatch", "castle_war"];
+
 /// Number of an occurrence (`event_run_id`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct EventRunId(pub i64);
@@ -308,8 +317,16 @@ impl EventRunRepo {
     /// changes then) or does not exist. Its rooms are ended first, by the caller.
     ///
     /// An occurrence that ends, unless it was cancelled, counts down every GM's event ban counted in events
-    /// (`game.character_event_ban_by_count`, K413 (3)) in the same statement, so a close written once counts once;
-    /// a ban whose last event this was goes.
+    /// (`game.character_event_ban_by_count`, K413 (3)) in the same statement, so a close written once counts once,
+    /// when its event takes a registration ([`REGISTRATION_MODULES`] run as [`REGISTRATION_RUN_MODE`], K423 (3):
+    /// the events the ban can bar);
+    /// a ban whose last event this was goes. Only a ban given by the occurrence's start counts it: the row is
+    /// written at the start, after the registration closed, so an occurrence already under way when the GM
+    /// gave the ban never kept the character out and is none of "the next events" (F 19955; review db-3). That
+    /// rule is guessed, and so is its edge: a ban given at the very microsecond of the start counts it
+    /// (`docs/phase-11/guessed-values-b26.md`). `started_at` is nullable; [`Self::open`] always writes it, and an
+    /// occurrence without one shows no start the ban predates, so it counts no ban down, as a cancelled one that
+    /// never began (guessed).
     ///
     /// # Errors
     /// [`DbError`].
@@ -320,6 +337,7 @@ impl EventRunRepo {
         state: i16,
         at: Timestamp,
     ) -> Result<bool, DbError> {
+        let modules = REGISTRATION_MODULES.map(str::to_owned);
         // A clock that stepped back does not put the end before the start.
         let closed = sqlx::query_scalar!(
             r#"WITH closed AS (
@@ -328,15 +346,17 @@ impl EventRunRepo {
                        end_reason = $2, state = $3,
                        updated_at = TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond'
                    WHERE event_run_id = $1 AND ended_at IS NULL
-                   RETURNING event_run_id
+                   RETURNING event_run_id, event_id, started_at
                ), passed AS (
-                   SELECT event_run_id FROM closed WHERE $5::bool
+                   SELECT closed.started_at FROM closed
+                   JOIN content.event_definition AS definition ON definition.event_id = closed.event_id
+                   WHERE $5::bool AND definition.run_mode = $6 AND definition.module = ANY($7::text[])
                ), finished AS (
                    DELETE FROM game.character_event_ban_by_count
-                   WHERE events_left <= 1 AND EXISTS (SELECT 1 FROM passed)
+                   WHERE events_left <= 1 AND given_at <= (SELECT started_at FROM passed)
                ), counted AS (
                    UPDATE game.character_event_ban_by_count SET events_left = events_left - 1
-                   WHERE events_left > 1 AND EXISTS (SELECT 1 FROM passed)
+                   WHERE events_left > 1 AND given_at <= (SELECT started_at FROM passed)
                )
                SELECT count(*) AS "closed!" FROM closed"#,
             run.0,
@@ -344,6 +364,8 @@ impl EventRunRepo {
             state,
             at.as_microsecond(),
             reason.counts_a_ban_down(),
+            REGISTRATION_RUN_MODE,
+            &modules[..],
         )
         .fetch_one(&self.pool)
         .await?;

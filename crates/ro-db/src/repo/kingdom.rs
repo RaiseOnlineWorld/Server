@@ -72,31 +72,40 @@ pub(super) async fn open_reign(
     Ok(())
 }
 
-/// Writes that the nation of `account` changed now, in the change's transaction.
+/// Writes that the nation of `account` changed at `at`, in the change's transaction. `at` is the change's time on the
+/// injected clock, which the readers of the stamp compare it with (R-ARCH-8, review r2-persistence-5).
 ///
 /// # Errors
 /// [`DbError`].
 pub(super) async fn account_nation_changed(
     tx: &mut PgConnection,
     account: i64,
+    at: Timestamp,
 ) -> Result<(), DbError> {
     sqlx::query!(
-        "UPDATE game.account SET nation_changed_at = now() WHERE account_id = $1",
-        account
+        "UPDATE game.account SET nation_changed_at = TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond' WHERE account_id = $1",
+        account,
+        at.as_microsecond(),
     )
     .execute(tx)
     .await?;
     Ok(())
 }
 
-/// Writes that `clan` moved to the other nation now, in the change's transaction.
+/// Writes that `clan` moved to the other nation at `at` (the change's time on the injected clock, as
+/// [`account_nation_changed`]), in the change's transaction.
 ///
 /// # Errors
 /// [`DbError`].
-pub(super) async fn clan_nation_changed(tx: &mut PgConnection, clan: i32) -> Result<(), DbError> {
+pub(super) async fn clan_nation_changed(
+    tx: &mut PgConnection,
+    clan: i32,
+    at: Timestamp,
+) -> Result<(), DbError> {
     sqlx::query!(
-        "UPDATE game.clan SET nation_changed_at = now() WHERE clan_id = $1",
-        clan
+        "UPDATE game.clan SET nation_changed_at = TIMESTAMPTZ 'epoch' + $2::int8 * INTERVAL '1 microsecond' WHERE clan_id = $1",
+        clan,
+        at.as_microsecond(),
     )
     .execute(tx)
     .await?;

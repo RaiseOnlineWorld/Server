@@ -42,16 +42,13 @@ impl Instance {
     }
 
     /// The plan of the Sevenfold slots, read from the state before this tick's effects (module
-    /// documentation); `None` = this instance runs no Sevenfold level.
+    /// documentation); `None` = nothing to watch: this instance runs no Sevenfold level, or not both nations have a
+    /// living player here, so no slot is held by both and every slot would start anew (the empty watch is the same;
+    /// review r2-tick-3: the channels of the level run every tick, mostly empty).
     pub(in crate::instance) fn plan_sevenfold_slots(&self) -> Option<SlotPlan> {
         if !self.runs_sevenfold() {
             return None;
         }
-        let contest = self
-            .session
-            .content
-            .event_settings
-            .duration(EventSettingKey::EventSevenfoldContestMs);
         let living: Vec<(Vec3, Nation)> = self
             .players
             .values()
@@ -59,6 +56,15 @@ impl Instance {
             .filter(|player| matches!(player.unit.life, Life::Alive))
             .map(|player| (player.unit.position, player.nation))
             .collect();
+        let has = |nation: Nation| living.iter().any(|(_, of)| *of == nation);
+        if !(has(Nation::Karus) && has(Nation::Elmorad)) {
+            return None;
+        }
+        let contest = self
+            .session
+            .content
+            .event_settings
+            .duration(EventSettingKey::EventSevenfoldContestMs);
         let standing: Vec<_> = self
             .npcs
             .iter()

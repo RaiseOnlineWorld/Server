@@ -793,3 +793,40 @@ fn the_share_can_be_measured_by_the_battle_points_gained() {
         "the best gain is 5 now, and the first one has none"
     );
 }
+
+/// PN 5.0.0: whoever left the game too often is out of the event: it is paid nothing, and it sets no share for the
+/// teammates who stayed, also while it is still a member (away, or not put out yet; review event-2).
+#[test]
+fn an_expelled_member_sets_no_share_for_its_team() {
+    let config = TeamWarConfig {
+        reward_minimum_share_percent: NonZeroU8::new(5),
+        share_by_battle_points: true,
+        expelled_after_logouts: NonZeroU8::new(3),
+        ..TeamWarConfig::default()
+    };
+    let members = [player(1, Some(1)), player(2, Some(2)), player(3, Some(1))];
+    let (mut run, mut module, now) = fight(team_war(config), &members);
+    for character in [1, 2, 3] {
+        run.note_battle_points(CharacterId(character), 1_000);
+    }
+    run.note_battle_points(CharacterId(1), 21_000);
+    run.note_battle_points(CharacterId(3), 1_800);
+    assert_eq!(
+        paid(&*module, &run, Winner::Team(1)),
+        [(1, MatchResult::Win), (2, MatchResult::Lose)],
+        "vacuum guard: 800 of a best gain of 20,000 is below 5 %"
+    );
+    let leaver = members[0];
+    for _ in 0..3 {
+        module.on_player_exit(&run, &leaver, now);
+    }
+    assert!(
+        run.member(CharacterId(1)).is_some(),
+        "vacuum guard: still a member"
+    );
+    assert_eq!(
+        paid(&*module, &run, Winner::Team(1)),
+        [(2, MatchResult::Lose), (3, MatchResult::Win)],
+        "the best gain of those who stayed is 800"
+    );
+}

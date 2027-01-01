@@ -154,6 +154,15 @@ impl CharacterRepo for Gated {
         self.inner.add_points(character, points)
     }
 
+    fn end_detached_stay(
+        &self,
+        character: CharacterId,
+        points: &ro_db::PointDelta,
+        exit: Option<&ro_db::StayExit>,
+    ) -> impl Future<Output = Result<(), DbError>> + Send {
+        self.inner.end_detached_stay(character, points, exit)
+    }
+
     fn list(
         &self,
         account: AccountId,

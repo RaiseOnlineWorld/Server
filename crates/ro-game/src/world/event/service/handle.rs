@@ -296,10 +296,7 @@ impl EventService {
     pub(super) async fn take_command(&mut self, command: Command) {
         match command {
             Command::List { reply } => answer(reply, self.lines()),
-            Command::TaxWindow { ask, reply } => {
-                let shown = self.tax_window(ask).await;
-                answer(reply, shown);
-            }
+            Command::TaxWindow { ask, reply } => self.tax_window(ask, reply),
             Command::Start { event, user, reply } => {
                 let started = self.start_event(&event, user);
                 answer(reply, started);

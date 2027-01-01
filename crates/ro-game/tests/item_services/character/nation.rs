@@ -183,3 +183,84 @@ async fn a_player_on_its_old_nations_map_is_saved_in_dorion() {
         (7000, Some(1), town)
     );
 }
+
+/// Dorion's town of the nation `to`, where a nation change saves a player from its old nation's map (K411 (12)).
+fn dorion_town(s: &Services, to: Nation) -> glam::Vec3 {
+    let zones = &s.h.instance.content().zones;
+    let dorion = zones.default_level(ZoneId(7000)).unwrap();
+    zones
+        .start_point(&dorion.level_path, to)
+        .unwrap()
+        .location_cm
+        .round()
+}
+
+/// The next session end World announces.
+async fn session_end(
+    ends: &mut tokio::sync::broadcast::Receiver<ro_game::world::SessionEnded>,
+) -> ro_game::world::SessionEnded {
+    tokio::time::timeout(Duration::from_secs(5), ends.recv())
+        .await
+        .expect("World announced no session end")
+        .unwrap()
+}
+
+/// K411 (12) and (13) (review instance-1): a player that logs out or loses its connection on its old nation's map
+/// before its session's end is saved in Dorion all the same, and World ends its login session.
+#[tokio::test]
+async fn a_leave_before_the_session_end_saves_in_dorion_and_ends_the_session() {
+    use ro_game::instance::LeaveReason;
+    for reason in [LeaveReason::Logout, LeaveReason::Disconnected] {
+        let mut s = with(NATION_SCROLL).await;
+        let mut ends = s.h.world.subscribe_session_ends();
+        s.player_mut().zone = ZoneId(2000);
+        ask_nation(&mut s, Nation::Elmorad);
+        s.answer(Ok(()));
+        assert!(
+            s.h.instance.player(s.h.viewer).is_some(),
+            "vacuum guard: {reason:?} comes before the session's end"
+        );
+        s.leave(reason);
+        s.h.tick();
+        assert!(s.h.instance.player(s.h.viewer).is_none(), "{reason:?}");
+        let saved = final_save(&mut s);
+        assert_eq!(
+            (saved.zone_id, saved.channel, saved.position),
+            (7000, Some(1), dorion_town(&s, Nation::Elmorad)),
+            "{reason:?}"
+        );
+        let end = session_end(&mut ends).await;
+        assert_eq!(
+            (end.character, end.cause),
+            (s.h.character, "kicked"),
+            "{reason:?}"
+        );
+    }
+}
+
+/// K411 (12) and (13) (review instance-1): a zone change into a map of the nation left, before the session's end,
+/// saves the player in Dorion instead of the destination, and World ends its login session.
+#[tokio::test]
+async fn a_zone_change_before_the_session_end_saves_in_dorion_and_ends_the_session() {
+    let mut s = with(NATION_SCROLL).await;
+    let mut ends = s.h.world.subscribe_session_ends();
+    ask_nation(&mut s, Nation::Elmorad);
+    s.answer(Ok(()));
+    let viewer = s.h.viewer;
+    s.h.instance
+        .hold_issued_transfer(viewer, ZoneId(3000), glam::Vec3::new(100.0, 200.0, 300.0));
+    s.h.clock
+        .advance(ro_game::teleport::gate::TRANSFER_LEAVE_DELAY);
+    s.h.tick();
+    assert!(
+        s.h.instance.player(viewer).is_none(),
+        "vacuum guard: it left by the transfer, before the session's end"
+    );
+    let saved = final_save(&mut s);
+    assert_eq!(
+        (saved.zone_id, saved.channel, saved.position),
+        (7000, Some(1), dorion_town(&s, Nation::Elmorad))
+    );
+    let end = session_end(&mut ends).await;
+    assert_eq!((end.character, end.cause), (s.h.character, "kicked"));
+}

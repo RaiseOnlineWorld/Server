@@ -20,13 +20,15 @@
 //! balance again) and puts it into the leader's My Orders box in the same transaction (as a king's gift, `guessed`); the
 //! market reads that box again. The castle window's replicated view (`CDWOptions`) is the holders' (P9-491).
 
+use std::sync::Arc;
 use std::time::Instant;
 
+use jiff::Timestamp;
 use ro_content::Content;
 use ro_content::event::config::EventConfig;
 use ro_db::EventStateKey;
 use ro_util::{ClanId, EventId, Gold};
-use tokio::sync::mpsc;
+use tokio::sync::{mpsc, oneshot};
 
 use super::EventService;
 use crate::deadline::lock_until;
@@ -35,6 +37,8 @@ use crate::event::castle_war::tax::{
     TaxWindowRefusal, TaxWindowRequest, TaxWriteEnd, WRITE_INTERVAL, WithdrawalRefusal,
     balance_cap, check_withdrawal,
 };
+use crate::social::clan::BoxKeeper;
+use crate::world::event::runs::RunLedger;
 use crate::world::event::schedule::week_start;
 
 /// The castle whose owner collects, with the settings of its war.
@@ -246,13 +250,39 @@ impl EventService {
 impl EventService {
     /// A request of the castle tax window (P11-104). Its row is read for every request, so the window shows what the
     /// database holds; nothing of it is kept in memory (K171: a read per opening of the window, and of its history
-    /// page, a write per withdrawal).
-    pub(super) async fn tax_window(&mut self, ask: TaxWindowAsk) -> TaxWindowAnswer {
-        let Some(castle) = self.castle_tax.castle else {
+    /// page, a write per withdrawal). Any player with a clan socket asks, so the reads and the withdrawal run off the
+    /// service's loop (review r2-tick-1, as the registration's look): the calendar and the operator's commands do not
+    /// wait for the database. The database guards each withdrawal by itself (owner and balance in its `UPDATE`).
+    pub(super) fn tax_window(&self, ask: TaxWindowAsk, reply: oneshot::Sender<TaxWindowAnswer>) {
+        let window = TaxWindow {
+            castle: self.castle_tax.castle,
+            runs: Arc::clone(&self.deps.runs),
+            boxes: self.deps.boxes.clone(),
+            at: self.wall(),
+        };
+        tokio::spawn(async move {
+            // The asker may be gone: nothing waits for the answer then.
+            let _ = reply.send(window.answer(ask).await);
+        });
+    }
+}
+
+/// What a request of the castle tax window needs, away from the service.
+struct TaxWindow {
+    castle: Option<TaxedCastle>,
+    runs: Arc<dyn RunLedger>,
+    boxes: Option<Arc<dyn BoxKeeper>>,
+    /// When the request came.
+    at: Timestamp,
+}
+
+impl TaxWindow {
+    async fn answer(self, ask: TaxWindowAsk) -> TaxWindowAnswer {
+        let Some(castle) = self.castle else {
             return TaxWindowAnswer::unowned(ask.request);
         };
         let event_id = castle.key.event.0;
-        let state = match self.deps.runs.castle(castle.key).await {
+        let state = match self.runs.castle(castle.key).await {
             Ok(state) => state,
             Err(error) => {
                 tracing::warn!(event_id, %error, "the castle's tax balance is not read");
@@ -275,7 +305,7 @@ impl EventService {
             TaxWindowRequest::Stats => return shown(balance, None),
             TaxWindowRequest::History => {
                 // K418 (1): the page lists the castle's movements; read with the row, kept nowhere (K171).
-                return match self.deps.runs.tax_history(castle.key, HISTORY_PAGE).await {
+                return match self.runs.tax_history(castle.key, HISTORY_PAGE).await {
                     Ok(history) => TaxWindowAnswer {
                         history,
                         ..shown(balance, None)
@@ -292,11 +322,9 @@ impl EventService {
             Ok((clan, _)) => clan,
             Err(why) => return shown(balance, Some(TaxWindowRefusal::Withdrawal(why))),
         };
-        let at = self.wall();
         match self
-            .deps
             .runs
-            .withdraw_tax(castle.key, clan, ask.character, gold, at)
+            .withdraw_tax(castle.key, clan, ask.character, gold, self.at)
             .await
         {
             Ok(Some(left)) => {
@@ -308,7 +336,7 @@ impl EventService {
                     balance = left.0,
                     "castle tax taken into the leader's box"
                 );
-                if let Some(boxes) = &self.deps.boxes {
+                if let Some(boxes) = &self.boxes {
                     boxes.read_again(ask.character);
                 }
                 shown(left, None)

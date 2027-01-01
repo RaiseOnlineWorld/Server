@@ -14,8 +14,8 @@
 //!   the AH inbox, deleting, buying, dismantling, a quest's reward, gathering), and the point resets are refused.
 //!   Quests cannot be taken or advanced for good either: nothing of the stay is written (a difference from F 20151,
 //!   registered).
-//! - **The end.** Every player of the stay is sent out (its points are written with its departure), and the zone's
-//!   monsters come back as at the instance's start.
+//! - **The end.** Every player of the stay is sent out (its points and its destination are written with its departure,
+//!   so the login at the destination is admitted), and the zone's monsters come back as at the instance's start.
 
 use super::super::Instance;
 use super::super::item_expiry::can_be_told;

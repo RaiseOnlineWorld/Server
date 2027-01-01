@@ -343,15 +343,21 @@ pub struct BankLogRow {
     pub at: String,
 }
 
-/// The Clan Bank log window's view of the own clan.
+/// The Clan Bank log window's moves of the own clan (`logs`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BankLog {
+    /// The moves `filter` asked for, the newest first.
+    pub rows: Vec<BankLogRow>,
+}
+
+/// The Clan Bank log window's header of the own clan (`get`): what the clan's state in memory holds, so no diary is
+/// read for it (social-desks-2, K171).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct BankHeader {
     /// The coins in the bank.
     pub coins: i64,
     /// Whether the clan's Clan Premium runs.
     pub is_premium: bool,
-    /// The moves `filter` asked for, the newest first.
-    pub rows: Vec<BankLogRow>,
 }
 
 /// An open application to the own clan.
@@ -528,12 +534,17 @@ pub trait ClanService: Send + Sync + 'static {
     fn diary(&self, character: i64) -> BoxFuture<'static, Vec<(String, String)>>;
 
     /// The Clan Bank log of the clan of `character` with the moves of `filter` (every move when `None`); `None`
-    /// without a clan, or when nobody answers.
+    /// without a clan, when nobody answers, or when the moves cannot be read (never a log that looks empty or cut
+    /// short).
     fn bank_log(
         &self,
         character: i64,
         filter: Option<BankMove>,
     ) -> BoxFuture<'static, Option<BankLog>>;
+
+    /// The Clan Bank log window's header of the clan of `character`: its coins and its Clan Premium, from the clan's
+    /// state alone (no diary, no character is read); `None` without a clan, or when nobody answers.
+    fn bank_header(&self, character: i64) -> BoxFuture<'static, Option<BankHeader>>;
 
     /// Carries out `act` of `character`; whether it was done. The player reads a refusal in the game's own
     /// chat window: no recorded message of the socket carries one.

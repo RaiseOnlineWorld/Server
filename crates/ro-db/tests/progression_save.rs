@@ -370,6 +370,45 @@ async fn the_points_of_a_detached_stay_are_added_alone() {
     ));
 }
 
+/// Review r2-lifecycle-1: a detached stay that left through a zone transfer writes its destination with its points,
+/// in one transaction, so World admits the login there; without an exit the place stays.
+#[tokio::test]
+async fn a_detached_stay_ends_at_its_exit() {
+    let (_db, repo, row) = character().await;
+    let before = stored(&repo, &row).await;
+    let earned = PointDelta {
+        battle_points: 30,
+        ..PointDelta::none(day(11, 5))
+    };
+    repo.end_detached_stay(row.id, &earned, None).await.unwrap();
+    let kept = stored(&repo, &row).await;
+    assert_eq!(
+        (kept.loyalty, kept.zone_id, kept.position),
+        (before.loyalty + 30, before.zone_id, before.position)
+    );
+    // The one zone of the test's content: the destination's channel and spot show the write.
+    let exit = ro_db::StayExit {
+        zone_id: before.zone_id,
+        channel: Some(2),
+        position: Some(glam::Vec3::new(100.0, 200.0, 300.0)),
+    };
+    assert_ne!(
+        (before.channel, before.position),
+        (Some(2), glam::IVec3::new(100, 200, 300)),
+        "vacuum guard"
+    );
+    repo.end_detached_stay(row.id, &PointDelta::none(day(11, 5)), Some(&exit))
+        .await
+        .unwrap();
+    let moved = stored(&repo, &row).await;
+    assert_eq!(
+        (moved.loyalty, moved.zone_id, moved.channel),
+        (before.loyalty + 30, exit.zone_id, Some(2))
+    );
+    assert_eq!(moved.position, glam::IVec3::new(100, 200, 300));
+    assert_eq!(moved.level, before.level, "nothing else is written");
+}
+
 /// Action points belong to a month; a delta without any does not touch them unless it brings the month
 /// (`a_late_save_does_not_bring_back_last_months_points`).
 #[tokio::test]

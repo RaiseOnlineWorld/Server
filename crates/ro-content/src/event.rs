@@ -26,6 +26,11 @@ use definition::{EventDefinition, EventDefinitionRow};
 use reward::{CalendarList, CalendarRewardRow, CalendarRewardTable, RewardRow, RewardTable};
 use schedule::{EventSchedule, EventScheduleRow};
 
+/// The code prefix of the Thunderbreath time-boss events the level seed writes (−1 … −3:
+/// `thunderbreath_time_boss_isle`, `_classic`, `_arden`; `tools/ro-import` `level_spawner/events.rs`). Content 1021
+/// picks the events of K411 (21) by the same prefix; K411 (22) gives their boss alone a random loot owner.
+pub const THUNDERBREATH_EVENT_CODE_PREFIX: &str = "thunderbreath_time_boss_";
+
 /// What is wrong with a row of the event tables.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum EventProblem {
@@ -372,12 +377,15 @@ impl EventTable {
         self.spawns.get(&event).map_or(&[], Vec::as_slice)
     }
 
-    /// Whether a time-boss event (`boss_time`) adds the spawn group `code`: its boss draws its loot owner among
-    /// the attackers (K411 (22)).
-    pub fn is_time_boss_group(&self, code: &str) -> bool {
+    /// Whether a Thunderbreath time-boss event adds the spawn group `code`: its boss draws its loot owner among
+    /// the attackers (K411 (22)). Another `boss_time` event (Ayaz Ata, content 0542) keeps the K140 owner.
+    pub fn is_thunderbreath_group(&self, code: &str) -> bool {
         self.definitions
             .values()
-            .filter(|event| event.module == definition::EventModuleKind::BossTime)
+            .filter(|event| {
+                event.module == definition::EventModuleKind::BossTime
+                    && event.code.starts_with(THUNDERBREATH_EVENT_CODE_PREFIX)
+            })
             .any(|event| {
                 self.spawns(event.id)
                     .iter()

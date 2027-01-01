@@ -9,7 +9,7 @@ use axum::response::{IntoResponse, Response};
 use ro_protocol::facts;
 use ro_protocol::http::{Endpoint, HttpBody, LogoutResponse};
 
-use super::{Peer, authenticate_session, peer_ip, request_body, success};
+use super::{Peer, authenticate_session, peer_ip, request_body, success, waiting_session};
 use crate::error::Refusal;
 use crate::state::LoginState;
 
@@ -25,8 +25,15 @@ pub(crate) async fn handle(
         Ok(Some(_)) => return Refusal::BAD_REQUEST.into_response(),
         Err(refusal) => return refusal.into_response(),
     }
-    // A login that waits for its 2FA code may end too (K414 (4)).
-    if let Ok(auth) = authenticate_session(inner, &headers, peer_ip(&peer)).await {
+    // A login that waits for its 2FA code may end too (K414 (4)): World holds its session (r2-gm-auth-1).
+    let auth = match waiting_session(inner, &headers) {
+        Ok(Some(auth)) => Some(auth),
+        Ok(None) => authenticate_session(inner, &headers, peer_ip(&peer))
+            .await
+            .ok(),
+        Err(_) => None,
+    };
+    if let Some(auth) = auth {
         match inner.gateway.logout(&auth.session).await {
             Ok(()) => {
                 // Forgotten only once the session is gone: never opened by a failed logout.

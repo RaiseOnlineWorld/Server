@@ -38,6 +38,41 @@ async fn moved_player_logs_out_and_comes_back_at_the_same_position() {
     assert_eq!(player.unit.yaw_deg, 135.0);
 }
 
+/// Review r2-client-input-2 (official guide F 17072): the materials gathered since the last gathering captcha go with
+/// the character from one stay to the next, as the upgrade tally does (K324): a relog, a zone change or a channel change
+/// does not start the count again.
+#[tokio::test(start_paused = true)]
+async fn the_gathering_captcha_count_survives_a_relog() {
+    let f = fixture(common::content());
+    let (persist, _writer) = f.writer();
+    let (mut instance, tx) = f.instance(persist).await;
+    let (account, character) = f.account("Ali").await;
+    let key = f.session(&account).await;
+    let admission = f.admit(&account, &key, character).await;
+    assert_eq!(
+        admission.gathered_counted, 0,
+        "vacuum guard: nothing counted yet"
+    );
+    let admitted = admission.admission;
+    let id = f.join(&mut instance, &tx, admission, &key).await.unwrap();
+    assert!(instance.set_gathered_since_captcha(id, 49));
+    tx.send(leave(character, admitted, LeaveReason::Logout))
+        .await
+        .unwrap();
+    instance.tick(f.clock.now());
+    assert_eq!(instance.player_count(), 0);
+
+    let key = f.session(&account).await;
+    let again = f.admit(&account, &key, character).await;
+    assert_eq!(again.gathered_counted, 49);
+    let id = f.join(&mut instance, &tx, again, &key).await.unwrap();
+    assert_eq!(
+        instance.gathered_since_captcha(id),
+        Some(49),
+        "the next stay counts on"
+    );
+}
+
 #[tokio::test(start_paused = true)]
 async fn final_save_is_committed_before_the_next_admission() {
     let f = fixture(common::content());

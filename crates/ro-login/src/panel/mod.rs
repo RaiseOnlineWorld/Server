@@ -146,6 +146,8 @@ pub struct PanelState {
     totp: Option<TotpKey>,
     /// The wrong codes of pending 2FA secrets of the last hour.
     totp_codes: Mutex<transfer::WrongCodes>,
+    /// The panel session that started each account's pending 2FA setup (r2-gm-auth-2).
+    totp_setups: Mutex<two_factor::Setups>,
 }
 
 impl std::fmt::Debug for PanelState {
@@ -181,6 +183,7 @@ impl PanelState {
             emails: Mutex::default(),
             totp: deps.totp,
             totp_codes: Mutex::default(),
+            totp_setups: Mutex::default(),
         }
     }
 

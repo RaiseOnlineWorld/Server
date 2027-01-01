@@ -18,7 +18,7 @@ use crate::mask::mask_debug;
 
 /// The RPCs whose parameters and frames the report prints, by client function name, whatever
 /// their class.
-pub(super) const PARAMETER_RPCS: [&str; 39] = [
+pub(super) const PARAMETER_RPCS: [&str; 41] = [
     "TryToLootBox",
     "TryToLootBoxSpecialbox",
     "TyLooatMagic",
@@ -58,13 +58,16 @@ pub(super) const PARAMETER_RPCS: [&str; 39] = [
     "TownForce",
     "ServerPlayerHelperUpdate",
     "ChangePlayerHelper",
+    "ClientEventStartNotify",
+    "GiftWidget",
 ];
 
 /// Whether the report prints the parameters of the RPC `name`. Phase 3 Task 17: the loot request
 /// the client sends is `LootItem` (`ServerLootItemGet`, which Task 15a kept pending here, is a
 /// Blueprint function without `FUNC_Net`, never on the wire), and the revive requests and the loot
 /// replies the session mining could not print are listed too. Phase 4 Task 33: the player helper's
-/// calls and answers.
+/// calls and answers. P11-028: the start notice and the gift window of an event room, whose `RoomType` the
+/// recordings give per room.
 pub(super) fn listed(name: &str) -> bool {
     PARAMETER_RPCS.contains(&name)
 }
@@ -151,6 +154,18 @@ mod tests {
             assert!(RPCS.iter().any(|r| r.name == name), "{name}");
         }
         assert!(listed("ChangeGoldClinetSend") && !listed("ServerUpdateCamera"));
+    }
+
+    /// P11-028: the `RoomType` the official server sends per room is read from the start notice and the gift
+    /// window of the recordings, so both print their parameters (each has a codec: `RoomType` is `enum:RoomType`).
+    #[test]
+    fn the_rpcs_that_carry_a_room_type_are_listed() {
+        let class = "MMOPlayerState_C";
+        for name in ["ClientEventStartNotify", "GiftWidget"] {
+            assert!(listed(name), "{name}");
+            let info = RPCS.iter().find(|r| r.class == class && r.name == name);
+            assert!(info.is_some_and(|r| r.has_codec), "{name}: {info:?}");
+        }
     }
 
     #[test]

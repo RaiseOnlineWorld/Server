@@ -105,7 +105,7 @@ async fn room_with(rows: DungeonRows) -> Services {
         run: EventRoomRunId(5),
         key: ROOM,
         event: EventId(-1),
-        room_type: None,
+        room_type: ro_protocol::enums::RoomType::Event,
         team: None,
         home: HomePlace {
             zone: ZONE,

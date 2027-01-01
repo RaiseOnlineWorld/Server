@@ -325,8 +325,12 @@ impl<R: CharacterRepo + 'static, I: ItemRepo + 'static> Writer<R, I> {
                     repo.run_quest_job(&record).await?;
                     Written::Nothing
                 }
-                Work::Points { character, points } => {
-                    repo.add_points(character, &points)
+                Work::Points {
+                    character,
+                    points,
+                    exit,
+                } => {
+                    repo.end_detached_stay(character, &points, exit.as_ref())
                         .await
                         .map_err(JobError::Db)?;
                     Written::Nothing

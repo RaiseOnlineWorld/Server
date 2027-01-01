@@ -37,6 +37,14 @@ impl LoadGate {
             }
         }
     }
+
+    /// Takes back the load allowed at `at` that delivered nothing (its read failed): the gate is `before` again, as
+    /// if the load had not come. A later load allowed since then stays.
+    pub fn take_back(&mut self, at: Instant, before: LoadGate) {
+        if self.last == Some(at) {
+            *self = before;
+        }
+    }
 }
 
 #[cfg(test)]
@@ -58,6 +66,27 @@ mod tests {
             gate.try_load(start + LOAD_INTERVAL + minute),
             Err(9 * minute),
             "the wait starts again from the allowed load"
+        );
+    }
+
+    /// A load taken back (its read failed) leaves the gate as before it; one allowed later is not undone.
+    #[test]
+    fn a_load_taken_back_leaves_the_gate_as_before() {
+        let start = Instant::now();
+        let mut gate = LoadGate::default();
+        let before = gate;
+        assert_eq!(gate.try_load(start), Ok(()));
+        gate.take_back(start, before);
+        assert_eq!(gate, LoadGate::default());
+        assert_eq!(gate.try_load(start), Ok(()), "the next load is allowed");
+        let before = gate;
+        let later = start + LOAD_INTERVAL;
+        assert_eq!(gate.try_load(later), Ok(()));
+        gate.take_back(start, before);
+        assert_eq!(
+            gate.try_load(later),
+            Err(LOAD_INTERVAL),
+            "vacuum guard: a stale take-back undoes no later load"
         );
     }
 

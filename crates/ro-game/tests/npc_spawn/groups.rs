@@ -462,3 +462,32 @@ fn an_event_holds_the_level_groups_off_and_brings_them_back() {
     assert_eq!(names(&w), ["Event", "Level", "Level"]);
     assert_eq!(w.instance.release_level_groups(OWNER), 0, "once");
 }
+
+/// Review r2-lifecycle-2: the placed pawns of the world events are no monsters of the zone. The Sevenfold monument
+/// stands on Death Valley's level, so the mode's hold-off leaves it standing, and a Sevenfold occurrence that waits for
+/// its fall can still be won; the level's monsters go and come back as before.
+#[test]
+fn the_hold_off_leaves_the_pawns_of_the_world_events() {
+    let monument = SpawnPointDef {
+        class: SpawnerClass::SevenfoldMonument,
+        ..field("Monument", 2, vec![entry(MONSTER, 1, 20, 0, 60)])
+    };
+    let mut w = world(vec![level_slot(), monument]);
+    w.tick_at(FIRST_DELAY);
+    assert_eq!(
+        names(&w),
+        ["Level", "Level", "Monument"],
+        "vacuum guard: the monument stands with its level"
+    );
+    w.instance.hold_off_level_groups(OWNER);
+    assert_eq!(names(&w), ["Monument"]);
+    w.tick_at(secs(3600));
+    assert_eq!(names(&w), ["Monument"]);
+    assert_eq!(
+        w.instance.release_level_groups(OWNER),
+        2,
+        "only the level's monsters come back"
+    );
+    w.tick_at(secs(3600) + FIRST_DELAY);
+    assert_eq!(names(&w), ["Level", "Level", "Monument"]);
+}

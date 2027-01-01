@@ -239,6 +239,75 @@ async fn an_issued_transfer_sends_teleport_user_succes_then_leaves_with_the_dest
     );
 }
 
+/// Review r2-lifecycle-1 (K410 (16)): a stay detached from the stored character (Death Valley's mode) that leaves
+/// through a zone transfer writes no save, but its final write carries the destination with its points: World admits
+/// the login there only when the stored row names the destination zone.
+#[tokio::test]
+async fn a_detached_stay_that_leaves_through_a_transfer_writes_its_destination() {
+    use ro_game::gm::{GmAction, GmOrder, GmReply};
+    use ro_game::persist::{PersistHandle, PersistJob};
+    use ro_game::world::{TransferAnswer, TransferIssued};
+    let port = Arc::new(TransferRecorder::default());
+    let (persist, mut jobs) = PersistHandle::unattached(std::num::NonZeroUsize::new(16).unwrap());
+    let edit_port = port.clone();
+    let mut h = Harness::with_deps(move |deps| {
+        deps.session.transfers = edit_port;
+        deps.persist = persist;
+    })
+    .await;
+    h.join();
+    let id = h.instance.player_id(h.character).unwrap();
+    h.instance.player_mut(id).unwrap().detach();
+    // Put out as the mode's end does: an order that costs nothing.
+    let (reply, mut answer) = tokio::sync::oneshot::channel();
+    h.input(InstanceInput::Gm(Box::new(GmOrder {
+        action: GmAction::Transfer {
+            character: h.character,
+            zone: ZoneId(common::LUNASKAR),
+            position: None,
+        },
+        reply,
+    })));
+    assert_eq!(answer.try_recv().unwrap(), GmReply::Done);
+    assert_eq!(
+        port.0.lock().unwrap().len(),
+        1,
+        "vacuum guard: World is asked"
+    );
+    let address = std::net::SocketAddrV4::new(Ipv4Addr::new(203, 0, 113, 42), 2000);
+    h.input(InstanceInput::Transfer(Box::new(TransferAnswer {
+        character: h.character,
+        admission: h.admission,
+        zone: ZoneId(common::LUNASKAR),
+        outcome: Ok(TransferIssued {
+            hash: ro_util::credential::TeleportHash::new(
+                "0123ABCD-4567EF01-89ABCDEF-01234567".to_owned(),
+            ),
+            zone: ZoneId(common::LUNASKAR),
+            channel: ChannelNo::new(1).unwrap(),
+            wire_zone: ZoneId(common::LUNASKAR),
+            address,
+        }),
+    })));
+    h.clock
+        .advance(ro_game::teleport::gate::TRANSFER_LEAVE_DELAY);
+    h.tick();
+    h.tick();
+    assert_eq!(h.instance.player_id(h.character), None, "left");
+    let exit = loop {
+        match jobs.try_recv().expect("the stay's final write") {
+            PersistJob::DetachedPoints { exit, .. } => break exit,
+            PersistJob::FinalSave { .. } | PersistJob::Snapshot(_) => {
+                panic!("a detached stay is never saved")
+            }
+            _ => {}
+        }
+    };
+    let exit = exit.expect("the destination goes with the points");
+    assert_eq!((exit.zone_id, exit.channel), (common::LUNASKAR, Some(1)));
+    assert!(exit.position.is_some(), "the arrival spot");
+}
+
 #[tokio::test]
 async fn an_issued_transfer_whose_cost_is_no_longer_covered_answers_the_cost_error_and_stays() {
     // Task 23 review I-2: the gate's cost is checked at the request and charged at World's issued

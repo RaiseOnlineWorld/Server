@@ -74,8 +74,12 @@ impl<C: CharacterRepo + 'static> World<C> {
             Request::OpenSession {
                 account,
                 from,
+                awaits_code,
                 reply,
-            } => self.ask_session(account, from, reply),
+            } => self.ask_session(account, from, awaits_code, reply),
+            Request::ReleaseSession { key, from, reply } => {
+                let _ = reply.send(self.release_session(&key, from, now));
+            }
             Request::Session {
                 key,
                 from,

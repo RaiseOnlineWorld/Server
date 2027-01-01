@@ -49,5 +49,8 @@ Fixed on `phase-11/notice-fix`. The catalog field keeps the client's name `finis
 - The notices before the opening (10 and 5 minutes) and the later ones (1 minute) are a system line
   (`WriteLogFromServer`, "<event> starts in N minutes.", our words), sent only to players that may enter.
 - When the registration closes at the start, every player outside a room gets `event_notify` with -1, except the
-  registered, who go into the rooms. A cancelled event (no room) or a call-off before the start closes every window.
+  registered, who go into the rooms. Once the rooms stand, a registered player that went into none (not ready at the
+  start, no place in a team, or kept outside while its room opened) gets the -1 too (review world-2); the close goes
+  to every instance, so it is sent only when such a player exists. A cancelled
+  event (no room) or a call-off before the start closes every window.
   A client without the window does nothing with the -1 (`IsValid` fails).

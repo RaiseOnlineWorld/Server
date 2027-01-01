@@ -127,6 +127,20 @@ fn after(now: Instant, seconds: i64) -> Instant {
     )
 }
 
+/// Whether an event takes a registration: it runs in rooms opened for players. Only these events can bar a
+/// character, so only their occurrences count a GM's event ban down (K423 (3); the database's
+/// [`ro_db::REGISTRATION_MODULES`] and [`ro_db::REGISTRATION_RUN_MODE`] say the same, a test keeps them equal).
+pub(crate) fn takes_registration(module: EventModuleKind, run_mode: RunMode) -> bool {
+    run_mode == RunMode::Instance
+        && matches!(
+            module,
+            EventModuleKind::TeamWar
+                | EventModuleKind::MountRace
+                | EventModuleKind::Deathmatch
+                | EventModuleKind::CastleWar
+        )
+}
+
 impl Director {
     /// The director of the catalog's events.
     pub fn from_table(events: &EventTable, zone: EventZone, rules: DirectorRules) -> Self {
@@ -143,19 +157,11 @@ impl Director {
         let events: BTreeMap<EventId, EventFacts> = events
             .into_iter()
             .map(|event| {
-                let has_rooms_for_players = event.run_mode == RunMode::Instance
-                    && matches!(
-                        event.module,
-                        EventModuleKind::TeamWar
-                            | EventModuleKind::MountRace
-                            | EventModuleKind::Deathmatch
-                            | EventModuleKind::CastleWar
-                    );
                 (
                     event.id,
                     EventFacts {
                         module: event.module,
-                        takes_registration: has_rooms_for_players,
+                        takes_registration: takes_registration(event.module, event.run_mode),
                         zone: event.zone,
                         duration_minutes: event.duration_minutes,
                         exclusive_group: event.exclusive_group.clone(),

@@ -6,6 +6,9 @@
 //! | Route (loopback only, as every GM command) | Arguments |
 //! |---|---|
 //! | `POST /cmd/event_ban` | `<gm login> <character id> <events 1..255> <reason...>` |
+//!
+//! The answer names the character and the events left as stored: a ban that stands already with more events left
+//! keeps them (`ro_db::EventBanRepo::ban_by_count`).
 
 use std::num::NonZeroU8;
 use std::sync::Arc;
@@ -94,13 +97,15 @@ async fn carry_out<A: AccountRepo>(
         .ok_or_else(|| PunishmentRefusal::NotAGm.to_string())?;
     let at = jiff::Timestamp::from_millisecond(clock.unix_millis())
         .map_err(|_| "the clock is out of range".to_owned())?;
-    bans.ban_by_count(gm.id, order.character, order.events, &order.reason, at)
+    // The events left as stored: a standing larger ban keeps its number (review auth-web-3).
+    let left = bans
+        .ban_by_count(gm.id, order.character, order.events, &order.reason, at)
         .await
         .map_err(|error| command_failure(&ModerationError::of_db(error)))?
         .map_err(|refusal| command_failure(&ModerationError::Refused(refusal)))?;
     Ok(json!({
         "character_id": order.character.0,
-        "events_left": order.events.get(),
+        "events_left": left,
     }))
 }
 

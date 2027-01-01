@@ -200,7 +200,7 @@ async fn change_identity(
     {
         return Err(ItemRepoError::AccountQuests);
     }
-    identity::change_in(tx, change).await?;
+    identity::change_in(tx, change, at).await?;
     Ok(())
 }
 

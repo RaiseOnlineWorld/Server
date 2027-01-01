@@ -495,7 +495,9 @@ impl PgAccountPanel {
     }
 
     /// Replaces the account password whose hash is `old` (judged by the caller) by `new`. A reset of
-    /// the protection password that runs ends.
+    /// the protection password that runs ends. A pending 2FA secret (set, no enable time) is deleted in the
+    /// same statement (K423 (2)): a setup started with the old password is never finished; a secret that is
+    /// on stays.
     ///
     /// # Errors
     /// [`PanelError`].
@@ -509,7 +511,9 @@ impl PgAccountPanel {
         let mut tx = self.pool.begin().await?;
         lock_active(&mut tx, account).await?;
         let done = sqlx::query!(
-            "UPDATE game.account SET password_hash = $3
+            "UPDATE game.account SET password_hash = $3,
+                 totp_secret_encrypted = CASE WHEN totp_enabled_at IS NULL THEN NULL
+                                              ELSE totp_secret_encrypted END
              WHERE account_id = $1 AND password_hash = $2",
             account.0,
             old.as_str(),

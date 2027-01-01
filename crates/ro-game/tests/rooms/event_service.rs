@@ -14,7 +14,7 @@ use ro_content::event::reward::{MatchResult, ResultKey};
 use ro_content::test_support::ContentBuilder;
 use ro_content::{
     BonusKind, CharacterClass, Content, LevelSelection, Nation, Race, StartPoint, ValueStatus,
-    ZoneLevel,
+    ZoneDefinition, ZoneLevel,
 };
 use ro_db::{
     BonusPlace, EventLeaves, EventRunId, EventStateKey, LatestStart, LeaveChange, LeavesOf,
@@ -35,7 +35,7 @@ use ro_game::world::event::schedule::EventZone;
 use ro_game::world::event::service::{
     EventCommandError, EventDeps, EventDirectorHandle, EventService, Stopped,
 };
-use ro_protocol::enums::ESquadPlayerRole;
+use ro_protocol::enums::{ESquadPlayerRole, ZoneAbilityType};
 use ro_util::ClientBuild;
 
 #[path = "castle.rs"]
@@ -83,6 +83,8 @@ struct Runs {
     withdrawn: Mutex<Vec<(EventStateKey, ro_util::ClanId, CharacterId, ro_util::Gold)>>,
     /// The castles' tax histories, the newest first (K418 (1); written by the database in `ro-db`).
     tax_history: Mutex<Vec<(EventStateKey, ro_db::CastleTaxEntry)>>,
+    /// While set, a read of a castle's row waits for a permit: a slow database.
+    castle_gate: Mutex<Option<Arc<tokio::sync::Semaphore>>>,
 }
 
 struct Row {
@@ -323,7 +325,13 @@ impl RunLedger for Runs {
             .iter()
             .find(|(at, _)| *at == key)
             .map(|(_, state)| *state);
-        ready(Ok(row))
+        let gate = self.castle_gate.lock().unwrap().clone();
+        Box::pin(async move {
+            if let Some(gate) = gate {
+                let _permit = gate.acquire().await;
+            }
+            Ok(row)
+        })
     }
 
     fn change_owner<'a>(
@@ -549,6 +557,11 @@ fn content() -> Arc<Content> {
 
 /// `has_lucky_draw`: the event of the lucky draw is on.
 fn content_with(has_lucky_draw: bool) -> Arc<Content> {
+    Arc::new(builder_with(has_lucky_draw).build().unwrap())
+}
+
+/// The rows of [`content_with`], for a test that adds rows of its own.
+fn builder_with(has_lucky_draw: bool) -> ContentBuilder {
     let level = |zone, path: &str| ZoneLevel {
         zone_id: zone,
         level_path: path.to_owned(),
@@ -610,23 +623,60 @@ fn content_with(has_lucky_draw: bool) -> Arc<Content> {
         },
         hunting::definition_row(),
     ];
-    Arc::new(
-        ContentBuilder::new(ClientBuild::new("2026-12-04").unwrap())
-            .zone_level(level(DORION, "/Game/Maps/Dorion/L_Dorion"))
-            .zone_level(level(ROOM_ZONE, LEVEL))
-            .zone_level(level(NO_ENDPOINT, LEVEL))
-            .start_point(start(Nation::Karus, 100.0))
-            .start_point(start(Nation::Elmorad, 200.0))
-            .lucky_draws(lucky_draw::draws())
-            .item(hunting::coins())
-            .events(EventRows {
-                definitions,
-                rewards: hunting::prizes(),
-                ..EventRows::default()
-            })
-            .build()
-            .unwrap(),
-    )
+    ContentBuilder::new(ClientBuild::new("2026-12-04").unwrap())
+        .zone_level(level(DORION, "/Game/Maps/Dorion/L_Dorion"))
+        .zone_level(level(ROOM_ZONE, LEVEL))
+        .zone_level(level(NO_ENDPOINT, LEVEL))
+        .start_point(start(Nation::Karus, 100.0))
+        .start_point(start(Nation::Elmorad, 200.0))
+        .lucky_draws(lucky_draw::draws())
+        .item(hunting::coins())
+        .events(EventRows {
+            definitions,
+            rewards: hunting::prizes(),
+            ..EventRows::default()
+        })
+}
+
+/// The room zone's row with the `RoomType` of the 8v8 arena (content 0000: zone 13000, whose level's room actor
+/// `EventRoom_Bp_C` says PartyvsParty); its other values are Dorion's of the player tests.
+fn party_arena_zone() -> ZoneDefinition {
+    ZoneDefinition {
+        zone_id: ROOM_ZONE,
+        zone_name: "PartyArena".to_owned(),
+        zone_packet_name: "Pvp_BigArena_Party".to_owned(),
+        room_type: RoomType::PartyvsParty,
+        event_room_type: None,
+        dungeon_type: None,
+        zone_type: ZoneAbilityType::ZoneAbilityNeutral,
+        zone_flags: 0,
+        tariff: 10,
+        minimum_level: 1,
+        maximum_level: 85,
+        general_chat_id: ROOM_ZONE.0,
+        trade_chat_id: ROOM_ZONE.0,
+        loyalty_source: 0,
+        loyalty_target: 0,
+        is_pvp_coin_drop: false,
+        is_add_loyalty_monthly: false,
+        is_trade_other_nation: false,
+        is_trade_same_nation: true,
+        trade_player_merchant: 1,
+        is_talk_other_nation: false,
+        is_talk_same_nation: true,
+        is_attack_same_nation: false,
+        is_attack_other_nation: true,
+        is_war_zone: false,
+        is_friendly_npc: false,
+        is_clan_update: false,
+        is_blink_enabled: false,
+        is_player_kill_zone: false,
+        is_player_kill_event_zone: false,
+        is_event_zone: true,
+        is_block_pawn: false,
+        maximum_users: 1000,
+        row_status: ValueStatus::Guessed,
+    }
 }
 
 struct Scene {
@@ -828,7 +878,7 @@ impl Scene {
             run: room.run,
             key: room.key,
             event: WAR,
-            room_type: None,
+            room_type: RoomType::None,
         }
     }
 
@@ -1072,6 +1122,32 @@ async fn a_room_knows_its_event_before_its_players_and_is_paid_once() {
     s.f.clock.advance(Duration::from_secs(2));
     pass().await;
     assert_eq!(s.runs.ends(), [(WAR, Some(EndReason::Completed))]);
+}
+
+/// P11-028: the members of a room are told the `RoomType` of its zone in the 0x31 block, the value the start notice
+/// carries (`zone_definition.room_type`, which the level's room actor sets: PartyvsParty for L_8v8Arena), not one the
+/// event's `EEVTRoomType` would give (the 8v8 arena's event has none, so Event).
+#[tokio::test(start_paused = true)]
+async fn a_room_tells_its_members_the_room_type_of_its_zone() {
+    let content = Arc::new(builder_with(true).zone(party_arena_zone()).build().unwrap());
+    // vacuum guard: the event names no EEVTRoomType, the zone names PartyvsParty
+    assert_eq!(
+        content.events.definition(WAR).map(|d| d.room_type),
+        Some(None)
+    );
+    assert_eq!(
+        content.zones.definition(ROOM_ZONE).map(|z| z.room_type),
+        Some(RoomType::PartyvsParty)
+    );
+    let s = scene_of(fixture(), Arc::default(), Arc::default(), content).await;
+    let mut dorion = s.dorion().await;
+    let (ali, kaan) = (s.ready("Ali").await, s.ready("Kaan").await);
+    s.war(&[&ali, &kaan]).await;
+    let (ali, kaan) = s.f.follow_both(ali, kaan, &mut dorion).await;
+    for player in [&ali, &kaan] {
+        let seat = player.held.room.expect("a seat in the room");
+        assert_eq!(seat.wire_room_type(), RoomType::PartyvsParty);
+    }
 }
 
 #[tokio::test(start_paused = true)]
@@ -1357,6 +1433,53 @@ async fn who_is_not_ready_at_the_start_keeps_nobody_out() {
     );
 }
 
+/// Whose windows each close of `closed` spares, in the order of the closes.
+fn spared_by(closed: &[(EventId, Vec<CharacterId>)]) -> Vec<BTreeSet<CharacterId>> {
+    closed
+        .iter()
+        .map(|(_, spare)| spare.iter().copied().collect())
+        .collect()
+}
+
+/// K419 (review world-2): the registration's close spares the windows of the registered; one that then goes into no
+/// room (here: not ready at the start) has its window closed once the rooms stand, and only who went in keeps its own.
+#[tokio::test(start_paused = true)]
+async fn a_registered_player_that_goes_into_no_room_has_its_window_closed() {
+    let s = scene().await;
+    let mut dorion = s.dorion().await;
+    let (ali, kaan, can) = (
+        s.ready("Ali").await,
+        s.ready("Kaan").await,
+        s.ready("Can").await,
+    );
+    s.register("war", WAR, &[&ali, &kaan, &can]).await;
+    told(&mut dorion);
+    s.hall.knows(&can, |facts| facts.is_alive = false);
+    s.past_the_registration().await;
+    assert_eq!(s.f.open_rooms().await, 1, "vacuum guard: the room stands");
+    let closed = told(&mut dorion).closed;
+    assert!(closed.iter().all(|(event, _)| *event == WAR), "{closed:?}");
+    let everybody = BTreeSet::from([ali.character, kaan.character, can.character]);
+    let inside = BTreeSet::from([ali.character, kaan.character]);
+    assert_eq!(spared_by(&closed), [everybody, inside]);
+}
+
+/// K419 (world-2 check): when every registered player goes into a room, the registration's close was the only one
+/// needed; the windows are not closed a second time on every instance.
+#[tokio::test(start_paused = true)]
+async fn a_start_that_leaves_nobody_out_closes_the_windows_once() {
+    let s = scene().await;
+    let mut dorion = s.dorion().await;
+    let (ali, kaan) = (s.ready("Ali").await, s.ready("Kaan").await);
+    s.register("war", WAR, &[&ali, &kaan]).await;
+    told(&mut dorion);
+    s.past_the_registration().await;
+    assert_eq!(s.f.open_rooms().await, 1, "vacuum guard: the room stands");
+    let closed = told(&mut dorion).closed;
+    let everybody = BTreeSet::from([ali.character, kaan.character]);
+    assert_eq!(spared_by(&closed), [everybody], "{closed:?}");
+}
+
 /// Players take themselves out: before the teams are made, and while its room is opened, when the request itself waits for
 /// the service. None of them goes in, nobody of the others is kept out.
 #[tokio::test(start_paused = true)]
@@ -1387,7 +1510,15 @@ async fn who_leaves_the_queue_while_the_room_is_made_stays_outside() {
         }
         pass().await;
         assert_eq!(s.f.open_rooms().await, 1, "{is_late}");
-        let notices = told(&mut dorion).notices;
+        let at_start = told(&mut dorion);
+        // K419 (review world-2): only who went in keeps its join window.
+        let inside = BTreeSet::from([ali.character, kaan.character]);
+        assert_eq!(
+            spared_by(&at_start.closed).last(),
+            Some(&inside),
+            "{is_late}"
+        );
+        let notices = at_start.notices;
         for (player, expected) in [
             (&ali, RegistrationNotice::Entering),
             (&kaan, RegistrationNotice::Entering),

@@ -198,7 +198,7 @@ fn seat_in(zone: i32) -> RoomSeat {
             room: 1,
         },
         event: EventId(-1),
-        room_type: None,
+        room_type: RoomType::Event,
         team: None,
         home: HomePlace {
             zone: ZoneId(DORION),

@@ -7,11 +7,13 @@
 //! places, at most one per place and as many as the bar holds; a skill the build does not have is refused by the
 //! table's foreign key. A load is refused within `LOAD_INTERVAL` (10 minutes,
 //! [`ro_game::progression::skill_bar_profile`]) of the last allowed one of the character (F 20690;
-//! the client has no timer, RE-3.1). That wait lives in this desk's memory per character, across its sockets and
-//! logins, until the server restarts (K171, as the job change's wait).
+//! the client has no timer, RE-3.1); a load whose read fails delivered nothing and is taken back. That wait lives
+//! in this desk's memory per character, across its sockets and logins, until the server restarts (K171, as the job
+//! change's wait).
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Instant;
 
 use futures::future::BoxFuture;
 use ro_db::skillbar_profile::{PgSkillBarProfiles, ProfileError, StoredProfile};
@@ -79,12 +81,31 @@ impl SkillBarProfiles {
         }
     }
 
-    /// Whether `character` may load now; an allowed load starts its next wait.
-    fn may_load(&self, character: i64) -> bool {
-        let now = self.clock.now();
+    /// Whether `character` may load now; an allowed load starts its next wait and is returned, so that a load whose
+    /// read fails can be taken back ([`Self::take_back`]).
+    fn may_load(&self, character: i64) -> Option<AllowedLoad> {
+        let at = self.clock.now();
         let mut loads = self.loads.lock().unwrap_or_else(PoisonError::into_inner);
-        loads.entry(character).or_default().try_load(now).is_ok()
+        let gate = loads.entry(character).or_default();
+        let before = *gate;
+        gate.try_load(at).ok().map(|()| AllowedLoad { at, before })
     }
+
+    /// Takes back `allowed` of `character`, a load that delivered nothing (social-desks-1): it does not count against
+    /// the next one.
+    fn take_back(&self, character: i64, allowed: AllowedLoad) {
+        let mut loads = self.loads.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(gate) = loads.get_mut(&character) {
+            gate.take_back(allowed.at, allowed.before);
+        }
+    }
+}
+
+/// A load the gate allowed: when, and the gate as it stood before it.
+#[derive(Debug, Clone, Copy)]
+struct AllowedLoad {
+    at: Instant,
+    before: LoadGate,
 }
 
 /// The stored profile number of `profile`; `None` outside [`PROFILES`].
@@ -139,12 +160,16 @@ fn unavailable(error: &DbError) -> SkillBarRefusal {
 impl SkillBarDesk for SkillBarProfiles {
     fn load(&self, character: i64) -> BoxFuture<'_, Result<Vec<SkillBarProfile>, SkillBarRefusal>> {
         Box::pin(async move {
-            if !self.may_load(character) {
+            let Some(allowed) = self.may_load(character) else {
                 return Err(SkillBarRefusal::TooSoon);
-            }
+            };
             match self.store.load(CharacterId(character)).await {
                 Ok(stored) => Ok(stored.into_iter().filter_map(profile_of).collect()),
-                Err(error) => Err(unavailable(&error)),
+                Err(error) => {
+                    // No profile was delivered, so the load did not happen (F 20690 counts loads).
+                    self.take_back(character, allowed);
+                    Err(unavailable(&error))
+                }
             }
         })
     }
@@ -182,6 +207,7 @@ impl SkillBarDesk for SkillBarProfiles {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::panic, reason = "tests")]
 
+    use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
 
@@ -198,6 +224,8 @@ mod tests {
     #[derive(Default)]
     struct Store {
         rows: Mutex<Vec<(i64, StoredProfile)>>,
+        /// The database does not answer a read.
+        reads_fail: AtomicBool,
     }
 
     const UNKNOWN_FROM: i32 = 900_000_000;
@@ -207,6 +235,10 @@ mod tests {
             &self,
             character: CharacterId,
         ) -> BoxFuture<'_, Result<Vec<StoredProfile>, DbError>> {
+            if self.reads_fail.load(Ordering::SeqCst) {
+                let error = DbError::Connect("the test database is down".to_owned());
+                return Box::pin(async move { Err(error) });
+            }
             let mut own: Vec<StoredProfile> = self
                 .rows
                 .lock()
@@ -254,9 +286,15 @@ mod tests {
     const ME: i64 = 4242;
 
     fn desk() -> (SkillBarProfiles, Arc<ManualClock>) {
-        let clock = Arc::new(ManualClock::new(0));
-        let desk = SkillBarProfiles::new(Arc::new(Store::default()), clock.clone());
+        let (desk, _store, clock) = desk_and_store();
         (desk, clock)
+    }
+
+    fn desk_and_store() -> (SkillBarProfiles, Arc<Store>, Arc<ManualClock>) {
+        let clock = Arc::new(ManualClock::new(0));
+        let store = Arc::new(Store::default());
+        let desk = SkillBarProfiles::new(store.clone(), clock.clone());
+        (desk, store, clock)
     }
 
     fn shortcut(bar: u8, place: u8, skill: i32) -> SkillBarShortcut {
@@ -285,6 +323,30 @@ mod tests {
         desk.remove(ME, 3).await.unwrap();
         clock.advance(Duration::from_secs(1));
         assert_eq!(desk.load(ME).await, Ok(saved));
+    }
+
+    /// social-desks-1: a load whose read fails delivered no profile, so it does not count as the load of F 20690:
+    /// the load right after the database is back is allowed, and that one starts the wait.
+    #[tokio::test]
+    async fn a_load_whose_read_fails_does_not_start_the_wait() {
+        let (desk, store, clock) = desk_and_store();
+        desk.save(ME, 2, vec![shortcut(0, 1, 101_001)])
+            .await
+            .unwrap();
+        store.reads_fail.store(true, Ordering::SeqCst);
+        assert_eq!(desk.load(ME).await, Err(SkillBarRefusal::Unavailable));
+        store.reads_fail.store(false, Ordering::SeqCst);
+        clock.advance(Duration::from_secs(1));
+        let saved = vec![SkillBarProfile {
+            profile: 2,
+            shortcuts: vec![shortcut(0, 1, 101_001)],
+        }];
+        assert_eq!(desk.load(ME).await, Ok(saved), "the database is back");
+        assert_eq!(
+            desk.load(ME).await,
+            Err(SkillBarRefusal::TooSoon),
+            "vacuum guard: the delivered load starts the wait"
+        );
     }
 
     /// The window's ranges: profile 1 to 4, 8 bars of 10 places, one shortcut per place; an unknown skill is refused

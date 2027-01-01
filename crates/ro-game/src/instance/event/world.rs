@@ -174,11 +174,12 @@ impl Instance {
     /// ([`CastleWarView::side_of`], PN 12.0.0 and PN 12.0.1), over what the room's module said. The target rule reads it
     /// ([`crate::combat::target::validate`]); a side of a war that ended is cleared with the other event sides.
     pub(in crate::instance) fn write_war_sides(&mut self) {
-        let view = self.zone.as_ref().and_then(|zone| zone.castle_war.clone());
-        if !self.war_running_here_of(view.as_ref()) {
+        // Borrowed, not cloned: every instance looks at the view every tick while a war exists (review r2-tick-4).
+        let view = self.zone.as_ref().and_then(|zone| zone.castle_war.as_ref());
+        if !self.war_running_here_of(view) {
             return;
         }
-        let Some(view) = view else {
+        let Some(view) = self.zone.as_ref().and_then(|zone| zone.castle_war.as_ref()) else {
             return;
         };
         let mut has_sides = false;
@@ -268,6 +269,26 @@ impl Instance {
         self.events.five_clan_seats.remove(&character);
         self.events.sevenfold_seats.remove(&character);
         if let Some(id) = self.by_character.get(&character).copied() {
+            self.put_out(id);
+        }
+    }
+
+    /// Apply of the director's word that the castle war takes no part of `clans` any more: their players with a seat
+    /// in it are sent out. The seat stays until the player is gone, so that its leave frees its clan's seat in the war.
+    pub(super) fn put_out_clans_of_the_war(&mut self, clans: &[ClanId]) {
+        let out: Vec<PlayerId> = self
+            .events
+            .war_seats
+            .iter()
+            .filter_map(|character| self.by_character.get(character).copied())
+            .filter(|id| {
+                self.players
+                    .get(*id)
+                    .and_then(|placed| placed.player.clan.as_ref())
+                    .is_some_and(|tag| clans.contains(&tag.id))
+            })
+            .collect();
+        for id in out {
             self.put_out(id);
         }
     }

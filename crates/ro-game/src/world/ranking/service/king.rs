@@ -400,6 +400,13 @@ impl RankingService {
         }
         self.load_elections().await?;
         self.load_kings().await?;
+        // The count (this one, or an earlier one whose answer was lost) opened the new reign's treasury (K411 (11)):
+        // the new king acts on it from now on, not on the last reign's until the next read. The taxes collected so far
+        // belong to the last reign.
+        self.write_taxes().await;
+        if let Err(error) = self.load_kingdoms().await {
+            tracing::warn!(%error, "the new reign was not read; it is read with the next taxes");
+        }
         self.ranks_at = None;
         Ok(())
     }

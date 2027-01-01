@@ -21,9 +21,11 @@
 //! the room leaves its own party and joins its team's ([`PartyBook::join_room_party`]): the first one waits, the
 //! second makes the party with the first as its leader, the next ones join while there is room. The nations are not
 //! asked (PN 9.2.0: a room party may mix them; `chat_party_message` names each member's nation). A member that comes
-//! back from the room into a channel leaves the room party. Who leads (the first in), that a member's party of
-//! before is not given back, and that a member who left the room party joins it again at its next entry are
-//! `guessed` (official texts name none of it).
+//! back from the room into a channel leaves the room party. A room party that falls below two leaves its one member
+//! waiting for the next of its team, if that member is in the room (review game-rest-2); a waiting member that leaves
+//! the game waits no more and is asked again at its next entry (review game-rest-1). Who leads (the first in), that a
+//! member's party of before is not given back, that a member who left the room party joins it again at its next entry
+//! and that the one member a room party keeps waits again are `guessed` (official texts name none of it).
 
 use super::{
     PartyCause, PartyCommand, PartyEnd, PartyId, PartyInvite, PartyMember, PartyRefusal,
@@ -234,9 +236,7 @@ impl PartyBook {
     pub fn entered(&mut self, character: CharacterId, channel: ChannelKey) -> Vec<PartyUpdate> {
         self.in_room.remove(&character);
         let came_from = self.last_channel.remove(&character);
-        self.room_parties.retain(
-            |_, party| !matches!(party, RoomParty::Waiting(first) if first.character == character),
-        );
+        self.stop_waiting(character);
         if let Some(id) = self.party_of.get(&character).copied()
             && (came_from.is_some_and(|from| from != channel) || self.is_room_party(id))
         {
@@ -359,6 +359,9 @@ impl PartyBook {
 
     /// `character` left its channel at `now` and keeps its place for the grace.
     pub fn left(&mut self, character: CharacterId, now: Instant) -> Vec<PartyUpdate> {
+        // A member that waits for its room team's party waits no more: its next entry into the room asks again, and
+        // the next of its team does not make a party led by who is gone (review game-rest-1).
+        self.stop_waiting(character);
         // The channel it left, unless that was a room: where it comes back decides whether it stays (K357).
         if !self.in_room.contains(&character)
             && let Some(channel) = self
@@ -690,21 +693,41 @@ impl PartyBook {
         updates
     }
 
-    /// Ends `party` with its open invites.
+    /// Ends `party` with its open invites. The one member a room party keeps when it falls below two waits for the
+    /// next of its team while it is in the room, as the first one in does (review game-rest-2; `guessed`, module
+    /// documentation).
     fn end(&mut self, party: PartyId, end: PartyEnd) -> Option<PartyUpdate> {
         let ended = self.parties.remove(&party)?;
-        self.room_parties
-            .retain(|_, room| !matches!(room, RoomParty::Formed(id) if *id == party));
+        let room = self.room_parties.iter().find_map(|(room, held)| {
+            matches!(held, RoomParty::Formed(id) if *id == party).then_some(*room)
+        });
+        if let Some(room) = room {
+            self.room_parties.remove(&room);
+        }
         let members: Vec<CharacterId> = ended.view.members.iter().map(|m| m.character).collect();
         for member in &members {
             self.party_of.remove(member);
         }
         self.invites.retain(|_, open| open.party != party);
+        if let (Some(room), PartyEnd::TooFew, [last]) = (room, end, ended.view.members.as_slice())
+            && last.channel.is_some()
+            && !ended.absent.contains_key(&last.character)
+        {
+            self.room_parties
+                .insert(room, RoomParty::Waiting(last.clone()));
+        }
         Some(PartyUpdate::Ended {
             id: party,
             members,
             end,
         })
+    }
+
+    /// `character` waits for no room team's party any more.
+    fn stop_waiting(&mut self, character: CharacterId) {
+        self.room_parties.retain(
+            |_, party| !matches!(party, RoomParty::Waiting(first) if first.character == character),
+        );
     }
 
     /// Ends the party `character` was forming, with the invites to it.

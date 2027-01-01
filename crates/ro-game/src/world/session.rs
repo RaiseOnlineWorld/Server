@@ -73,6 +73,16 @@ impl From<&AccountRow> for SessionAccount {
     }
 }
 
+/// A session held for its login's 2FA code ([`Sessions::hold`]).
+#[derive(Debug)]
+struct Held {
+    account: SessionAccount,
+    /// The login's address, as [`Sessions::open`] keeps it: canonical, and `None` for the server's own machine.
+    home: Option<IpAddr>,
+    /// When it was held; its lifetime counts from there, as a session's.
+    since: Instant,
+}
+
 /// The live login sessions, one per account. A session ends at logout, at the next login of the
 /// account, or `ttl` after its lifetime began: when it was opened, or later, the last moment its
 /// account was in the game ([`Sessions::keep_alive`]; Phase 2 Task 27 review C-1 and R1-I-1). What
@@ -94,6 +104,8 @@ pub(super) struct Sessions {
     /// player's only at the web shop (K407 (3), [`Self::is_away`]).
     homes: HashMap<SessionKey, IpAddr>,
     by_account: HashMap<AccountId, SessionKey>,
+    /// The sessions whose login waits for its 2FA code (K414 (4), r2-gm-auth-1; [`Self::hold`]): no session yet.
+    held: HashMap<SessionKey, Held>,
     /// The last channel change of each character of an account with a session (review M-2: per
     /// character, so a switch to another character of the account keeps the first one's).
     channel_changes: HashMap<(AccountId, CharacterId), Instant>,
@@ -107,6 +119,10 @@ pub(super) struct Sessions {
     /// [`crate::upgrade::tally`]). Kept past the session like the job changes, so a new login does not
     /// clear an owed captcha; lost at a restart (K328). A character at 0 has no entry.
     upgrades: HashMap<CharacterId, u32>,
+    /// The materials each character gathered since its last gathering captcha (official guide F 17072). Kept past
+    /// the session like the upgrades, so neither a zone change nor a new login starts the count again (review
+    /// r2-client-input-2); lost at a restart. A character at 0 has no entry.
+    gathered: HashMap<CharacterId, u32>,
     /// The captcha each character owes: open when its last stay ended (G-P8-60). Kept past the session like the
     /// upgrades, so neither a channel change nor a new login forgets it; lost at a restart. A character that owes
     /// none has no entry.
@@ -131,10 +147,12 @@ impl Sessions {
             by_key: HashMap::new(),
             homes: HashMap::new(),
             by_account: HashMap::new(),
+            held: HashMap::new(),
             channel_changes: HashMap::new(),
             premium_switches: HashMap::new(),
             job_changes: HashMap::new(),
             upgrades: HashMap::new(),
+            gathered: HashMap::new(),
             captchas: HashMap::new(),
         }
     }
@@ -180,8 +198,70 @@ impl Sessions {
         old
     }
 
-    /// Ends every session whose lifetime is over; returns their keys.
+    /// Holds the session `key` of `account`, whose login from `from` waits for its 2FA code (K414 (4),
+    /// r2-gm-auth-1). The key is taken ([`Self::contains`]) but it is no session yet: it names no account at any
+    /// door ([`Self::account`], [`Self::holder`]), it replaces no session of the account and no stay keeps it alive.
+    /// [`Self::release`] opens it once the code was taken. It ends as a session does: at [`Self::close`], after
+    /// its lifetime ([`Self::purge`]) and with its account's sessions ([`Self::drop_held_of`]).
+    pub fn hold(
+        &mut self,
+        account: SessionAccount,
+        key: SessionKey,
+        from: Option<IpAddr>,
+        now: Instant,
+    ) {
+        let home = from
+            .map(|from| from.to_canonical())
+            .filter(|from| !from.is_loopback());
+        self.held.insert(
+            key,
+            Held {
+                account,
+                home,
+                since: now,
+            },
+        );
+    }
+
+    /// Opens the held session `key` at `now`, asked from `from` ([`Self::open`] with its login's address): its
+    /// account and the key of the session it replaces, if any. `None` when no held session has that key, when its
+    /// lifetime is over, or when it is a GM's and `from` is not its login's address (P9-288, as
+    /// [`Self::is_elsewhere`]); such a held session ends.
+    pub fn release(
+        &mut self,
+        key: &SessionKey,
+        from: Option<IpAddr>,
+        now: Instant,
+    ) -> Option<(AccountId, Option<SessionKey>)> {
+        let held = self.held.remove(key)?;
+        let is_elsewhere = held.account.is_gm()
+            && from.is_some_and(|from| {
+                let from = from.to_canonical();
+                !from.is_loopback() && held.home.is_some_and(|home| home != from)
+            });
+        if is_elsewhere || !self.alive(held.since, now) {
+            return None;
+        }
+        let account = held.account.id;
+        Some((
+            account,
+            self.open(held.account, key.clone(), held.home, now),
+        ))
+    }
+
+    /// Ends every held session of `account` (its sessions end: a ban, a password change); how many there were.
+    pub fn drop_held_of(&mut self, account: AccountId) -> usize {
+        let before = self.held.len();
+        self.held.retain(|_, held| held.account.id != account);
+        before.saturating_sub(self.held.len())
+    }
+
+    /// Ends every session whose lifetime is over; returns their keys. A held session whose lifetime is over
+    /// ends too, unnamed: nothing was issued for it.
     pub fn purge(&mut self, now: Instant) -> Vec<SessionKey> {
+        let ttl = self.ttl;
+        self.held
+            .retain(|_, held| now.saturating_duration_since(held.since) < ttl);
         let expired: Vec<SessionKey> = self
             .by_key
             .iter()
@@ -221,10 +301,10 @@ impl Sessions {
         self.by_key.get(key).map(|(account, _)| account.id)
     }
 
-    /// Whether the key is a session key in use (live or not yet purged), so a fresh key never
+    /// Whether the key is a session key in use (live, held or not yet purged), so a fresh key never
     /// repeats it.
     pub fn contains(&self, key: &SessionKey) -> bool {
-        self.by_key.contains_key(key)
+        self.by_key.contains_key(key) || self.held.contains_key(key)
     }
 
     /// The account of a live session.
@@ -259,8 +339,11 @@ impl Sessions {
         live
     }
 
-    /// Closes a session; `false` if the key is not a session key.
+    /// Closes a session, live or held; `false` if the key is not a session key.
     pub fn close(&mut self, key: &SessionKey) -> bool {
+        if self.held.remove(key).is_some() {
+            return true;
+        }
         self.homes.remove(key);
         match self.by_key.remove(key) {
             Some((account, _)) => {
@@ -331,6 +414,20 @@ impl Sessions {
         }
     }
 
+    /// The materials `character` gathered since its last gathering captcha (F 17072).
+    pub fn gathered_counted(&self, character: CharacterId) -> u32 {
+        self.gathered.get(&character).copied().unwrap_or(0)
+    }
+
+    /// `character` gathered `count` materials since its last gathering captcha.
+    pub fn record_gathered(&mut self, character: CharacterId, count: u32) {
+        if count == 0 {
+            self.gathered.remove(&character);
+        } else {
+            self.gathered.insert(character, count);
+        }
+    }
+
     /// The captcha `character` owes from its last stay (G-P8-60).
     pub fn captcha_owed(&self, character: CharacterId) -> Option<ro_protocol::enums::ECaptchaType> {
         self.captchas.get(&character).copied()
@@ -392,6 +489,31 @@ mod tests {
         assert_eq!(sessions.upgrades_counted(one), 0);
         assert_eq!(
             sessions.upgrades.len(),
+            1,
+            "vacuum guard: only the other one is kept"
+        );
+    }
+
+    /// Review r2-client-input-2 (F 17072): World keeps a character's gathered materials since its last gathering
+    /// captcha past its stay, like the upgrades; 0 leaves no entry.
+    #[test]
+    fn the_gathered_count_is_kept_per_character_until_the_captcha() {
+        let mut sessions = Sessions::new(Duration::from_secs(60));
+        let (one, two) = (CharacterId(1), CharacterId(2));
+        assert_eq!(sessions.gathered_counted(one), 0);
+        sessions.record_gathered(one, 49);
+        sessions.record_gathered(two, 3);
+        assert_eq!(
+            (
+                sessions.gathered_counted(one),
+                sessions.gathered_counted(two)
+            ),
+            (49, 3)
+        );
+        sessions.record_gathered(one, 0);
+        assert_eq!(sessions.gathered_counted(one), 0);
+        assert_eq!(
+            sessions.gathered.len(),
             1,
             "vacuum guard: only the other one is kept"
         );
@@ -473,6 +595,95 @@ mod tests {
         assert!(
             !sessions.is_away(&player, elsewhere),
             "the old key keeps no address"
+        );
+    }
+
+    /// r2-gm-auth-1 (K414 (4)): a session held for its login's 2FA code is no session yet. Its key is taken, but
+    /// it names no account, replaces no session of the account and is not kept alive by the account's stay; the
+    /// release opens it and only then does it replace the account's session.
+    #[test]
+    fn a_held_session_names_nobody_and_replaces_nothing_until_it_is_released() {
+        let mut sessions = Sessions::new(Duration::from_secs(60));
+        let now = Instant::now();
+        let home: IpAddr = IpAddr::from([198, 51, 100, 7]);
+        let (live, held) = (
+            SessionKey::new("live".to_owned()),
+            SessionKey::new("held".to_owned()),
+        );
+        let ali = account(1, AuthorityTypes::AuthorityPlayer);
+        assert_eq!(
+            sessions.open(ali.clone(), live.clone(), Some(home), now),
+            None
+        );
+        sessions.hold(ali.clone(), held.clone(), Some(home), now);
+        assert!(sessions.contains(&held), "its key is not drawn again");
+        assert_eq!(sessions.account(&held, now), None, "it names nobody");
+        assert_eq!(sessions.holder(&held), None);
+        assert_eq!(sessions.key_of(ali.id), Some(&live), "the live one stays");
+        assert_eq!(sessions.account(&live, now), Some(&ali));
+        let later = now + Duration::from_secs(30);
+        assert_eq!(
+            sessions.release(&held, Some(home), later),
+            Some((ali.id, Some(live.clone()))),
+            "released, it replaces the live one"
+        );
+        assert_eq!(sessions.account(&held, later), Some(&ali));
+        assert_eq!(sessions.account(&live, later), None);
+        assert!(
+            !sessions.is_away(&held, home),
+            "bound to its login's address"
+        );
+        assert_eq!(
+            sessions.release(&held, Some(home), later),
+            None,
+            "released once"
+        );
+    }
+
+    /// r2-gm-auth-1: a held session ends as a session does: at a logout, after its lifetime, with its account's
+    /// sessions; and a GM's is not released from another address than its login's (P9-288).
+    #[test]
+    fn a_held_session_ends_like_a_session_and_a_gms_only_at_home() {
+        let mut sessions = Sessions::new(Duration::from_secs(60));
+        let now = Instant::now();
+        let home: IpAddr = IpAddr::from([198, 51, 100, 7]);
+        let elsewhere: IpAddr = IpAddr::from([203, 0, 113, 9]);
+        let key = |name: &str| SessionKey::new(name.to_owned());
+        let ali = account(1, AuthorityTypes::AuthorityPlayer);
+        let gm = account(2, AuthorityTypes::AuthorityGameMaster);
+
+        sessions.hold(ali.clone(), key("logout"), Some(home), now);
+        assert!(sessions.close(&key("logout")));
+        assert_eq!(sessions.release(&key("logout"), None, now), None);
+
+        sessions.hold(ali.clone(), key("old"), Some(home), now);
+        assert!(sessions.purge(now + Duration::from_secs(60)).is_empty());
+        assert!(!sessions.contains(&key("old")), "purged with its lifetime");
+
+        sessions.hold(ali.clone(), key("a1"), Some(home), now);
+        sessions.hold(ali.clone(), key("a2"), Some(home), now);
+        sessions.hold(gm.clone(), key("gm"), Some(home), now);
+        assert_eq!(sessions.drop_held_of(ali.id), 2);
+        assert!(!sessions.contains(&key("a1")) && !sessions.contains(&key("a2")));
+
+        assert_eq!(
+            sessions.release(&key("gm"), Some(elsewhere), now),
+            None,
+            "a GM's from elsewhere"
+        );
+        assert!(!sessions.contains(&key("gm")), "and it is gone");
+        sessions.hold(gm.clone(), key("gm2"), Some(home), now);
+        assert_eq!(
+            sessions.release(&key("gm2"), Some(home), now),
+            Some((gm.id, None)),
+            "vacuum guard: at home it is released"
+        );
+        let player = key("player");
+        sessions.hold(ali.clone(), player.clone(), Some(home), now);
+        assert_eq!(
+            sessions.release(&player, Some(elsewhere), now),
+            Some((ali.id, None)),
+            "a player's is bound at the web shop only"
         );
     }
 

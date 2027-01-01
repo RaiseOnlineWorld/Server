@@ -463,7 +463,7 @@ async fn a_dead_player_and_one_in_a_room_wait() {
             room: 3,
         },
         event: EventId(-12),
-        room_type: None,
+        room_type: ro_protocol::enums::RoomType::Event,
         team: None,
         home: HomePlace {
             zone: ZoneId(common::DORION),

@@ -39,6 +39,7 @@ use axum::routing::get;
 use ro_protocol::facts;
 use ro_protocol::socketio::{GetServer, HandshakeLogin, ServerInfo, Service};
 use ro_protocol::wire_dump::WireDump;
+use ro_util::Clock;
 use ro_util::source_limit::SourceRate;
 use ro_util::source_places::SOURCE_REFUSED_TOTAL;
 use serde_json::{Value, json};
@@ -102,6 +103,8 @@ pub(crate) struct ClanState {
     pub clans: ClanSlot,
     /// Knows the items nobody may order (Phase 6 Task 17).
     pub market: MarketSlot,
+    /// The time of the seats that take it (R-ARCH-8; the skill bar seat's pace, social-desks-4).
+    pub clock: Arc<dyn Clock>,
 }
 
 impl ClanState {
@@ -195,6 +198,7 @@ async fn on_connect(socket: SocketRef, state: Arc<ClanState>) {
     let skill_bar_seat = Arc::new(SkillBarSeat::new(
         Arc::clone(&state.skill_bars),
         Arc::clone(&state.stat_presets),
+        Arc::clone(&state.clock),
     ));
     let seat = Arc::new(Seat::new(state.companions.clone()));
     let handler_seat = Arc::clone(&seat);

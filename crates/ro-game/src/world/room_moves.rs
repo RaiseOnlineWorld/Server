@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 
 use jiff::Timestamp;
 use ro_db::{CharacterRepo, CharacterRow, DbError, EventRoomRunId};
-use ro_protocol::enums::EevtRoomType;
+use ro_protocol::enums::RoomType;
 use ro_util::credential::SessionKey;
 use ro_util::{AccountId, CharacterId, Clock, EventId, ZoneId};
 use tokio::sync::mpsc;
@@ -54,7 +54,7 @@ struct OpenRoom {
     run: EventRoomRunId,
     key: RoomKey,
     event: EventId,
-    room_type: Option<EevtRoomType>,
+    room_type: RoomType,
     away_limit: Option<Duration>,
     /// Since when nobody is inside or on the way.
     empty_since: Option<Instant>,

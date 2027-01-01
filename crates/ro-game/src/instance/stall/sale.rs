@@ -68,7 +68,10 @@ impl Instance {
             || taker.transfer_pending()
             || seller.transfer_pending()
             || seller.is_leaving()
-            || seller.player.is_dead();
+            || seller.player.is_dead()
+            // F 18698: a registration that locks the market closes the seller's stall at the tick's end; nothing is
+            // sold from it before (review r2-lifecycle-5).
+            || (seller.is_registered && seller.is_market_locked);
         if blocked {
             return Err(Code::UpdatePazar);
         }

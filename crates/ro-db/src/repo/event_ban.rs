@@ -4,8 +4,8 @@
 //!
 //! **A GM's event ban counted in events** (`game.character_event_ban_by_count`, K413 (3); official ladder F 19955):
 //! [`EventBanRepo::ban_by_count`] gives it, verifying the GM in its own transaction (K240 (5)); every occurrence
-//! that ends counts it down ([`crate::EventRunRepo::close`]); [`EventBanRepo::banned_by_count`] names who still has
-//! events left.
+//! that began after it counts it down at its end ([`crate::EventRunRepo::close`]); [`EventBanRepo::banned_by_count`]
+//! names who still has events left.
 
 use std::num::NonZeroU8;
 
@@ -177,8 +177,12 @@ impl EventBanRepo {
 
     /// The GM of the account `gm` bars `character` from the next `events` events, because of `reason`, at `at`:
     /// written in one transaction with the GM's check ([`verify_in`]: a full GM with an active account, the
-    /// target no GM). A ban that stands already keeps the larger number of events left (ours, guessed). The
-    /// caller names a reason; the table refuses an empty one.
+    /// target no GM). A ban that stands already keeps the larger number of events left (ours, guessed): the larger
+    /// ban stands whole, with its GM, time and reason, a new one at least as large replacing it. Its time is the
+    /// one an occurrence's start is compared with ([`crate::EventRunRepo::close`]), so an older larger ban is still
+    /// counted down by an occurrence that was running when the smaller order came (review db-3). The caller names
+    /// a reason; the table refuses an empty one. The answer is the number of events left as stored, which a standing
+    /// larger ban makes more than `events` (review auth-web-3).
     ///
     /// # Errors
     /// [`DbError`]; the inner refusal when the order is not carried out (nothing written).
@@ -189,7 +193,7 @@ impl EventBanRepo {
         events: NonZeroU8,
         reason: &str,
         at: Timestamp,
-    ) -> Result<Result<(), PunishmentRefusal>, DbError> {
+    ) -> Result<Result<u8, PunishmentRefusal>, DbError> {
         let mut tx = self.pool.begin().await?;
         if let Err(refusal) = verify_in(
             &mut tx,
@@ -201,25 +205,32 @@ impl EventBanRepo {
         {
             return Ok(Err(refusal));
         }
-        sqlx::query!(
-            "INSERT INTO game.character_event_ban_by_count
+        let left = sqlx::query_scalar!(
+            "INSERT INTO game.character_event_ban_by_count AS stood
                  (character_id, events_left, given_by_account_id, given_at, reason)
              VALUES ($1, $2, $3, TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond', $5)
              ON CONFLICT (character_id) DO UPDATE
-             SET events_left = GREATEST(game.character_event_ban_by_count.events_left, EXCLUDED.events_left),
-                 given_by_account_id = EXCLUDED.given_by_account_id,
-                 given_at = EXCLUDED.given_at, reason = EXCLUDED.reason",
+             SET events_left = GREATEST(stood.events_left, EXCLUDED.events_left),
+                 given_by_account_id = CASE WHEN EXCLUDED.events_left >= stood.events_left
+                                            THEN EXCLUDED.given_by_account_id
+                                            ELSE stood.given_by_account_id END,
+                 given_at = CASE WHEN EXCLUDED.events_left >= stood.events_left
+                                 THEN EXCLUDED.given_at ELSE stood.given_at END,
+                 reason = CASE WHEN EXCLUDED.events_left >= stood.events_left
+                               THEN EXCLUDED.reason ELSE stood.reason END
+             RETURNING events_left",
             character.0,
             i16::from(events.get()),
             gm.0,
             at.as_microsecond(),
             reason.trim(),
         )
-        .execute(&mut *tx)
+        .fetch_one(&mut *tx)
         .await?;
         // A commit whose answer was lost is told apart (`DbError::CommitUnknown`).
         tx.commit().await.map_err(DbError::commit)?;
-        Ok(Ok(()))
+        // The table holds what a `u8` order gave, counted down; a number that does not fit is the largest.
+        Ok(Ok(u8::try_from(left).unwrap_or(u8::MAX)))
     }
 
     /// Those of `characters` that a GM's ban still bars from events, with the events left, by character.

@@ -350,7 +350,7 @@ async fn a_member_of_a_room_uses_no_gate_into_another_zone() {
             room: 3,
         },
         event: ro_util::EventId(-12),
-        room_type: None,
+        room_type: ro_protocol::enums::RoomType::Event,
         team: None,
         home,
     });

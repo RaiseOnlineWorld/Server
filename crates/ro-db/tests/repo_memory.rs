@@ -315,6 +315,51 @@ async fn memory_points_of_a_detached_stay_are_added_alone() {
     ));
 }
 
+/// `end_detached_stay` in the memory repository (review r2-lifecycle-1): the points are added, and a stay that left
+/// through a zone transfer writes its destination with them, so the login there finds its zone; without an exit the
+/// place stays.
+#[tokio::test]
+async fn memory_a_detached_stay_ends_at_its_exit() {
+    let (accounts, characters) = repos();
+    let acc = accounts.create("Ali", &hash()).await.unwrap();
+    let row = characters
+        .create(&new_character(acc.id, "Dabrin", 1))
+        .await
+        .unwrap();
+    let day = jiff::civil::date(2026, 11, 5);
+    let period =
+        ro_db::PointPeriod::new(day, day.first_of_month(), jiff::civil::date(2026, 12, 1)).unwrap();
+    let earned = ro_db::PointDelta {
+        battle_points: 30,
+        ..ro_db::PointDelta::none(period)
+    };
+    characters
+        .end_detached_stay(row.id, &earned, None)
+        .await
+        .unwrap();
+    let kept = characters.load(row.id).await.unwrap().unwrap();
+    assert_eq!(
+        (kept.loyalty, kept.zone_id, kept.position),
+        (row.loyalty + 30, row.zone_id, row.position)
+    );
+    let exit = ro_db::StayExit {
+        zone_id: row.zone_id + 1,
+        channel: Some(2),
+        position: Some(glam::Vec3::new(100.0, 200.0, 300.0)),
+    };
+    assert_ne!(exit.zone_id, row.zone_id, "vacuum guard");
+    characters
+        .end_detached_stay(row.id, &ro_db::PointDelta::none(period), Some(&exit))
+        .await
+        .unwrap();
+    let moved = characters.load(row.id).await.unwrap().unwrap();
+    assert_eq!(
+        (moved.loyalty, moved.zone_id, moved.channel),
+        (row.loyalty + 30, exit.zone_id, Some(2))
+    );
+    assert_eq!(moved.position, glam::IVec3::new(100, 200, 300));
+}
+
 /// `hides_equipment_info` (Phase 8 Task 35, K258 (3)) in the memory repository, the twin of the Postgres
 /// `the_equipment_setting_survives_a_new_login`: shown at first; a save with the setting writes it, one without
 /// leaves it; the entry and the character list read it.

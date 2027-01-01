@@ -94,7 +94,7 @@ pub(super) async fn change(
     .execute(&mut *tx)
     .await?;
     // A clan that moved names no candidate for 72 hours (K412 (5)).
-    crate::repo::kingdom::clan_nation_changed(&mut *tx, clan.0).await?;
+    crate::repo::kingdom::clan_nation_changed(&mut *tx, clan.0, at).await?;
     for account in &accounts {
         let moved = IdentityChange::Nation {
             account: AccountId(*account),
@@ -102,7 +102,7 @@ pub(super) async fn change(
             races: change.races.clone(),
             trees: change.trees.clone(),
         };
-        identity::change_in(tx, &moved)
+        identity::change_in(tx, &moved, at)
             .await
             .map_err(identity_refused)?;
     }

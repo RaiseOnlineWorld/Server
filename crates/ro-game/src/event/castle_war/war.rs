@@ -19,7 +19,10 @@
 //!   every other clan is a friend of every other and attacks only them ([`CastleWarView::side_of`]). Who holds the
 //!   castle is the clan at the monument, else the owner; a clan of the holder's alliance never takes the monument from
 //!   it. The alliance of a clan is what its players' clans say when they enter (the clans refuse a change while the war
-//!   runs, K353 (2)), so the owner's alliance of the stored row gives way to the one its players bring.
+//!   runs, K353 (2)), so the owner's alliance of the stored row gives way to the one its players bring. A clan the
+//!   stored alliance let in as the owner's ally that attacks then, and is not among the first of the ranking, takes no
+//!   part any more: its players are put out ([`CastleWar::take_put_out`]) and its next one is refused (`guessed`,
+//!   `docs/phase-11/guessed-values-b26.md`).
 //!
 //! A stop of the server ends the war and leaves the castle to its owner (`world/event/restart.rs`).
 
@@ -192,18 +195,35 @@ pub struct CastleWar {
     defender_wins_at: Timestamp,
     /// The clans that took part, with their alliance and their players inside.
     clans: BTreeMap<ClanId, Party>,
+    /// The clans put out since the director last asked ([`Self::take_put_out`]).
+    put_out: Vec<ClanId>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Party {
     /// The clan that leads its alliance, as its last player that entered said.
     alliance: Option<ClanId>,
+    /// Its place in the ranking, the best one its players brought ([`best_place`]); `None` = none.
+    place: Option<u32>,
     inside: u16,
+    /// It takes no part any more: it came in on the owner's side, the owner's alliance turned out another one, and it
+    /// is not among the first of the ranking. Its players inside still count for the seats until they are gone.
+    is_out: bool,
 }
 
 /// How long a side must hold the monument to win ([`CastleWarConfig::hold_minutes`]).
 fn hold_of(config: &CastleWarConfig) -> Duration {
     Duration::from_secs(u64::from(config.hold_minutes.get()).saturating_mul(SECONDS_PER_MINUTE))
+}
+
+/// The better of two ranking places, the lower number; a place over none. A clan's place is the best one its players
+/// brought (`guessed`): each player brings the place the ranking service last told it, so a new member or one not told
+/// yet brings none, and the clan's place must not depend on which of them entered last.
+fn best_place(known: Option<u32>, brought: Option<u32>) -> Option<u32> {
+    match (known, brought) {
+        (Some(known), Some(brought)) => Some(known.min(brought)),
+        (known, brought) => known.or(brought),
+    }
 }
 
 fn after(at: Timestamp, length: Duration) -> Timestamp {
@@ -232,7 +252,14 @@ impl CastleWar {
             holder: None,
             defender_wins_at,
             clans: BTreeMap::new(),
+            put_out: Vec::new(),
         }
+    }
+
+    /// Whether a clan of the ranking place `place` is among the first [`CastleWarConfig::maximum_clans`].
+    fn is_ranked(&self, place: Option<u32>) -> bool {
+        let most = u32::from(self.config.maximum_clans.get());
+        place.is_some_and(|place| place <= most)
     }
 
     /// Whether `clan` stands on the owner's side.
@@ -243,6 +270,19 @@ impl CastleWar {
     fn defends_with(&self, clan: ClanId, alliance: Option<ClanId>) -> bool {
         self.owner == Some(clan)
             || (self.owner.is_some() && self.alliance.is_some() && self.alliance == alliance)
+    }
+
+    /// Whether a player of `clan` says that the owner leads its alliance while no player of the owner has said the
+    /// owner's alliance yet, and the owner's alliance as the war knows it is another one. The owner leads an alliance
+    /// then, so the stored row is stale and gives way (`guessed`, like the owner's players' word, review event-3).
+    fn shows_owners_alliance(&self, clan: &WarClan) -> bool {
+        let Some(owner) = self.owner else {
+            return false;
+        };
+        clan.id != owner
+            && clan.alliance == Some(owner)
+            && self.alliance != Some(owner)
+            && !self.clans.contains_key(&owner)
     }
 
     /// Whether the clan `clan` of `party` attacks the owner's side.
@@ -289,31 +329,63 @@ impl CastleWar {
             return Err(WarRefusal::Punished);
         }
         let clan = clan.ok_or(WarRefusal::NoClan)?;
-        let defends = self.defends(&clan);
-        let most = u32::from(self.config.maximum_clans.get());
-        if !defends && clan.place.is_none_or(|place| place > most) {
+        let known = self.clans.get(&clan.id).copied();
+        let place = best_place(known.and_then(|party| party.place), clan.place);
+        let shows_owners_alliance = self.shows_owners_alliance(&clan);
+        if !self.defends(&clan) && !shows_owners_alliance && !self.is_ranked(place) {
             return Err(WarRefusal::Rank);
         }
         let inside: u32 = self.clans.values().map(|p| u32::from(p.inside)).sum();
         if inside >= u32::from(self.config.maximum_players.get()) {
             return Err(WarRefusal::Full);
         }
-        let own = self.clans.get(&clan.id).map_or(0, |party| party.inside);
+        let own = known.map_or(0, |party| party.inside);
         if own >= self.config.clan_seats.get() {
             return Err(WarRefusal::ClanFull);
         }
         // The owner's players say its alliance now (PN 12.0.0: the alliance of the clan counts when the war begins).
-        if self.owner == Some(clan.id) {
+        let is_owners_word = self.owner == Some(clan.id) && self.alliance != clan.alliance;
+        if is_owners_word || shows_owners_alliance {
             self.alliance = clan.alliance;
+            self.put_out_former_allies();
         }
         self.clans.insert(
             clan.id,
             Party {
                 alliance: clan.alliance,
+                place,
                 inside: own.saturating_add(1),
+                is_out: false,
             },
         );
         Ok(())
+    }
+
+    /// The owner's alliance turned out another one: every clan that attacks now without being among the first of the
+    /// ranking takes no part any more (PN 10.0.0 names who enters; what becomes of such a clan is `guessed`). Each clan
+    /// came in among the first or on the owner's side, and the best place only gets better, so these are the clans the
+    /// former alliance let in.
+    fn put_out_former_allies(&mut self) {
+        let out: Vec<ClanId> = self
+            .clans
+            .iter()
+            .filter(|(clan, party)| {
+                !party.is_out && self.attacks(**clan, party) && !self.is_ranked(party.place)
+            })
+            .map(|(clan, _)| *clan)
+            .collect();
+        for clan in &out {
+            if let Some(party) = self.clans.get_mut(clan) {
+                party.is_out = true;
+            }
+        }
+        self.put_out.extend(out);
+    }
+
+    /// The clans the war took no part of any more since the last call: the director sends their players out of the
+    /// war's zone. Each is told once.
+    pub fn take_put_out(&mut self) -> Vec<ClanId> {
+        std::mem::take(&mut self.put_out)
     }
 
     /// A player of `clan` is gone. Its clan still takes part.
@@ -336,7 +408,7 @@ impl CastleWar {
         if self.phase != Phase::Fight {
             return false;
         }
-        let Some(party) = self.clans.get(&clan).copied() else {
+        let Some(party) = self.clans.get(&clan).copied().filter(|party| !party.is_out) else {
             return false;
         };
         if self.holds(clan, party.alliance) {
@@ -372,7 +444,7 @@ impl CastleWar {
             let has_attacker = self
                 .clans
                 .iter()
-                .any(|(clan, party)| self.attacks(*clan, party));
+                .any(|(clan, party)| !party.is_out && self.attacks(*clan, party));
             self.phase = if has_attacker {
                 Phase::Fight
             } else {

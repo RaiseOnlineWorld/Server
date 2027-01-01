@@ -58,15 +58,17 @@ impl Instance {
     pub(super) fn refresh_area_rates(&mut self, now: Instant) {
         let place = (self.def.zone, self.def.channel);
         let area = self.bonuses.rates(place, now);
-        let board = self.kingdom_board().clone();
+        // Every tick: the board is shared, not copied, and a player's rates are copied alone; the kinds a king decides
+        // are read only for who is told (review r2-tick-2).
+        let board = self.shared_kingdom_board();
         let lunaskar = with_king(area, &board, Nation::Karus, now);
         let protean = with_king(area, &board, Nation::Elmorad, now);
         let mut due = Vec::new();
         for (id, placed) in &mut self.players {
-            let (rates, by_king) = match placed.player.nation {
-                Nation::Karus => lunaskar.clone(),
-                Nation::Elmorad => protean.clone(),
-                Nation::All | Nation::None => (area, Vec::new()),
+            let rates = match placed.player.nation {
+                Nation::Karus => lunaskar.0,
+                Nation::Elmorad => protean.0,
+                Nation::All | Nation::None => area,
             };
             placed.player.area_rates = rates;
             let in_world = placed
@@ -75,14 +77,19 @@ impl Instance {
                 .and_then(|conn| conn.udp.as_deref())
                 .is_some_and(UdpSession::reaches_social_component);
             if in_world && placed.told_rates != rates {
-                due.push((id, placed.player.nation, placed.told_rates, rates, by_king));
+                due.push((id, placed.player.nation, placed.told_rates, rates));
                 placed.told_rates = rates;
             }
         }
-        for (id, nation, mut told, mut rates, by_king) in due {
+        for (id, nation, mut told, mut rates) in due {
+            let by_king: &[BonusKind] = match nation {
+                Nation::Karus => &lunaskar.1,
+                Nation::Elmorad => &protean.1,
+                Nation::All | Nation::None => &[],
+            };
             // The kinds a king's event decides get its line; the others the line of the bonus event.
             let mut lines = Vec::new();
-            for kind in &by_king {
+            for kind in by_king {
                 let (before, after) = (*rate_mut(&mut told, *kind), *rate_mut(&mut rates, *kind));
                 if before != after {
                     let ends = board.of(nation).and_then(|view| {

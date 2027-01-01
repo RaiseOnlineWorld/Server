@@ -115,7 +115,7 @@ pub(super) async fn start_games_events_and_rankings(parts: PlayParts<'_>) -> Res
             castle_war_news: Some(castle_war_news),
             taxes: Some(taxes),
             seeds: csprng()?,
-            boxes: Some(boxes),
+            boxes: Some(Arc::clone(&boxes)),
             scripts: event_scripts,
             zone,
             closed,
@@ -141,6 +141,7 @@ pub(super) async fn start_games_events_and_rankings(parts: PlayParts<'_>) -> Res
             content: Arc::clone(snapshot),
             clock: Arc::clone(clock),
             rule: Some(season_rule(zone, &snapshot.mechanics, server_zone)?),
+            boxes: Some(boxes),
         },
         ranking_inbox,
     )

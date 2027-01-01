@@ -89,6 +89,11 @@ impl<C: CharacterRepo + 'static> World<C> {
             self.tickets.remove(&key);
             tracing::info!(session = %key, account_id = account.0, cause, "session ended");
         }
+        // A login of the account that waits for its 2FA code is never opened after this end (r2-gm-auth-1).
+        let held = self.sessions.drop_held_of(account);
+        if held > 0 {
+            tracing::info!(account_id = account.0, held, cause, "held sessions ended");
+        }
         self.teleport_hashes.remove_account(account);
         self.guid_hashes.remove_account(account);
         if let Some(joining) = self.joining.remove(&account) {

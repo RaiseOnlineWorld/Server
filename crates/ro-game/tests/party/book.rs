@@ -547,7 +547,8 @@ fn a_room_party_takes_its_members_out_of_their_parties_and_holds_eight() {
     assert_eq!(b.members(10).len(), 8);
 }
 
-/// Back from the room in a channel, a member leaves the room party; the party ends when one is left.
+/// Back from the room in a channel, a member leaves the room party; the party ends when one is left, who waits for the
+/// next of its team.
 #[test]
 fn a_member_back_from_the_room_leaves_the_room_party() {
     let mut b = Book::new();
@@ -569,8 +570,46 @@ fn a_member_back_from_the_room_leaves_the_room_party() {
         "{updates:?}"
     );
     assert!(b.view(1).is_none());
-    // A new pair forms again.
-    b.book.join_room_party(ROOM_A, &member(4));
+    // The one left in the room waits for its team again (review game-rest-2): the next member makes the party with it.
+    let updates = b.book.join_room_party(ROOM_A, &member(4));
+    assert_eq!(causes(&updates), [(PartyCause::Joined, id(4))]);
+    assert_eq!((b.leader(4), b.members(4)), (id(1), vec![1, 4]));
     b.book.join_room_party(ROOM_A, &member(5));
-    assert_eq!(b.members(4), [4, 5]);
+    assert_eq!(b.members(5), [1, 4, 5]);
+}
+
+/// Review game-rest-2: the one member a room party keeps when it ends waits for its team only while it is in the
+/// room; an absent one gets its turn at its next entry.
+#[test]
+fn an_absent_member_left_alone_by_its_room_party_does_not_wait() {
+    let mut b = Book::new();
+    b.book.join_room_party(ROOM_A, &member(1));
+    b.book.join_room_party(ROOM_A, &member(2));
+    b.book.left(id(1), b.now);
+    b.book.entered(id(2), channel_of(DORION));
+    assert!(b.view(1).is_none(), "vacuum guard: the party ended");
+    assert_eq!(b.book.join_room_party(ROOM_A, &member(3)), [], "3 waits");
+    b.book.join_room_party(ROOM_A, &member(4));
+    assert_eq!((b.leader(4), b.members(4)), (id(3), vec![3, 4]));
+}
+
+/// Review game-rest-1: a member that waits for its team's party and leaves the game waits no more, so the next one
+/// does not make a party led by who is gone; back in the room, it is asked again and joins.
+#[test]
+fn a_waiting_member_that_leaves_the_game_leads_no_room_party() {
+    let mut b = Book::new();
+    assert_eq!(b.book.join_room_party(ROOM_A, &member(1)), []);
+    b.book.left(id(1), b.now);
+    assert_eq!(
+        b.book.join_room_party(ROOM_A, &member(2)),
+        [],
+        "2 waits in its place"
+    );
+    assert!(b.view(2).is_none());
+    let updates = b.book.join_room_party(ROOM_A, &member(3));
+    assert_eq!(causes(&updates), [(PartyCause::Joined, id(3))]);
+    assert_eq!((b.leader(3), b.members(3)), (id(2), vec![2, 3]));
+    b.book.entered_room(id(1), channel_of(DORION));
+    b.book.join_room_party(ROOM_A, &member(1));
+    assert_eq!(b.members(1), [2, 3, 1]);
 }

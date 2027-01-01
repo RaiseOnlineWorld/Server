@@ -150,6 +150,13 @@ impl<C: CharacterRepo + 'static> World<C> {
             self.tickets.remove(&key);
             tracing::info!(account_id = account.0, session = %key, "session ended: the account is banned");
         }
+        // A login of the account that waits for its 2FA code is never opened after the ban (r2-gm-auth-1).
+        if self.sessions.drop_held_of(account) > 0 {
+            tracing::info!(
+                account_id = account.0,
+                "held sessions ended: the account is banned"
+            );
+        }
         self.teleport_hashes.remove_account(account);
         // Its side-service sockets close with it (Phase 8 Task 19).
         if let Some(character) = character {

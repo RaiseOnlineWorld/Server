@@ -118,15 +118,15 @@ Accounts of the game's automatic registration have no address, so they cannot re
 
 Changing or removing an address an account has is not offered. The log names the account id only, never the address or the link.
 
-## 10. Two-factor authentication of the item lock (K412 (2), K411 (5))
+## 10. Two-factor authentication of the item lock (K412 (2), K411 (5), K423 (2))
 
 Official: once an account has 2FA, locking and unlocking an item takes the 6-digit code of the account's 2FA instead
 of a lock password (F 17945, 2025-04-01). Our panel offers the setup; since K414 (4) the game login asks the code too (below).
 
 | Step | Needs | Effect |
 |---|---|---|
-| set up | the present account password | a new random secret (160 bits) is sealed with the server's key and stored as pending (`game.account.totp_secret_encrypted`, no `totp_enabled_at`); the page shows it as base32 text for typing by hand and as an `otpauth://totp/<panel host>:<login name>?…` link that opens an authenticator app on a phone (SHA-1, 6 digits, 30 s) while it is pending. A new setup replaces a pending secret. No QR code: the panel has no script, and drawing one would need a new dependency |
-| switch on | the app's current code of the pending secret | `totp_enabled_at` is written for exactly the secret whose code was checked; the account's sessions of the game end, so the next entry and every lock use 2FA |
+| set up | the present account password | a new random secret (160 bits) is sealed with the server's key and stored as pending (`game.account.totp_secret_encrypted`, no `totp_enabled_at`); the page shows it as base32 text for typing by hand and as an `otpauth://totp/<panel host>:<login name>?…` link that opens an authenticator app on a phone (SHA-1, 6 digits, 30 s) while it is pending, to the panel session that started the setup alone (r2-gm-auth-2); that page also offers a new start. A new setup replaces a pending secret. Another panel session of the account never sees the pending key: it is told a setup waits elsewhere and offered a new setup. The binding is in memory and lives with the starting session (K423 (2)), so a restart leaves the key shown to nobody; a password change (which ends the other sessions) also deletes the pending secret in the database, in the password's own statement (K423 (2)). No QR code: the panel has no script, and drawing one would need a new dependency |
+| switch on | the present account password again (K423 (2)) and the app's current code of the pending secret, in the session that started the setup | `totp_enabled_at` is written for exactly the secret whose code was checked; the account's sessions of the game end, so the next entry and every lock use 2FA |
 | switch off | the present account password and the current code | both columns are cleared; the code is judged by the game's own desk |
 
 **In the game.** The seal desk (`ro_game::item::service::desk`) reads the state itself at every lock and unlock, so a

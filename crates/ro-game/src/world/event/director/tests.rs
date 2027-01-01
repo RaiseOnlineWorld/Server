@@ -664,6 +664,49 @@ fn a_random_delay_comes_after_the_planned_start() {
     ));
 }
 
+/// K411 (21) (review r2-events-time-2): Thunderbreath comes only in the hour of 23:00. A start made up late after a
+/// restart (run_if_within 59) draws its random moment only from what is left of the 60-minute window, never past it.
+#[test]
+fn a_late_start_keeps_its_random_moment_inside_the_window() {
+    let mut schedule = daily(BOSS, 1, 14);
+    schedule.random_delay_maximum_minutes = 60;
+    schedule.missed_start = MissedStart::RunIfWithin { minutes: 59 };
+    let late = 45 * MINUTE;
+    let mut longest = 0;
+    for seed in 0..20 {
+        let mut stand = Stand {
+            director: Director::new(
+                &[boss()],
+                std::slice::from_ref(&schedule),
+                EventZone::parse("Etc/GMT-3").unwrap(),
+                rules(),
+            ),
+            now: Moment {
+                wall_seconds: START + late,
+                monotonic: Instant::now(),
+            },
+            rng: StdRng::seed_from_u64(seed),
+        };
+        let mut actions = stand
+            .director
+            .boot(&[], &BTreeMap::new(), stand.now, &mut stand.rng);
+        let mut waited = 0;
+        while actions.is_empty() {
+            assert!(waited < HOUR, "seed {seed}: never opened");
+            actions = stand.pass(1);
+            waited += 1;
+        }
+        opening(&actions);
+        assert!(
+            late + waited <= HOUR,
+            "seed {seed}: opened {waited} s after a boot {late} s late, past the hour"
+        );
+        longest = longest.max(waited);
+    }
+    // vacuum guard: the moments spread over what is left of the window, not only its first seconds
+    assert!(longest > 5 * MINUTE, "{longest}");
+}
+
 #[test]
 fn an_operator_starts_and_stops_an_event() {
     let mut off = war(OTHER_WAR);
@@ -866,4 +909,38 @@ fn a_scope_holds_its_channels() {
         assert_eq!([1, 2].map(|n| scope.holds(zone, n)), expected, "{scope:?}");
     }
     assert!(!channel(7000, 2).holds(zone, u16::MAX));
+}
+
+/// K423 (3): the events that take a registration here are exactly those whose occurrences the database lets count a
+/// GM's event ban down (`ro_db::EventRunRepo::close`); the two lists never drift apart.
+#[test]
+fn the_registration_events_match_the_ban_count_of_the_database() {
+    let mut counted = 0;
+    for module in EventModuleKind::ALL {
+        for (run_mode, stored) in [(RunMode::Instance, "instance"), (RunMode::Attach, "attach")] {
+            let in_database = stored == ro_db::REGISTRATION_RUN_MODE
+                && ro_db::REGISTRATION_MODULES.contains(&module.name());
+            assert_eq!(
+                takes_registration(module, run_mode),
+                in_database,
+                "{} {stored}",
+                module.name()
+            );
+            counted += usize::from(in_database);
+        }
+    }
+    // Vacuum guard: every name of the database is a module, run as an instance.
+    assert_eq!(counted, ro_db::REGISTRATION_MODULES.len());
+    for module in [
+        EventModuleKind::LuckyDraw,
+        EventModuleKind::BossTime,
+        EventModuleKind::Bonus,
+        EventModuleKind::HuntingRace,
+    ] {
+        assert!(
+            !takes_registration(module, RunMode::Instance),
+            "{}",
+            module.name()
+        );
+    }
 }

@@ -103,7 +103,8 @@ pub use character::{
     FORBIDDEN_NEW_ITEM_FLAGS, ItemDuration, ItemRune, ItemRuneFlags, MARKET_CLAIM_CONTAINER,
     MARKET_ESCROW_CONTAINER, MORPH_ARRAY_LEN, NewCharacter, PgCharacterRepo,
     SERVER_CONTAINERS_FROM, SKILL_POINT_COLUMNS, SKILLBAR_BARS, SKILLBAR_SLOTS, SLOT_COUNT,
-    StartGrant, StartItem, StartShortcut, WAITING_PROCESS_ITEM_FLAG, valid_character_name,
+    StartGrant, StartItem, StartShortcut, StayExit, WAITING_PROCESS_ITEM_FLAG,
+    valid_character_name,
 };
 pub use chat_report::{ChatReport, PgChatReports};
 pub use clan::{ClanRepo, PgClanRepo};
@@ -133,7 +134,7 @@ pub use event_room_run::{
 };
 pub use event_run::{
     EndReason, EventRunId, EventRunRepo, LatestStart, NewEventRun, OpenEventRun, OpenRunError,
-    RunStart,
+    REGISTRATION_MODULES, REGISTRATION_RUN_MODE, RunStart,
 };
 pub use event_state::{
     CastleState, EventStateKey, EventStateRepo, OwnerChange, RunMemory, TaxDeposit, withdraw_tax,

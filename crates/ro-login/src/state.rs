@@ -140,6 +140,16 @@ pub(crate) trait Gateway: Send + Sync {
         session: &'a SessionKey,
         from: std::net::IpAddr,
     ) -> BoxFuture<'a, Result<AccountId, GatewayError>>;
+    fn hold_session_from<'a>(
+        &'a self,
+        account: &'a AccountRow,
+        from: std::net::IpAddr,
+    ) -> BoxFuture<'a, Result<SessionKey, GatewayError>>;
+    fn release_session<'a>(
+        &'a self,
+        session: &'a SessionKey,
+        from: Option<std::net::IpAddr>,
+    ) -> BoxFuture<'a, Result<(), GatewayError>>;
     fn select<'a>(
         &'a self,
         account: AccountId,
@@ -174,6 +184,20 @@ impl<T: WorldGateway> Gateway for T {
         from: std::net::IpAddr,
     ) -> BoxFuture<'a, Result<AccountId, GatewayError>> {
         Box::pin(WorldGateway::session_from(self, session, from))
+    }
+    fn hold_session_from<'a>(
+        &'a self,
+        account: &'a AccountRow,
+        from: std::net::IpAddr,
+    ) -> BoxFuture<'a, Result<SessionKey, GatewayError>> {
+        Box::pin(WorldGateway::hold_session_from(self, account, from))
+    }
+    fn release_session<'a>(
+        &'a self,
+        session: &'a SessionKey,
+        from: Option<std::net::IpAddr>,
+    ) -> BoxFuture<'a, Result<(), GatewayError>> {
+        Box::pin(WorldGateway::release_session(self, session, from))
     }
     fn select<'a>(
         &'a self,

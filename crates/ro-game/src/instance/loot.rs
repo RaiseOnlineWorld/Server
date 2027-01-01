@@ -193,16 +193,16 @@ impl Instance {
             Some(UnitRef::Player(p)) => Some(p),
             _ => None,
         };
-        // K411 (22): a time boss (Thunderbreath) unlocks its loot to a random attacker or party; every other
-        // monster keeps the table (K140).
-        let is_time_boss = self.spawns.point_of(&npc.spawn.point).is_some_and(|point| {
+        // K411 (22): Thunderbreath, the boss of a Thunderbreath time-boss event, unlocks its loot to a random attacker
+        // or party; every other monster keeps the table (K140), also Ayaz Ata of a `boss_time` event.
+        let is_thunderbreath = self.spawns.point_of(&npc.spawn.point).is_some_and(|point| {
             self.session
                 .content
                 .events
-                .is_time_boss_group(&point.group.code)
+                .is_thunderbreath_group(&point.group.code)
         });
         let npc = self.npcs.get_mut(key)?;
-        if is_time_boss {
+        if is_thunderbreath {
             return select_random(&list, solo_key_base, &mut npc.unit.streams.a);
         }
         select(

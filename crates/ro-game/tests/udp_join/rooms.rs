@@ -51,7 +51,7 @@ fn seat(h: &mut Harness) {
             room: 3,
         },
         event: EventId(-12),
-        room_type: None,
+        room_type: ro_protocol::enums::RoomType::Event,
         team: None,
         home: HomePlace {
             zone: ZoneId(common::LUNASKAR),

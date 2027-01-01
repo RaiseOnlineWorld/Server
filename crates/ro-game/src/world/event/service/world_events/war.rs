@@ -90,6 +90,15 @@ impl WorldEvents {
         Ok(())
     }
 
+    /// The clans the running war took no part of any more since the last call (the owner's players brought another
+    /// alliance than the stored one: [`CastleWar::take_put_out`]); their players leave its zone. Empty without a war.
+    pub(in super::super) fn war_put_out(&mut self) -> Vec<ClanId> {
+        self.war
+            .as_mut()
+            .map(|running| running.machine.take_put_out())
+            .unwrap_or_default()
+    }
+
     /// A player of `clan` left the war's zone.
     pub(in super::super) fn war_left(&mut self, clan: ClanId) {
         if let Some(running) = &mut self.war {

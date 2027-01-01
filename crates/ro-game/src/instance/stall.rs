@@ -455,8 +455,8 @@ impl Instance {
         self.show_lines(owner);
     }
 
-    /// Apply phase, once at the end of the tick: stalls whose owner died, was moved, leaves or changes the
-    /// zone end, and so do the views of who died or walked away.
+    /// Apply phase, once at the end of the tick: stalls whose owner died, was moved, leaves, changes the zone or
+    /// registered for an event that locks the market end, and so do the views of who died or walked away.
     pub(super) fn stall_pass(&mut self) {
         if self.stalls.open.is_empty() {
             return;
@@ -469,6 +469,9 @@ impl Instance {
                 self.players.get(**owner).is_none_or(|placed| {
                     placed.player.is_dead()
                         || self.forbids(**owner, Forbidden::Merchant)
+                        // F 18698: the market closes from the Join, a stall opened before it too
+                        // (review r2-lifecycle-5).
+                        || (placed.is_registered && placed.is_market_locked)
                         || placed.is_leaving()
                         || placed.transfer_pending()
                         || placed.player.unit.position.distance(stall.at) > STEP_CM

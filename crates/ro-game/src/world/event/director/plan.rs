@@ -93,10 +93,12 @@ impl Director {
         };
 
         if let Some((wait, run_seconds)) = plan {
-            let delay = match schedule.random_delay_maximum_minutes {
-                0 => 0,
-                minutes => rng.random_range(1..=i64::from(minutes) * SECONDS_PER_MINUTE),
-            };
+            let delay = random_delay(
+                schedule.random_delay_maximum_minutes,
+                planned,
+                now.wall_seconds.saturating_add(wait),
+                rng,
+            );
             let origin = RunOrigin::Schedule {
                 number: schedule.number,
                 planned_at: planned,
@@ -177,6 +179,29 @@ impl Director {
             held_since: None,
         });
         ticket
+    }
+}
+
+/// The random delay of a start planned at `planned` whose countdown ends at `begins_at` (wall seconds): a moment of
+/// the window `planned ..= planned + maximum_minutes`, 0 without a window. A start made up late (after a restart,
+/// `run_if_within`) draws only from what is left of the window, so the run never comes after it (K411 (21):
+/// Thunderbreath only in the hour of 23:00; review r2-events-time-2); an on-time start draws from the whole window,
+/// as before (a start due now draws from what is left, nearly all of it). Nothing left of it: no delay, the late-run rule already chose to open (`guessed`).
+fn random_delay(
+    maximum_minutes: u32,
+    planned: i64,
+    begins_at: i64,
+    rng: &mut impl rand::Rng,
+) -> i64 {
+    let window = i64::from(maximum_minutes).saturating_mul(SECONDS_PER_MINUTE);
+    let left = planned
+        .saturating_add(window)
+        .saturating_sub(begins_at)
+        .min(window);
+    if left >= 1 {
+        rng.random_range(1..=left)
+    } else {
+        0
     }
 }
 

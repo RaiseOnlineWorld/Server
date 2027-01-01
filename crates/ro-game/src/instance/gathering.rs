@@ -155,6 +155,25 @@ impl Instance {
         true
     }
 
+    /// The materials the player `id` gathered since its last gathering captcha (official guide F 17072); `None` =
+    /// not here. What its next stay starts from (review r2-client-input-2).
+    pub fn gathered_since_captcha(&self, id: PlayerId) -> Option<u32> {
+        self.players
+            .get(id)
+            .map(|placed| placed.gathering.gathered_since_captcha)
+    }
+
+    /// Sets [`Self::gathered_since_captcha`] of the player `id`, as gathered materials would. Test support only:
+    /// production code must not call it. Whether the player is here.
+    #[doc(hidden)]
+    pub fn set_gathered_since_captcha(&mut self, id: PlayerId, count: u32) -> bool {
+        let Some(placed) = self.players.get_mut(id) else {
+            return false;
+        };
+        placed.gathering.gathered_since_captcha = count;
+        true
+    }
+
     /// The node `name` of the zone's level.
     fn gathering_node<'c>(&self, content: &'c Content, name: &str) -> Option<&'c GatheringNode> {
         let level = self.zone.as_deref()?.level_path();

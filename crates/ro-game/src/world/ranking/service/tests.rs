@@ -287,6 +287,13 @@ impl RankingLedger for Memory {
             })
             .into_iter()
             .collect();
+        // The count opens the new reign's treasury, full and without a tax (ro-db `open_reign`).
+        table.kingdoms.push(ro_db::StoredKingdom {
+            election,
+            nation,
+            tax_percent: 0,
+            gold: crate::world::ranking::kingdom::TREASURY_AFTER_ELECTION.0,
+        });
         table.elections.extend(next.map(|times| StoredElection {
             id: election + 1,
             nation,
@@ -301,8 +308,17 @@ impl RankingLedger for Memory {
         ready(Vec::new())
     }
 
+    /// The newest reign of each nation, as ro-db's `DISTINCT ON (nation)`.
     fn kingdoms(&self) -> RankingFuture<'_, Vec<ro_db::StoredKingdom>> {
-        ready(self.0.lock().unwrap().kingdoms.clone())
+        let table = self.0.lock().unwrap();
+        let mut newest = std::collections::BTreeMap::new();
+        for kingdom in &table.kingdoms {
+            let held = newest.entry(kingdom.nation).or_insert(*kingdom);
+            if kingdom.election > held.election {
+                *held = *kingdom;
+            }
+        }
+        ready(newest.into_values().collect())
     }
 
     fn king_events(
@@ -413,9 +429,20 @@ impl RankedClans for Clans {
     }
 }
 
+/// The market's owner of the boxes: whose box it was told to read again.
+#[derive(Debug, Default)]
+struct Boxes(Mutex<Vec<CharacterId>>);
+
+impl crate::social::clan::BoxKeeper for Boxes {
+    fn read_again(&self, character: CharacterId) {
+        self.0.lock().unwrap().push(character);
+    }
+}
+
 struct Scene {
     service: RankingService,
     memory: Arc<Memory>,
+    boxes: Arc<Boxes>,
     clans: Arc<Clans>,
     clock: Arc<ManualClock>,
     hall: mpsc::Receiver<InstanceInput>,
@@ -452,6 +479,7 @@ async fn scene_with(table: Table, extra: impl FnOnce(ContentBuilder) -> ContentB
     .build()
     .unwrap();
     let clans = Arc::new(Clans::default());
+    let boxes = Arc::new(Boxes::default());
     let deps = RankingDeps {
         clans: Arc::clone(&clans) as Arc<dyn RankedClans>,
         halls: Arc::new(halls),
@@ -459,11 +487,13 @@ async fn scene_with(table: Table, extra: impl FnOnce(ContentBuilder) -> ContentB
         content: Arc::new(content),
         clock: Arc::clone(&clock) as Arc<dyn Clock>,
         rule: None,
+        boxes: Some(Arc::clone(&boxes) as Arc<dyn crate::social::clan::BoxKeeper>),
     };
     let service = RankingService::boot(deps, commands).await.unwrap();
     Scene {
         service,
         memory,
+        boxes,
         clans,
         clock,
         hall,
@@ -680,6 +710,65 @@ async fn a_period_end_missed_while_down_closes_once_at_boot() {
     assert_eq!(s.memory.0.lock().unwrap().ends.len(), 1);
     // The instances start with the new season.
     assert_eq!(told(&mut s.hall).connected, [RankingPeriodId(4)]);
+}
+
+/// WP-2.6 measures the last 5 days back from the season's own end, not from the moment it is closed: a season
+/// whose end passed while the server was down for 2 days still costs the prize of a nation change 4 days before
+/// its end (review world-1).
+#[tokio::test]
+async fn a_late_close_measures_the_nation_change_window_from_the_seasons_end() {
+    use ro_content::rank_reward::RankRewardRow;
+
+    const DAY: i64 = 24 * 60 * 60;
+    let reward = |place: i32| RankRewardRow {
+        id: place,
+        ranking_index: place,
+        zone_id: super::super::prize::SEASON_REWARD_ZONE.0,
+        nation: 0,
+        player_job: 0,
+        item: crate::loot::GOLD_ITEM,
+        duration: 0,
+        count: 500,
+        rune_type: 0,
+        flag: 0,
+        expiration_time: 0,
+        drop_rate: 10_000,
+    };
+    let hero = citizen(HERO.0, "Hero");
+    let rival = citizen(RIVAL.0, "Rival");
+    let end = second(-2 * DAY);
+    let s = scene_with(
+        Table {
+            open: 3,
+            ends_at: Some(end),
+            scores: vec![score(HERO, 50), score(RIVAL, 40)],
+            nation_changes: vec![
+                // Inside the season's last 5 days.
+                (hero.account, second(-6 * DAY)),
+                // Before them.
+                (rival.account, second(-8 * DAY)),
+            ],
+            characters: vec![hero, rival],
+            ..Table::default()
+        },
+        |content| content.rank_reward(reward(1)).rank_reward(reward(2)),
+    )
+    .await;
+    assert_eq!(
+        s.service.board.period(),
+        RankingPeriodId(4),
+        "closed at boot"
+    );
+    let prizes = s.memory.0.lock().unwrap().prizes.clone();
+    let paid: Vec<CharacterId> = prizes
+        .iter()
+        .flat_map(|(_, prizes)| prizes.iter().map(|prize| prize.character))
+        .collect();
+    assert_eq!(
+        paid,
+        [RIVAL],
+        "the change 4 days before the end costs the prize; one 6 days before does not"
+    );
 }
 
 #[tokio::test]
@@ -964,6 +1053,78 @@ async fn voting() -> Scene {
     assert!(matches!(named, KingAnswer::Done(_)), "{named:?}");
     s.passes(DAY).await;
     s
+}
+
+/// The treasury of the nation of the wolves, as the king window shows it.
+async fn treasury_of_the_wolves(s: &mut Scene) -> kingdom::TreasuryView {
+    let answer = s
+        .service
+        .answer_king(HERO, KingAsk::Treasury)
+        .await
+        .unwrap();
+    let KingAnswer::Treasury(view) = answer else {
+        panic!("{answer:?}");
+    };
+    view
+}
+
+/// K411 (11) (review r2-persistence-1): the count opens the new reign's full treasury in the database; the new king
+/// acts on it at once, not on what the last reign left until the next read of the kingdoms a minute later.
+#[tokio::test]
+async fn the_new_king_rules_the_new_reigns_treasury_at_once() {
+    use crate::world::ranking::kingdom::TREASURY_AFTER_ELECTION;
+    const LEFT_BY_THE_LAST_REIGN: i64 = 5_000;
+    let mut s = voting().await;
+    s.memory
+        .0
+        .lock()
+        .unwrap()
+        .kingdoms
+        .push(ro_db::StoredKingdom {
+            election: 0,
+            nation: 1,
+            tax_percent: 2,
+            gold: LEFT_BY_THE_LAST_REIGN,
+        });
+    // One vote for the rival, so the count crowns it (an election without a vote crowns nobody).
+    let vote = KingAsk::Vote { candidate: RIVAL };
+    let voted = s.service.answer_king(CharacterId(3), vote).await.unwrap();
+    assert!(matches!(voted, KingAnswer::Done(_)), "{voted:?}");
+    // Half a minute before the count the kingdoms are read, and written next a minute later.
+    s.passes(DAY + Duration::from_secs(570)).await;
+    let before = treasury_of_the_wolves(&mut s).await;
+    assert_eq!(
+        before.gold, LEFT_BY_THE_LAST_REIGN,
+        "vacuum guard: the last reign is read"
+    );
+    s.passes(Duration::from_secs(30)).await;
+    assert_eq!(
+        s.memory.0.lock().unwrap().crowned,
+        [(1, Some(RIVAL))],
+        "vacuum guard: the count is made"
+    );
+    let after = treasury_of_the_wolves(&mut s).await;
+    assert_eq!((after.gold, after.tax), (TREASURY_AFTER_ELECTION.0, 0));
+    let send = KingAsk::SendGold {
+        name: "Voter".to_owned(),
+        gold: LEFT_BY_THE_LAST_REIGN,
+    };
+    let sent = s.service.answer_king(RIVAL, send).await.unwrap();
+    assert!(matches!(sent, KingAnswer::Done(_)), "{sent:?}");
+    let table = s.memory.0.lock().unwrap();
+    let gold_of = |election| {
+        table
+            .kingdoms
+            .iter()
+            .find(|kingdom| kingdom.election == election)
+            .unwrap()
+            .gold
+    };
+    assert_eq!(gold_of(0), LEFT_BY_THE_LAST_REIGN, "the last reign's row");
+    assert_eq!(
+        gold_of(1),
+        TREASURY_AFTER_ELECTION.0 - LEFT_BY_THE_LAST_REIGN
+    );
 }
 
 /// Two characters of one account, of which the service has heard only one: the row decides, and the count has one vote.
@@ -1414,6 +1575,13 @@ async fn the_king_rules_the_treasury_and_the_taxes_fill_it() {
     let table = s.memory.0.lock().unwrap().kingdoms[0];
     assert_eq!(table.gold, 2_000_000_000 - 100_000_000 - 1_000);
     assert_eq!(s.memory.0.lock().unwrap().gifts, [(CharacterId(3), 1_000)]);
+    // Voter does not play: the market reads its box again all the same, so the gift shows at its next login
+    // (review r2-persistence-3).
+    assert!(
+        !s.service.online.contains_key(&CharacterId(3)),
+        "vacuum guard: offline"
+    );
+    assert_eq!(*s.boxes.0.lock().unwrap(), [CharacterId(3)]);
     // A tax reported by an instance is written within a minute.
     s.service.take_report(&RankingReport::KingdomTax {
         nation: Nation::Karus,

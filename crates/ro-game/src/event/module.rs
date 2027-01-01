@@ -461,9 +461,12 @@ impl EventModule for TeamWar {
             Winner::Draw => Some(MatchResult::Draw),
             Winner::Player(_) | Winner::Nobody => None,
         };
+        // The share is measured against those who stayed in it: an expelled member is out of the event (PN 5.0.0),
+        // also while it is still a member (away, or not put out yet; `guessed`, `docs/phase-11/guessed-values-b26.md`).
         let best_of = |team: u8| {
             run.members()
                 .filter(|member| member.player.team == Some(team))
+                .filter(|member| !self.expelled.contains(&member.player.character))
                 .map(|member| self.reached(member))
                 .max()
                 .unwrap_or(0)

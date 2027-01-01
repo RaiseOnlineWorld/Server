@@ -1,6 +1,8 @@
 //! The 2FA section of the security page (K412 (2)): a setup, with the account password, stores a new secret as
-//! pending and shows it; the first right code switches it on and ends the account's game sessions; switching it
-//! off asks the account password and the current code. Without the server's key nothing is offered.
+//! pending and shows it to the panel session that started it alone, which may start again with a new key
+//! (r2-gm-auth-2); the first right code of that session, with the account password again (K423 (2)), switches it
+//! on and ends the account's game sessions;
+//! switching it off asks the account password and the current code. Without the server's key nothing is offered.
 
 use ro_db::TwoFactor;
 use ro_db::totp::{self, TotpKey};
@@ -61,7 +63,9 @@ async fn a_setup_shows_its_secret_and_the_right_code_switches_it_on() {
     assert!(f.get(&ali, "/panel/security").await.body.contains(&manual));
 
     let code = f.pending_code();
-    let on = f.submit(&ali, VERIFY, &[("code", &code)]).await;
+    let on = f
+        .submit(&ali, VERIFY, &[("present", PASSWORD), ("code", &code)])
+        .await;
     assert!(on.body.contains("2FA is on"), "{}", on.body);
     assert_eq!(f.two_factor_now(), TwoFactor::Enabled(sealed.clone()));
     let account = f.ali.id;
@@ -96,13 +100,19 @@ async fn a_wrong_code_does_not_switch_it_on_and_too_many_wait() {
         "000000"
     };
     for _ in 0..5 {
-        let page = f.submit(&ali, VERIFY, &[("code", wrong)]).await;
+        let page = f
+            .submit(&ali, VERIFY, &[("present", PASSWORD), ("code", wrong)])
+            .await;
         assert!(page.body.contains("The code is wrong"), "{}", page.body);
     }
     // A code of another form is refused before it counts.
-    let bad = f.submit(&ali, VERIFY, &[("code", "12345")]).await;
+    let bad = f
+        .submit(&ali, VERIFY, &[("present", PASSWORD), ("code", "12345")])
+        .await;
     assert!(bad.body.contains("6 digits"), "{}", bad.body);
-    let waits = f.submit(&ali, VERIFY, &[("code", &right)]).await;
+    let waits = f
+        .submit(&ali, VERIFY, &[("present", PASSWORD), ("code", &right)])
+        .await;
     assert!(
         waits.body.contains("Too many wrong codes"),
         "{}",
@@ -125,7 +135,9 @@ async fn a_wrong_code_does_not_switch_it_on_and_too_many_wait() {
         assert_eq!(f.get(&ali, "/panel/security").await.status, StatusCode::OK);
     }
     let later = f.pending_code_at_clock();
-    let on = f.submit(&ali, VERIFY, &[("code", &later)]).await;
+    let on = f
+        .submit(&ali, VERIFY, &[("present", PASSWORD), ("code", &later)])
+        .await;
     assert!(on.body.contains("2FA is on"), "after the hour: {}", on.body);
 }
 
@@ -143,6 +155,55 @@ async fn a_setup_asks_the_account_password() {
     );
     assert_eq!(f.two_factor_now(), TwoFactor::Off);
     assert_eq!(f.gateway.changes(), []);
+}
+
+/// K423 (2): switching on asks the account password again, with the code; a wrong password enables nothing and
+/// is told before the code is judged.
+#[tokio::test]
+async fn switching_on_asks_the_account_password_again() {
+    let f = fixture().await;
+    let ali = f.logged_in().await;
+    let shown = f.submit(&ali, SETUP, &[("present", PASSWORD)]).await;
+    let verify_form = shown
+        .body
+        .split(r#"action="/panel/2fa/verify""#)
+        .nth(1)
+        .and_then(|rest| rest.split("</form>").next())
+        .unwrap_or_else(|| panic!("vacuum guard: the code form: {}", shown.body));
+    assert!(
+        verify_form.contains(r#"name="present""#),
+        "the code form has the password field: {verify_form}"
+    );
+    let TwoFactor::Pending(sealed) = f.two_factor_now() else {
+        panic!("pending: {:?}", f.two_factor_now());
+    };
+    let code = f.pending_code();
+    let wrong = f
+        .submit(
+            &ali,
+            VERIFY,
+            &[("present", "wrong-password"), ("code", &code)],
+        )
+        .await;
+    assert!(
+        wrong.body.contains("present account password is wrong"),
+        "{}",
+        wrong.body
+    );
+    // A form without the password field is refused as a foreign one.
+    let csrf = f.csrf(&ali).await;
+    let missing = f
+        .post(&ali, VERIFY, &[("csrf", &csrf), ("code", &code)])
+        .await;
+    assert_eq!(missing.status, StatusCode::FORBIDDEN, "{}", missing.body);
+    assert_eq!(f.two_factor_now(), TwoFactor::Pending(sealed.clone()));
+    assert_eq!(f.gateway.changes(), [Asked::StartTwoFactor(f.ali.id)]);
+
+    let on = f
+        .submit(&ali, VERIFY, &[("present", PASSWORD), ("code", &code)])
+        .await;
+    assert!(on.body.contains("2FA is on"), "{}", on.body);
+    assert_eq!(f.two_factor_now(), TwoFactor::Enabled(sealed));
 }
 
 #[tokio::test]
@@ -229,7 +290,7 @@ async fn the_2fa_forms_refuse_a_missing_or_foreign_token() {
     let ali = f.logged_in().await;
     for (path, fields) in [
         (SETUP, vec![("present", PASSWORD)]),
-        (VERIFY, vec![("code", "123456")]),
+        (VERIFY, vec![("present", PASSWORD), ("code", "123456")]),
         (OFF, vec![("present", PASSWORD), ("code", "123456")]),
     ] {
         let missing = f.post(&ali, path, &fields).await;
@@ -241,6 +302,105 @@ async fn the_2fa_forms_refuse_a_missing_or_foreign_token() {
     }
     assert_eq!(f.gateway.changes(), []);
     assert_eq!(f.two_factor_now(), TwoFactor::Off);
+}
+
+/// r2-gm-auth-2: a pending key is the secret of the panel session that started the setup. Another session of the
+/// account (somebody else who knows the password, or the owner after a password change ended the other's session)
+/// neither sees it nor switches it on; it is offered a new setup instead, which replaces the pending key.
+#[tokio::test]
+async fn a_pending_key_belongs_to_the_session_that_started_it() {
+    let f = fixture().await;
+    let starter = f.logged_in().await;
+    let other = f.logged_in().await;
+    f.submit(&starter, SETUP, &[("present", PASSWORD)]).await;
+    let TwoFactor::Pending(sealed) = f.two_factor_now() else {
+        panic!("pending: {:?}", f.two_factor_now());
+    };
+    let manual = totp::open(&test_totp_key(), &sealed).unwrap().base32();
+    assert!(
+        f.get(&starter, "/panel/security")
+            .await
+            .body
+            .contains(&manual),
+        "vacuum guard: the starting session sees its key"
+    );
+
+    let page = f.get(&other, "/panel/security").await;
+    assert!(!page.body.contains(&manual), "{}", page.body);
+    assert!(!page.body.contains("otpauth://"), "{}", page.body);
+    assert!(
+        page.body.contains(r#"action="/panel/2fa/setup""#),
+        "a new setup is offered: {}",
+        page.body
+    );
+    assert!(!page.body.contains(r#"action="/panel/2fa/verify""#));
+
+    let code = f.pending_code();
+    let refused = f
+        .submit(&other, VERIFY, &[("present", PASSWORD), ("code", &code)])
+        .await;
+    assert!(
+        refused.body.contains("The 2FA stands differently by now"),
+        "{}",
+        refused.body
+    );
+    assert_eq!(f.two_factor_now(), TwoFactor::Pending(sealed.clone()));
+    assert!(
+        !f.gateway
+            .changes()
+            .iter()
+            .any(|asked| matches!(asked, Asked::EnableTwoFactor(..))),
+        "never enabled from another session"
+    );
+
+    // The other session's own setup replaces the key; the first session no longer sees or switches on either.
+    f.submit(&other, SETUP, &[("present", PASSWORD)]).await;
+    let TwoFactor::Pending(replaced) = f.two_factor_now() else {
+        panic!("pending: {:?}", f.two_factor_now());
+    };
+    assert_ne!(replaced, sealed, "a fresh key");
+    let starter_page = f.get(&starter, "/panel/security").await;
+    assert!(!starter_page.body.contains(&manual));
+    assert!(
+        !starter_page
+            .body
+            .contains(&totp::open(&test_totp_key(), &replaced).unwrap().base32())
+    );
+    let code = f.pending_code();
+    let on = f
+        .submit(&other, VERIFY, &[("present", PASSWORD), ("code", &code)])
+        .await;
+    assert!(on.body.contains("2FA is on"), "{}", on.body);
+    assert_eq!(f.two_factor_now(), TwoFactor::Enabled(replaced));
+}
+
+/// r2-gm-auth-2: while a setup waits for its code, its session may start again: a new key replaces the pending one.
+#[tokio::test]
+async fn a_pending_setup_may_start_again_with_a_new_key() {
+    let f = fixture().await;
+    let ali = f.logged_in().await;
+    let shown = f.submit(&ali, SETUP, &[("present", PASSWORD)]).await;
+    let TwoFactor::Pending(first) = f.two_factor_now() else {
+        panic!("pending: {:?}", f.two_factor_now());
+    };
+    assert!(
+        shown.body.contains(r#"action="/panel/2fa/verify""#),
+        "vacuum guard: the pending page: {}",
+        shown.body
+    );
+    assert!(
+        shown.body.contains(r#"action="/panel/2fa/setup""#),
+        "the pending page offers a new start: {}",
+        shown.body
+    );
+    let again = f.submit(&ali, SETUP, &[("present", PASSWORD)]).await;
+    let TwoFactor::Pending(second) = f.two_factor_now() else {
+        panic!("pending: {:?}", f.two_factor_now());
+    };
+    assert_ne!(first, second, "a fresh key");
+    let old = totp::open(&test_totp_key(), &first).unwrap().base32();
+    let new = totp::open(&test_totp_key(), &second).unwrap().base32();
+    assert!(!again.body.contains(&old) && again.body.contains(&new));
 }
 
 impl Fixture {

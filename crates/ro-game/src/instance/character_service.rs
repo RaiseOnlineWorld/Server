@@ -11,6 +11,7 @@ use ro_protocol::ue::ObjectRef;
 use ro_util::{ItemId, ZoneId};
 
 use super::input::LeaveReason;
+use super::player_record::Destination;
 use super::{Instance, InstancePlayer};
 use crate::buff::BuffEnd;
 use crate::character_service::codes::{
@@ -56,6 +57,36 @@ fn move_saved_place(player: &mut Player, zone: ZoneId, position: Vec3) {
             player.unit.position = position;
         }
     }
+}
+
+/// K411 (12): `player`, which left the nation `from` and leaves the instance, is saved in Dorion when the place its
+/// save writes (the issued transfer's `destination`, else where it stands) is a map of `from`, as the database put
+/// the account's other characters there; the destination is dropped then. Whatever way it leaves (review
+/// instance-1).
+pub(super) fn leave_old_nation_map(
+    content: &Content,
+    player: &mut Player,
+    from: Nation,
+    destination: &mut Option<Destination>,
+) {
+    let Some(exit) = plan::nation_map_exit(content, from, player.nation) else {
+        return;
+    };
+    let saved_in = destination.map_or_else(
+        || {
+            player
+                .room
+                .as_ref()
+                .map_or(player.zone, |seat| seat.home.zone)
+        },
+        |to| to.zone,
+    );
+    if !exit.zones.contains(&saved_in.0) {
+        return;
+    }
+    *destination = None;
+    let position = IVec3::from_array(exit.position).as_vec3();
+    move_saved_place(player, ZoneId(exit.zone), position);
 }
 
 /// The job change to `to` (`None`: no class), or the result that refuses it.
@@ -262,6 +293,10 @@ impl Instance {
                 // K411 (14): the look is the default one, before the resync shows the new race.
                 self.reset_appearance(id, to.race);
                 self.apply_identity(id, *to);
+                // The transaction wrote the race alone: the look is saved now, not at the next periodic save, so a
+                // stop in between never leaves the new race with the old race's look (R-ARCH-7; review
+                // r2-persistence-4).
+                self.save_progression(id);
             }
             CharacterService::Job { to } => self.job_changed(id, *to),
             // The rows went with the transaction, and the list with its commit.
@@ -353,33 +388,22 @@ impl Instance {
         }
     }
 
-    /// Ends the session of player `id`, which left the nation `from`: standing on a map of `from`, it is saved in
-    /// Dorion as the database put the account's other characters there (K411 (12)); then it leaves as a kick, so World
-    /// ends its login session and the client returns to the login screen (K411 (13)).
+    /// Ends the session of player `id`, which left the nation `from`: it leaves as a kick, so World ends its login
+    /// session and the client returns to the login screen (K411 (13)); the leave saves it in Dorion when it stands on
+    /// a map of `from` (K411 (12), [`leave_old_nation_map`]).
     fn end_session_after_nation_change(&mut self, id: PlayerId, from: Nation) {
-        let content = Arc::clone(&self.session.content);
-        let Some(placed) = self.players.get_mut(id) else {
+        let Some(placed) = self.players.get(id) else {
             return;
         };
-        let player = &mut placed.player;
-        let stands = player
-            .room
-            .as_ref()
-            .map_or(player.zone, |seat| seat.home.zone);
-        let exit = plan::nation_map_exit(&content, from, player.nation);
-        if let Some(exit) = exit.filter(|exit| exit.zones.contains(&stands.0)) {
-            let position = IVec3::from_array(exit.position).as_vec3();
-            move_saved_place(player, ZoneId(exit.zone), position);
-        }
         tracing::info!(
-            character_id = player.character.0,
+            character_id = placed.player.character.0,
             from = u8::from(from),
             "the session ends after a nation change"
         );
         self.remove_player(id, LeaveReason::Kicked);
     }
 
-    /// K411 (14): player `id`'s look becomes the default one of `race`; the next save writes it.
+    /// K411 (14): player `id`'s look becomes the default one of `race`; the caller asks for the save that writes it.
     fn reset_appearance(&mut self, id: PlayerId, race: Race) {
         let content = Arc::clone(&self.session.content);
         if let Some(placed) = self.players.get_mut(id) {

@@ -125,6 +125,13 @@ pub enum EventInput {
         /// The player.
         character: CharacterId,
     },
+    /// The castle war takes no part of these clans any more (the owner's players brought another alliance than the
+    /// stored one: [`super::castle_war::war::CastleWar::take_put_out`]): their players with a seat in it are sent out
+    /// of its zone.
+    PutOutClans {
+        /// The clans.
+        clans: Vec<ro_util::ClanId>,
+    },
     /// The Sevenfold gate window asks to take this player into the Sevenfold zone (`event-action` `travel_request` on the
     /// clan socket, RE 15cb255dc): the instance asks the director ([`EventReport::SevenfoldTravel`]).
     SevenfoldTravel {

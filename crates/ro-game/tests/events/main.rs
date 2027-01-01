@@ -26,6 +26,7 @@ mod zone_join;
 mod arena;
 mod death_match;
 mod death_valley;
+mod shares;
 mod wire;
 mod world_seats;
 
@@ -203,7 +204,7 @@ async fn scene_with(script: Script, in_room: bool, setup: RunSetup, stage: Stage
                 room: 1,
             },
             event,
-            room_type: None,
+            room_type: ro_protocol::enums::RoomType::Event,
             team: NonZeroU8::new(team),
             home: HomePlace {
                 zone: ZoneId(7000),

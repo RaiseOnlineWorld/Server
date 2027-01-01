@@ -62,10 +62,10 @@ pub use clan::castle_tax::{
 pub use clan::games::{GameDesk, LuckyAnswer};
 pub use clan::king::KingDesk;
 pub use clan::service::{
-    ApplicationView, Asked, BankLog, BankLogRow, BankMove, BuildingBonus, BuildingEffect,
-    BuildingView, CapePay, CapeShelf, CapeView, ClanAct, ClanAmounts, ClanForm, ClanGood,
-    ClanMemberView, ClanMoney, ClanRole, ClanSearch, ClanService, ClanTerms, ClanView, ClanYard,
-    Construction, Need,
+    ApplicationView, Asked, BankHeader, BankLog, BankLogRow, BankMove, BuildingBonus,
+    BuildingEffect, BuildingView, CapePay, CapeShelf, CapeView, ClanAct, ClanAmounts, ClanForm,
+    ClanGood, ClanMemberView, ClanMoney, ClanRole, ClanSearch, ClanService, ClanTerms, ClanView,
+    ClanYard, Construction, Need,
 };
 pub use clan::sevenfold::{GateInfo as SevenfoldGateView, SevenfoldDesk};
 pub use clan::{king, lucky, spin};
@@ -284,6 +284,8 @@ impl SocialServer {
                 companions: desk,
                 clans: clan_slot,
                 market: market.clone(),
+                // The one system clock of the clan sockets (R-ARCH-8: read only inside `SystemClock`).
+                clock: Arc::new(ro_util::SystemClock),
             }),
         );
         let (events_layer, events_io) = sio::socket_io();

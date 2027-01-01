@@ -361,7 +361,7 @@ impl Door {
             .map(|minutes| Duration::from_secs(u64::from(minutes) * SECONDS_PER_MINUTE));
         let plan = RoomPlan {
             event: offer.event.id,
-            room_type: offer.event.room_type,
+            room_type: RoomPlan::room_type_of(&self.content, entry.zone),
             occurrence: None,
             zone: entry.zone,
             level_path: offer.event.level_path.clone(),

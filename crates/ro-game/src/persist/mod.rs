@@ -180,6 +180,9 @@ pub enum PersistJob {
     DetachedPoints {
         character: CharacterId,
         points: ro_db::PointDelta,
+        /// Where a zone transfer sent the player, written with the points: the login at the destination finds its
+        /// zone in the stored row (review r2-lifecycle-1). `None` = it left otherwise.
+        exit: Option<ro_db::StayExit>,
         done: oneshot::Sender<SaveCommitted>,
     },
     /// A fence in the character's order (final review B I-1): it writes nothing, and the writer

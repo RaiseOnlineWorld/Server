@@ -465,3 +465,36 @@ async fn the_tax_window_of_a_castle_nobody_owns_takes_nothing() {
     );
     assert_eq!(runs.withdrawn(), []);
 }
+
+/// Review r2-tick-1: any player with a clan socket opens the castle tax window, so its database read runs off the
+/// service's loop. While a slow read waits, the service still answers the operator (here: the list of the events), and
+/// the window gets its answer once the read comes back.
+#[tokio::test(start_paused = true)]
+async fn a_slow_tax_window_read_does_not_hold_the_event_service() {
+    use ro_game::event::castle_war::tax::TaxWindowRequest;
+
+    let runs = Arc::new(Runs::default());
+    runs.castle_row(key(CASTLE, 0), holding(41, 500));
+    let (s, _taxes) = taxed_scene(Arc::clone(&runs)).await;
+    let gate = Arc::new(tokio::sync::Semaphore::new(0));
+    *runs.castle_gate.lock().unwrap() = Some(Arc::clone(&gate));
+    let events = s.events.clone();
+    let window = tokio::spawn(async move {
+        events
+            .tax_window(ask_window(7, None, false, TaxWindowRequest::Stats))
+            .await
+    });
+    pass().await;
+    assert!(!window.is_finished(), "vacuum guard: the read waits");
+    let listed = tokio::time::timeout(Duration::from_secs(5), s.events.list()).await;
+    assert!(
+        listed.is_ok_and(|answer| answer.is_ok()),
+        "the service answers while the read waits"
+    );
+    gate.add_permits(1);
+    let answer = window.await.unwrap().unwrap();
+    assert_eq!(
+        (answer.owner, answer.balance),
+        (Some(ClanId(41)), Gold(500))
+    );
+}

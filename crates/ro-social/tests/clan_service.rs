@@ -13,10 +13,10 @@ use std::sync::{Arc, Mutex};
 
 use futures::future::BoxFuture;
 use ro_social::{
-    ApplicationView, Asked, BankLog, BankLogRow, BankMove, BuildingBonus, BuildingEffect,
-    BuildingView, CapePay, CapeShelf, CapeView, ClanAct, ClanAmounts, ClanForm, ClanGood,
-    ClanMemberView, ClanMoney, ClanRole, ClanSearch, ClanService, ClanTerms, ClanView, ClanYard,
-    Construction, Need,
+    ApplicationView, Asked, BankHeader, BankLog, BankLogRow, BankMove, BuildingBonus,
+    BuildingEffect, BuildingView, CapePay, CapeShelf, CapeView, ClanAct, ClanAmounts, ClanForm,
+    ClanGood, ClanMemberView, ClanMoney, ClanRole, ClanSearch, ClanService, ClanTerms, ClanView,
+    ClanYard, Construction, Need,
 };
 use serde_json::{Value, json};
 use support::{KNOWN_CHARACTER, KNOWN_SESSION, Running, SioClient, end_session, start};
@@ -164,6 +164,8 @@ fn yard() -> ClanYard {
 struct Owner {
     asked: Mutex<Vec<(i64, ClanAct)>>,
     banked: Mutex<Vec<(i64, Option<BankMove>)>>,
+    /// Who asked for the Clan Bank log window's header.
+    headers: Mutex<Vec<i64>>,
     searched: Mutex<Vec<(i64, ClanSearch)>>,
     refuses: bool,
 }
@@ -238,12 +240,17 @@ impl ClanService for Owner {
             coins: 0,
             at: "2026-12-22T10:00:00Z".to_owned(),
         };
-        let log = (character == KNOWN_CHARACTER).then(|| BankLog {
+        let log = (character == KNOWN_CHARACTER).then(|| BankLog { rows: vec![row] });
+        Box::pin(std::future::ready(log))
+    }
+
+    fn bank_header(&self, character: i64) -> BoxFuture<'static, Option<BankHeader>> {
+        self.headers.lock().unwrap().push(character);
+        let header = (character == KNOWN_CHARACTER).then_some(BankHeader {
             coins: 9_000_000_000,
             is_premium: false,
-            rows: vec![row],
         });
-        Box::pin(std::future::ready(log))
+        Box::pin(std::future::ready(header))
     }
 
     fn act(&self, character: i64, act: ClanAct) -> BoxFuture<'static, bool> {
@@ -774,7 +781,8 @@ async fn applications_capes_and_the_diary_are_shown() {
 }
 
 /// The Clan Bank log window (P11-034, RE e4d362403): its two pages, the filter handed on, and no answer to a page it
-/// does not ask for.
+/// does not ask for. The header is asked for on its own, never with the moves (social-desks-2: the moves read the
+/// diary, the header only what the clan's state in memory holds).
 // covers: socketio:clan.c2s.clan_bank socketio:clan.s2c.clan_bank_log_reply socketio:clan.s2c.clan_bank_info_reply
 #[tokio::test]
 async fn the_clan_bank_log_window_gets_its_pages() {
@@ -815,11 +823,12 @@ async fn the_clan_bank_log_window_gets_its_pages() {
         banked,
         [
             (KNOWN_CHARACTER, Some(BankMove::Put)),
-            (KNOWN_CHARACTER, None),
             (KNOWN_CHARACTER, Some(BankMove::Take)),
             (KNOWN_CHARACTER, None),
-        ]
+        ],
+        "the header asks for no moves"
     );
+    assert_eq!(owner.headers.lock().unwrap().clone(), [KNOWN_CHARACTER]);
 }
 
 // covers: socketio:clan.c2s.alliance socketio:clan.c2s.update_clan socketio:clan.c2s.clan_invite

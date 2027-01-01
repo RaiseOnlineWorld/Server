@@ -4,19 +4,25 @@
 //! (K414 (4), `crate::two_factor`).
 //!
 //! - **Setup** (with the account password): a new random secret is sealed with the server's key
-//!   ([`ro_db::totp`]) and stored as pending; the page shows it as base32 text and as an `otpauth://` link
-//!   for an authenticator app, as long as it is pending. No QR code: the panel has no script and drawing one
+//!   ([`ro_db::totp`]) and stored as pending, in place of any pending one; the page shows it as base32 text and
+//!   as an `otpauth://` link for an authenticator app, while it is pending, to the panel session that started
+//!   it alone ([`Setups`], r2-gm-auth-2). That session may start again with a new key. Any other session of the
+//!   account (somebody else who knows the password, or the owner after a password change ended that session) is
+//!   offered a new setup and never sees the pending key. No QR code: the panel has no script and drawing one
 //!   would need a new dependency.
-//! - **Switching on**: the first right code of the pending secret enables exactly that secret, and the
-//!   account's sessions of the game end, so every later lock asks the code. Wrong codes here count in the
-//!   panel's own limit (the transfer codes' [`super::transfer::WrongCodes`]: 5 an hour, guessed): the
-//!   pending secret protects nothing yet, so they need not slow the game's desk.
+//! - **Switching on** (with the account password again, K423 (2)): the first right code of the pending secret,
+//!   typed in the session that started it, enables exactly that secret, and the account's sessions of the game
+//!   end, so every later lock asks the code. A password change deletes the pending secret in the database
+//!   (K423 (2), [`ro_db::PgAccountPanel::change_password`]).
+//!   Wrong codes here count in the panel's own limit (the transfer codes' [`super::transfer::WrongCodes`]: 5 an
+//!   hour, guessed): the pending secret protects nothing yet, so they need not slow the game's desk.
 //! - **Switching off** (with the account password and the current code): the code is judged by the game's
 //!   desk through the gateway, so its wrong ones count with the game's (K198 (1)), and a code is taken once.
 //! - **No key** (`RO_TOTP_KEY` not set): the section says 2FA is not available and every form refuses.
 //!
 //! No secret, code or key reaches a log line (R-SEC-1); the log names the account id only.
 
+use std::collections::HashMap;
 use std::sync::{Arc, MutexGuard, PoisonError};
 
 use axum::extract::State;
@@ -24,6 +30,7 @@ use axum::http::HeaderMap;
 use axum::response::Response;
 use ro_db::TwoFactor;
 use ro_db::totp::{self, CODE_DIGITS, TotpSecret};
+use ro_util::AccountId;
 use serde::Deserialize;
 use zeroize::Zeroizing;
 
@@ -40,7 +47,10 @@ pub(super) enum Shown {
     Unavailable,
     /// 2FA is off: the setup form.
     Off,
-    /// A setup waits for its first code: the key to add and the code form.
+    /// A setup that another panel session started waits for its code: its key is not shown; the setup form
+    /// starts again with a new key.
+    PendingElsewhere,
+    /// A setup of this session waits for its first code: the key to add, the code form, and a new start.
     Pending {
         /// The secret as base32, for typing by hand.
         manual: Zeroizing<String>,
@@ -58,10 +68,11 @@ pub(super) struct SetupForm {
     present: String,
 }
 
-/// The form with the code of the pending secret.
+/// The form that switches the pending secret on: the account password again (K423 (2)) and its code.
 #[derive(Deserialize)]
 pub(super) struct CodeForm {
     csrf: String,
+    present: String,
     code: String,
 }
 
@@ -91,9 +102,41 @@ impl SessionForm for OffForm {
     }
 }
 
+/// The panel session that started each account's pending setup, by the session's form token (r2-gm-auth-2):
+/// only that session sees the pending key and switches it on. It lives as long as that session; another session,
+/// or the same after a restart of the server (memory only), starts again with a new key. No `Debug`: the tokens are
+/// the sessions'.
+#[derive(Default)]
+pub(super) struct Setups(HashMap<AccountId, Zeroizing<String>>);
+
+impl Setups {
+    /// The session with the form token `token` started the setup of `account` that is now pending.
+    fn started(&mut self, account: AccountId, token: &str) {
+        self.0.insert(account, Zeroizing::new(token.to_owned()));
+    }
+
+    /// Whether the pending setup of `account` is the one the session with the form token `token` started.
+    fn is_of(&self, account: AccountId, token: &str) -> bool {
+        self.0
+            .get(&account)
+            .is_some_and(|started| started.as_str() == token)
+    }
+
+    /// The setup of `account` is done.
+    fn done(&mut self, account: AccountId) {
+        self.0.remove(&account);
+    }
+}
+
 impl PanelState {
     fn totp_codes(&self) -> MutexGuard<'_, transfer::WrongCodes> {
         self.totp_codes
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+    }
+
+    fn totp_setups(&self) -> MutexGuard<'_, Setups> {
+        self.totp_setups
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
     }
@@ -119,9 +162,12 @@ pub(super) async fn shown(state: &PanelState, visit: &Visit) -> Result<Shown, Aw
         .two_factor(account)
         .await
         .map_err(|failure| visit.failed(state, failure))?;
+    let is_mine = state.totp_setups().is_of(account, &visit.session.csrf);
     Ok(match stored {
         TwoFactor::Off => Shown::Off,
         TwoFactor::Enabled(_) => Shown::On,
+        // r2-gm-auth-2: the key is the starting session's secret.
+        TwoFactor::Pending(_) if !is_mine => Shown::PendingElsewhere,
         TwoFactor::Pending(sealed) => match totp::open(key, &sealed) {
             Some(secret) => Shown::Pending {
                 manual: Zeroizing::new(secret.base32()),
@@ -163,6 +209,7 @@ pub(super) fn section(frame: &Frame<'_>, shown: &Shown) -> String {
             "current-password",
         )
     };
+    let setup = |label: &str| form(frame, paths::TWO_FACTOR_SETUP, &present(), label);
     let body = match shown {
         Shown::Unavailable => format!(
             "<p>{}</p>",
@@ -177,27 +224,35 @@ pub(super) fn section(frame: &Frame<'_>, shown: &Shown) -> String {
                 "With 2FA, locking and unlocking items in the game asks the 6-digit code of an authenticator app on your phone instead of the item protection password. The game login asks it too.",
                 "2FA ile oyunda eşya kilitleme ve kilit açma, eşya koruma şifresi yerine telefonundaki doğrulama uygulamasının 6 haneli kodunu ister. Oyuna girişte de istenir.",
             ),
-            form(
-                frame,
-                paths::TWO_FACTOR_SETUP,
-                &present(),
-                lang.of("Set up 2FA", "2FA'yı kur"),
-            )
+            setup(lang.of("Set up 2FA", "2FA'yı kur")),
+        ),
+        Shown::PendingElsewhere => format!(
+            r#"<p class="note">{}</p>{}"#,
+            lang.of(
+                "A 2FA setup was started in another panel session and not finished; its key is shown there alone. 2FA stays off. A new setup here makes a new key, and the other one no longer works.",
+                "Başka bir panel oturumunda bir 2FA kurulumu başlatıldı ve bitirilmedi; anahtarı yalnızca orada görünür. 2FA kapalı kalır. Burada yeni bir kurulum yeni bir anahtar oluşturur ve diğeri artık çalışmaz.",
+            ),
+            setup(lang.of("Set up 2FA", "2FA'yı kur")),
         ),
         Shown::Pending { manual, uri } => format!(
-            r#"<p class="note">{}</p><p>{} <code>{}</code></p><p><a href="{uri}">{uri}</a></p>{}"#,
+            r#"<p class="note">{}</p><p>{} <code>{}</code></p><p><a href="{uri}">{uri}</a></p>{}<p class="note">{}</p>{}"#,
             lang.of(
-                "Add this key to your authenticator app: open the link on your phone, or type the key by hand (time-based, 6 digits, 30 seconds). Then type the code the app shows. Until then 2FA stays off.",
-                "Bu anahtarı doğrulama uygulamana ekle: bağlantıyı telefonunda aç ya da anahtarı elle yaz (zamana dayalı, 6 hane, 30 saniye). Sonra uygulamanın gösterdiği kodu yaz. O zamana kadar 2FA kapalı kalır.",
+                "Add this key to your authenticator app: open the link on your phone, or type the key by hand (time-based, 6 digits, 30 seconds). Then type your account password and the code the app shows. Until then 2FA stays off.",
+                "Bu anahtarı doğrulama uygulamana ekle: bağlantıyı telefonunda aç ya da anahtarı elle yaz (zamana dayalı, 6 hane, 30 saniye). Sonra hesap şifreni ve uygulamanın gösterdiği kodu yaz. O zamana kadar 2FA kapalı kalır.",
             ),
             lang.of("Key:", "Anahtar:"),
             escape(manual),
             form(
                 frame,
                 paths::TWO_FACTOR_VERIFY,
-                &code_field(lang),
+                &[present(), code_field(lang)].concat(),
                 lang.of("Switch 2FA on", "2FA'yı aç"),
             ),
+            lang.of(
+                "Not your key, or lost it? Start again: a new key replaces this one.",
+                "Anahtar senin değil mi, ya da kaybettin mi? Yeniden başla: yeni bir anahtar bunun yerine geçer.",
+            ),
+            setup(lang.of("Start again with a new key", "Yeni bir anahtarla yeniden başla")),
             uri = escape(uri),
         ),
         Shown::On => format!(
@@ -245,15 +300,18 @@ pub(super) async fn start(
     let started =
         to_its_end(async move { changing.gateway.start_two_factor(account, sealed).await }).await;
     if started.is_ok() {
+        state.totp_setups().started(account, &visit.session.csrf);
         tracing::info!(account_id = account.0, "2fa setup started in the panel");
     }
     let notice = started.map_or_else(Notice::Failed, |()| Notice::TwoFactorStarted);
     Ok(visit.back(&state, paths::SECURITY, notice))
 }
 
-/// The first code of the pending secret: 2FA on, and the account's game sessions end.
+/// The account password again (K423 (2)) and the first code of the pending secret: 2FA on, and the account's
+/// game sessions end.
 pub(super) async fn verify(
     State(state): Shared,
+    peer: Peer,
     headers: HeaderMap,
     form: Posted<CodeForm>,
 ) -> Result<Response, Away> {
@@ -271,6 +329,10 @@ pub(super) async fn verify(
     if state.totp_codes().has_to_wait(account, now) {
         return back(Notice::TwoFactorCodeWait);
     }
+    // K423 (2): switching on asks the account password again.
+    if let Err(notice) = proven(&state, &visit, peer, &form.present).await {
+        return back(notice);
+    }
     let pending = match state.gateway.two_factor(account).await {
         Ok(TwoFactor::Pending(pending)) => pending,
         Ok(TwoFactor::Off | TwoFactor::Enabled(_)) => {
@@ -278,6 +340,11 @@ pub(super) async fn verify(
         }
         Err(failure) => return back(Notice::Failed(failure)),
     };
+    // r2-gm-auth-2: only the session that started the setup switches its key on.
+    let is_mine = state.totp_setups().is_of(account, &visit.session.csrf);
+    if !is_mine {
+        return back(Notice::Failed(super::PanelFailure::TwoFactorChanged));
+    }
     let Some(secret) = totp::open(&key, &pending) else {
         return back(Notice::Failed(super::PanelFailure::TwoFactorChanged));
     };
@@ -298,6 +365,7 @@ pub(super) async fn verify(
     })
     .await;
     if enabled.is_ok() {
+        state.totp_setups().done(account);
         tracing::info!(account_id = account.0, "2fa switched on in the panel");
     }
     back(enabled.map_or_else(Notice::Failed, |()| Notice::TwoFactorEnabled))

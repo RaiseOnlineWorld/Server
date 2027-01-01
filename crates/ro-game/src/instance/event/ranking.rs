@@ -59,6 +59,13 @@ impl Instance {
         &self.events.rankings.kingdoms
     }
 
+    /// [`Self::kingdom_board`], shared: what a pass holds while it changes the players.
+    pub(in crate::instance) fn shared_kingdom_board(
+        &self,
+    ) -> std::sync::Arc<crate::world::ranking::kingdom::KingdomBoard> {
+        std::sync::Arc::clone(&self.events.rankings.kingdoms)
+    }
+
     /// Reports the kingdom's tax of a committed purchase from an NPC (WP-2.2); without a service it is lost (gold may
     /// go missing, never appear).
     pub(in crate::instance) fn report_kingdom_tax(&self, nation: Nation, tax: ro_util::Gold) {

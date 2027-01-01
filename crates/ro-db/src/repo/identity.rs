@@ -169,7 +169,7 @@ pub(super) fn change_pg(
             lock_account(&mut tx, *account).await?;
             left = leave_clans(&mut tx, *account, at).await?;
         }
-        let mut changed = change_in(&mut tx, &change).await?;
+        let mut changed = change_in(&mut tx, &change, at).await?;
         for identity in &mut changed {
             identity.left_clan = left
                 .iter()
@@ -365,10 +365,11 @@ async fn leave_skill_tree(
 }
 
 /// [`IdentityChange`] in the caller's transaction (a GM's own one, or the item transaction of a paid
-/// change, Phase 4 Task 34).
+/// change, Phase 4 Task 34); `at` is the change's time, which a nation change stamps on the account.
 pub(super) async fn change_in(
     tx: &mut sqlx::PgConnection,
     change: &IdentityChange,
+    at: Timestamp,
 ) -> Result<Vec<CharacterIdentity>, IdentityError> {
     Ok(match change {
         IdentityChange::Character {
@@ -452,7 +453,7 @@ pub(super) async fn change_in(
             .execute(&mut *tx)
             .await?;
             // The 72 hours of the election and the 5 days of the season count from here (K412 (5)).
-            super::kingdom::account_nation_changed(&mut *tx, account.0).await?;
+            super::kingdom::account_nation_changed(&mut *tx, account.0, at).await?;
             // The deferred keys are checked here, inside the transaction, so a refusal is this
             // change's and not a later commit's.
             sqlx::query(CHECK_KEYS).execute(&mut *tx).await?;

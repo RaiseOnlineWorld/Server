@@ -281,7 +281,7 @@ fn waves_begin_with_the_first_player_in_the_arena_and_an_empty_one_goes_on() {
         run: ro_db::EventRoomRunId(5),
         key: ROOM,
         event: ro_util::EventId(-1),
-        room_type: None,
+        room_type: ro_protocol::enums::RoomType::Event,
         team: None,
         home: ro_game::world::HomePlace {
             zone: ZONE,

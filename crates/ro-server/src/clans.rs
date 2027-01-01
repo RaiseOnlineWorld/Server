@@ -10,7 +10,7 @@ use ro_db::clan::{
     Balances, ClanAuthority, ClanCurrency, ClanLogEvent, ClanLogRow, ClanMemberRow, ClanRepo,
     ClanState, Recruitment,
 };
-use ro_db::{CharacterRepo, CharacterRow};
+use ro_db::{CharacterRepo, CharacterRow, DbError};
 use ro_game::moderation::punishment::Forbidden;
 use ro_game::social::clan::premium::has_premium;
 use ro_game::social::clan::{ClanDraft, ClanNews, ClanQuery, MemberRef, Newcomer, NewsKind};
@@ -18,7 +18,7 @@ use ro_game::social::{ClanAnswer, ClanCommand, ClanHandle, SocialInput, SocialRe
 use ro_game::world::WorldHandle;
 use ro_protocol::enums::EExternalBonusTypes;
 use ro_social::{
-    ApplicationView, BankLog, BankLogRow, BankMove, CapeShelf, ClanAct, ClanAmounts,
+    ApplicationView, BankHeader, BankLog, BankLogRow, BankMove, CapeShelf, ClanAct, ClanAmounts,
     ClanMemberView, ClanMoney, ClanRole, ClanSearch, ClanService, ClanSockets, ClanView, ClanYard,
 };
 use ro_util::{CharacterId, ClanId, ItemId};
@@ -145,29 +145,15 @@ impl<R: CharacterRepo + 'static, C: ClanRepo + 'static> ClanDesk<R, C> {
         }
     }
 
-    /// The Clan Bank log window's view of the clan of `by` (P11-034): the coins, the Clan Premium and the newest
-    /// moves of `filter`, read from the diary (`ItemDeposited`, `ItemWithdrawn`, `CoinsDeposited`,
-    /// `CoinsWithdrawn`). Every member sees it (`guessed`: who may open the window is not read).
+    /// The Clan Bank log window's moves of the clan of `by` (P11-034): the newest moves of `filter`, read from the
+    /// diary (`ItemDeposited`, `ItemWithdrawn`, `CoinsDeposited`, `CoinsWithdrawn`). Every member sees it (`guessed`:
+    /// who may open the window is not read).
     async fn read_bank_log(&self, by: CharacterId, filter: Option<BankMove>) -> Option<BankLog> {
         let state = self.state(by, ClanCommand::Own).await?;
-        let mut moves = Vec::new();
-        let mut before = None;
-        for _ in 0..BANK_LOG_PAGES {
-            let page = match self.diaries.log(state.clan.id, before, DIARY_ROWS).await {
-                Ok(page) => page,
-                Err(error) => {
-                    tracing::warn!(target: subsystem::SOCIAL, %error, "clan bank log not read");
-                    break;
-                }
-            };
-            let is_last = usize::try_from(DIARY_ROWS).is_ok_and(|full| page.len() < full);
-            before = page.last().map(|row| row.id);
-            let room = BANK_LOG_ROWS.saturating_sub(moves.len());
-            moves.extend(bank_moves(page, filter, room));
-            if is_last || moves.len() >= BANK_LOG_ROWS {
-                break;
-            }
-        }
+        let clan = state.clan.id;
+        let diaries: &C = &self.diaries;
+        let moves =
+            bank_log_moves(filter, move |before| diaries.log(clan, before, DIARY_ROWS)).await?;
         let mut names: HashMap<CharacterId, String> = state
             .members
             .iter()
@@ -199,12 +185,18 @@ impl<R: CharacterRepo + 'static, C: ClanRepo + 'static> ClanDesk<R, C> {
             .zip(who)
             .filter_map(|(row, name)| bank_row(row, name, item_name))
             .collect();
+        Some(BankLog { rows })
+    }
+
+    /// The Clan Bank log window's header of the clan of `by` (social-desks-2): the coins and the Clan Premium, from
+    /// the clan's state in memory alone; no diary and no character is read (K171). Every member sees it, as the moves.
+    async fn read_bank_header(&self, by: CharacterId) -> Option<BankHeader> {
+        let state = self.state(by, ClanCommand::Own).await?;
         let at = Timestamp::from_millisecond(self.look.clock.unix_millis())
             .unwrap_or(Timestamp::UNIX_EPOCH);
-        Some(BankLog {
+        Some(BankHeader {
             coins: state.clan.balances.bank_gold,
             is_premium: has_premium(&state, at),
-            rows,
         })
     }
 
@@ -484,6 +476,11 @@ impl<R: CharacterRepo + 'static, C: ClanRepo + 'static> ClanService for ClanDesk
         Box::pin(async move { desk.read_bank_log(CharacterId(character), filter).await })
     }
 
+    fn bank_header(&self, character: i64) -> BoxFuture<'static, Option<BankHeader>> {
+        let desk = self.clone();
+        Box::pin(async move { desk.read_bank_header(CharacterId(character)).await })
+    }
+
     fn act(&self, character: i64, act: ClanAct) -> BoxFuture<'static, bool> {
         let desk = self.clone();
         Box::pin(async move { desk.carry_out(CharacterId(character), act).await })
@@ -524,6 +521,35 @@ const fn bank_move(event: ClanLogEvent) -> Option<BankMove> {
         ClanLogEvent::ItemWithdrawn | ClanLogEvent::CoinsWithdrawn => Some(BankMove::Take),
         _ => None,
     }
+}
+
+/// The newest moves of `filter` in a clan's diary, [`BANK_LOG_ROWS`] at the most, read through `page` (the
+/// [`DIARY_ROWS`] entries below an entry, the newest first), [`BANK_LOG_PAGES`] pages at the most. `None` when a page
+/// cannot be read (social-desks-3): the window then gets no answer, never a success that looks empty or cut short.
+async fn bank_log_moves<P, F>(filter: Option<BankMove>, mut page: P) -> Option<Vec<ClanLogRow>>
+where
+    P: FnMut(Option<i64>) -> F,
+    F: Future<Output = Result<Vec<ClanLogRow>, DbError>>,
+{
+    let mut moves = Vec::new();
+    let mut before = None;
+    for _ in 0..BANK_LOG_PAGES {
+        let rows = match page(before).await {
+            Ok(rows) => rows,
+            Err(error) => {
+                tracing::warn!(target: subsystem::SOCIAL, %error, "clan bank log not read");
+                return None;
+            }
+        };
+        let is_last = usize::try_from(DIARY_ROWS).is_ok_and(|full| rows.len() < full);
+        before = rows.last().map(|row| row.id);
+        let room = BANK_LOG_ROWS.saturating_sub(moves.len());
+        moves.extend(bank_moves(rows, filter, room));
+        if is_last || moves.len() >= BANK_LOG_ROWS {
+            break;
+        }
+    }
+    Some(moves)
 }
 
 /// The moves of the Clan Bank among `rows` that `filter` keeps (every move when `None`), `room` at the most, in
@@ -750,6 +776,38 @@ mod tests {
 
     fn ids(rows: &[ClanLogRow]) -> Vec<i64> {
         rows.iter().map(|row| row.id).collect()
+    }
+
+    /// social-desks-3: a diary page that cannot be read gives no Clan Bank log, never one that looks empty or cut
+    /// short: the window then gets no answer instead of a success without the bank's history.
+    #[tokio::test]
+    async fn a_diary_that_cannot_be_read_gives_no_bank_log() {
+        type Page = Result<Vec<ClanLogRow>, DbError>;
+        let down = || DbError::Connect("the test database is down".to_owned());
+        let first_fails = bank_log_moves(None, |_| std::future::ready::<Page>(Err(down()))).await;
+        assert_eq!(first_fails, None, "the first page fails");
+        let full_page: Vec<ClanLogRow> = (1..=DIARY_ROWS)
+            .rev()
+            .map(|id| entry(id, ClanLogEvent::Joined, None, 0))
+            .collect();
+        let mut pages = 0;
+        let later_fails = bank_log_moves(None, |_| {
+            pages += 1;
+            std::future::ready::<Page>(if pages == 1 {
+                Ok(full_page.clone())
+            } else {
+                Err(down())
+            })
+        })
+        .await;
+        assert_eq!(later_fails, None, "a later page fails");
+        assert_eq!(pages, 2, "vacuum guard: the second page was asked");
+        let read = bank_log_moves(None, |_| std::future::ready::<Page>(Ok(diary()))).await;
+        assert_eq!(
+            read.as_deref().map(ids),
+            Some(vec![6, 4, 2, 1]),
+            "vacuum guard: a readable diary gives its moves"
+        );
     }
 
     #[test]

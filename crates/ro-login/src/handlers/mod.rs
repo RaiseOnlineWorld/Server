@@ -99,7 +99,8 @@ pub(crate) fn peer_ip(peer: &Peer) -> Option<IpAddr> {
 }
 
 /// [`authenticate_session`] of a session that is open: one whose login still waits for its 2FA code
-/// ([`crate::two_factor`], K414 (4)) is "please log in" until `/security` took the code.
+/// ([`crate::two_factor`], K414 (4)) is "please log in" until `/security` took the code (World does not know it
+/// either: it only holds it, r2-gm-auth-1).
 pub(crate) async fn authenticate(
     state: &Inner,
     headers: &HeaderMap,
@@ -116,27 +117,60 @@ pub(crate) async fn authenticate(
     Ok(auth)
 }
 
-/// Checks the `Authorization` header: a session token (the raw JWT, no `Bearer`, catalog
-/// `endpoints.toml` header note) with a valid signature and expiry, whose session World still
-/// knows for the same account. Anything else is "please log in". World also compares `from`, the request's
-/// address, with the login's when the session is a GM's (P9-288). A session that waits for its 2FA code passes
-/// here: `/security` and `/logout` take it.
-pub(crate) async fn authenticate_session(
-    state: &Inner,
-    headers: &HeaderMap,
-    from: Option<IpAddr>,
-) -> Result<Authenticated, Refusal> {
+/// The claims of the `Authorization` header: a session token (the raw JWT, no `Bearer`, catalog `endpoints.toml`
+/// header note) with a valid signature and expiry. Anything else is "please log in".
+fn session_claims(state: &Inner, headers: &HeaderMap) -> Result<SessionTokenClaims, Refusal> {
     let token = headers
         .get(header::AUTHORIZATION)
         .filter(|value| value.len() <= AUTHORIZATION_LIMIT_BYTES)
         .and_then(|value| value.to_str().ok())
         .ok_or(Refusal::NOT_LOGGED_IN)?;
-    let claims: SessionTokenClaims = state.keys.verify(token, state.now_s()).map_err(|error| {
+    state.keys.verify(token, state.now_s()).map_err(|error| {
         if let Some(repeats) = state.refusal_line("session_token") {
             tracing::info!(%error, repeats, "session token refused");
         }
         Refusal::NOT_LOGGED_IN
-    })?;
+    })
+}
+
+/// The request's login that waits for its 2FA code ([`crate::two_factor`], K414 (4)), which only `/security` and
+/// `/logout` take. World holds its session and names nobody for it (r2-gm-auth-1), so the token this process
+/// signed and the gate's entry vouch for it. `Ok(None)` when the token is valid but its login waits for no code (it
+/// may be a live session: [`authenticate_session`]); an invalid token is "please log in".
+pub(crate) fn waiting_session(
+    state: &Inner,
+    headers: &HeaderMap,
+) -> Result<Option<Authenticated>, Refusal> {
+    let claims = session_claims(state, headers)?;
+    let session = SessionKey::new(claims.session_key.clone());
+    let Some(account) = state.two_factor.account_of(session.as_str()) else {
+        return Ok(None);
+    };
+    if account.0 != i64::from(claims.user_id) {
+        tracing::warn!(
+            account_id = account.0,
+            token_user_id = claims.user_id,
+            "session token names another account than its waiting login"
+        );
+        return Err(Refusal::NOT_LOGGED_IN);
+    }
+    Ok(Some(Authenticated {
+        account,
+        session,
+        claims,
+    }))
+}
+
+/// Checks the `Authorization` header ([`session_claims`]): a valid session token whose session World still knows,
+/// live, for the same account. Anything else is "please log in". World also compares `from`, the request's
+/// address, with the login's when the session is a GM's (P9-288). A login that waits for its 2FA code has no live
+/// session yet ([`waiting_session`]).
+pub(crate) async fn authenticate_session(
+    state: &Inner,
+    headers: &HeaderMap,
+    from: Option<IpAddr>,
+) -> Result<Authenticated, Refusal> {
+    let claims = session_claims(state, headers)?;
     let session = SessionKey::new(claims.session_key.clone());
     let account = match from {
         Some(from) => state.gateway.session_from(&session, from).await,

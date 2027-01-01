@@ -8,8 +8,10 @@
 //! periodically." and no reward. The record that carries that text to the client is not known
 //! (R-PROTO-1): the refusal is logged, nothing is sent (gap G-P3-93). The attacker's whole party shares the
 //! kill, whatever the distance ([`party_share`], WP-5.5; the user's decision K413 (6), over the 100 m of F 22130
-//! and the body's 60 m of the victim); the four kill counters the body raises have no reflected name and are not
-//! built.
+//! and the body's 60 m of the victim). `guessed` and open to the user (review r2-decisions-3): only the living members
+//! in the killer's own instance share it and count for the divisor; a member in another channel or zone, or a dead
+//! one, gets nothing (`Instance::kill_sharers`, `docs/phase-11/guessed-values-forum-world.md`). The four kill
+//! counters the body raises have no reflected name and are not built.
 //!
 //! **The reward** (the body is stripped): the zone's PvP columns of Rise's data
 //! (`content.zone_definition`, verified meanings): the killer gains `loyalty_source`, the victim's

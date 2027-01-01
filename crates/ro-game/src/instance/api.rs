@@ -494,6 +494,29 @@ impl Instance {
         }
     }
 
+    /// Puts player `id` in the state of a zone transfer to `zone` that World issued now, arriving at `arrival`: it
+    /// leaves once `TeleportUserSucces` had its time (the tests of review instance-1).
+    #[doc(hidden)]
+    pub fn hold_issued_transfer(
+        &mut self,
+        id: PlayerId,
+        zone: ro_util::ZoneId,
+        arrival: glam::Vec3,
+    ) {
+        let now = self.tick_at;
+        if let Some(placed) = self.players.get_mut(id) {
+            placed.transfer = Some(super::player_record::PendingTransfer {
+                zone,
+                kind: crate::world::TransferKind::Zone,
+                arrival: Some(arrival),
+                requested_at: now,
+                issued: Some((crate::world::ChannelNo::FIRST, now)),
+                cost: ro_util::Gold(0),
+                is_gm_order: false,
+            });
+        }
+    }
+
     #[doc(hidden)]
     pub fn player_mut(&mut self, id: PlayerId) -> Option<&mut Player> {
         self.players.get_mut(id).map(|p| &mut p.player)
@@ -583,6 +606,20 @@ impl Instance {
             let _ = reply.send(crate::gm::GmReply::NotHere);
         }
         removed.save_alive_after_the_room(reason);
+        let mut destination = removed.transfer.and_then(|t| t.destination());
+        // K411 (12) and (13) (review instance-1): a player whose nation changed leaves the old nation's map and its
+        // login session ends however it leaves before `NATION_CHANGE_SESSION_END`, a logout, a lost connection or a
+        // zone change too. A newer login that replaced the stay keeps its own session.
+        let ends_session = reason == LeaveReason::Kicked
+            || (removed.nation_left.is_some() && reason != LeaveReason::Replaced);
+        if let Some(left) = removed.nation_left {
+            super::character_service::leave_old_nation_map(
+                &self.session.content,
+                &mut removed.player,
+                left.from,
+                &mut destination,
+            );
+        }
         self.serials.leave(id, &removed.player.inventory);
         // Its pick-ups still waiting for their answers are settled when the answers arrive.
         self.keep_pending_pick_ups(&mut removed);
@@ -590,7 +627,8 @@ impl Instance {
         self.drop_shop_purchases(character);
         self.party_player_left(&removed.player, reason);
         self.drop_recovery_claims(character);
-        self.events.note_leave(character, reason);
+        self.events
+            .note_leave(character, reason, removed.player.loyalty);
         self.left_the_war(character, removed.player.clan.as_ref().map(|tag| tag.id));
         self.left_five_clan(character, removed.player.clan.as_ref().map(|tag| tag.id));
         self.left_sevenfold(character);
@@ -607,7 +645,7 @@ impl Instance {
         let Some(mut conn) = removed.conn else {
             return;
         };
-        if reason == LeaveReason::Kicked {
+        if ends_session {
             // World ends the login session, and with it the side-service sockets (Phase 8 Task 19). Told
             // now, before the leave report (it waits for the final save) and before this tick's replicate
             // phase closes the zone links (`world::session_end`).
@@ -616,6 +654,9 @@ impl Instance {
         // An open captcha goes with the player to its next entry and is not noted as failed (G-P8-60).
         let owed = self.take_open_captcha(id).or(removed.captcha_owed);
         conn.leave.captcha_owed(owed);
+        // The count of the gathering captcha goes on in the next stay (F 17072, review r2-client-input-2).
+        conn.leave
+            .gathered_counted(removed.gathering.gathered_since_captcha);
         if let Some(mut session) = conn.udp.take() {
             // A session the server ends on purpose tells the client why before the link closes, as the
             // official server does at a zone or channel change and a logout (P9-509); not to a client already
@@ -658,7 +699,7 @@ impl Instance {
             reason,
             leave: conn.leave,
             joined_at: conn.joined_at,
-            destination: removed.transfer.and_then(|t| t.destination()),
+            destination,
         });
     }
 

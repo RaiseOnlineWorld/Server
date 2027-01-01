@@ -57,7 +57,7 @@ use super::account::{AccountRepo, AccountRow, CreateAccountError, valid_login_na
 use super::character::{
     CharacterEntry, CharacterItem, CharacterRepo, CharacterRow, CharacterShortcut,
     CharacterSnapshot, CreateCharacterError, EQUIPMENT_CONTAINER, EquippedItemRow, ItemRune,
-    NewCharacter, SLOT_COUNT, StartItem, StartShortcut, validate_new,
+    NewCharacter, SLOT_COUNT, StartItem, StartShortcut, StayExit, validate_new,
 };
 use super::economy_log::EconomyLogRow;
 use super::premium::{AccountPremium, AccountPremiumSave};
@@ -785,6 +785,36 @@ impl CharacterRepo for MemCharacterRepo {
                 }
                 None => Err(DbError::NoSuchRow("character")),
             }
+        };
+        std::future::ready(result)
+    }
+
+    fn end_detached_stay(
+        &self,
+        character: CharacterId,
+        points: &crate::repo::points::PointDelta,
+        exit: Option<&StayExit>,
+    ) -> impl Future<Output = Result<(), DbError>> + Send {
+        let mut state = locked(&self.state);
+        let row = state
+            .rows
+            .iter_mut()
+            .find(|(row, deleted)| !*deleted && row.id == character);
+        let result = match row {
+            Some((row, _)) => {
+                if !points.is_empty() {
+                    add_points(row, points);
+                }
+                if let Some(exit) = exit {
+                    row.zone_id = exit.zone_id;
+                    row.channel = exit.channel;
+                    if let Some(position) = exit.position {
+                        row.position = position.as_ivec3();
+                    }
+                }
+                Ok(())
+            }
+            None => Err(DbError::NoSuchRow("character")),
         };
         std::future::ready(result)
     }

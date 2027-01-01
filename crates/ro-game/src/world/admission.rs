@@ -88,6 +88,9 @@ pub(crate) struct LeaveReport {
     /// The upgrade attempts since the last solved upgrade captcha, if the stay counted one or solved
     /// it (K324, [`crate::upgrade::tally`]).
     pub(super) upgrades: Option<u32>,
+    /// The materials gathered since the last gathering captcha when the stay ended (official guide F 17072);
+    /// `None` = not known. Carried past the stay like the upgrades (review r2-client-input-2).
+    pub(super) gathered: Option<u32>,
     /// The captcha the player still owes at the end of the stay: one that was open when it left, or one owed
     /// from before and not yet asked again (G-P8-60). `None`: none.
     pub(super) captcha: Option<ECaptchaType>,
@@ -121,6 +124,7 @@ impl Drop for LeaveGuard {
                 premium_switch: None,
                 job_change: None,
                 upgrades: None,
+                gathered: None,
                 captcha: self.captcha,
                 ledger: self.ledger.take(),
             }));
@@ -197,6 +201,9 @@ pub struct TcpAdmission {
     /// The character's upgrade attempts since its last solved upgrade captcha, as this server keeps
     /// them (K324, [`crate::upgrade::tally`]).
     pub upgrades_counted: u32,
+    /// The materials the character gathered since its last gathering captcha, as this server keeps them
+    /// (official guide F 17072; review r2-client-input-2).
+    pub gathered_counted: u32,
     /// When the character last changed the channel in its login session (Phase 5 Task 15b).
     pub last_channel_change: Option<Instant>,
     /// The captcha the character owes from an earlier stay: open when it left (G-P8-60). The instance asks it
@@ -242,6 +249,7 @@ impl TcpAdmission {
             last_premium_switch,
             last_job_change,
             upgrades_counted,
+            gathered_counted,
             last_channel_change,
             captcha_owed,
             mut guard,
@@ -256,6 +264,7 @@ impl TcpAdmission {
             premium_switch: None,
             job_change: None,
             upgrades: None,
+            gathered: None,
             captcha: captcha_owed,
             ledger: guard.ledger.take().unwrap_or_default(),
         };
@@ -290,6 +299,7 @@ impl TcpAdmission {
             last_premium_switch,
             last_job_change,
             upgrades_counted,
+            gathered_counted,
             last_channel_change,
             captcha_owed,
             leave,
@@ -362,6 +372,9 @@ pub struct HandedOver {
     /// The character's upgrade attempts since its last solved upgrade captcha, as this server keeps
     /// them (K324, [`crate::upgrade::tally`]).
     pub upgrades_counted: u32,
+    /// The materials the character gathered since its last gathering captcha, as this server keeps them
+    /// (official guide F 17072; review r2-client-input-2).
+    pub gathered_counted: u32,
     /// When the character last changed the channel in its login session (Phase 5 Task 15b).
     pub last_channel_change: Option<Instant>,
     /// The captcha the character owes from an earlier stay: open when it left (G-P8-60). The instance asks it
@@ -397,6 +410,9 @@ pub struct LeaveReporter {
     /// The upgrade attempts since the last solved upgrade captcha, if the stay counted one or solved it
     /// (K324).
     pub(super) upgrades: Option<u32>,
+    /// The materials gathered since the last gathering captcha when the stay ended (official guide F 17072);
+    /// `None` = not known. Carried past the stay like the upgrades (review r2-client-input-2).
+    pub(super) gathered: Option<u32>,
     /// The captcha the player owes when the stay ends (G-P8-60): set by the instance at the leave.
     pub(super) captcha: Option<ECaptchaType>,
     /// What counts against the account (Phase 8 Task 19): it lies here so that it goes back to World
@@ -449,6 +465,12 @@ impl LeaveReporter {
         self.upgrades = Some(count);
     }
 
+    /// The character's materials gathered since its last gathering captcha are `count` as the stay ends, carried to
+    /// World, which keeps them past the stay (official guide F 17072; review r2-client-input-2).
+    pub(crate) fn gathered_counted(&mut self, count: u32) {
+        self.gathered = Some(count);
+    }
+
     /// The captcha the player owes as it leaves (G-P8-60), carried to World, which asks it again at the next entry
     /// of the character: after a channel change, a zone change or a new login. `None`: none is owed.
     pub(crate) fn captcha_owed(&mut self, kind: Option<ECaptchaType>) {
@@ -483,6 +505,7 @@ impl LeaveReporter {
             premium_switch: self.premium_switch,
             job_change: self.job_change,
             upgrades: self.upgrades,
+            gathered: self.gathered,
             captcha: self.captcha,
             ledger: Some(std::mem::take(&mut self.ledger)),
         }));
@@ -512,6 +535,7 @@ impl Drop for LeaveReporter {
             premium_switch: self.premium_switch,
             job_change: self.job_change,
             upgrades: self.upgrades,
+            gathered: self.gathered,
             captcha: self.captcha,
             ledger: Some(std::mem::take(&mut self.ledger)),
         };

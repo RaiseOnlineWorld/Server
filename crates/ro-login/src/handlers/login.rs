@@ -17,9 +17,9 @@
 //! A password that the account web panel changes while a login checks the old one ends that login too
 //! ([`crate::password_changes`]).
 //!
-//! **2FA** (K414 (4), [`crate::two_factor`]): for an account with 2FA on the answer has `redirect: "security"` and
-//! the session stays closed until `/security` took the current code; the token and the session key are the ones
-//! the client keeps.
+//! **2FA** (K414 (4), [`crate::two_factor`]): for an account with 2FA on the answer has `redirect: "security"`, and
+//! World only holds the session until `/security` took the current code (r2-gm-auth-1): it names nobody at any door
+//! and replaces no session of the account before that. The token and the session key are the ones the client keeps.
 
 use std::net::{IpAddr, SocketAddr};
 use std::time::Duration;
@@ -43,6 +43,7 @@ use crate::jwt::{PreLoginTicketClaims, SessionTokenClaims};
 use crate::places::count_refused;
 use crate::state::{Inner, LoginState};
 use crate::throttle::{Attempt, SLOWED_ANSWER, Throttled};
+use crate::two_factor::GateFull;
 
 /// `game.account.status` of an account that may log in (`account_status_check`: `active` or
 /// `closed`).
@@ -180,30 +181,33 @@ async fn login(
         tracing::error!(account_id = account.id.0, %error, "last login time not stored");
         return Err(Refusal::SERVER_ERROR);
     }
-    let session = inner
-        .gateway
-        .open_session_from(&account, peer.ip())
-        .await
-        .map_err(|error| match error {
-            // Only who knows the password learns of it.
-            GatewayError::Punished => {
-                tracing::info!(
-                    account_id = account.id.0,
-                    reason = "banned",
-                    "login refused"
-                );
-                Refusal::PUNISHED
+    // K414 (4): an account with 2FA on gets a session World holds until `/security` took its code.
+    let awaits_code = asks_code(inner, &account).await?;
+    let opened = if awaits_code {
+        inner.gateway.hold_session_from(&account, peer.ip()).await
+    } else {
+        inner.gateway.open_session_from(&account, peer.ip()).await
+    };
+    let session = opened.map_err(|error| match error {
+        // Only who knows the password learns of it.
+        GatewayError::Punished => {
+            tracing::info!(
+                account_id = account.id.0,
+                reason = "banned",
+                "login refused"
+            );
+            Refusal::PUNISHED
+        }
+        error => {
+            if let Some(repeats) = inner.refusal_line("session_not_opened") {
+                tracing::error!(account_id = account.id.0, %error, repeats, "session not opened");
             }
-            error => {
-                if let Some(repeats) = inner.refusal_line("session_not_opened") {
-                    tracing::error!(account_id = account.id.0, %error, repeats, "session not opened");
-                }
-                match error {
-                    GatewayError::Unavailable => Refusal::SERVER_ERROR,
-                    _ => Refusal::CREDENTIALS,
-                }
+            match error {
+                GatewayError::Unavailable => Refusal::SERVER_ERROR,
+                _ => Refusal::CREDENTIALS,
             }
-        })?;
+        }
+    })?;
     if inner.password_changes.since(account.id, started) {
         // The panel ended the account's sessions before this one was there.
         if let Err(error) = inner.gateway.logout(&session).await {
@@ -216,8 +220,9 @@ async fn login(
         );
         return Err(refused("password_changed", Refusal::CREDENTIALS));
     }
-    // K414 (4): an account with 2FA on keeps its session closed until `/security` took its code.
-    let asks_code = asks_code(inner, &account, &session).await?;
+    if awaits_code {
+        wait_for_code(inner, &account, &session).await?;
+    }
     // The account's history: the login with its shortened address (K300 (3)).
     inner.gateway.logged_in(account.id, peer.ip()).await;
     let iat = inner.now_s();
@@ -255,7 +260,7 @@ async fn login(
         Refusal::SERVER_ERROR
     })?;
     let (token2, token3) = inner.token_pair();
-    let (redirect, message) = if asks_code {
+    let (redirect, message) = if awaits_code {
         tracing::info!(
             account_id = account.id.0,
             "login accepted, waits for its 2fa code"
@@ -284,41 +289,68 @@ async fn login(
     })
 }
 
-/// Whether the login of `account` asks the 2FA code (K414 (4)); if so its `session` is closed until `/security`
-/// took the code. A state that cannot be read, or no room to wait, ends the session: never a login without its code.
-async fn asks_code(
-    inner: &Inner,
-    account: &AccountRow,
-    session: &ro_util::credential::SessionKey,
-) -> Result<bool, Refusal> {
+/// Whether the login of `account` asks the 2FA code (K414 (4)). A state that cannot be read refuses the login
+/// before any session is there: never a login without its code.
+async fn asks_code(inner: &Inner, account: &AccountRow) -> Result<bool, Refusal> {
     let Some(desk) = inner.two_factor.desk() else {
         return Ok(false);
     };
-    let refusal = match desk.is_on(account.id).await {
-        Some(false) => return Ok(false),
-        Some(true) => {
-            let ttl = Duration::from_secs(inner.session_ttl_s);
-            if inner
-                .two_factor
-                .close(session.as_str(), account.id, inner.clock.now(), ttl)
-            {
-                return Ok(true);
-            }
-            log_repeated(inner, "two_factor_full");
-            refused("two_factor_full", Refusal::LOGIN_WAIT)
-        }
+    match desk.is_on(account.id).await {
+        Some(on) => Ok(on),
         None => {
             tracing::error!(
                 account_id = account.id.0,
                 "2fa state of the account not read, login refused"
             );
-            refused("server_error", Refusal::SERVER_ERROR)
+            Err(refused("server_error", Refusal::SERVER_ERROR))
         }
+    }
+}
+
+/// The login of `account`, whose `session` World holds, waits for its code at the gate. Its account's earlier
+/// waiting logins end first ([`end_earlier`]); no room to wait ends the held session and refuses the login, under
+/// the bound that refused it.
+async fn wait_for_code(
+    inner: &Inner,
+    account: &AccountRow,
+    session: &ro_util::credential::SessionKey,
+) -> Result<(), Refusal> {
+    end_earlier(inner, account.id, session).await;
+    let ttl = Duration::from_secs(inner.session_ttl_s);
+    let now = inner.clock.now();
+    let reason = match inner
+        .two_factor
+        .close(session.as_str(), account.id, now, ttl)
+    {
+        Ok(()) => return Ok(()),
+        Err(GateFull::Everyone) => "two_factor_full",
+        Err(GateFull::Account) => "two_factor_account_full",
     };
+    log_repeated(inner, reason);
     if let Err(error) = inner.gateway.logout(session).await {
         tracing::error!(account_id = account.id.0, %error, "session of a refused 2fa login not ended");
     }
-    Err(refusal)
+    Err(refused(reason, Refusal::LOGIN_WAIT))
+}
+
+/// Ends the logins of `account` other than `session` that still wait for their code (auth-web-1, K423 (1)): the
+/// newest login of an account wins, as World keeps one session per account, so the earlier ones do not hold the account's places
+/// at the gate until their tokens expire. A login is forgotten at the gate only once World ended its held session; one
+/// World could not end stays closed and keeps its place (fail closed). Ending one opens nothing: World only held it.
+async fn end_earlier(
+    inner: &Inner,
+    account: ro_util::AccountId,
+    session: &ro_util::credential::SessionKey,
+) {
+    for other in inner.two_factor.others_of(account, session.as_str()) {
+        let other = ro_util::credential::SessionKey::new(other);
+        match inner.gateway.logout(&other).await {
+            Ok(()) => inner.two_factor.open(other.as_str()),
+            Err(error) => {
+                tracing::warn!(account_id = account.0, %error, "earlier 2fa login of the account not ended");
+            }
+        }
+    }
 }
 
 /// The `ip` key: the peer's address and port as the server saw them (K94 P2); an IPv4 peer on a

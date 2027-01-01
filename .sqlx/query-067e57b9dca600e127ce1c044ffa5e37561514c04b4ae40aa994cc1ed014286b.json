@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH closed AS (\n                   UPDATE game.event_run\n                   SET ended_at = GREATEST(started_at, TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond'),\n                       end_reason = $2, state = $3,\n                       updated_at = TIMESTAMPTZ 'epoch' + $4::int8 * INTERVAL '1 microsecond'\n                   WHERE event_run_id = $1 AND ended_at IS NULL\n                   RETURNING event_run_id, event_id, started_at\n               ), passed AS (\n                   SELECT closed.started_at FROM closed\n                   JOIN content.event_definition AS definition ON definition.event_id = closed.event_id\n                   WHERE $5::bool AND definition.run_mode = $6 AND definition.module = ANY($7::text[])\n               ), finished AS (\n                   DELETE FROM game.character_event_ban_by_count\n                   WHERE events_left <= 1 AND given_at <= (SELECT started_at FROM passed)\n               ), counted AS (\n                   UPDATE game.character_event_ban_by_count SET events_left = events_left - 1\n                   WHERE events_left > 1 AND given_at <= (SELECT started_at FROM passed)\n               )\n               SELECT count(*) AS \"closed!\" FROM closed",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "closed!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Int2",
+        "Int8",
+        "Bool",
+        "Text",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "067e57b9dca600e127ce1c044ffa5e37561514c04b4ae40aa994cc1ed014286b"
+}

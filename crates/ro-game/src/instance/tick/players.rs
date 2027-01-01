@@ -159,6 +159,8 @@ impl Instance {
             crate::upgrade::tally::UpgradeTally::counted(handed.upgrades_counted);
         // So is a captcha it left open, asked again once the client has joined (G-P8-60).
         placed.captcha_owed = handed.captcha_owed;
+        // And the count of the gathering captcha (F 17072): a zone change or a new login does not start it again.
+        placed.gathering.gathered_since_captcha = handed.gathered_counted;
         if handed.is_fresh_entry {
             placed.sign_in_pace.entered_fresh();
         }

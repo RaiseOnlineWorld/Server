@@ -18,11 +18,12 @@ use std::sync::atomic::{AtomicI32, Ordering};
 use std::time::Duration;
 
 use jiff::Timestamp;
+use ro_content::Content;
 use ro_db::{
     DbError, EndReason, EnterBatch, EnterError, EnteringCharacter, EntryCharge, EventRoomRunId,
     EventRunId, NewRoomRun, OpenRoomRunError, Release, ReleasedEntry, RoomEnd, RoomOpener,
 };
-use ro_protocol::enums::{EevtRoomStatement, EevtRoomType};
+use ro_protocol::enums::{EevtRoomStatement, RoomType};
 use ro_util::{CharacterId, Clock, EventId, ZoneId};
 use tokio::sync::mpsc;
 use tokio::time::MissedTickBehavior;
@@ -33,7 +34,7 @@ use crate::event::dungeon::port::RosterMember;
 use crate::instance::InstanceInput;
 use crate::reward::tell_parked;
 use crate::world::channels::ChannelRules;
-use crate::world::room::{RoomEntrant, RoomKey, RoomNotice, RoomOpen, RoomRefusal, RoomSeat};
+use crate::world::room::{RoomEntrant, RoomKey, RoomNotice, RoomOpen, RoomRefusal};
 use crate::world::room_moves::wall_time;
 use crate::world::{EndpointId, WorldHandle};
 
@@ -49,8 +50,10 @@ const RETRY_MAX: Duration = Duration::from_secs(10);
 pub struct RoomPlan {
     /// The event.
     pub event: EventId,
-    /// `EEVTRoomType`.
-    pub room_type: Option<EevtRoomType>,
+    /// The `RoomType` of its zone (`zone_definition.room_type`, which the level's room actor sets: Dungeon in the
+    /// dungeons, PartyvsParty in L_8v8Arena; P11-028): what the 0x31 block and `game.character_event_room` carry, as
+    /// `ClientEventStartNotify` does. `RoomType::None` for a zone without a row.
+    pub room_type: RoomType,
     /// The occurrence it belongs to; `None` for a dungeon a player opens.
     pub occurrence: Option<EventRunId>,
     /// The zone.
@@ -69,6 +72,17 @@ pub struct RoomPlan {
     pub away_limit: Option<Duration>,
     /// How long it runs at most.
     pub duration: Option<Duration>,
+}
+
+impl RoomPlan {
+    /// The `RoomType` a room of `zone` carries ([`Self::room_type`]): the zone's `zone_definition.room_type`,
+    /// `RoomType::None` for a zone without a row.
+    pub fn room_type_of(content: &Content, zone: ZoneId) -> RoomType {
+        content
+            .zones
+            .definition(zone)
+            .map_or(RoomType::None, |definition| definition.room_type)
+    }
 }
 
 /// A running instance for a room, and how it is reached.
@@ -118,8 +132,8 @@ pub struct OpenedRoom {
     pub key: RoomKey,
     /// Its event.
     pub event: EventId,
-    /// `EEVTRoomType`.
-    pub room_type: Option<EevtRoomType>,
+    /// The `RoomType` of its zone ([`RoomPlan::room_type`]).
+    pub room_type: RoomType,
 }
 
 /// Why a room was not opened. Nothing of it is left then.
@@ -377,7 +391,7 @@ impl RoomKeeper {
     pub fn batch(&self, room: OpenedRoom, members: &[RoomMember]) -> EnterBatch {
         EnterBatch {
             run: room.run,
-            room_type: i16::from(u8::from(RoomSeat::room_type_of(room.room_type))),
+            room_type: i16::from(u8::from(room.room_type)),
             members: members
                 .iter()
                 .map(|member| EnteringCharacter {

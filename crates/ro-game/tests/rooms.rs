@@ -30,7 +30,7 @@ use ro_game::world::{
     Selection, SessionAccount, TcpAdmission, TransferIssued, TransferKind, TransferRefusal,
     TransferRequest, WorldConfig, WorldDeps, WorldError, WorldHandle, spawn_world_with_rooms,
 };
-use ro_protocol::enums::{EevtRoomType, RoomType};
+use ro_protocol::enums::RoomType;
 use ro_util::credential::SessionKey;
 use ro_util::{CharacterId, Clock, EventId, ManualClock, ZoneId};
 use std::collections::BTreeMap;
@@ -197,7 +197,7 @@ fn start(
 fn dungeon() -> RoomPlan {
     RoomPlan {
         event: EVENT,
-        room_type: Some(EevtRoomType::SoloDungeon),
+        room_type: RoomType::Dungeon,
         occurrence: None,
         zone: ROOM_ZONE,
         level_path: None,
@@ -213,7 +213,7 @@ fn dungeon() -> RoomPlan {
 /// A war event: a lost connection keeps its place for 60 seconds.
 fn war() -> RoomPlan {
     RoomPlan {
-        room_type: Some(EevtRoomType::BloodValley),
+        room_type: RoomType::Event,
         opened_by: RoomOpener::Match,
         away_limit: Some(Duration::from_secs(60)),
         ..dungeon()

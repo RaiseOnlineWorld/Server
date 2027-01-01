@@ -176,6 +176,77 @@ async fn a_player_put_out_of_the_war_room_goes_home() {
     assert_eq!(left(&mut heard), [(7, true, false)]);
 }
 
+/// Review event-3: the director tells every instance the clans the castle war takes no part of any more; their players
+/// with a seat go home from the war's room as ones put out. Vacuum guard: the word about another clan moves nobody.
+#[tokio::test]
+async fn the_players_of_a_clan_the_war_put_out_go_home() {
+    let mut s = scene(
+        Script::default(),
+        true,
+        festival(None, RunMemory::default()),
+    )
+    .await;
+    let viewer = s.h.viewer;
+    let character = s.h.character;
+    let player = s.h.instance.player_mut(viewer).unwrap();
+    player.clan = Some(Arc::new(ro_game::social::ClanTag {
+        id: WOLVES,
+        name: "Wolves".to_owned(),
+        authority: ro_db::clan::ClanAuthority::Leader,
+        grade: 1,
+        cape: None,
+        alliance: None,
+        bonuses: Vec::new(),
+    }));
+    player.ranks.knights = 1;
+    let (service, mut heard) = EventReporter::channel();
+    s.h.input(InstanceInput::Event(EventInput::Connect(service)));
+    // The viewer's seat requests, and its leaves as (room, is inside, counts).
+    let reports =
+        |heard: &mut mpsc::UnboundedReceiver<EventReport>| -> (usize, Vec<(i64, bool, bool)>) {
+            let mut seats = 0;
+            let mut left = Vec::new();
+            while let Ok(report) = heard.try_recv() {
+                match report {
+                    EventReport::WarEntry { character: who, .. } if who == character => seats += 1,
+                    EventReport::Left {
+                        room,
+                        character: who,
+                        is_inside,
+                        counts,
+                    } if who == character => left.push((room.0, is_inside, counts)),
+                    _ => {}
+                }
+            }
+            (seats, left)
+        };
+    let view = CastleWarView {
+        status: WarStatus {
+            statement: ECastleDefenseWarStatement::Running,
+            next_change: None,
+            holder: None,
+        },
+        owner_clan_name: String::new(),
+        zone: Some(here()),
+        level_path: Some(empty_setup().level_path),
+        holder_alliance: None,
+    };
+    s.h.input(InstanceInput::Event(EventInput::CastleWar(Some(view))));
+    assert_eq!(
+        reports(&mut heard),
+        (1, Vec::new()),
+        "vacuum guard: seated, inside"
+    );
+    s.h.input(InstanceInput::Event(EventInput::PutOutClans {
+        clans: vec![ClanId(7)],
+    }));
+    assert_eq!(reports(&mut heard), (0, Vec::new()), "another clan");
+    s.h.input(InstanceInput::Event(EventInput::PutOutClans {
+        clans: vec![WOLVES],
+    }));
+    assert_eq!(reports(&mut heard), (0, vec![(7, true, false)]));
+}
+
 /// A running Five Clan fight in this zone, with `bases`.
 fn fight(bases: BTreeMap<u8, ClanId>) -> FiveClanView {
     FiveClanView {

@@ -632,6 +632,18 @@ fn validate_grant(start: &StartGrant) -> Result<(), CreateCharacterError> {
     Ok(())
 }
 
+/// Where a stay detached from the stored character sent the player when it left through a zone transfer
+/// ([`CharacterRepo::end_detached_stay`]): the destination, as the final save of an attached stay writes it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct StayExit {
+    /// The destination zone.
+    pub zone_id: i32,
+    /// Its channel.
+    pub channel: Option<u16>,
+    /// The arrival spot; `None` keeps the stored one.
+    pub position: Option<Vec3>,
+}
+
 pub trait CharacterRepo: Send + Sync {
     /// The living characters of an account, by slot.
     fn list(
@@ -690,6 +702,20 @@ pub trait CharacterRepo: Send + Sync {
     ) -> impl Future<Output = Result<(), DbError>> + Send {
         let _ = (character, points);
         std::future::ready(Err(DbError::NoSuchRow("character")))
+    }
+
+    /// Ends a stay detached from the stored character: adds `points` as [`Self::add_points`] does and, when the stay
+    /// left through a zone transfer, writes `exit` in the same transaction, for the login at the destination loads
+    /// the stored row and finds its zone there (review r2-lifecycle-1). Nothing else of the stay is written. A
+    /// repository that keeps no places writes the points only.
+    fn end_detached_stay(
+        &self,
+        character: CharacterId,
+        points: &super::points::PointDelta,
+        exit: Option<&StayExit>,
+    ) -> impl Future<Output = Result<(), DbError>> + Send {
+        let _ = exit;
+        self.add_points(character, points)
     }
 
     /// Runs a quest job in one transaction ([`super::quest`]); the same job may run twice. A repository
@@ -1659,6 +1685,45 @@ impl CharacterRepo for PgCharacterRepo {
         async move {
             let mut tx = pool.begin().await?;
             super::points::save(&mut tx, character, &points).await?;
+            tx.commit().await.map_err(DbError::commit)?;
+            Ok(())
+        }
+    }
+
+    fn end_detached_stay(
+        &self,
+        character: CharacterId,
+        points: &super::points::PointDelta,
+        exit: Option<&StayExit>,
+    ) -> impl Future<Output = Result<(), DbError>> + Send {
+        let pool = self.pool.clone();
+        let points = *points;
+        let exit = exit.copied();
+        async move {
+            let mut tx = pool.begin().await?;
+            super::points::save(&mut tx, character, &points).await?;
+            if let Some(exit) = exit {
+                let channel = exit
+                    .channel
+                    .map(i16::try_from)
+                    .transpose()
+                    .map_err(|_| DbError::StoredValue("channel"))?;
+                let position = exit.position.map(|at| at.as_ivec3());
+                sqlx::query!(
+                    "UPDATE game.character
+                     SET zone_id = $2, channel = $3, position_x = COALESCE($4, position_x),
+                         position_y = COALESCE($5, position_y), position_z = COALESCE($6, position_z)
+                     WHERE character_id = $1 AND deleted_at IS NULL",
+                    character.0,
+                    exit.zone_id,
+                    channel,
+                    position.map(|at| at.x),
+                    position.map(|at| at.y),
+                    position.map(|at| at.z),
+                )
+                .execute(&mut *tx)
+                .await?;
+            }
             tx.commit().await.map_err(DbError::commit)?;
             Ok(())
         }

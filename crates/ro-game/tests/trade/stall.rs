@@ -735,3 +735,30 @@ async fn registered_player_cannot_use_the_market() {
         "a Crystal Fortress registrant still buys at a stall"
     );
 }
+
+/// Review r2-lifecycle-5 (F 18698, K410 (8)): the market closes for an Inferno Temple registrant from the Join, its own
+/// stall too. A stall opened before the Join closes when the registration arrives, and nothing is sold from it.
+#[tokio::test(flavor = "current_thread", start_paused = true)]
+async fn a_stall_opened_before_the_join_closes_with_the_registration() {
+    let mut t = beside_a_stall().await;
+    let owner = t.partner_player().character;
+    assert!(
+        t.partner_player().is_occupied(),
+        "vacuum guard: its stall is open"
+    );
+    t.look();
+    t.h.input(InstanceInput::Event(EventInput::Registration {
+        character: owner,
+        notice: RegistrationNotice::Registered {
+            event: "Inferno Temple".to_owned(),
+            starts_in: 240,
+            is_squad: false,
+            locks_market: true,
+        },
+    }));
+    t.h.clock.advance(Duration::from_secs(3));
+    t.h.ack();
+    assert!(!t.partner_player().is_occupied(), "its stall is closed");
+    t.buy(0, 1);
+    assert!(t.trade_job().is_none(), "nothing is sold");
+}

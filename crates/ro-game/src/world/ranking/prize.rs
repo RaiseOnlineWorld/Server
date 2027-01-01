@@ -30,6 +30,9 @@ pub const NATION_CHANGE_WITHOUT_PRIZE: SignedDuration = SignedDuration::from_hou
 
 /// The places of `places` that are paid: those whose character did not change the nation in the last `window` before
 /// `season_end`. `changed_at` names when a character's nation last changed; `None` = never, or not known.
+///
+/// A change after `season_end` (the season is closed late, and the game ran on meanwhile) costs the prize as well
+/// (`guessed`): only the last change is stored, so it may hide a change inside the window.
 pub fn with_prize(
     places: &[SeasonPlace],
     season_end: Timestamp,
@@ -42,7 +45,7 @@ pub fn with_prize(
         .filter(|place| {
             let late = changed_at(place.character)
                 .zip(from)
-                .is_some_and(|(at, from)| at >= from && at <= season_end);
+                .is_some_and(|(at, from)| at >= from);
             !late
         })
         .copied()
@@ -199,6 +202,26 @@ mod tests {
             Vec::<CharacterId>::new(),
             "places 1 changed late; 8 and 10 hold place 2"
         );
+    }
+
+    /// A season closed late: a nation change after its end costs the prize too (guessed), because only the last
+    /// change is stored and it may hide one inside the last 5 days.
+    #[test]
+    fn a_nation_change_after_a_late_closed_end_costs_the_prize() {
+        let end = Timestamp::from_second(1_800_000_000).unwrap_or(Timestamp::UNIX_EPOCH);
+        let hours = |n: i64| SignedDuration::from_hours(n);
+        let places = [place(1, 1, 7), place(1, 2, 8)];
+        let changed = |character: CharacterId| match character.0 {
+            7 => end.checked_add(hours(1)).ok(),
+            8 => end.checked_sub(hours(24 * 6)).ok(),
+            _ => None,
+        };
+        assert!(changed(CharacterId(7)).is_some(), "vacuum guard");
+        let paid: Vec<CharacterId> = with_prize(&places, end, NATION_CHANGE_WITHOUT_PRIZE, changed)
+            .iter()
+            .map(|place| place.character)
+            .collect();
+        assert_eq!(paid, [CharacterId(8)]);
     }
 
     #[test]

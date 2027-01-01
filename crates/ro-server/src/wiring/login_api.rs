@@ -132,6 +132,29 @@ impl WorldGateway for LoginGateway {
             .map_err(gateway_error)
     }
 
+    async fn hold_session_from(
+        &self,
+        account: &ro_db::AccountRow,
+        from: std::net::IpAddr,
+    ) -> Result<SessionKey, GatewayError> {
+        self.logins_open()?;
+        self.world
+            .hold_session_from(SessionAccount::from(account), from)
+            .await
+            .map_err(gateway_error)
+    }
+
+    async fn release_session(
+        &self,
+        session: &SessionKey,
+        from: Option<std::net::IpAddr>,
+    ) -> Result<(), GatewayError> {
+        self.world
+            .release_session(session, from)
+            .await
+            .map_err(gateway_error)
+    }
+
     async fn session_from(
         &self,
         session: &SessionKey,

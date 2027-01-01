@@ -1,6 +1,7 @@
 //! The Clan Bank log window (`WBP_ClanBankLog`, P11-034) on the clan socket: `clan-bank {action, filter}` (catalog
 //! `clan_bank`). `logs` is answered with the moves of the bank (`clan_bank_log_reply`), `get` with the window's header
-//! (`clan_bank_info_reply`, `guessed`). The keys are those the window reads (RE `e4d362403`,
+//! (`clan_bank_info_reply`, `guessed`), which is asked for on its own: the moves read the diary, the header only the
+//! clan's state (social-desks-2). The keys are those the window reads (RE `e4d362403`,
 //! `docs/phase-11/re-p11-b19-shapes-corrections.md`); the moves themselves go over the zone.
 //!
 //! Left out of a row, their meaning or values are not read: `text`, `kind` and the row's `is_premium`. A row of
@@ -13,7 +14,7 @@ use socketioxide::extract::SocketRef;
 
 use super::SERVICE;
 use super::seat::ClanSeat;
-use super::service::{BankLog, BankLogRow, BankMove};
+use super::service::{BankHeader, BankLog, BankLogRow, BankMove};
 use crate::sio::{self, SioTap};
 use crate::violation::SocialViolation;
 
@@ -68,20 +69,19 @@ pub(super) async fn on_event(seat: &ClanSeat, tap: &SioTap, socket: &SocketRef, 
     let Some((character, service)) = seat.holder() else {
         return;
     };
-    let filter = match page {
-        Page::Logs(filter) => filter,
-        Page::Get => None,
-    };
-    let Some(log) = service.bank_log(character, filter).await else {
-        return;
-    };
     match page {
-        Page::Logs(_) => {
+        Page::Logs(filter) => {
+            let Some(log) = service.bank_log(character, filter).await else {
+                return;
+            };
             let reply = logs(&log);
             sio::emit(tap, socket, SERVICE, ClanBankLogReply::EVENT, &reply);
         }
         Page::Get => {
-            let reply = header(&log);
+            let Some(shown) = service.bank_header(character).await else {
+                return;
+            };
+            let reply = header(&shown);
             sio::emit(tap, socket, SERVICE, ClanBankInfoReply::EVENT, &reply);
         }
     }
@@ -92,12 +92,12 @@ fn logs(log: &BankLog) -> ClanBankLogReply {
     ClanBankLogReply::new(SUCCESS.to_owned(), String::new(), rows)
 }
 
-fn header(log: &BankLog) -> ClanBankInfoReply {
+fn header(shown: &BankHeader) -> ClanBankInfoReply {
     ClanBankInfoReply::new(
         SUCCESS.to_owned(),
         String::new(),
-        log.coins.to_string(),
-        i32::from(log.is_premium),
+        shown.coins.to_string(),
+        i32::from(shown.is_premium),
     )
 }
 
@@ -151,8 +151,6 @@ mod tests {
     #[test]
     fn a_row_carries_the_keys_the_window_reads_and_no_other() {
         let log = BankLog {
-            coins: 1_500,
-            is_premium: true,
             rows: vec![
                 BankLogRow {
                     kind: BankMove::Put,
@@ -193,7 +191,11 @@ mod tests {
                 "amount": 0, "gold": "700", "type": "take",
             })
         );
-        let header = serde_json::to_value(header(&log)).unwrap();
+        let shown = BankHeader {
+            coins: 1_500,
+            is_premium: true,
+        };
+        let header = serde_json::to_value(header(&shown)).unwrap();
         assert_eq!(
             header,
             json!({

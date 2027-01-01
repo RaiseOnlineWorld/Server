@@ -277,7 +277,7 @@ fn an_event_levels_bar_skill_is_cast_inside_its_room_only() {
         run: ro_db::EventRoomRunId(1),
         key: RoomKey { zone, room: 1 },
         event: RACE,
-        room_type: None,
+        room_type: ro_protocol::enums::RoomType::Event,
         team: None,
         home: HomePlace {
             zone,

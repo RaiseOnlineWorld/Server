@@ -424,6 +424,43 @@ fn the_holders_alliance_is_shown_and_the_winners_is_kept() {
     assert_eq!(events.war_alliance_of(ro_util::ClanId(2)), None);
 }
 
+/// Review event-3: the castle row names clan 1's alliance 1, but clan 1's players come without an ally. Clan 3, of
+/// alliance 1 and without a place in the ranking, came in first on the owner's side; it is put out once, when they
+/// arrive. Vacuum guard: nothing before, and nothing without a war.
+#[test]
+fn a_former_ally_outside_the_ranking_is_put_out_when_the_owner_arrives() {
+    let entering = |id: i32, alliance: Option<i32>, place: Option<u32>| {
+        Some((
+            WarClan {
+                id: ro_util::ClanId(id),
+                alliance: alliance.map(ro_util::ClanId),
+                place,
+            },
+            format!("Clan{id}"),
+        ))
+    };
+    let mut events = WorldEvents::default();
+    assert_eq!(events.war_put_out(), [], "no war");
+    let owner = CastleOwner {
+        clan: Some(ro_util::ClanId(1)),
+        alliance: Some(1),
+    };
+    events.begin(RunTicket(9), &castle_war(), owner, at(0));
+    events
+        .war_entry(entering(3, Some(1), None), false, at(0))
+        .unwrap();
+    assert_eq!(events.war_put_out(), [], "it came in on the owner's side");
+    events
+        .war_entry(entering(1, None, None), false, at(MINUTE))
+        .unwrap();
+    assert_eq!(events.war_put_out(), [ro_util::ClanId(3)]);
+    assert_eq!(events.war_put_out(), [], "told once");
+    assert_eq!(
+        events.war_entry(entering(3, Some(1), None), false, at(MINUTE)),
+        Err(WarRefusal::Rank)
+    );
+}
+
 fn five_clan() -> EventDefinition {
     use std::num::NonZeroU8;
 

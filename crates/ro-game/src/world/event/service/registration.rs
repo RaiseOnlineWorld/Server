@@ -763,14 +763,18 @@ impl EventService {
         open
     }
 
-    /// The registration of an occurrence ends with its start: the rooms for whoever is ready now. An empty
-    /// answer = too few players.
-    pub(super) async fn matched_rooms(&mut self, ticket: RunTicket) -> Vec<MatchedRoom> {
+    /// The registration of an occurrence ends with its start: the rooms for whoever is ready now (none = too few
+    /// players), and who was registered at the close.
+    pub(super) async fn matched_rooms(
+        &mut self,
+        ticket: RunTicket,
+    ) -> (Vec<MatchedRoom>, Vec<CharacterId>) {
         let Some(mut open) = self.close_registration(ticket) else {
-            return Vec::new();
+            return (Vec::new(), Vec::new());
         };
         let registered: Vec<CharacterId> = open.queue.everybody().collect();
-        // K419: the join windows close with the registration, but those of the registered, who go into the rooms.
+        // K419: the join windows close with the registration, but those of the registered, who go into the rooms;
+        // who of them goes into none has its window closed once the rooms stand (`run_started`).
         self.close_windows(open.event, registered.clone()).await;
         let answers = ask_all(&self.deps.world, &registered).await;
         let mut ready: BTreeMap<CharacterId, PlayerFacts> = BTreeMap::new();
@@ -833,12 +837,13 @@ impl EventService {
             self.tell_player(character, over).await;
         }
         let Some(definition) = self.deps.content.events.definition(open.event) else {
-            return Vec::new();
+            return (Vec::new(), registered);
         };
-        teams
+        let rooms = teams
             .into_iter()
             .filter_map(|teams| self.room_of(definition, &open, teams, &ready))
-            .collect()
+            .collect();
+        (rooms, registered)
     }
 
     /// Those of `members` that still want to enter their room, which took a while to open; the others are told. What

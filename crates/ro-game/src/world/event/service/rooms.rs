@@ -202,10 +202,16 @@ impl EventService {
         }
     }
 
-    /// Opens the rooms of an occurrence; `false` = not one stands.
-    pub(super) async fn open_rooms(&mut self, ticket: RunTicket, event: EventId) -> bool {
-        let mut has_room = false;
-        for matched in self.matched_rooms(ticket).await {
+    /// Opens the rooms of an occurrence. The answer names who is on the way into one (empty = not one stands) and who
+    /// was registered at the registration's close.
+    pub(super) async fn open_rooms(
+        &mut self,
+        ticket: RunTicket,
+        event: EventId,
+    ) -> (Vec<CharacterId>, Vec<CharacterId>) {
+        let mut inside = Vec::new();
+        let (matched_rooms, registered) = self.matched_rooms(ticket).await;
+        for matched in matched_rooms {
             let players: Vec<CharacterId> = matched
                 .members
                 .iter()
@@ -215,7 +221,8 @@ impl EventService {
                 self.tell_matched(&players, false).await;
                 continue;
             };
-            if !self.let_in(opened, matched.members).await {
+            let entered = self.let_in(opened, matched.members).await;
+            if entered.is_empty() {
                 tracing::warn!(
                     room_run = opened.run.0,
                     "nobody enters the room of an event"
@@ -224,7 +231,7 @@ impl EventService {
                 self.deps.rooms.close(opened.run, reason).await;
                 continue;
             }
-            has_room = true;
+            inside.extend(entered);
             let room = Room {
                 ticket,
                 instance,
@@ -236,7 +243,7 @@ impl EventService {
                 live.rooms.insert(opened.run);
             }
         }
-        has_room
+        (inside, registered)
     }
 
     /// The occurrence a room belongs to.
@@ -281,7 +288,7 @@ impl EventService {
         };
         let plan = RoomPlan {
             event: event_id,
-            room_type: definition.room_type,
+            room_type: RoomPlan::room_type_of(&self.deps.content, zone),
             occurrence: Some(occurrence),
             zone,
             level_path: definition.level_path.clone(),
@@ -323,22 +330,22 @@ impl EventService {
         Some((opened, instance))
     }
 
-    /// Lets the players in one by one: one that cannot be moved any more keeps nobody else out. `false` =
-    /// nobody is on the way.
-    async fn let_in(&mut self, room: OpenedRoom, members: Vec<RoomMember>) -> bool {
-        let mut entered = 0_usize;
+    /// Lets the players in one by one: one that cannot be moved any more keeps nobody else out. The answer names
+    /// who is on the way (empty = nobody).
+    async fn let_in(&mut self, room: OpenedRoom, members: Vec<RoomMember>) -> Vec<CharacterId> {
+        let mut entered = Vec::new();
         for member in self.still_ready(members).await {
             let who = member.entrant.character;
             self.tell_matched(&[who], true).await;
             match self.deps.rooms.enter(room, vec![member]).await {
-                Ok(()) => entered = entered.saturating_add(1),
+                Ok(()) => entered.push(who),
                 Err(error) => {
                     tracing::info!(room_run = room.run.0, character_id = who.0, %error, "a player does not enter its room");
                     self.tell_matched(&[who], false).await;
                 }
             }
         }
-        entered > 0
+        entered
     }
 
     /// Gives the empty room its scripts, the bonus list and its event.

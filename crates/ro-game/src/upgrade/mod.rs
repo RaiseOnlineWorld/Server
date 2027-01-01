@@ -211,7 +211,7 @@ impl Attempt {
             ) => player
                 .inventory
                 .get(self.at)
-                .and_then(|held| crate::broken_pool::pooled(content, held.item, target, run)),
+                .and_then(|held| crate::broken_pool::pooled(content, held, target, run)),
             _ => None,
         };
         // K319: the item a failure destroys is kept for the Gift of Reclamation.

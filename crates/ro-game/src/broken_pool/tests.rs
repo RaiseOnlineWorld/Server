@@ -5,13 +5,14 @@ use ro_content::event::definition::{EventDefinitionRow, EventModuleKind};
 use ro_content::test_support::ContentBuilder;
 use ro_content::{Content, Item, ItemBase, ItemDef, ItemGear, ValueStatus};
 use ro_db::{BrokenItem, EventRunId};
-use ro_util::{ClientBuild, EventId, ItemId};
+use ro_util::{ClientBuild, EventId, ItemId, ItemSerial};
 
 use super::{
     NEW_YEAR_EVENT, POOL_CHANCE_PERCENT, POOLED_QUALITIES, draws_the_pool, pooled, roll,
     running_new_year,
 };
 use crate::event::message::StatusLine;
+use crate::item::ItemInstance;
 use crate::random_stream::FRandomStream;
 
 const NEW_YEAR: EventId = EventId(-24);
@@ -21,6 +22,11 @@ const RUN: EventRunId = EventRunId(7);
 /// The bracers of grade `grade` of quality `class`: `<class>0400<grade>` so that every ladder has its own numbers.
 fn bracers(class: i32, grade: i32) -> ItemId {
     ItemId(200_004_000 + class * 1_000_000 + grade)
+}
+
+/// One plain piece of `item` as a player holds it.
+fn held(item: ItemId) -> ItemInstance {
+    ItemInstance::plain(ItemSerial(1), item, 1, 8_000)
 }
 
 fn gear(id: ItemId, name: &str, class: i32) -> ItemDef {
@@ -147,7 +153,7 @@ fn a_failure_towards_seven_or_more_pools_the_plus_one_form_and_below_seven_nothi
     let content = content();
     for (from, to) in [(6, 7), (7, 8)] {
         assert_eq!(
-            pooled(&content, bracers(1, from), bracers(1, to), RUN),
+            pooled(&content, &held(bracers(1, from)), bracers(1, to), RUN),
             Some(BrokenItem {
                 run: RUN,
                 broken_item_id: bracers(1, from).0,
@@ -158,7 +164,7 @@ fn a_failure_towards_seven_or_more_pools_the_plus_one_form_and_below_seven_nothi
     }
     for (from, to) in [(5, 6), (1, 2)] {
         assert_eq!(
-            pooled(&content, bracers(1, from), bracers(1, to), RUN),
+            pooled(&content, &held(bracers(1, from)), bracers(1, to), RUN),
             None,
             "+{from} to +{to}"
         );
@@ -170,19 +176,33 @@ fn a_failure_towards_seven_or_more_pools_the_plus_one_form_and_below_seven_nothi
 #[test]
 fn only_the_four_qualities_with_a_plus_one_are_pooled() {
     let content = content();
-    assert!(pooled(&content, bracers(3, 6), bracers(3, 7), RUN).is_some());
+    assert!(pooled(&content, &held(bracers(3, 6)), bracers(3, 7), RUN).is_some());
     assert_eq!(
-        pooled(&content, bracers(36, 6), bracers(36, 7), RUN),
+        pooled(&content, &held(bracers(36, 6)), bracers(36, 7), RUN),
         None,
         "legendary"
     );
     assert_eq!(
-        pooled(&content, bracers(2, 6), bracers(2, 7), RUN),
+        pooled(&content, &held(bracers(2, 6)), bracers(2, 7), RUN),
         None,
         "a rare ladder without a +1"
     );
     let codes: Vec<u8> = POOLED_QUALITIES.iter().map(|q| u8::from(*q)).collect();
     assert_eq!(codes, [1, 2, 3, 5, 33, 35]);
+}
+
+/// K59: a test-shop item never leaves its owner, so one that breaks is not pooled for another player to draw as a
+/// fresh, tradeable +1 (review items-1).
+#[test]
+fn a_test_shop_item_is_never_pooled() {
+    let content = content();
+    let mut item = held(bracers(3, 6));
+    assert!(
+        pooled(&content, &item, bracers(3, 7), RUN).is_some(),
+        "vacuum guard: the same item without the mark is pooled"
+    );
+    item.is_test_shop_item = true;
+    assert_eq!(pooled(&content, &item, bracers(3, 7), RUN), None);
 }
 
 /// The New Year runs when its status line reached the instance; another season does not count.

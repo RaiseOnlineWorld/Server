@@ -4,7 +4,9 @@ The synthetic cases check the level rule on made-up spawners; the real cases che
 fresh run over the snapshot of the served build (data/builds, looked for upwards) and the recording of 2026-12-26.
 """
 
+import json
 import math
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -85,6 +87,45 @@ class TwinTest(unittest.TestCase):
         self.assertEqual(sorted(derived), ["attack_delay", "defense", "maximum_health", "maximum_mana"])
 
 
+class ExclusionTest(unittest.TestCase):
+    """A monster another spawner also places gets no row here (review tools-1): the served snapshot holds no such
+    monster, so a made-up level export in the shapes of the served one brings one, and the rule is seen leaving it
+    out."""
+    SHARED, OWN, FIELD = 91001, 91002, 20105  # in the dungeon and a boss point; the dungeon only; a field point only
+
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        root = Path(folder.name)
+        export = root / rows.LEVEL_EXPORT
+        export.parent.mkdir(parents=True)
+        level = {"path": "RiseOnline/Content/Maps/L_SoloDungeon.umap", "exports": [
+            {"name": "dungeonSpawner_1", "class": rows.DUNGEON_CLASS,
+             "properties": {"SlotObjeName": "A", "SIDSlotAIList": [{"SSid_2_AB12": self.SHARED},
+                                                                   {"SSid_2_AB12": self.OWN}]}},
+            # a boss point holds one SlotAIInfo struct, no list (every bossSpawner_C of the served export)
+            {"name": "bossSpawner_1", "class": "bossSpawner_C",
+             "properties": {"SIDSlotAIList": {"SSid_2_CD34": self.SHARED, "Count_4_EF56": 1}}},
+            {"name": "BP_SpawnerSlot_1", "class": "BP_SpawnerSlot_C", "properties": {"SpawnSId": self.FIELD}},
+        ]}
+        export.write_text(json.dumps(level) + "\n", encoding="utf8")
+        self.entries, self.elsewhere = rows.spawners(root, {})
+        self.found = rows.levels_of(self.entries[rows.SOLO_LEVEL], {0: 55, 1: 60}, {}, (-3, 9))
+
+    def test_the_other_spawners_fill_elsewhere_and_the_dungeon_spawner_the_entries(self):
+        self.assertEqual([(e.npc, e.slot, e.difficulty) for e in self.entries[rows.SOLO_LEVEL]],
+                         [(self.SHARED, "A", 0), (self.OWN, "A", 1)])
+        self.assertEqual(self.elsewhere, {self.SHARED, self.FIELD})
+
+    def test_a_monster_another_spawner_also_places_gets_no_row(self):
+        # vacuum guard: the level rule gives both dungeon monsters a level, so only the exclusion drops one
+        self.assertEqual(self.found, {self.SHARED: (52, "regular"), self.OWN: (57, "regular")})
+        self.assertEqual(rows.owned(self.found, {}, self.elsewhere), [(self.OWN, (57, "regular"))])
+
+    def test_a_monster_with_a_hand_written_row_gets_no_row(self):
+        self.assertEqual(rows.owned(self.found, {self.OWN: {}}, set()), [(self.SHARED, (52, "regular"))])
+
+
 class RealTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -121,8 +162,12 @@ class RealTest(unittest.TestCase):
         self.assertEqual(compared, 27 * 3 - 3)  # Ogre 91001's attack was only seen: its twins take the fit
 
     def test_no_row_of_a_monster_that_also_stands_in_a_field_or_boss_point(self):
+        # owned() leaves them out (ExclusionTest sees it drop one); the snapshot's dungeons share no monster with them
         self.assertEqual(set(self.out.rows) & self.out.elsewhere, set())
-        self.assertGreater(len(self.out.rows), 200)  # vacuum guard
+        self.assertGreater(len(self.out.rows), 200)
+        # vacuum guard: the boss points count (one SlotAIInfo struct each): Thunderbreath 21001 of the Death Valley
+        # bossSpawner_C, the clan boss 21005 of L_ClanBoss_5v5, the L_ClanDungeon boss points 90027 and 90028
+        self.assertLessEqual({21001, 21005, 90027, 90028}, self.out.elsewhere)
 
     def test_no_monster_that_already_has_a_hand_written_row(self):
         self.assertEqual(set(self.out.rows) & set(self.out.hand), set())

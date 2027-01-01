@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE game.account SET password_hash = $3,\n                 totp_secret_encrypted = CASE WHEN totp_enabled_at IS NULL THEN NULL\n                                              ELSE totp_secret_encrypted END\n             WHERE account_id = $1 AND password_hash = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e1a1ae75e9d7fa4f5c9e6607d490d8bd0d5fea9cb5f0a227a8de5dbbe4880f00"
+}
